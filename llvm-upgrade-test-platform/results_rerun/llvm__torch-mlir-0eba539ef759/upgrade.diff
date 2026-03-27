@@ -1,0 +1,123 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 822afa0a..56498541 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -142,7 +142,8 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
+ 
+ function(torch_mlir_target_includes target)
+   set(_dirs
+-    $<BUILD_INTERFACE:${MLIR_INCLUDE_DIRS}>
++    $<BUILD_INTERFACE:${MLIR_INCLUDE_DIR}>
++    $<BUILD_INTERFACE:${MLIR_GENERATED_INCLUDE_DIR}>
+     $<BUILD_INTERFACE:${TORCH_MLIR_SOURCE_DIR}/include>
+     $<BUILD_INTERFACE:${TORCH_MLIR_BINARY_DIR}/include>
+   )
+@@ -234,7 +235,7 @@ endif()
+ # do not even compile on all platforms.
+ if (TORCH_MLIR_ENABLE_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Conversion/TorchOnnxToTorch/DefaultDomainAtoF.cpp b/lib/Conversion/TorchOnnxToTorch/DefaultDomainAtoF.cpp
+index d8517fbd..fdef90e2 100644
+--- a/lib/Conversion/TorchOnnxToTorch/DefaultDomainAtoF.cpp
++++ b/lib/Conversion/TorchOnnxToTorch/DefaultDomainAtoF.cpp
+@@ -1153,7 +1153,8 @@ void mlir::torch::onnx_c::populateDefaultDomainAtoF(
+             !intValues.empty()) {
+           llvm::SmallVector<APInt> apValues;
+           for (auto intVal : intValues) {
+-            apValues.push_back(APInt(dtype.getIntOrFloatBitWidth(), intVal));
++            apValues.push_back(APInt(dtype.getIntOrFloatBitWidth(), intVal,
++                                     /*isSigned=*/true));
+           }
+           auto attr =
+               DenseElementsAttr::get(resultType.toBuiltinTensor(), apValues);
+diff --git a/lib/Conversion/TorchToStablehlo/Basic.cpp b/lib/Conversion/TorchToStablehlo/Basic.cpp
+index c4c3a874..8a7fafb2 100644
+--- a/lib/Conversion/TorchToStablehlo/Basic.cpp
++++ b/lib/Conversion/TorchToStablehlo/Basic.cpp
+@@ -883,7 +883,7 @@ LogicalResult ConvertAtenOp<ValueTensorLiteralOp>::matchAndRewrite(
+ 
+     DenseElementsAttr valueAttr =
+         elements.mapValues(builtinTensorElemTy, [&](const APInt &v) {
+-          return APInt(bitWidth, v.getSExtValue());
++          return APInt(bitWidth, v.getSExtValue(), /*isSigned=*/true);
+         });
+     rewriter.replaceOpWithNewOp<stablehlo::ConstantOp>(op, resultType,
+                                                        valueAttr);
+diff --git a/lib/Conversion/TorchToTosa/TorchToTosa.cpp b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+index 91dcaea7..88a100af 100644
+--- a/lib/Conversion/TorchToTosa/TorchToTosa.cpp
++++ b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+@@ -2719,7 +2719,7 @@ LogicalResult ConvertAtenOp<ValueTensorLiteralOp>::matchAndRewrite(
+       unsigned bitWidth = builtinTensorElemTy.getIntOrFloatBitWidth();
+       DenseElementsAttr valueAttr =
+           elements.mapValues(builtinTensorElemTy, [&](const APInt &v) {
+-            return APInt(bitWidth, v.getSExtValue());
++            return APInt(bitWidth, v.getSExtValue(), /*isSigned=*/true);
+           });
+       rewriter.replaceOpWithNewOp<tosa::ConstOp>(op, outputTy, valueAttr);
+       return success();
+diff --git a/lib/Conversion/Utils/Utils.cpp b/lib/Conversion/Utils/Utils.cpp
+index e3f5b6d0..c1a9b58c 100644
+--- a/lib/Conversion/Utils/Utils.cpp
++++ b/lib/Conversion/Utils/Utils.cpp
+@@ -220,7 +220,8 @@ Value getConstant(OpBuilder &b, Location loc, int64_t val, Type elemType) {
+     attr = b.getIndexAttr(val);
+   if (isa<mlir::IntegerType>(elemType))
+     attr = b.getIntegerAttr(elemType,
+-                            APInt(cast<IntegerType>(elemType).getWidth(), val));
++                            APInt(cast<IntegerType>(elemType).getWidth(), val,
++                                  /*isSigned=*/true));
+   if (!attr)
+     return nullptr;
+   return b.create<arith::ConstantOp>(loc, elemType, attr);
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index dde9bc13..1c55a8e2 100644
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -2102,7 +2102,7 @@ OpFoldResult AtenDivTensorModeOp::fold(FoldAdaptor adaptor) {
+     } else {
+       res = std::trunc(lhs / rhs);
+     }
+-    return APInt(bits, res);
++    return APInt(bits, res, /*isSigned=*/!unsign);
+   };
+ 
+   if (!roundMode) {
+diff --git a/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp b/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
+index 1e687953..34972cd1 100644
+--- a/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
++++ b/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
+@@ -100,12 +100,11 @@ public:
+     std::vector<APInt> newData(data.size() * packRatio,
+                                APInt(unpackedBitWidth, 0));
+     for (int i = 0, e = data.size(); i < e; ++i) {
+-      auto el = data[i];
+-      char mask = (1 << unpackedBitWidth) - 1;
++      uint8_t el = data[i];
+       for (int b = 0; b < packRatio; b++) {
+-        newData[i * packRatio + b] =
+-            APInt(unpackedBitWidth, (el & mask) >> (unpackedBitWidth * b));
+-        mask = mask << unpackedBitWidth;
++        uint8_t extracted =
++            (el >> (unpackedBitWidth * b)) & ((1 << unpackedBitWidth) - 1);
++        newData[i * packRatio + b] = APInt(unpackedBitWidth, extracted);
+       }
+     }
+     rewriter.replaceOpWithNewOp<ValueTensorLiteralOp>(
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

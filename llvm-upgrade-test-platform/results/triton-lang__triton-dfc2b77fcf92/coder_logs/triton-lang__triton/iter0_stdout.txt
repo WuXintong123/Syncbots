@@ -1,0 +1,17 @@
+Both edits are verified. Let me summarize what was done:
+
+## Changes Applied
+
+### Phase 1: Version Anchor Updated
+- **`cmake/llvm-hash.txt`**: Updated LLVM hash from `bc773632...` to `064f02dac0c8...`
+
+### Phase 2: Code Adaptations
+
+**1. `promoteOperands` signature change** (`lib/Conversion/TritonGPUToLLVM/ControlFlowOpToLLVM.cpp:84-86`):
+- Removed the `rewriter` argument from the call to `this->getTypeConverter()->promoteOperands()`, since the new upstream signature dropped the `ConversionPatternRewriter&` parameter and the third argument (`adaptor.getOperands()`) is already compatible as a `ValueRange` that can convert to `ArrayRef<ValueRange>`.
+
+**2. `packFunctionResults` (lines 35, 122)**: No change needed — the new parameter is optional with a default value, so existing calls are already compatible.
+
+**3. `SmallPtrSet` (Utility.cpp:1368)**: No change needed — internal implementation detail change (`NumNonEmpty` → `NumEntries`) doesn't affect the public API used here.
+
+**4. `BasicBlock` (multiple files)**: No change needed — the `Number` field initialization change is internal to LLVM and doesn't affect downstream code that uses `BasicBlock` iterators and range-for loops.

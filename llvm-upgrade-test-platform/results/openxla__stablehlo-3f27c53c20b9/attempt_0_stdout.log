@@ -1,0 +1,11 @@
+No changes in those dialects. Let me verify the summary of changes I'm making:
+
+**Summary of changes:**
+
+1. **`stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp`** - `MapOpToMapConverter`: Added extra block argument for the init/output value when inlining the stablehlo computation into the new linalg::MapOp body (which now expects N+1 block args: N inputs + 1 output init).
+
+2. **`stablehlo/conversions/linalg/tests/pointwise.mlir`** - Updated 5 CHECK-PRIMITIVE patterns that verify linalg.map block arguments to include the extra init arg.
+
+3. **`stablehlo/conversions/linalg/tests/miscellaneous.mlir`** - Updated 1 CHECK-PRIMITIVE pattern that verifies linalg.map block arguments to include the extra init arg.
+
+The root cause is LLVM commit `f5e175f06dac` ("[mlir][linalg] Genericize MapOp") which modified `linalg::MapOp` to include an output block argument in its body, matching the structure of `linalg::GenericOp`.

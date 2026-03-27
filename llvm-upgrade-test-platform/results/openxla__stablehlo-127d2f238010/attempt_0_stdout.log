@@ -1,0 +1,7 @@
+No remaining usages. The only change needed was replacing `llvm::make_scope_exit` with `llvm::scope_exit` (using CTAD) in `stablehlo/transforms/StablehloRefineShapes.cpp:436`.
+
+**Summary of changes:**
+
+- **`stablehlo/transforms/StablehloRefineShapes.cpp`**: Replaced deprecated `llvm::make_scope_exit(...)` with `llvm::scope_exit(...)` (CTAD constructor), since `make_scope_exit` was deprecated in the new LLVM version in favor of direct construction via class template argument deduction.
+
+This was the only downstream code in stablehlo affected by the LLVM API changes between `8f264586d752` and `125948a058dc`.

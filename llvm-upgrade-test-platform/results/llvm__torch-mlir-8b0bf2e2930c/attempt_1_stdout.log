@@ -1,0 +1,11 @@
+The `BackendTypeConversion.cpp` file already uses `-> Value` return types (not `std::optional<Value>`) for its materialization lambdas, so it's already compatible. The `std::nullopt` on lines 169 and 195 are in `addConversion` callbacks (returning `std::optional<Type>`), not materialization callbacks, so those are fine.
+
+The `AdjustCallingConventions.cpp` also already returns `-> Value`, so it's fine.
+
+The only file that needed changes was the stablehlo `TypeConversion.cpp`, which I've already fixed. The changes were:
+
+1. `materializeCastFromIllegal`: `std::optional<Value>` → `Value`, `std::nullopt` → `Value()`
+2. `materializeCastToIllegal`: `std::optional<Value>` → `Value`, `std::nullopt` → `Value()`
+3. `scalarToTensor`: `std::optional<Value>` → `Value`, `std::nullopt` → `Value()`
+
+The LLVM API change removed `std::optional<>` wrapping from materialization callback return types. Callbacks now return `Value` directly, with `Value()` (a null value) indicating failure instead of `std::nullopt`.

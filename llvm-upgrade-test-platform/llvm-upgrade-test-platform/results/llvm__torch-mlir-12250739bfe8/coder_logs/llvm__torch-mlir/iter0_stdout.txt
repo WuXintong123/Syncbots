@@ -1,0 +1,17 @@
+The `applyPartialConversion` call with `std::move(patterns)` should still work since `FrozenRewritePatternSet` can be implicitly constructed from a `RewritePatternSet&&`. This is the existing pattern used throughout MLIR.
+
+## Summary
+
+After thorough analysis of all 9 verified API changes against the actual downstream code in torch-mlir, **none of them require code modifications**:
+
+1. **`getBitWidth`** - Prescan matched `IntegerType::getBitWidth()`, not the changed `ConstantRangeList::getBitWidth()`. Different API.
+2. **`emitError`** - Prescan matched MLIR's `op->emitError()` / `mlir::emitError()`, not the removed `LLVMContext::emitError(LocCookie, ...)`. Different API.
+3. **`isAnchor`** - Prescan matched a local function `isAnchorOp()`, not `DebugLoc::isAnchor()`. Adding `const` is also backward compatible.
+4. **`function_ref`** - Adding `LLVM_GSL_POINTER` attribute is backward compatible. No downstream impact.
+5. **`LLVM_DEBUG`** - Variadic macro change is backward compatible. No downstream impact.
+6. **`rbegin`/`filename`/`extension`** - Adding `LLVM_LIFETIME_BOUND` annotations is backward compatible.
+7. **`detail`/TypeName.h** - Prescan matched unrelated uses of `detail` namespace. No downstream impact.
+8. **`LatticeAnchor`** - DataFlowFramework internal refactoring removed equivalence class optimization, but all public APIs used by `InlineGlobalSlots.cpp` remain compatible (`getOrCreate`, `getOrCreateFor`, `getLatticeAnchor`, `registerAnchorKind`, `lookupState`, `visit`, `getProgramPointAfter`).
+9. **`Pattern`** - OneToN conversion support adds new overloads but existing `OpRewritePattern` and `OpConversionPattern` usage remains compatible.
+
+The LLVM submodule is already updated to the target commit `e2402615a5a76d46a433dfcc1de10b38a1263c9d`. No source code changes are needed for this upgrade - the downstream code in torch-mlir is fully compatible with the new LLVM APIs.

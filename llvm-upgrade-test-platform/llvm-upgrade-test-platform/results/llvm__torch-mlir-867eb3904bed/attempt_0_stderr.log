@@ -1,0 +1,1552 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /home/wuxintong/SyncBots/torch-mlir
+model: gpt-5.4
+provider: etochat
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 019cf0ae-6901-7ea1-8b39-fd55b4153a1c
+--------
+user
+You are upgrading the LLVM dependency in the llvm/torch-mlir repository.
+
+Repository path: /home/wuxintong/SyncBots/torch-mlir
+LLVM dependency: submodule at externals/llvm-project
+LLVM version changed: 1506ba95d7c3 → e56384ff540e
+
+## LLVM/MLIR Source Reference
+A full clone of llvm-project is available at: /home/wuxintong/SyncBots/llvm-project
+You can inspect the API changes between the two versions by running:
+  cd /home/wuxintong/SyncBots/llvm-project && git diff 1506ba95d7c3 e56384ff540e -- mlir/include/ llvm/include/
+This lets you see exactly which headers, classes, methods, or function signatures were renamed, removed, or changed.
+You can also use `git log --oneline 1506ba95d7c3..e56384ff540e -- <path>` to find relevant commits.
+
+The LLVM version anchor (externals/llvm-project) has already been updated to the new hash. Your job is to fix any downstream code that breaks due to LLVM/MLIR API changes between these two versions.
+
+## Recommended workflow
+1. Use `git diff 1506ba95d7c3 e56384ff540e -- mlir/include/ llvm/include/` in /home/wuxintong/SyncBots/llvm-project to identify changed APIs.
+2. Search /home/wuxintong/SyncBots/torch-mlir for usages of the changed APIs.
+3. Update the downstream code to match the new API signatures.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). I will handle building and testing after you finish editing.
+- Do NOT run any test commands.
+- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.
+- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) to adapt to the new LLVM/MLIR API.
+
+mcp startup: no servers
+codex
+I’m checking the LLVM/MLIR API delta between `1506ba95d7c3` and `e56384ff540e`, then I’ll map any changed interfaces onto the torch-mlir downstream usages and patch only the affected source files.
+exec
+/bin/bash -lc 'git diff --name-only 1506ba95d7c3 e56384ff540e -- mlir/include llvm/include' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+llvm/include/llvm-c/Core.h
+llvm/include/llvm-c/ExecutionEngine.h
+llvm/include/llvm/ADT/GenericUniformityImpl.h
+llvm/include/llvm/ADT/PointerIntPair.h
+llvm/include/llvm/Analysis/HashRecognize.h
+llvm/include/llvm/Analysis/IRSimilarityIdentifier.h
+llvm/include/llvm/Analysis/PtrUseVisitor.h
+llvm/include/llvm/Analysis/TargetLibraryInfo.def
+llvm/include/llvm/Analysis/TargetTransformInfo.h
+llvm/include/llvm/Analysis/TargetTransformInfoImpl.h
+llvm/include/llvm/Analysis/ValueTracking.h
+llvm/include/llvm/Analysis/VecFuncs.def
+llvm/include/llvm/BinaryFormat/DXContainer.h
+llvm/include/llvm/BinaryFormat/DXContainerConstants.def
+llvm/include/llvm/BinaryFormat/Dwarf.h
+llvm/include/llvm/BinaryFormat/ELF.h
+llvm/include/llvm/BinaryFormat/ELFRelocs/RISCV_nonstandard.def
+llvm/include/llvm/CodeGen/BasicTTIImpl.h
+llvm/include/llvm/CodeGen/FunctionLoweringInfo.h
+llvm/include/llvm/CodeGen/GlobalISel/LegalizationArtifactCombiner.h
+exec
+/bin/bash -lc 'git diff --stat 1506ba95d7c3 e56384ff540e -- mlir/include llvm/include' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+ llvm/include/llvm-c/Core.h                         |  18 +
+ llvm/include/llvm-c/ExecutionEngine.h              |   8 +
+ llvm/include/llvm/ADT/GenericUniformityImpl.h      |   2 +-
+ llvm/include/llvm/ADT/PointerIntPair.h             |   5 +-
+ llvm/include/llvm/Analysis/HashRecognize.h         |  26 +-
+ .../include/llvm/Analysis/IRSimilarityIdentifier.h |   4 -
+ llvm/include/llvm/Analysis/PtrUseVisitor.h         |   1 -
+ llvm/include/llvm/Analysis/TargetLibraryInfo.def   |   5 +
+ llvm/include/llvm/Analysis/TargetTransformInfo.h   |  30 +-
+ .../llvm/Analysis/TargetTransformInfoImpl.h        |  76 +--
+ llvm/include/llvm/Analysis/ValueTracking.h         |   5 +
+ llvm/include/llvm/Analysis/VecFuncs.def            | 260 +++++++++
+ llvm/include/llvm/BinaryFormat/DXContainer.h       |  11 +-
+ .../llvm/BinaryFormat/DXContainerConstants.def     |  51 +-
+ llvm/include/llvm/BinaryFormat/Dwarf.h             |  12 +-
+ llvm/include/llvm/BinaryFormat/ELF.h               |  66 ++-
+ .../BinaryFormat/ELFRelocs/RISCV_nonstandard.def   |   6 +-
+ llvm/include/llvm/CodeGen/BasicTTIImpl.h           |  62 +--
+ llvm/include/llvm/CodeGen/FunctionLoweringInfo.h   |   4 +-
+ .../GlobalISel/LegalizationArtifactCombiner.h      |   5 +-
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlir succeeded in 643ms:
+ M externals/llvm-project
+codex
+I have the upstream header churn list. Next I’m narrowing it to the MLIR/LLVM interfaces torch-mlir actually uses so the patch stays scoped to real downstream breakpoints instead of speculative edits.
+exec
+/bin/bash -lc 'rg -n "FrozenRewritePatternSet|PrintCallHelper|ConvertFuncToLLVM|ControlFlowToLLVM|MemRefToLLVM|FunctionCallUtils|LLVMOps|BuiltinTypes|InferTypeOpInterface|ValueBoundsOpInterface|DataFlow/Utils|AffineOps|Linalg/Transforms|Transforms/DialectConversion|ExecutionEngine|Passes/PassBuilder|PassBuilder|StandardInstrumentations|DebugLoc|IRBuilder|PatternMatch|ModuleTranslation" /home/wuxintong/SyncBots/torch-mlir' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "rg -n \"getChecked|createPrint|populate.*LLVM|ExecutionEngine::|FrozenRewritePatternSet|TypeRange|ValueRange|getAsmBlockArgumentNames|walk\\(|replaceAllUsesExcept|getRemappedValue|applyPatternsGreedily|ConversionTarget|TypeConverter|OpConversionPattern|Region::\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 881ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/libcxx/test/std/concepts/concepts.lang/concept.commonref/common_reference.compile.pass.cpp:50:namespace BuiltinTypes {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/libcxx/test/std/concepts/concepts.lang/concept.commonref/common_reference.compile.pass.cpp:120:} // namespace BuiltinTypes
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/libcxx/test/std/concepts/concepts.lang/concept.common/common_with.compile.pass.cpp:56:namespace BuiltinTypes {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/libcxx/test/std/concepts/concepts.lang/concept.common/common_with.compile.pass.cpp:123:} // namespace BuiltinTypes
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/CMakeLists.txt:149:set(MLIR_ENABLE_PDL_IN_PATTERNMATCH 1 CACHE BOOL "Enable PDL in PatternMatch")
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/examples/LLVMPrintFunctionNames/LLVMPrintFunctionNames.cpp:24:#include "llvm/Passes/PassBuilder.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/examples/LLVMPrintFunctionNames/LLVMPrintFunctionNames.cpp:44:void PrintCallback(llvm::PassBuilder &PB) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/examples/LLVMPrintFunctionNames/LLVMPrintFunctionNames.cpp:54:    Instance.getCodeGenOpts().PassBuilderCallbacks.push_back(PrintCallback);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/utils/gdb-scripts/prettyprinters.py:164:    # mlir/IR/BuiltinTypes.h
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/Lowering/DirectToLLVM/LowerToLLVM.h:17:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/Lowering/DirectToLLVM/LowerToLLVM.cpp:32:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/unittests/CMakeLists.txt:25:  add_subdirectory(ExecutionEngine)
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/Lowering/DirectToLLVM/LowerToLLVMIR.cpp:17:#include "mlir/Target/LLVMIR/ModuleTranslation.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/Lowering/DirectToLLVM/LowerToLLVMIR.cpp:40:      mlir::Operation *op, llvm::IRBuilderBase &builder,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/Lowering/DirectToLLVM/LowerToLLVMIR.cpp:41:      mlir::LLVM::ModuleTranslation &moduleTranslation) const final {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/unittests/Transforms/DialectConversion.cpp:9:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/unittests/Transforms/Canonicalizer.cpp:9:#include "mlir/IR/PatternMatch.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/unittests/TableGen/OpBuildGen.cpp:17:#include "mlir/IR/BuiltinTypes.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/unittests/TableGen/EnumsGenTest.cpp:10:#include "mlir/IR/BuiltinTypes.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/lib/CIR/CodeGen/CIRGenFunction.cpp:585:  // FIXME: ApplyDebugLocation DL(*this, e);
+ succeeded in 868ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Interfaces/LoopLikeInterface/TestBlockInLoop.cpp:31:    func.walk([](mlir::Block *block) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/bindings/python/tests/cindex/test_lib.py:26:            for node in ast.walk(root)
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestBuiltinAttributeInterfaces.cpp:35:    getOperation().walk([&](Operation *op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestSlicing.cpp:83:    funcOp.walk([&](Operation *op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestInterfaces.cpp:28:    getOperation().walk([](Operation *op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestSymbolUses.cpp:74:    module.getBodyRegion().walk([&](Operation *nestedOp) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestSymbolUses.cpp:113:    module.getBodyRegion().walk([&](Operation *nestedOp) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestSideEffects.cpp:28:    module.walk([&](MemoryEffectOpInterface op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestSideEffects.cpp:69:    module.walk([&](TestEffectOpInterface op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestPrintDefUse.cpp:25:    getOperation()->walk([](Operation *op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestDominance.cpp:63:    operation->walk([&](Operation *nested) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestDominance.cpp:76:    operation->walk([&](Operation *op) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestDominance.cpp:82:      operation->walk([&](Operation *nested) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:34:    outerOp->walk([&](Operation *op, const WalkStage &stage) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:40:    outerOp->walk([&](test::TwoRegionOp op, const WalkStage &stage) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:101:    auto result = outerOp->walk(walker);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:107:    result = outerOp->walk([&](test::TwoRegionOp op, const WalkStage &stage) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:141:    auto result = getOperation()->walk(walker);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestVisitorsGeneric.cpp:172:    auto result = getOperation()->walk(walker);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/IR/TestDiagnosticsMetadata.cpp:45:    getOperation()->walk([&](Operation *op) {
+codex
+I’ve ruled out most of the LLVM-side churn as irrelevant to torch-mlir. I’m drilling into the small set of MLIR headers that torch-mlir and vendored stablehlo actually touch, because those are the ones that tend to produce downstream compile breaks on a version bump like this.
+exec
+/bin/bash -lc 'git diff -U3 1506ba95d7c3 e56384ff540e -- mlir/include/mlir/Rewrite/FrozenRewritePatternSet.h mlir/include/mlir/Transforms/DialectConversion.h mlir/include/mlir/IR/PatternMatch.h mlir/include/mlir/IR/Operation.h mlir/include/mlir/IR/Builders.h mlir/include/mlir/IR/BuiltinTypes.h mlir/include/mlir/Conversion/LLVMCommon/PrintCallHelper.h mlir/include/mlir/Dialect/LLVMIR/FunctionCallUtils.h mlir/include/mlir/Target/LLVMIR/ModuleTranslation.h mlir/include/mlir/ExecutionEngine/ExecutionEngine.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Conversion/LLVMCommon/PrintCallHelper.h b/mlir/include/mlir/Conversion/LLVMCommon/PrintCallHelper.h
+index 33402301115b..d7de40555bb6 100644
+--- a/mlir/include/mlir/Conversion/LLVMCommon/PrintCallHelper.h
++++ b/mlir/include/mlir/Conversion/LLVMCommon/PrintCallHelper.h
+@@ -17,6 +17,7 @@ namespace mlir {
+ 
+ class OpBuilder;
+ class LLVMTypeConverter;
++class SymbolTableCollection;
+ 
+ namespace LLVM {
+ 
+@@ -26,7 +27,8 @@ namespace LLVM {
+ LogicalResult createPrintStrCall(
+     OpBuilder &builder, Location loc, ModuleOp moduleOp, StringRef symbolName,
+     StringRef string, const LLVMTypeConverter &typeConverter,
+-    bool addNewline = true, std::optional<StringRef> runtimeFunctionName = {});
++    bool addNewline = true, std::optional<StringRef> runtimeFunctionName = {},
++    SymbolTableCollection *symbolTables = nullptr);
+ } // namespace LLVM
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"PrintCallHelper|lookupOrCreateFn|lookupOrCreatePrint.*|ExecutionEngine::|FrozenRewritePatternSet|applyPatternsGreedily\\(|applyOpPatternsGreedily\\(|TypeConverter|OpConversionPattern|getChecked\\(|replaceAllUsesExcept|walk\\(|Builder \\(|ImplicitLocOpBuilder|atBlockBegin|atBlockTerminator|getRemappedValue|RegionRange|TypeRange|ValueRange\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/utils/bazel/overlay_directories.py:77:    for root, dirs, files in os.walk(args.overlay):
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:106:static std::string getConsumeReturnFunctionNameForReturnTypes(TypeRange types) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:120:                                  StringRef funcName, TypeRange retTypes,
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:123:  b.create<mlir::func::CallOp>(op.getLoc(), funcName, TypeRange({}), vals);
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:159:    arg.replaceAllUsesExcept(cast, cast);
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:165:  func.walk([&](func::ReturnOp op) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:302:    auto walkResult = module.walk([&](ml_program::GlobalOp op) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:327:    module.walk([&](ml_program::GlobalLoadOp op) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:335:    module.walk([&](ml_program::GlobalStoreOp op) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:405:      [](OpBuilder &b, Location loc, ValueRange args) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:428:    if (failed(applyPatternsGreedily(getOperation(), std::move(patterns)))) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:450:    if (failed(applyPatternsGreedily(getOperation(), std::move(patterns)))) {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:473:    if (failed(applyPatternsGreedily(getOperation(), std::move(patterns)))) {
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:124:Value createInitTensor(OpBuilder &b, Location loc, ValueRange sizes,
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:131:Value createZeroInitTensor(OpBuilder &b, Location loc, ValueRange sizes,
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:144:Value createOneInitTensor(OpBuilder &b, Location loc, ValueRange sizes,
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:249:                                          const TypeConverter *converter,
+/home/wuxintong/SyncBots/torch-mlir/lib/CAPI/TorchTypes.cpp:501:  return wrap(Torch::DictType::getChecked(unknownLoc, unwrap(context),
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/VerifyTosaBackendContract.cpp:29:    TypeConverter converter;
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToLinalg/Linear.cpp:49:      rewriter, loc, ValueRange{arg},
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"BranchWeightOpInterface|WeightedBranchOpInterface|setBranchWeightsMetadata|clonePtrWith|PtrLikeTypeInterface|invokePacked\\(|replaceUsesOfBlockArgument\\(|createPrintStrCall\\(|lookupOrCreatePrint|lookupOrCreateMallocFn|lookupOrCreateFn\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc 'git diff -U1 1506ba95d7c3 e56384ff540e -- mlir/include/mlir/Interfaces/InferTypeOpInterface.td mlir/include/mlir/IR/BuiltinTypes.td mlir/include/mlir/IR/OpBase.td mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td mlir/include/mlir/Interfaces/ControlFlowInterfaces.td mlir/include/mlir/Interfaces/ControlFlowInterfaces.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td b/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td
+index eda1d544cd81..939e7a09a73a 100644
+--- a/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td
++++ b/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td
+@@ -662,8 +662,8 @@ def LLVM_FPTruncOp : LLVM_CastOp<"fptrunc", "FPTrunc",
+ // Call-related operations.
+-def LLVM_InvokeOp : LLVM_Op<"invoke", [
+-                      AttrSizedOperandSegments,
+-                      DeclareOpInterfaceMethods<BranchOpInterface>,
+-                      DeclareOpInterfaceMethods<CallOpInterface>,
+-                      DeclareOpInterfaceMethods<BranchWeightOpInterface>,
+-                      Terminator]> {
++def LLVM_InvokeOp
++    : LLVM_Op<"invoke", [AttrSizedOperandSegments,
++                         DeclareOpInterfaceMethods<BranchOpInterface>,
++                         DeclareOpInterfaceMethods<CallOpInterface>,
++                         DeclareOpInterfaceMethods<WeightedBranchOpInterface>,
++                         Terminator]> {
+   let arguments = (ins
+@@ -736,8 +736,8 @@ def LLVM_VaArgOp : LLVM_Op<"va_arg"> {
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"BranchWeightOpInterface|WeightedBranchOpInterface|WeightedRegionBranchOpInterface|branch_weights|region_weights\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"invokePacked\\(|createPrintStrCall\\(|lookupOrCreatePrint|lookupOrCreateMallocFn|lookupOrCreateFn\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+One change stands out as a likely downstream break without needing a full build: `InferTypeOpInterface` now auto-generates builder overloads in ODS. I’m checking torch-mlir and vendored stablehlo op definitions for dialect ops that both implement that interface and already declare equivalent custom builders, because that produces hard duplicate-definition failures.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '*.td' \"InferTypeOpInterface\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:15:include "mlir/Interfaces/InferTypeOpInterface.td"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:66:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:85:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:104:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:123:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:142:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:161:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:180:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:198:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:220:    DeclareOpInterfaceMethods<InferTypeOpInterface>,
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td:20:include "mlir/Interfaces/InferTypeOpInterface.td"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td:330:  // TODO(b/231358795): Review the use of InferTypeOpInterface for ops that
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td:333:    InferTypeOpInterface,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:19:include "mlir/Interfaces/InferTypeOpInterface.td"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:911:    DeclareOpInterfaceMethods<InferTypeOpInterface, ["isCompatibleReturnTypes"]>,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:938:    // InferTypeOpInterface:
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:944:    DeclareOpInterfaceMethods<InferTypeOpInterface>,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1004:    DeclareOpInterfaceMethods<InferTypeOpInterface>,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1037:    DeclareOpInterfaceMethods<InferTypeOpInterface>,
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:23:include "mlir/Interfaces/InferTypeOpInterface.td"
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '*.td' \"let builders =|builders = \\[|OpBuilder<\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:63:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:64:    OpBuilder<(ins "ValueRange":$inputs, "ValueRange":$outputs,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:269:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:270:    OpBuilder<(ins "ValueRange":$inputs, "ValueRange":$outputs)>
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:436:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:437:    OpBuilder<(ins), [{ /* nothing to do */ }]>,
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:301:  let builders = [OpBuilder<(ins), [{ /*nothing to do */ }]>];
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td:322:  let builders = [OpBuilder<(ins), [{ /*nothing to do */ }]>];
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.td:31:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.td:163:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.td:393:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td:793:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td:794:    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:98:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:99:    OpBuilder<(ins "Attribute":$value)>];
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:294:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:295:    OpBuilder<(ins "Value":$operand, "Type":$result_element_ty)>];
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:1551:  let builders = [
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:1552:    OpBuilder<(ins
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:1639:  let builders = [
+exec
+/bin/bash -lc "sed -n '880,1065p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+def Torch_PerTensorAffineCreateOp : Torch_Op<"per_tensor_affine.create", [
+    AllowsTypeRefinement,
+    AllowedInModuleInitializer,
+  ]> {
+  let summary = "Create a per-tensor-affine quantized tensor";
+  let description = [{
+    Create a quantized tensor.
+
+    Quantization formula is:
+    ```
+    Q(x, scale, zero_point) = round(x/scale + zero_point)
+    ```
+
+    See:
+    https://pytorch.org/docs/stable/quantization.html#quantized-tensors
+  }];
+  let arguments = (ins
+    AnyTorchTensorType:$int_repr,
+    Torch_FloatType:$scale,
+    Torch_IntType:$offset
+exec
+/bin/bash -lc "sed -n '40,260p' include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  let assemblyFormat = [{
+    $operand attr-dict `:` qualified(type($operand)) `->` qualified(type($result))
+  }];
+  let hasVerifier = 1;
+}
+
+def TorchConversion_FromBuiltinTensorOp : TorchConversion_Op<"from_builtin_tensor">
+ {
+  let summary = "Convert a `tensor` to a `!torch.vtensor`";
+  let description = [{
+    This op only operates on ValueTensorType, to avoid conflating conversions
+    between value-semantic and non-value-semantic types.
+  }];
+  let arguments = (ins
+    AnyTensor:$operand
+  );
+  let results = (outs
+    Torch_ValueTensorType:$result
+  );
+  let assemblyFormat = [{
+exec
+/bin/bash -lc "sed -n '60,140p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    StableHLO_Op<mnemonic, traits # [DeclareOpInterfaceMethods<InferShapedTypeOpInterface,
+    ["reifyReturnTypeShapes"]>]> {}
+
+class StableHLO_ResourceBase<string resourceKind> :
+    Resource<!strconcat("::mlir::stablehlo::side_effects::", resourceKind)> {}
+
+def StableHLO_SendResource : StableHLO_ResourceBase<"SendResource">;
+def StableHLO_RecvResource : StableHLO_ResourceBase<"RecvResource">;
+def StableHLO_InfeedResource : StableHLO_ResourceBase<"InfeedResource">;
+def StableHLO_OutfeedResource : StableHLO_ResourceBase<"OutfeedResource">;
+
+//===----------------------------------------------------------------------===//
+// StableHLO nullary op definitions.
+//===----------------------------------------------------------------------===//
+
+def StableHLO_ConstantOp : StableHLO_Op<"constant",
+    [ConstantLike, Pure, DeclareOpInterfaceMethods<InferTypeOpInterface>,
+    DeclareOpInterfaceMethods<OpAsmOpInterface, ["getAsmResultNames"]>]> {
+  let summary = "Constant operation";
+  let description = [{
+exec
+/bin/bash -lc "sed -n '760,820p' externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    \square(x) = complex((x.real - x.imag) * (x.real + x.imag), x.real * x.imag * 2) if x is a complex number
+               = x * x                                                               otherwise
+    $$
+  }];
+}
+
+//===----------------------------------------------------------------------===//
+// Broadcasting compare op
+//===----------------------------------------------------------------------===//
+
+def CHLO_BroadcastCompareOp : CHLO_BroadcastBinaryElementwiseOp<
+    "broadcast_compare", [Pure]> {
+  string summary = "Compare operator (with optional broadcasting)";
+
+  string description = [{
+    Compares `lhs` and `rhs` elementwise according to `comparison_direction`
+    and `compare_type`. If unspecified, `compare_type` is FLOAT for float element
+    types, SIGNED for signed element types and UNSIGNED for unsigned element
+    types.
+
+exec
+/bin/bash -lc "sed -n '1530,1715p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    ```mlir
+    %result:2 = "stablehlo.all_reduce"(%operand0, %operand0) ({
+      ^bb0(%arg0: tensor<i64>, %arg1: tensor<i64>):
+      %0 = "stablehlo.add"(%arg0, %arg1) : (tensor<i64>, tensor<i64>) -> tensor<i64>
+      "stablehlo.return"(%0) : (tensor<i64>) -> ()
+    }) {
+      replica_groups = dense<[[0, 1]]> : tensor<1x2xi64>,
+      channel_handle = #stablehlo.channel_handle<handle = 0, type = 0>
+    } : (tensor<4xi64>, tensor<4xi64>) -> (tensor<4xi64>, tensor<4xi64>)
+    ```
+  }];
+
+  let arguments = (ins
+    Variadic<HLO_Tensor>:$operands, /*all_reduce_i1*/
+    I64ElementsAttr:$replica_groups, /*all_reduce_i2*/
+    OptionalAttr<StableHLO_ChannelHandle>:$channel_handle, /*all_reduce_i3*/
+    UnitAttr:$use_global_device_ids /*all_reduce_i4*/
+  );
+  let regions = (region SizedRegion<1>:$computation /*all_reduce_i5*/);
+  let results = (outs Variadic<HLO_Tensor>);
+exec
+/bin/bash -lc "sed -n '260,320p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+}
+
+def StableHLO_CeilOp: StableHLO_UnaryElementwiseOp<"ceil",
+    [HLO_CompatibleOperandsAndResultType], HLO_FpOrQuantizedIntTensor> {
+  let summary = "Ceil operation";
+  let description = [{
+    Performs element-wise ceil of `operand` tensor and produces a `result` tensor.
+
+    See:
+    https://github.com/openxla/stablehlo/blob/main/docs/spec.md#ceil
+
+    Example:
+    ```mlir
+    %result = stablehlo.ceil %operand : tensor<5xf32>
+    ```
+  }];
+}
+
+def StableHLO_ConvertOp : StableHLO_UnaryElementwiseOp<"convert",
+exec
+/bin/bash -lc "sed -n '1765,1810p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+    See:
+    https://github.com/openxla/stablehlo/blob/main/docs/spec.md#compare
+
+    Example:
+    ```mlir
+    %result = stablehlo.compare LT, %lhs, %rhs, FLOAT : (tensor<2xf32>, tensor<2xf32>) -> tensor<2xi1>
+    ```
+  }];
+  let arguments = (ins
+    HLO_Tensor:$lhs /*compare_i1*/,
+    HLO_Tensor:$rhs /*compare_i2*/,
+    StableHLO_ComparisonDirectionAttr:$comparison_direction /*compare_i3*/,
+    OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+  );
+  let results = (outs HLO_PredTensor);
+
+  let builders = [
+    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+exec
+/bin/bash -lc "sed -n '3080,3325p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+      is_stable = true
+    } : (tensor<2x3xi64>, tensor<2x3xi64>) -> (tensor<2x3xi64>, tensor<2x3xi64>)
+  }];
+  let arguments = (ins
+    Variadic<HLO_Tensor>:$inputs /*sort_i1*/,
+    DefaultValuedOptionalAttr<I64Attr, "-1">:$dimension /*sort_i2*/,
+    DefaultValuedOptionalAttr<BoolAttr, "false">:$is_stable /*sort_i3*/
+  );
+
+  let results = (outs Variadic<HLO_Tensor>);
+
+  let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+
+  let builders = [
+    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+      CArg<"bool", "false">:$is_stable)>];
+
+  let hasVerifier = 1;
+}
+
+exec
+/bin/bash -lc "sed -n '2140,2365p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    ```
+
+  }];
+
+  let arguments = (ins
+    HLO_TensorOrPerAxisQuantizedTensor:$operand /*dynamic_broadcast_in_dim_i1*/,
+    HLO_StaticDimensionTensor:$output_dimensions /*dynamic_broadcast_in_dim_i2*/,
+    DenseI64ArrayAttr:$broadcast_dimensions /*dynamic_broadcast_in_dim_i3*/,
+    OptionalAttr<DenseI64ArrayAttr>:$known_expanding_dimensions /*dynamic_broadcast_in_dim_i4*/,
+    OptionalAttr<DenseI64ArrayAttr>:$known_nonexpanding_dimensions /*dynamic_broadcast_in_dim_i5*/
+  );
+
+  let results = (outs HLO_TensorOrPerAxisQuantizedTensor);
+
+  let builders = [
+      OpBuilder<(ins
+        "Type":$result_type, "Value":$operand, "Value":$output_dimensions,
+        "DenseI64ArrayAttr":$broadcast_dimensions), [{
+      build($_builder, $_state, result_type, operand, output_dimensions,
+          broadcast_dimensions, /*known_expanding_dimensions=*/{},
+exec
+/bin/bash -lc "sed -n '300,360p' externals/stablehlo/stablehlo/dialect/Base.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+class HLO_NativeOpTrait<string name> : NativeOpTrait<name> {
+  let cppNamespace = "::mlir::hlo::OpTrait";
+}
+
+// An operation that is essentially element-wise but may implement broadcasting
+// semantics.
+def HLO_BroadcastingElementwise : HLO_NativeOpTrait<"BroadcastingElementwise">;
+
+// This class adds property that the operation is commutative.
+// Upstream IsCommutative has default folders, and StableHLO aims to have no
+// default folders or canonicalizations.
+def HLO_Commutative : HLO_NativeOpTrait<"IsCommutative">;
+
+// Op has pairwise operand and result type matching: the number of operands
+// must be equal to the number of results and the type of ith operand must
+// match the type of ith result.
+// TODO(b/195086460) Promote this to be an mlir trait and remove it here.
+def HLO_PairwiseSameOperandAndResultType :
+  HLO_NativeOpTrait<"PairwiseSameOperandAndResultType">;
+
+exec
+/bin/bash -lc 'rg -n "def StableHLO_SortOp|def StableHLO_.*Sort|InferTensorType|InferTensorTypeWithReify|InferShapedTypeOpInterface" externals/stablehlo/stablehlo/dialect/StablehloOps.td' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+60:    StableHLO_Op<mnemonic, traits # [DeclareOpInterfaceMethods<InferShapedTypeOpInterface,
+196:    traits # [Elementwise, InferShapedTypeOpInterface, SameOperandsAndResultShape,
+803:    StableHLO_Op<mnemonic, traits # [InferShapedTypeOpInterface,
+833:      DeclareOpInterfaceMethods<InferShapedTypeOpInterface, ["inferReturnTypeComponents"]>],
+1518:     InferTensorType /*all_reduce_c6, all_reduce_c7*/,
+1605:     InferTensorType /*all_to_all_c9*/]> {
+1657:      InferTensorTypeWithReify /*reduce_c7, reduce_c8*/,
+1760:    InferTensorTypeWithReify /*compare_c1, compare_c2*/]> {
+1848:       InferTensorType]> {
+1879:       InferTensorType]> {
+1913:    InferTensorType /*batch_norm_grad_c3, batch_norm_grad_c4*/]> {
+1953:     InferTensorType /*batch_norm_inference_c7*/]> {
+1987:     InferTensorType /*batch_norm_training_c5, batch_norm_training_c6, batch_norm_training_c7*/]> {
+2051:    [Pure, SameOperandsAndResultElementType, InferTensorType]> {
+2184:       InferTensorType /*cholesky_c1*/]> {
+2212:    InferTensorType]> {
+2281:     DeclareOpInterfaceMethods<InferShapedTypeOpInterface, ["inferReturnTypeComponents"]>
+2320:     DeclareOpInterfaceMethods<InferShapedTypeOpInterface, ["inferReturnTypeComponents"]>
+2692:    InferTensorType]> {
+2727:    InferTensorTypeWithReify /*gather_c22*/,
+exec
+/bin/bash -lc "rg -n \"let builders = \\[\" include/torch-mlir/Dialect/Torch/IR/TorchOps.td include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td externals/stablehlo/stablehlo/dialect/StablehloOps.td externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/ChloOps.td:793:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:98:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:294:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1551:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1639:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1689:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1782:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2154:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2310:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2349:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:3093:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:3296:  let builders = [
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:301:  let builders = [OpBuilder<(ins), [{ /*nothing to do */ }]>];
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:322:  let builders = [OpBuilder<(ins), [{ /*nothing to do */ }]>];
+codex
+The ODS angle is looking real. A few vendored StableHLO/CHLO ops already have hand-written result-type-inference builders with the exact same operand/attribute signature that MLIR now auto-generates for `InferTypeOpInterface` ops. I’m checking those definitions one by one so I only remove the genuinely conflicting builders.
+exec
+/bin/bash -lc "sed -n '1,220p' externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+   Copyright 2022 The StableHLO Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+// Defines "client" aligned HLO ops.
+// These ops are not necessarily orthogonal or optimized for transformation but
+// for ease of expression in certain cases deemed important for client
+// libraries (i.e. implicit broadcasting, helper ops, etc).
+exec
+/bin/bash -lc 'rg -n "class CHLO_BroadcastBinaryElementwiseOp|class CHLO_Op|InferTensorType|InferTypeOpInterface|BroadcastCompareOp" externals/stablehlo/stablehlo/dialect/ChloOps.td externals/stablehlo/stablehlo/dialect/Base.td' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/Base.td:20:include "mlir/Interfaces/InferTypeOpInterface.td"
+externals/stablehlo/stablehlo/dialect/Base.td:330:  // TODO(b/231358795): Review the use of InferTypeOpInterface for ops that
+externals/stablehlo/stablehlo/dialect/Base.td:333:    InferTypeOpInterface,
+externals/stablehlo/stablehlo/dialect/ChloOps.td:36:include "mlir/Interfaces/InferTypeOpInterface.td"
+externals/stablehlo/stablehlo/dialect/ChloOps.td:58:class CHLO_Op<string mnemonic, list<Trait> traits> :
+externals/stablehlo/stablehlo/dialect/ChloOps.td:94:class CHLO_BroadcastBinaryElementwiseOp<
+externals/stablehlo/stablehlo/dialect/ChloOps.td:97:      InferTensorTypeWithReify]> {
+externals/stablehlo/stablehlo/dialect/ChloOps.td:642:    [ConstantLike, Pure, DeclareOpInterfaceMethods<InferTypeOpInterface>]> {
+externals/stablehlo/stablehlo/dialect/ChloOps.td:657:    SameOperandsAndResultShape, InferTensorTypeWithReify]> {
+externals/stablehlo/stablehlo/dialect/ChloOps.td:714:    [DeclareOpInterfaceMethods<InferTypeOpInterface>], HLO_AnyFpTensor,
+externals/stablehlo/stablehlo/dialect/ChloOps.td:724:    [DeclareOpInterfaceMethods<InferTypeOpInterface>], HLO_AnyFpTensor,
+externals/stablehlo/stablehlo/dialect/ChloOps.td:734:    [DeclareOpInterfaceMethods<InferTypeOpInterface>], HLO_AnyFpTensor,
+externals/stablehlo/stablehlo/dialect/ChloOps.td:770:def CHLO_BroadcastCompareOp : CHLO_BroadcastBinaryElementwiseOp<
+externals/stablehlo/stablehlo/dialect/ChloOps.td:808:     InferTensorTypeWithReify]> {
+externals/stablehlo/stablehlo/dialect/ChloOps.td:903:    [Pure, InferTensorType]> {
+exec
+/bin/bash -lc "sed -n '1740,1798p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+    Example:
+    ```mlir
+    %result = stablehlo.tuple %val0, %val1 : tuple<tensor<2xf64>, tuple<tensor<i64>>>
+    ```
+   }];
+
+  let arguments = (ins Variadic<HLO_TensorOrPerAxisQuantizedTensorOrTokenOrTuple>:$val /*tuple_i1*/);
+  let results = (outs HLO_Tuple:$result);
+
+  let assemblyFormat = [{
+    $val attr-dict `:` custom<TupleOpType>(type($val), type($result))
+  }];
+}
+
+def StableHLO_CompareOp: StableHLO_Op<"compare",
+    [HLO_SpeculatableIfAllInputsStatic, NoMemoryEffect,
+    Elementwise,
+    HLO_CompatibleOperandsElementType /*compare_c1*/,
+    SameOperandsAndResultShape /*compare_c2*/,
+exec
+/bin/bash -lc "sed -n '3040,3115p' externals/stablehlo/stablehlo/dialect/StablehloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  }];
+  let arguments = (ins
+    HLO_Tensor:$operand,
+    I32RankedTensor:$size,
+    ConfinedAttr<I64Attr, [IntNonNegative]>:$dimension
+  );
+  let results = (outs HLO_Tensor);
+
+  let assemblyFormat = [{
+    $operand `,` $size  `,` `dim` `=` $dimension attr-dict
+      `:` functional-type(operands, results)
+  }];
+
+  let extraClassDeclaration = commonClassDeclaration # [{
+    /// Interface method for ConditionallySpeculatable.
+    mlir::Speculation::Speculatability getSpeculatability();
+  }];
+}
+
+def StableHLO_SortOp : StableHLO_Op<"sort",
+exec
+/bin/bash -lc "sed -n '280,335p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+def Torch_InitializeGlobalSlotsOp : Torch_Op<"initialize.global_slots", [
+    Terminator,
+    HasParent<"::mlir::torch::Torch::GlobalSlotModuleInitializerOp">,
+    AllowedInModuleInitializer,
+  ]> {
+  let summary = "Terminator for torch.global_slot.module_initializer region";
+  let description = [{
+    Atomically updates the value of all the global slots named in `slotSymNames`
+    with the corresponding values provided in `initialValues`.
+  }];
+
+  let arguments = (ins
+    SymbolRefArrayAttr:$slotSymNames,
+    Variadic<AnyTorchType>:$initialValues
+  );
+  let results = (outs);
+
+  // This builder creates an illegal op, but is needed to appease
+  // ensureTerminator in the default builders for SingleBlockImplicitTerminator
+  // on the parent op.
+exec
+/bin/bash -lc "sed -n '700,750p' externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+def CHLO_ErfcOp : CHLO_UnaryElementwiseOp<"erfc",
+    [HLO_CompatibleOperandsAndResultType], HLO_AnyFpTensor> {
+  let summary = "Erfc operator";
+
+  let description = [{
+    Computes an approximation of the error function complement (1 - erf(x)).
+
+    erfc(x) = erfc_impl(x)           if |x| > 1
+            = 1 - erf_impl(x)        otherwise
+  }];
+}
+
+def CHLO_IsInfOp : CHLO_UnaryElementwiseOp<"is_inf",
+    [DeclareOpInterfaceMethods<InferTypeOpInterface>], HLO_AnyFpTensor,
+    HLO_AnyPredTensor> {
+  let summary = "IsInf predicate";
+
+  let description = [{
+    Returns if a value is +/-inf element-wise.
+exec
+/bin/bash -lc "sed -n '620,690p' externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+    $$
+    \sinh(x) = (e^x - e^-x) / 2                     if |x| < 1
+             = e^(x + log(1/2)) - e^(-x + log(1/2)) otherwise.
+    $$
+  }];
+}
+
+def CHLO_TanOp : CHLO_UnaryElementwiseOp<"tan",
+    [HLO_CompatibleOperandsAndResultType], HLO_AnyFpOrComplexTensor> {
+  let summary = "Tan operation";
+
+  let description = [{
+    Returns `Tan(operand)` element-wise.
+
+    $$
+    \tan(x) = \sin(x) / \cos(x)
+    $$
+  }];
+}
+exec
+/bin/bash -lc "sed -n '890,920p' externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    CHLO_RaggedDotDimensionNumbers:$ragged_dot_dimension_numbers,
+    OptionalAttr<CHLO_PrecisionConfigAttr>:$precision_config
+  );
+
+  let results = (outs HLO_AnyTensor:$result);
+  let hasVerifier = 1;
+}
+
+//===----------------------------------------------------------------------===//
+// Miscellaneous ops
+//===----------------------------------------------------------------------===//
+
+def CHLO_TopKOp : CHLO_Op<"top_k",
+    [Pure, InferTensorType]> {
+  string summary = "Finds values and indices of the `k` largest elements for the last dimension";
+
+  string description = [{
+    If the input is a vector (rank-1), finds the `k` largest entries in the
+    vector and outputs their values and indices as vectors.  Thus `values[j]` is
+    the `j`-th largest entry in `input`, and its index is `indices[j]`.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"BranchWeightOpInterface|WeightedBranchOpInterface|WeightedRegionBranchOpInterface\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"SymbolTableCollection|createPrintStrCall|lookupOrCreatePrint|lookupOrCreateMallocFn|lookupOrCreateFn\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp:240:LogicalResult MethodOp::verifySymbolUses(SymbolTableCollection &symbolTable) {
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp:275:LogicalResult NnModuleOp::verifySymbolUses(SymbolTableCollection &symbolTable) {
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/TypeInference.cpp:3856:                                SymbolTableCollection& symbolTable) {
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/TypeInference.h:455:                                SymbolTableCollection& symbolTable);
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:262:    SymbolTableCollection& symbolTable) {
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/Ops.cpp:176:  SymbolTableCollection symbolTableCollection;
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"invokePacked\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"replaceUsesOfBlockArgument\\(|createBlock\\(["'^'"\\n]*std::nullopt|FrozenRewritePatternSet\\(["'^'"\\n]*std::nullopt|inlineBlockBefore\\(["'^'"\\n]*std::nullopt|mergeBlocks\\(["'^'"\\n]*std::nullopt\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+I’ve got a concrete likely break set now, but I need to preserve existing call sites. Before deleting any custom ODS builder, I’m checking whether torch-mlir/stablehlo source actually depends on the convenience signatures those builders provide. If it does, I’ll convert the call sites first or keep a non-conflicting builder shape.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"create<["'^>]*ConstantOp>|createOrFold<[''^>]*ConstantOp>|::ConstantOp::build|stablehlo::ConstantOp'"\\(|chlo::ConstantOp\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/ConvertCustomQuantOp.cpp:120:    Value cst0 = rewriter.create<arith::ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloRefineArguments.cpp:55:  auto constant = builder.create<stablehlo::ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:128:    return rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:153:    Value resultI32 = rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:200:      shapeI32 = rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:229:    auto newConst = rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:319:  Value padI32 = rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:472:        elementI32x1.push_back(rewriter.create<ConstantOp>(
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:59:      b.create<arith::ConstantOp>(loc, b.getZeroAttr(inputRank.getType()));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:72:      b.create<arith::ConstantOp>(loc, b.getZeroAttr(inputRank.getType()));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:140:  Value c0 = b.create<arith::ConstantOp>(loc, b.getZeroAttr(fillValElemTy));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:153:  Value c1 = b.create<arith::ConstantOp>(loc, b.getOneAttr(fillValElemTy));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:208:  Value productResult = b.create<arith::ConstantOp>(loc, b.getIndexAttr(1));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:226:  return b.create<arith::ConstantOp>(loc, elemType, attr);
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:232:    return b.create<arith::ConstantOp>(loc,
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:240:    return b.create<arith::ConstantOp>(loc, b.getIndexAttr(val));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:321:    Value cstZero = b.create<arith::ConstantOp>(loc, b.getZeroAttr(scalarType));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:396:          b.create<arith::ConstantOp>(loc, b.getZeroAttr(complexElementType));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:417:          b.create<arith::ConstantOp>(loc, b.getZeroAttr(complexElementType));
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:439:  Value cst0 = rewriter.create<arith::ConstantOp>(
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"create<["'^>]*SortOp>|createOrFold<[''^>]*SortOp>|::SortOp::build|stablehlo::SortOp'"\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:1254:    auto newOp = rewriter.create<SortOp>(op.getLoc(), newOperands,
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:1290:        rewriter.create<SortOp>(op.getLoc(), op.getResultTypes(),
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:307:  auto sortOp = rewriter.create<TMTensor::SortOp>(
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:10858:    auto sortOpResult = rewriter.create<AtenSortOp>(
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:10894:    auto sortOpResult = rewriter.create<AtenSortOp>(
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:11935:    auto sortResult = rewriter.create<Torch::AtenSortOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:3857:  auto sortOp = rewriter->create<SortOp>(loc, operands, dimension, isStable);
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"create<["'^>]*CompareOp>|createOrFold<[''^>]*CompareOp>|::CompareOp::build|stablehlo::CompareOp'"\\(|chlo::BroadcastCompareOp\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:126:    return builder.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:511:  Value isLe8 = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:727:  Value absXLt8 = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:734:  Value zLtNegMaxlog = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:745:  Value xLtZero = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:803:  Value absXLtOne = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:830:  Value absXLtOne = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:873:  Value absXLtTwo = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:886:  Value zLtNeqMaxlog = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:897:  Value xLtZero = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:985:  Value absXLtOne = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1067:  Value lt = b.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1095:      b.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1152:  Value lt625 = b.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1155:  Value lt16 = b.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1210:      b.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1272:  Value needToReflect = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1359:  Value reduceAbsFrac = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1457:  Value needToReflect = rewriter.create<mlir::stablehlo::CompareOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:1541:  Value isLeZero = rewriter.create<mlir::stablehlo::CompareOp>(
+exec
+/bin/bash -lc "sed -n '1168,1186p' lib/Conversion/TorchToStablehlo/GatherScatter.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  chlo::ComparisonDirectionAttr compareLTAttr =
+      chlo::ComparisonDirectionAttr::get(rewriter.getContext(),
+                                         chlo::ComparisonDirection::LT);
+  chlo::ComparisonDirectionAttr compareGEAttr =
+      chlo::ComparisonDirectionAttr::get(rewriter.getContext(),
+                                         chlo::ComparisonDirection::GE);
+  DenseI64ArrayAttr bcastDimensions;
+  Value cond1 = rewriter.create<chlo::BroadcastCompareOp>(
+      loc, xs, zero, bcastDimensions, compareGEAttr, compareTypeAttr);
+  Value cond2 = rewriter.create<chlo::BroadcastCompareOp>(
+      loc, xs, iwFloatValue, bcastDimensions, compareLTAttr, compareTypeAttr);
+  Value cond3 = rewriter.create<chlo::BroadcastCompareOp>(
+      loc, ys, zero, bcastDimensions, compareGEAttr, compareTypeAttr);
+  Value cond4 = rewriter.create<chlo::BroadcastCompareOp>(
+      loc, ys, ihFloatValue, bcastDimensions, compareLTAttr, compareTypeAttr);
+  Value cond5 =
+      rewriter.create<chlo::BroadcastAndOp>(loc, cond1, cond2, bcastDimensions);
+  Value cond6 =
+      rewriter.create<chlo::BroadcastAndOp>(loc, cond3, cond4, bcastDimensions);
+exec
+/bin/bash -lc "sed -n '3840,3864p' externals/stablehlo/stablehlo/dialect/StablehloOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  ComparisonType typeAttr;
+  if (compareType)
+    typeAttr = symbolizeComparisonType(*compareType).value();
+  else
+    typeAttr = ComparisonType::NOTYPE;
+  Value compare = builder->create<CompareOp>(
+      loc, block->getArgument(0), block->getArgument(1), direction, typeAttr);
+
+  builder->create<ReturnOp>(loc, compare);
+}
+
+SortOp createSortOp(PatternRewriter* rewriter, const Location& loc,
+                    const llvm::ArrayRef<Value>& operands,
+                    const llvm::ArrayRef<Type>& elementTypes, int64_t dimension,
+                    bool isStable, ComparisonDirection direction) {
+  assert(!operands.empty() && "No operands to sort");
+  // Create the sort op.
+  auto sortOp = rewriter->create<SortOp>(loc, operands, dimension, isStable);
+
+  // Use TOTALORDER comparison type instead of the default comparison if the
+exec
+/bin/bash -lc "sed -n '120,132p' externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    auto hloType = toStableHloComparisonType(chloType);
+    if (!hloType) return nullptr;
+    auto hloTypeAttr = fromOp.getCompareType()
+                           ? mlir::stablehlo::ComparisonTypeAttr::get(
+                                 builder.getContext(), *hloType)
+                           : nullptr;
+    return builder.create<mlir::stablehlo::CompareOp>(
+        fromOp.getLoc(), resultType, broadcastedOperands[0],
+        broadcastedOperands[1], *hloDirection, hloTypeAttr);
+  }
+};
+
+// Populate a pattern for each Broadcasting Chlo op. This requires the pattern
+exec
+/bin/bash -lc "sed -n '1248,1260p' externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+        erasedBlockArgs.set(en.index() * 2 + 1);
+      } else {
+        newOperands.push_back(en.value());
+      }
+    }
+
+    auto newOp = rewriter.create<SortOp>(op.getLoc(), newOperands,
+                                         op.getDimension(), op.getIsStable());
+    Region &region = newOp.getComparator();
+    rewriter.inlineRegionBefore(op.getComparator(), region, region.end());
+    region.front().eraseArguments(erasedBlockArgs);
+
+    SmallVector<Value> results;
+codex
+I’ve narrowed the downstream edit set to the vendored StableHLO/CHLO TableGen definitions. The change is surgical: remove the hand-written infer-type builders that MLIR now auto-generates, and leave the non-conflicting builders alone.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td
+@@ -97,5 +97,2 @@
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+@@ -1780,9 +1777,2 @@
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+@@ -3091,6 +3081,2 @@
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td
+@@ -792,9 +792,2 @@
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+apply_patch(auto_approved=true) exited 0 in 18ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+codex
+I’ve applied the first adaptation pass. I’m doing one more static sweep now for other downstream references to renamed MLIR interfaces and for any remaining infer-type custom builders that would still collide with the new ODS-generated ones.
+exec
+/bin/bash -lc 'git diff --stat' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+ externals/llvm-project | 2 +-
+ externals/stablehlo    | 0
+ 2 files changed, 1 insertion(+), 1 deletion(-)
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"DeclareOpInterfaceMethods<BranchWeightOpInterface>|WeightedBranchOpInterface|WeightedRegionBranchOpInterface|branch_weights|region_weights\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n \"let builders = \\[\" externals/stablehlo/stablehlo/dialect/StablehloOps.td externals/stablehlo/stablehlo/dialect/ChloOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:291:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1548:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1636:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:1686:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2144:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2300:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:2339:  let builders = [
+externals/stablehlo/stablehlo/dialect/StablehloOps.td:3282:  let builders = [
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlir succeeded in 345ms:
+ M externals/llvm-project
+ m externals/stablehlo
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+codex
+The repo-level status exposed one important detail: `externals/stablehlo` is a submodule, so the MLIR adaptation landed inside that submodule working tree, not as a superproject pointer change. I’m verifying that only the intended `.td` files inside StableHLO were edited and that the superproject’s LLVM submodule pointer remains untouched.
+exec
+/bin/bash -lc 'git diff -- externals/stablehlo/stablehlo/dialect/StablehloOps.td externals/stablehlo/stablehlo/dialect/ChloOps.td' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo succeeded in 0ms:
+ M stablehlo/dialect/ChloOps.td
+ M stablehlo/dialect/StablehloOps.td
+exec
+/bin/bash -lc 'git diff --submodule=short -- externals/llvm-project externals/stablehlo' in /home/wuxintong/SyncBots/torch-mlir succeeded in 112ms:
+diff --git a/externals/llvm-project b/externals/llvm-project
+index 1506ba95..e56384ff 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit 1506ba95d7c3dca1abff0190550945f6cc263a99
++Subproject commit e56384ff540e68f9d0500fa27a95354c0730e37b
+diff --git a/externals/stablehlo b/externals/stablehlo
+--- a/externals/stablehlo
++++ b/externals/stablehlo
+@@ -1 +1 @@
+-Subproject commit 9d0b3cc0a79ab058b78f8932bfc707c36fd315a2
++Subproject commit 9d0b3cc0a79ab058b78f8932bfc707c36fd315a2-dirty
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+exec
+/bin/bash -lc 'git diff -- stablehlo/dialect/StablehloOps.td stablehlo/dialect/ChloOps.td' in /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo succeeded in 0ms:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb..b9fa5e19 100644
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@ def CHLO_BroadcastCompareOp : CHLO_BroadcastBinaryElementwiseOp<
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c97..811dfc53 100644
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+codex
+I haven’t found any top-level torch-mlir source references to renamed MLIR interfaces or changed LLVM helper signatures. The remaining plausible breakage surface is limited to builder generation in StableHLO/CHLO, which is where the actual code change landed.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' --glob '"'!build/**'"' \"populateConvert(Func|ControlFlow|MemRef)ToLLVM|LowerToLLVMOptions|LLVMTypeConverter\\(|convertFunctionTypeCWrapper|lookupOrCreateMemRefCopyFn|createPrintStrCall|lookupOrCreatePrintStringFn|registerInlinerExtension|PassBuilder\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/InitAll.cpp:51:  mlir::func::registerInlinerExtension(registry);
+exec
+/bin/bash -lc 'git diff -U2 1506ba95d7c3 e56384ff540e -- mlir/include/mlir/Conversion/FuncToLLVM/ConvertFuncToLLVM.h mlir/include/mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h mlir/include/mlir/Conversion/MemRefToLLVM/MemRefToLLVM.h mlir/include/mlir/Dialect/Linalg/Transforms/Transforms.h mlir/include/mlir/Dialect/Tensor/Utils/Utils.h mlir/include/mlir/IR/ValueRange.h mlir/include/mlir/IR/TypeRange.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h b/mlir/include/mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h
+index 88f18022da9b..2dfb6b03bcfc 100644
+--- a/mlir/include/mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h
++++ b/mlir/include/mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h
+@@ -21,4 +21,5 @@ class LLVMTypeConverter;
+ class RewritePatternSet;
+ class Pass;
++class SymbolTableCollection;
+ 
+ #define GEN_PASS_DECL_CONVERTCONTROLFLOWTOLLVMPASS
+@@ -40,7 +41,7 @@ void populateControlFlowToLLVMConversionPatterns(
+ /// set to false, the program execution continues when a condition is
+ /// unsatisfied.
+-void populateAssertToLLVMConversionPattern(const LLVMTypeConverter &converter,
+-                                           RewritePatternSet &patterns,
+-                                           bool abortOnFailure = true);
++void populateAssertToLLVMConversionPattern(
++    const LLVMTypeConverter &converter, RewritePatternSet &patterns,
++    bool abortOnFailure = true, SymbolTableCollection *symbolTables = nullptr);
+ 
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+exec
+/bin/bash -lc "nl -ba stablehlo/dialect/StablehloOps.td | sed -n '88,100p;1768,1788p;3074,3092p'" in /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo succeeded in 0ms:
+    88	    ```
+    89	  }];
+    90	  let arguments = (ins
+    91	    ElementsAttr:$value
+    92	  );
+    93	
+    94	  let results = (outs
+    95	    HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+    96	  );
+    97	
+    98	  let hasCustomAssemblyFormat = 1;
+    99	  let hasFolder = 1;
+   100	
+  1768	    %result = stablehlo.compare LT, %lhs, %rhs, FLOAT : (tensor<2xf32>, tensor<2xf32>) -> tensor<2xi1>
+  1769	    ```
+  1770	  }];
+  1771	  let arguments = (ins
+  1772	    HLO_Tensor:$lhs /*compare_i1*/,
+  1773	    HLO_Tensor:$rhs /*compare_i2*/,
+  1774	    StableHLO_ComparisonDirectionAttr:$comparison_direction /*compare_i3*/,
+exec
+/bin/bash -lc "nl -ba stablehlo/dialect/ChloOps.td | sed -n '784,800p'" in /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo succeeded in 0ms:
+   784	  let arguments = (ins
+   785	    HLO_AnyTensor:$lhs,
+   786	    HLO_AnyTensor:$rhs,
+   787	    OptionalAttr<DenseI64ArrayAttr>:$broadcast_dimensions,
+   788	    CHLO_ComparisonDirectionAttr:$comparison_direction,
+   789	    OptionalAttr<CHLO_ComparisonTypeAttr>:$compare_type
+   790	  );
+   791	  let results = (outs HLO_AnyPredTensor);
+   792	
+   793	}
+   794	
+   795	//===----------------------------------------------------------------------===//
+   796	// Broadcasting select op
+   797	//===----------------------------------------------------------------------===//
+   798	
+   799	def CHLO_BroadcastSelectOp : CHLO_Op<"broadcast_select",
+   800	    [Pure, CHLO_Broadcasting, HLO_BroadcastingElementwise,
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+codex
+Updated the vendored StableHLO/CHLO ODS definitions to match the MLIR change where `InferTypeOpInterface` now auto-generates inferred-result builders. Specifically, I removed the now-redundant custom builders for `stablehlo.constant`, `stablehlo.compare`, `stablehlo.sort`, and `chlo.broadcast_compare` in [StablehloOps.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td#L90) and [ChloOps.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td#L784). Those custom builders are the likely downstream break after the LLVM bump because they now collide with MLIR-generated builder overloads.
+
+I also did a static sweep for the other relevant API changes in this LLVM range, including `BranchWeightOpInterface` -> `WeightedBranchOpInterface` and the `FuncToLLVM`/`MemRefToLLVM`/`ControlFlowToLLVM` helper signature changes, and I didn’t find downstream references in torch-mlir that needed source edits.
+
+I did not run any build or test commands. The LLVM submodule pointer was not modified beyond the version change already present; the only code edits are inside the `externals/stablehlo` working tree.
+file update:
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index 000109bb94e147b4ca3a0375d68313cdec8ef90e..b9fa5e190b0fa7fbde38d91400dc706e748be54d
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -790,13 +790,6 @@
+   );
+   let results = (outs HLO_AnyPredTensor);
+ 
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "DenseI64ArrayAttr":$broadcast_dimensions,
+-      "::mlir::chlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::chlo::ComparisonType",
+-      "::mlir::chlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ }
+ 
+ //===----------------------------------------------------------------------===//
+diff --git a/stablehlo/dialect/StablehloOps.td b/stablehlo/dialect/StablehloOps.td
+index 73c59c978381582a0218465a5004b056bb5ac1df..811dfc53603b7bcfbb23db7abc4129deb5a7d141
+--- a/stablehlo/dialect/StablehloOps.td
++++ b/stablehlo/dialect/StablehloOps.td
+@@ -95,9 +95,6 @@
+     HLO_StaticShapeTensorOrPerAxisQuantizedTensor:$output
+   );
+ 
+-  let builders = [
+-    OpBuilder<(ins "Attribute":$value)>];
+-
+   let hasCustomAssemblyFormat = 1;
+   let hasFolder = 1;
+ 
+@@ -1778,13 +1775,6 @@
+     OptionalAttr<StableHLO_ComparisonTypeAttr>:$compare_type /*compare_i4*/
+   );
+   let results = (outs HLO_PredTensor);
+-
+-  let builders = [
+-    OpBuilder<(ins "Value":$lhs, "Value":$rhs,
+-      "::mlir::stablehlo::ComparisonDirection":$comparison_direction,
+-      CArg<"::mlir::stablehlo::ComparisonType",
+-      "::mlir::stablehlo::ComparisonType::NOTYPE">:$compare_type)>,
+-  ];
+ 
+   let assemblyFormat = [{
+     $comparison_direction `,` $lhs `,` $rhs (`,` $compare_type^)?
+@@ -3089,10 +3079,6 @@
+   let results = (outs Variadic<HLO_Tensor>);
+ 
+   let regions = (region SizedRegion<1>:$comparator /*sort_i4*/);
+-
+-  let builders = [
+-    OpBuilder<(ins "ValueRange":$inputs, CArg<"int64_t", "-1">:$dimension,
+-      CArg<"bool", "false">:$is_stable)>];
+ 
+   let hasVerifier = 1;
+ }
+
+tokens used
+232,851

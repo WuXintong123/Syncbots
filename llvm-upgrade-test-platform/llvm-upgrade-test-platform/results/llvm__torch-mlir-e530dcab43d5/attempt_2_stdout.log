@@ -1,0 +1,7 @@
+Adjusted StableHLO TableGen at the source of the generated failures.
+
+In [Base.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td#L155), `HLO_Token` now checks for `::mlir::stablehlo::TokenType` instead of the removed builtin `::mlir::TokenType`. That addresses the first error where generated code referenced `mlir::TokenType`.
+
+In [StablehloAttrs.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloAttrs.td#L175), the layout attribute predicate now uses `$_self.cast<::mlir::DenseIntElementsAttr>()`, matching newer MLIR TableGen codegen and avoiding the broken unqualified `cast<...>` path that produced the later attribute error.
+
+I did not run any build or tests.

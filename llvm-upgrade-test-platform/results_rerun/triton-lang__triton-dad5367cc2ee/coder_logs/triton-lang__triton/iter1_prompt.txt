@@ -1,0 +1,51 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for triton-lang/triton
+
+**Repository path:** /home/wuxintong/SyncBots/triton
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** cmake/llvm-hash.txt
+**Current LLVM hash:** 2619c2ed584cdf3b38e6743ed3c785223f06e3f7
+**Target LLVM hash:** 0ea4fb92648b2aa7cbab486bb493e122b4dcc062
+**Upgrade type:** unknown
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (cmake_error)
+**Resulting error:**
+```
+$ make dev-install-llvm
+
+make: *** No rule to make target 'dev-install-llvm'.  Stop.
+
+--- exit 2 (0.0s) ---
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `cmake_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+$ make dev-install-llvm
+
+make: *** No rule to make target 'dev-install-llvm'.  Stop.
+
+--- exit 2 (0.0s) ---
+```
+
+## Fix Strategy (cmake_error)
+1. Check CMakeLists.txt for renamed CMake modules or variables.
+2. Common: MLIR CMake function renames (e.g. add_mlir_dialect_library).
+3. Check if new required dependencies were added upstream.
+4. Look for find_package() calls that may need updating.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

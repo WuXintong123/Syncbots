@@ -1,0 +1,21 @@
+Here's a summary of all fixes applied in this iteration:
+
+## Changes Made
+
+### 1. `test/lib/Instrumentation/GPUHello.cpp` — Fix moved header
+- `#include "llvm/Passes/PassPlugin.h"` → `#include "llvm/Plugins/PassPlugin.h"`
+- PassPlugin was moved from `Passes` to `Plugins` library in LLVM commit `f54df0d09e19`
+
+### 2. `python/src/llvm.cc` — Fix moved header
+- Same `PassPlugin.h` include path fix
+
+### 3. `CMakeLists.txt` — Add new LLVM library dependency
+- Added `LLVMPlugins` to link dependencies (PassPlugin moved to this new library)
+
+### 4. `third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h` — Fix abstract class
+- Added `visitNonControlFlowArguments(RegionSuccessor &successor, ArrayRef<BlockArgument> arguments)` override to `TaskIdBackwardPropagation`
+- This is a new pure virtual method in `AbstractSparseBackwardDataFlowAnalysis` in the target LLVM
+
+### 5. `third_party/amd/lib/Analysis/RangeAnalysis.cpp` — Fix old RegionSuccessor constructors
+- `RegionSuccessor(branch, branch->getResults().slice(...))` → `RegionSuccessor::parent()` + pass inputs separately
+- `RegionSuccessor(region, region->getArguments().slice(...))` → `RegionSuccessor(region)` + pass inputs separately

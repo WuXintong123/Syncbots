@@ -1,0 +1,7 @@
+Both backends exist. The fix should resolve all missing `.inc` file errors by ensuring the full nvidia and amd backend directories are always included in the CMake build.
+
+## Summary
+
+**Root cause:** `TRITON_CODEGEN_BACKENDS` was empty in the build configuration, but core Triton libraries (`TritonGPUTransforms`, `RegisterTritonDialects.h`, etc.) unconditionally depend on dialects from both the `nvidia` and `amd` third-party backends (NVWS, NVGPU, TritonAMDGPU). Without these backends in the build, tablegen never generates the required `.inc` files.
+
+**Fix:** Added a `foreach` loop in `CMakeLists.txt` (right after `TRITON_CODEGEN_BACKENDS` is defined) that ensures both `nvidia` and `amd` are always present in the backends list. This is a more robust approach than the previous piecemeal fix that only added NVWS.

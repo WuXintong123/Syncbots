@@ -1,0 +1,21 @@
+Here's a summary of the changes made:
+
+## Summary
+
+**Breaking change identified:** The `registerAllDialects()`, `registerAllPasses()`, and `registerAllExtensions()` functions were moved from inline header definitions to separate static libraries (`MLIRRegisterAllDialects`, `MLIRRegisterAllPasses`, `MLIRRegisterAllExtensions`) in commit `e68a20e0b762`.
+
+**File modified:** `stablehlo/tools/CMakeLists.txt`
+
+**Changes:**
+1. **stablehlo-opt** — Added `MLIRRegisterAllDialects`, `MLIRRegisterAllExtensions`, `MLIRRegisterAllPasses` to link libraries (uses all three `registerAll*` functions)
+2. **stablehlo-translate** — Added `MLIRRegisterAllDialects` to link libraries (uses `registerAllDialects` in its serialize/deserialize translations)
+3. **stablehlo-lsp-server** — Added `MLIRRegisterAllDialects`, `MLIRRegisterAllExtensions` to link libraries (uses `registerAllDialects` and `registerAllExtensions`)
+
+**Other changes investigated but not requiring action:**
+- Mesh dialect renamed to Shard — stablehlo doesn't use it directly
+- `ElemwiseUnaryOp`/`ElemwiseBinaryOp` removed from Linalg — not used by stablehlo
+- `vector.extractelement`/`vector.insertelement` removed — not used by stablehlo
+- `OpBuilder::create` internals changed to call `OpTy::create` — backward compatible
+- `ImplicitLocOpBuilder` moved to `Builders.h` — forwarding header preserved
+- `OpPrintingFlags` default changed from `std::nullopt` to `{}` — backward compatible
+- All MLIR headers included by stablehlo verified to still exist

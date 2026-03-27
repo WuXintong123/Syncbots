@@ -1,0 +1,20 @@
+Good. The changes I need are:
+
+1. **`ConvertToLLVM.cpp`** (LLVMCPU) - Add `cf::populateAssertToLLVMConversionPattern` call since `AssertOpLowering` was removed from `populateControlFlowToLLVMConversionPatterns`.
+
+2. **`ConvertToROCDL.cpp`** (ROCDL) - Same as above. MLIR's own ROCDL pass adds this too.
+
+3. **`ConvertToNVVM.cpp`** (NVVM) - NOT needed because NVVM now has its own GPU-specific assert lowering via `AssertOpToAssertfailLowering` inside `populateGpuToNVVMConversionPatterns`.
+
+Here's a summary of the changes made:
+
+## Changes Made
+
+### 1. `compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp`
+Added `cf::populateAssertToLLVMConversionPattern(typeConverter, patterns)` after the `cf::populateControlFlowToLLVMConversionPatterns` call. This is needed because `AssertOpLowering` was removed from the `populateControlFlowToLLVMConversionPatterns` function and split into a separate `populateAssertToLLVMConversionPattern` function.
+
+### 2. `compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp`
+Same change - added `cf::populateAssertToLLVMConversionPattern(converter, llvmPatterns)` after the control flow patterns. This matches what MLIR's own ROCDL lowering pass does.
+
+### Not changed: `ConvertToNVVM.cpp`
+The NVVM path does NOT need the generic assert pattern because `populateGpuToNVVMConversionPatterns` now includes a GPU-specific `AssertOpToAssertfailLowering` that calls `__assertfail` (the CUDA assertion mechanism), which is more appropriate for NVVM targets.

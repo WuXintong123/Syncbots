@@ -1,0 +1,12 @@
+Only documentation changes in Arith. Based on my thorough analysis, there are **no breaking API changes** between these two LLVM versions that affect the stablehlo codebase. The changes between `3a6b818132e3` and `32de3b9ef9e7` are:
+
+1. **Remark engine changes** (`enableOptimizationRemarks` signature, `RemarkEmittingPolicyBase`) — stablehlo doesn't use these APIs
+2. **TOSA `TargetEnvAttr`** now requires `specification_version` — stablehlo doesn't use `TargetEnvAttr`
+3. **`emitOpConstraints`** signature change — stablehlo doesn't call this TableGen API
+4. **`populateMathToROCDLConversionPatterns`** now requires chipset parameter — stablehlo doesn't use this
+5. **NFC changes**: `LLVM_ATTRIBUTE_UNUSED` → `[[maybe_unused]]`, APFloat refactoring, DenseMap/SmallPtrSet internal changes, TableGen namespace changes — all backward-compatible or internal
+6. **New interfaces/libraries** (`InferStridedMetadataInterface`, `MathToXeVM`) — additive only
+7. **LLVM ops additions** (`inline_hint`, `shufflevector` folder) — additive only
+8. **`IntegerValueRange` explicit constructor** — stablehlo doesn't use this
+
+No downstream code changes are needed in stablehlo for this LLVM version bump. The version file has already been updated, and the build should succeed as-is.

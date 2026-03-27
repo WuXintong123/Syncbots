@@ -1,0 +1,14 @@
+## Summary of Changes
+
+The build error was caused by the new LLVM/MLIR tablegen now auto-generating `FieldParser<std::optional<EnumT>>` specializations in `.h.inc` files, which conflicted with manually written specializations in IREE.
+
+### Files Modified:
+
+1. **`compiler/src/iree/compiler/Dialect/Stream/IR/StreamTypes.h`** — Removed the manual `FieldParser<std::optional<CollectiveReductionOp>>` specialization (now auto-generated in `StreamEnums.h.inc`). Kept the `operator<<(AsmPrinter&, std::optional<CollectiveReductionOp>)` since that is NOT auto-generated.
+
+2. **`compiler/src/iree/compiler/Dialect/HAL/IR/HALTypes.h`** — Removed three manual `FieldParser<std::optional<...>>` specializations:
+   - `FieldParser<std::optional<CollectiveReductionOp>>`
+   - `FieldParser<std::optional<PipelineLayoutFlags>>`
+   - `FieldParser<std::optional<DescriptorFlags>>`
+   
+   All three are now auto-generated in `HALEnums.h.inc`. Kept all `operator<<(AsmPrinter&, ...)` functions as they are not auto-generated.

@@ -1,0 +1,18 @@
+## Summary of Changes
+
+### Phase 1: Version Anchor Update
+- Updated `build_tools/llvm_version.txt` from `0078cf79adc2f24a168bc774cba1f39dda5e3752` to `c60f24dca96dad44afc60df3fcb80997737b6306`
+
+### Phase 2: Code Adaptations
+
+**1. Removed `addArgumentMaterialization` calls (3 files)**
+
+The `addArgumentMaterialization` API was removed from MLIR's `TypeConverter`. Fixed by removing the calls in:
+
+- `stablehlo/transforms/conversions/TypeConversion.cpp:80` — removed `addArgumentMaterialization(materializeCastFromIllegal)`, kept `addSourceMaterialization` and `addTargetMaterialization`
+- `stablehlo/dialect/VhloTypes.cpp:336` — removed `addArgumentMaterialization(materializeIllegalCast)`, kept `addTargetMaterialization` and `addSourceMaterialization`
+- `stablehlo/conversions/linalg/transforms/TypeConversion.cpp:64` — removed `addArgumentMaterialization(scalarToTensor)`, kept `addSourceMaterialization` and `addTargetMaterialization`
+
+**2. `contains` — No changes needed (false positives)**
+
+All 34 prescan hits for `contains` are on `DenseSet`, `SetVector`, `StringRef`, `ArrayAttr`, etc. — unrelated to the `UnicodeCharRanges::contains` change. No modifications required.

@@ -1,0 +1,13 @@
+## Summary
+
+**Root Cause:** The new LLVM commit added a restriction in `ConversionPatternRewriter`: calling `replaceUsesWithIf()` (or `replaceAllUsesExcept()`, which calls it internally) is now a fatal error when `allowPatternRollback = true` (the default). This is because conditional value replacement is incompatible with the rollback mechanism.
+
+**Fix Applied:** `lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp` (line 118-121)
+
+Added `ConversionConfig config` with `config.allowPatternRollback = false` and passed it to `applyPartialConversion()`. This is the same pattern already used by the AMD `CanonicalizePointers` pass in the same codebase.
+
+**Why this fixes both tests:**
+1. `Conversion/relayout_tritongpu.mlir` - directly runs the `-relayout-tritongpu` pass
+2. `TritonGPU/optimize-partition-warps.mlir` - the `-tritongpu-optimize-partition-warps` pass internally runs a pipeline that includes `createRelayoutTritonGPU()`
+
+Both crash in `TMEMLoadOpPattern::matchAndRewrite()` at `rewriter.replaceAllUsesExcept(op.getResult(), cvt, cvt)` which internally calls `replaceUsesWithIf` with a functor.

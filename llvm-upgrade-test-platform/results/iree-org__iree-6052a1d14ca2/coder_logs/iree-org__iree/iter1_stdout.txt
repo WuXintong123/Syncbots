@@ -1,0 +1,5 @@
+## Summary of Iteration 1 Fix
+
+**Root cause:** The TOSA `Conv2DOp` and `DepthwiseConv2DOp` builder now requires a mandatory `acc_type` (`TypeAttr`) parameter. The torch-mlir vendored code at `third_party/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp` was calling these builders without `acc_type`.
+
+**Fix applied:** Added `TypeAttr::get(biasElemTy)` as the `acc_type` argument to both `create<tosa::Conv2DOp>` (line 2374) and `create<tosa::DepthwiseConv2DOp>` (line 2386). The `biasElemTy` is the correct accumulator type — it matches the output element type (F32 for float, I32 for quantized).

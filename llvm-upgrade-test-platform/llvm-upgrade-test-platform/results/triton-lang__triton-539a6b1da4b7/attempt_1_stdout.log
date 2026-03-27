@@ -1,0 +1,16 @@
+The `dev-install-llvm` target has never existed in this Makefile in recent history. This error is coming from your build script/process trying to invoke a target that doesn't exist. 
+
+This is not an LLVM API change issue — it's a build process issue. The build system is trying to run `make dev-install-llvm` but no such target exists in the Triton Makefile. The available install targets are:
+
+- `dev-install` — installs requirements + triton
+- `dev-install-requires` — installs pip requirements 
+- `dev-install-torch` — installs PyTorch
+- `dev-install-triton` — installs triton in dev/editable mode
+
+**The fix depends on what your build script is.** If you have a wrapper script that calls `make dev-install-llvm`, it needs to be updated. The LLVM build in Triton is handled internally by the Python setup process (via `dev-install-triton` / `pip install -e python`), not through a separate Makefile target.
+
+If your build process needs a separate LLVM build step, the correct approach would be to either:
+1. Remove the `make dev-install-llvm` step from your build script, or
+2. Add the target to the Makefile
+
+Since you mentioned this is part of an LLVM upgrade process, I suspect your build automation script has a `make dev-install-llvm` step. Could you share the script or command that triggers this `make dev-install-llvm` call so I can see the full context? Alternatively, if you'd like me to add a `dev-install-llvm` target to the Makefile, let me know what it should do (e.g., build LLVM from the `llvm-project/` subdirectory).

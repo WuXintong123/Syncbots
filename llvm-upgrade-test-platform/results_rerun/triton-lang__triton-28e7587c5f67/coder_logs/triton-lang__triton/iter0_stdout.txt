@@ -1,0 +1,14 @@
+## Summary
+
+### Phase 1: Version Anchor Updated
+- Updated `cmake/llvm-hash.txt` from `49d5bb0ad0cb31410184c462801c5049ad671517` to `ebf5d9ef7de29b55fd9e9d504f83689b4013e0de`.
+
+### Phase 2: Code Adaptations Analysis
+
+Both prescan-flagged API changes are **false positives** — no code modifications needed:
+
+1. **`adaptor.getOperands()`** (26 hits across 2 files): The breaking change is about `oneToOneRewrite` signature in the LLVMCommon pattern converter (`ConvertToLLVMPattern`). Triton's usage of `adaptor.getOperands()` is on `OpConversionPattern::OpAdaptor` (the standard generated adaptor), which has **not** changed. The `getOperands()` method remains present and functional in the LLVM/MLIR adaptor API. Confirmed by examining the LLVM submodule sources (`mlir-tblgen/OpDefinitionsGen.cpp` and `DialectConversion.h`).
+
+2. **`IntMaxValue`** (4 hits in `TritonNvidiaGPUOps.td`): The changelog entry is about AMDGPU `ScaledExtPacked816Op` documentation updating the `firstScaleByte` range. `IntMaxValue` is a generic MLIR `ConfinedAttr` constraint that hasn't been renamed or removed. Triton uses it for TMA descriptor validation (`elem_type`, `interleave_layout`, `swizzle_mode`, `fill_mode`) — completely unrelated to the AMDGPU change.
+
+No source code changes are required beyond the hash file update. The build should be attempted to verify compatibility.

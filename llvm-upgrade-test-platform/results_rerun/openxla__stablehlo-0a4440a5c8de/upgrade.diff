@@ -1,0 +1,250 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index a9d96745..f03f7d50 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-cb2f0d0a5f14c183e7182aba0f0e54a518de9e3f
++113f01aa82d055410f22a9d03b3468fa68600589
+diff --git a/stablehlo/conversions/linalg/transforms/CMakeLists.txt b/stablehlo/conversions/linalg/transforms/CMakeLists.txt
+index d65809a5..dc108695 100644
+--- a/stablehlo/conversions/linalg/transforms/CMakeLists.txt
++++ b/stablehlo/conversions/linalg/transforms/CMakeLists.txt
+@@ -13,7 +13,7 @@
+ 
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls -name StablehloLinalgTransforms)
+-add_public_tablegen_target(StablehloLinalgTransformsPassIncGen)
++add_mlir_generic_tablegen_target(StablehloLinalgTransformsPassIncGen)
+ 
+ add_mlir_library(StablehloLinalgTransforms
+   LegalizeToLinalgUtils.cpp
+diff --git a/stablehlo/conversions/tosa/transforms/CMakeLists.txt b/stablehlo/conversions/tosa/transforms/CMakeLists.txt
+index eeb49ee9..54923102 100644
+--- a/stablehlo/conversions/tosa/transforms/CMakeLists.txt
++++ b/stablehlo/conversions/tosa/transforms/CMakeLists.txt
+@@ -15,7 +15,7 @@
+ 
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls -name StablehloTOSATransforms)
+-add_public_tablegen_target(StablehloTOSATransformsPassIncGen)
++add_mlir_generic_tablegen_target(StablehloTOSATransformsPassIncGen)
+ 
+ add_mlir_pdll_library(StablehloTOSAPDLLPatternsIncGen
+   StablehloLegalizeToTosa.pdll
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+index ba00f8ff..c0c85436 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+@@ -70,14 +70,14 @@ Value buildRescale(PatternRewriter &rewriter, Location loc,
+       outputZpVal.has_value() &&
+       "buildRescale: Failed to create output zero-point tensor for RescaleOp.");
+ 
+-  std::string roundingMode = doubleRound ? "DOUBLE_ROUND" : "SINGLE_ROUND";
++  auto roundingMode = doubleRound ? RoundingMode::DOUBLE_ROUND
++                                  : RoundingMode::SINGLE_ROUND;
+ 
+   auto rescale_op = rewriter.create<RescaleOp>(
+       loc, outputType, inputVal, multiplierVal, shiftVal, inputZpVal.value(),
+-      outputZpVal.value(), rewriter.getBoolAttr(scale32),
+-      rewriter.getStringAttr(roundingMode), rewriter.getBoolAttr(perChannel),
+-      /*input_unsigned=*/rewriter.getBoolAttr(false),
+-      /*output_unsigned=*/rewriter.getBoolAttr(false));
++      outputZpVal.value(), scale32, roundingMode, perChannel,
++      /*input_unsigned=*/false,
++      /*output_unsigned=*/false);
+ 
+   return rescale_op.getResult();
+ }
+diff --git a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+index 87b1baeb..1d7e0eab 100644
+--- a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
++++ b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+@@ -68,7 +68,7 @@ LogicalResult ConvertTosaRescaleToStablehlo::matchAndRewrite(
+   auto roundingMode = op.getRoundingMode();
+   bool perChannel = op.getPerChannel();
+ 
+-  if (perChannel || roundingMode != "SINGLE_ROUND" || !scale32) {
++  if (perChannel || roundingMode != RoundingMode::SINGLE_ROUND || !scale32) {
+     return rewriter.notifyMatchFailure(
+         op,
+         "per_channel, double_round, or scale32=false are not yet supported");
+diff --git a/stablehlo/dialect/CMakeLists.txt b/stablehlo/dialect/CMakeLists.txt
+index 8312878e..b78bdde8 100644
+--- a/stablehlo/dialect/CMakeLists.txt
++++ b/stablehlo/dialect/CMakeLists.txt
+@@ -16,8 +16,7 @@
+ set(LLVM_TARGET_DEFINITIONS Base.td)
+ mlir_tablegen(BaseAttrInterfaces.h.inc -gen-attr-interface-decls)
+ mlir_tablegen(BaseAttrInterfaces.cpp.inc -gen-attr-interface-defs)
+-add_public_tablegen_target(StablehloBaseIncGen)
+-add_dependencies(mlir-headers StablehloBaseIncGen)
++add_mlir_dialect_tablegen_target(StablehloBaseIncGen)
+ 
+ add_mlir_library(StablehloBase
+   PARTIAL_SOURCES_INTENDED
+@@ -51,8 +50,7 @@ mlir_tablegen(ChloEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(ChloEnums.cpp.inc -gen-enum-defs)
+ mlir_tablegen(ChloAttrs.h.inc -gen-attrdef-decls)
+ mlir_tablegen(ChloAttrs.cpp.inc -gen-attrdef-defs)
+-add_public_tablegen_target(ChloOpsIncGen)
+-add_dependencies(mlir-headers ChloOpsIncGen)
++add_mlir_dialect_tablegen_target(ChloOpsIncGen)
+ 
+ add_mlir_dialect_library(ChloOps
+   PARTIAL_SOURCES_INTENDED
+@@ -138,8 +136,7 @@ mlir_tablegen(StablehloAttrs.h.inc -gen-attrdef-decls)
+ mlir_tablegen(StablehloAttrs.cpp.inc -gen-attrdef-defs)
+ mlir_tablegen(StablehloTypeDefs.h.inc -gen-typedef-decls --typedefs-dialect=stablehlo)
+ mlir_tablegen(StablehloTypeDefs.cpp.inc -gen-typedef-defs --typedefs-dialect=stablehlo)
+-add_public_tablegen_target(StablehloOpsIncGen)
+-add_dependencies(mlir-headers StablehloOpsIncGen)
++add_mlir_dialect_tablegen_target(StablehloOpsIncGen)
+ 
+ add_mlir_dialect_library(StablehloOps
+   PARTIAL_SOURCES_INTENDED
+@@ -199,8 +196,7 @@ mlir_tablegen(VhloTypeInterfaces.cpp.inc -gen-type-interface-defs)
+ set(LLVM_TARGET_DEFINITIONS VhloOps.td)
+ mlir_tablegen(VhloTypeDefs.h.inc -gen-typedef-decls --typedefs-dialect=vhlo)
+ mlir_tablegen(VhloTypeDefs.cpp.inc -gen-typedef-defs --typedefs-dialect=vhlo)
+-add_public_tablegen_target(VhloOpsIncGen)
+-add_dependencies(mlir-headers VhloOpsIncGen)
++add_mlir_dialect_tablegen_target(VhloOpsIncGen)
+ 
+ add_mlir_dialect_library(VhloOps
+   PARTIAL_SOURCES_INTENDED
+diff --git a/stablehlo/integrations/cpp/builder/CMakeLists.txt b/stablehlo/integrations/cpp/builder/CMakeLists.txt
+index 28444f4c..9e97d87e 100644
+--- a/stablehlo/integrations/cpp/builder/CMakeLists.txt
++++ b/stablehlo/integrations/cpp/builder/CMakeLists.txt
+@@ -71,8 +71,7 @@ add_mlir_library(MlirBuilder
+ set(LLVM_TARGET_DEFINITIONS "../../../dialect/ChloOps.td")
+ mlir_builder_tblgen(ChloBuilder.h.inc -gen-builder-decls)
+ mlir_builder_tblgen(ChloBuilder.cpp.inc -gen-builder-defs)
+-add_public_tablegen_target(ChloBuilderIncGen)
+-add_dependencies(mlir-headers ChloBuilderIncGen)
++add_mlir_dialect_tablegen_target(ChloBuilderIncGen)
+ 
+ add_mlir_library(ChloBuilder
+   PARTIAL_SOURCES_INTENDED
+@@ -92,8 +91,7 @@ list(GET MLIR_INCLUDE_DIRS 0 mlir_includes)
+ set(LLVM_TARGET_DEFINITIONS "${mlir_includes}/mlir/Dialect/Func/IR/FuncOps.td")
+ mlir_builder_tblgen(FuncBuilder.h.inc -gen-builder-decls)
+ mlir_builder_tblgen(FuncBuilder.cpp.inc -gen-builder-defs)
+-add_public_tablegen_target(FuncBuilderIncGen)
+-add_dependencies(mlir-headers FuncBuilderIncGen)
++add_mlir_dialect_tablegen_target(FuncBuilderIncGen)
+ 
+ add_mlir_library(FuncBuilder
+   PARTIAL_SOURCES_INTENDED
+@@ -112,8 +110,7 @@ add_mlir_library(FuncBuilder
+ set(LLVM_TARGET_DEFINITIONS "../../../dialect/StablehloOps.td")
+ mlir_builder_tblgen(StablehloBuilder.h.inc -gen-builder-decls)
+ mlir_builder_tblgen(StablehloBuilder.cpp.inc -gen-builder-defs)
+-add_public_tablegen_target(StablehloBuilderIncGen)
+-add_dependencies(mlir-headers StablehloBuilderIncGen)
++add_mlir_dialect_tablegen_target(StablehloBuilderIncGen)
+ 
+ add_mlir_library(StablehloBuilder
+   PARTIAL_SOURCES_INTENDED
+diff --git a/stablehlo/reference/CMakeLists.txt b/stablehlo/reference/CMakeLists.txt
+index b6dcac90..c4270e6d 100644
+--- a/stablehlo/reference/CMakeLists.txt
++++ b/stablehlo/reference/CMakeLists.txt
+@@ -85,8 +85,7 @@ add_mlir_library(StablehloReferenceIndex
+ set(LLVM_TARGET_DEFINITIONS InterpreterOps.td)
+ mlir_tablegen(InterpreterOps.h.inc -gen-op-decls)
+ mlir_tablegen(InterpreterOps.cpp.inc -gen-op-defs)
+-add_public_tablegen_target(InterpreterOpsIncGen)
+-add_dependencies(mlir-headers InterpreterOpsIncGen)
++add_mlir_dialect_tablegen_target(InterpreterOpsIncGen)
+ 
+ add_mlir_dialect_library(InterpreterOps
+   PARTIAL_SOURCES_INTENDED
+@@ -107,7 +106,7 @@ add_mlir_dialect_library(InterpreterOps
+ 
+ set(LLVM_TARGET_DEFINITIONS InterpreterPasses.td)
+ mlir_tablegen(InterpreterPasses.h.inc -gen-pass-decls -name InterpreterTransforms)
+-add_public_tablegen_target(InterpreterTransformsPassIncGen)
++add_mlir_generic_tablegen_target(InterpreterTransformsPassIncGen)
+ 
+ add_mlir_library(InterpreterPasses
+   PARTIAL_SOURCES_INTENDED
+diff --git a/stablehlo/tests/CMakeLists.txt b/stablehlo/tests/CMakeLists.txt
+index 84246c0e..93a2eca2 100644
+--- a/stablehlo/tests/CMakeLists.txt
++++ b/stablehlo/tests/CMakeLists.txt
+@@ -30,7 +30,7 @@ add_dependencies(check-stablehlo-quick check-stablehlo-tests)
+ 
+ set(LLVM_TARGET_DEFINITIONS TestUtils.td)
+ mlir_tablegen(TestUtils.h.inc -gen-pass-decls -name HloTest)
+-add_public_tablegen_target(StablehloTestUtilsIncGen)
++add_mlir_generic_tablegen_target(StablehloTestUtilsIncGen)
+ 
+ add_mlir_library(StablehloTestUtils
+   PARTIAL_SOURCES_INTENDED
+@@ -53,8 +53,7 @@ add_mlir_library(StablehloTestUtils
+ set(LLVM_TARGET_DEFINITIONS CheckOps.td)
+ mlir_tablegen(CheckOps.h.inc -gen-op-decls)
+ mlir_tablegen(CheckOps.cpp.inc -gen-op-defs)
+-add_public_tablegen_target(CheckOpsIncGen)
+-add_dependencies(mlir-headers CheckOpsIncGen)
++add_mlir_dialect_tablegen_target(CheckOpsIncGen)
+ 
+ add_mlir_dialect_library(CheckOps
+   PARTIAL_SOURCES_INTENDED
+diff --git a/stablehlo/transforms/CMakeLists.txt b/stablehlo/transforms/CMakeLists.txt
+index 7cbd32f5..9ed3ae76 100644
+--- a/stablehlo/transforms/CMakeLists.txt
++++ b/stablehlo/transforms/CMakeLists.txt
+@@ -17,27 +17,27 @@ add_subdirectory(optimization)
+ 
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls)
+-add_public_tablegen_target(PassesIncGen)
++add_mlir_generic_tablegen_target(PassesIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS ChloDecompositionPatterns.td)
+ mlir_tablegen(ChloDecompositionPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(ChloDecompositionPatternsIncGen)
++add_mlir_generic_tablegen_target(ChloDecompositionPatternsIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS StablehloCompatibilityExpanderPatterns.td)
+ mlir_tablegen(StablehloCompatibilityExpanderPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(StablehloCompatibilityExpanderPatternsIncGen)
++add_mlir_generic_tablegen_target(StablehloCompatibilityExpanderPatternsIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS StablehloComplexMathExpanderPatterns.td)
+ mlir_tablegen(StablehloComplexMathExpanderPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(StablehloComplexMathExpanderPatternsIncGen)
++add_mlir_generic_tablegen_target(StablehloComplexMathExpanderPatternsIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS StablehloLegalizeDeprecatedOpsPatterns.td)
+ mlir_tablegen(StablehloLegalizeDeprecatedOpsPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(StablehloLegalizeDeprecatedOpsPatternsIncGen)
++add_mlir_generic_tablegen_target(StablehloLegalizeDeprecatedOpsPatternsIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS VhloToVersionPatterns.td)
+ mlir_tablegen(VhloToVersionPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(VhloToVersionPatterns)
++add_mlir_generic_tablegen_target(VhloToVersionPatterns)
+ 
+ add_mlir_dialect_library(StablehloPassUtils
+   PARTIAL_SOURCES_INTENDED
+diff --git a/stablehlo/transforms/optimization/CMakeLists.txt b/stablehlo/transforms/optimization/CMakeLists.txt
+index 65d9af94..b1fe31a2 100644
+--- a/stablehlo/transforms/optimization/CMakeLists.txt
++++ b/stablehlo/transforms/optimization/CMakeLists.txt
+@@ -14,11 +14,11 @@
+ 
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls -name=Optimization)
+-add_public_tablegen_target(OptimizationPassesIncGen)
++add_mlir_generic_tablegen_target(OptimizationPassesIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS StablehloAggressiveSimplificationPatterns.td)
+ mlir_tablegen(StablehloAggressiveSimplificationPatterns.h.inc --gen-rewriters)
+-add_public_tablegen_target(StablehloAggressiveSimplificationPatternsIncGen)
++add_mlir_generic_tablegen_target(StablehloAggressiveSimplificationPatternsIncGen)
+ 
+ add_mlir_dialect_library(StablehloOptimizationPasses
+   PARTIAL_SOURCES_INTENDED

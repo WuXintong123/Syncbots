@@ -1,0 +1,13 @@
+diff --git a/lib/Conversion/SCFToCalyx/SCFToCalyx.cpp b/lib/Conversion/SCFToCalyx/SCFToCalyx.cpp
+index f8c6d1560..a1d6c700c 100644
+--- a/lib/Conversion/SCFToCalyx/SCFToCalyx.cpp
++++ b/lib/Conversion/SCFToCalyx/SCFToCalyx.cpp
+@@ -1254,7 +1254,7 @@ LogicalResult BuildOpGroups::buildOp(PatternRewriter &rewriter,
+   uint64_t signBit = 1ULL << (bitwidth - 1);
+   uint64_t absMask = ~signBit & ((1ULL << bitwidth) - 1); // clear sign bit
+ 
+-  Value maskOp = rewriter.create<arith::ConstantIntOp>(loc, absMask, intTy);
++  Value maskOp = rewriter.create<arith::ConstantIntOp>(loc, intTy, absMask);
+ 
+   auto combGroup = createGroupForOp<calyx::CombGroupOp>(rewriter, absFOp);
+   rewriter.setInsertionPointToStart(combGroup.getBodyBlock());

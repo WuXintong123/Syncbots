@@ -1,0 +1,13 @@
+No other issues. The only required change is the forward declaration update for `convertFuncOpToLLVMFuncOp`.
+
+**Summary of changes:**
+
+**File modified:** `lib/Conversion/TritonGPUToLLVM/FuncOpToLLVM.cpp` (line 8-11)
+
+- Updated the forward declaration of `mlir::convertFuncOpToLLVMFuncOp` to include the new 4th parameter `SymbolTableCollection *symbolTables = nullptr`, matching the upstream signature change from [MLIR PR #144032](https://github.com/llvm/llvm-project/pull/144032) which added optional cached symbol tables to LLVM conversion patterns.
+
+**Other changes analyzed but not requiring fixes:**
+- `arith::TruncIOp` gained an `overflowFlags` attribute, but triton's `ElementwiseOpConversion` pattern already handles this correctly (same pattern used for `AddIOp`/`SubIOp`/`MulIOp` which already have overflow flags).
+- `BranchWeightOpInterface` was removed and replaced with `WeightedBranchOpInterface`, but triton doesn't use either interface.
+- `LLVM::CallOp` lost its `branch_weights` inherent attribute, but triton doesn't set this attribute.
+- `arith::SelectOp` lost `ElementwiseMappable` traits, but triton doesn't query this trait.

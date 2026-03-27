@@ -1,0 +1,3 @@
+Removed the stale hand-written `getMutableSuccessorOperands(...)` definitions for `PrimIfYieldOp`, `ShapeCalculateYieldOp`, and `DtypeCalculateYieldOp` in [TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp). With the newer MLIR/ODS generation, those three methods are now emitted in `TorchOpsODSGenerated.cpp`, so the old out-of-line definitions in `TorchOps.cpp` were causing the first link failure as multiple definitions.
+
+I left the hand-written `PrimLoopConditionOp`, `ShapeCalculateYieldShapesOp`, and `DtypeCalculateYieldDtypesOp` implementations intact, since those still carry custom behavior and were not part of the generated overlap. I did not run any build or tests.

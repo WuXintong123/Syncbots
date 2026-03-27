@@ -1,0 +1,15 @@
+That's just an addition, not a breaking change.
+
+The only change needed was renaming `bufferization.to_memref` to `bufferization.to_buffer` in the test file. Here's a summary:
+
+**Change made:**
+- `stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir:12` — Renamed `bufferization.to_memref` to `bufferization.to_buffer` to match the upstream MLIR rename (commit `8f91b108df21 [mlir][bufferization][NFC] Rename to_memref to to_buffer`).
+
+**API changes reviewed but not affecting stablehlo:**
+- `getBackwardSlice` now returns `LogicalResult` instead of `void` — not used by stablehlo
+- `getStridedElementPtr` parameter order changed — not used by stablehlo
+- `createArithUnsignedWhenEquivalentPass` removed — not used by stablehlo
+- `polynomial` dialect removed from `InitAllDialects.h` — not used by stablehlo
+- `MatchFinder::getMatches` replaced with `collectMatches` — not used by stablehlo
+- `isZeroIndex` renamed to `isZeroInteger` — not used by stablehlo
+- Various `LLVM_ABI` annotations and NFC changes — no impact

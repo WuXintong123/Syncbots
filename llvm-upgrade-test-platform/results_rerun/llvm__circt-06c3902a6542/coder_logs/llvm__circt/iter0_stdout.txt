@@ -1,0 +1,29 @@
+All code adaptations are complete. Here's a summary of the changes made:
+
+### Changes Applied
+
+**1. FunctionCallUtils: Added `OpBuilder` parameter (4 files, 6 call sites)**
+
+All `lookupOrCreate*Fn` functions now require an `OpBuilder &b` as the first parameter:
+
+- `lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp`:
+  - Line 385: `lookupOrCreateMallocFn(rewriter, moduleOp, convertedIndex)`
+  - Line 389: `lookupOrCreateFreeFn(rewriter, moduleOp)`
+  - Line 555: `lookupOrCreateFn(rewriter, moduleOp, "printf", ...)`
+- `lib/Tools/circt-lec/ConstructLEC.cpp`:
+  - Line 77: `lookupOrCreateFn(builder, getOperation(), "printf", ...)`
+- `lib/Tools/circt-bmc/LowerToBMC.cpp`:
+  - Line 79: `lookupOrCreateFn(builder, moduleOp, "printf", ...)`
+- `lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp`:
+  - Line 152: `lookupOrCreateFn(builder, module, name, ...)`
+
+**2. DialectConversion: Removed `addArgumentMaterialization` (1 file)**
+
+- `lib/Dialect/ESI/Passes/ESILowerTypes.cpp`: Removed the `addArgumentMaterialization(wrapMaterialization)` call at line 51, as argument materializations have been removed from the DialectConversion framework.
+
+**3. Skipped (false positives)**
+
+- **SMT `declare_fun`**: Lines 247 and 905 in `LowerSMTToZ3LLVM.cpp` are comments that already reference `smt.declare_fun` — no change needed.
+- **`getAttributes`**: All hits in `CalyxEmitter.cpp` are unrelated to LLVM `Intrinsics::getAttributes`.
+- **`Intrinsics.h`**: Hits are CIRCT's own `FIRRTLIntrinsics.h`, not LLVM's.
+- **`contains`**: All 529+ hits are standard C++ `contains()` usage, unrelated to `UnicodeCharRanges`.

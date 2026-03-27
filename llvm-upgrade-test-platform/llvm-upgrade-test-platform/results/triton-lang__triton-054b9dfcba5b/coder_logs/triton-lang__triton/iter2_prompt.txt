@@ -1,0 +1,282 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for triton-lang/triton
+
+**Repository path:** /home/wuxintong/SyncBots/triton
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** cmake/llvm-hash.txt
+**Current LLVM hash:** 0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
+**Target LLVM hash:** 2eb709b95d8f521aa15401e159fac0729d56a677
+**Upgrade type:** unknown
+**Iteration:** 2
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (test_failure)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                     |  2 +-
+ include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td     |  6 ++++--
+ lib/Analysis/AxisInfo.cpp                               |  3 ++-
+ lib/Dialect/TritonGPU/IR/Ops.cpp                        | 17 +++++++++++++++--
+ .../WarpSpecialization/OptimizePartitionWarps.cpp       |  2 +-
+ 5 files changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab..8b1460806 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a..ea2d1cd85 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -542,5 +542,6 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+@@ -618,5 +619,6 @@ def TTG_WarpSpecializePartitionsOp
+               HasParent<"WarpSpecializeOp">,
+               DeclareOpInterfaceMethods<
+-                  RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++                  RegionBranchOpInterface,
++                  ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "container op for `ttg.warp_specialize`";
+   let description = [{
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 5a64233ef..0a1e63382 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -147,4 +147,5 @@ private:
+   void visitNonControlFlowArgument
+```
+**Resulting error:**
+```
+-- backtrace facility detected in default set of libraries
+-- Found Backtrace: /usr/include
+-- Performing Test C_SUPPORTS_WERROR_UNGUARDED_AVAILABILITY_NEW
+-- Performing Test C_SUPPORTS_WERROR_UNGUARDED_AVAILABILITY_NEW - Failed
+-- Looking for __register_frame
+-- Looking for __register_frame - found
+-- Looking for __deregister_frame
+-- Looking for __deregister_frame - found
+-- Looking for __unw_add_dynamic_fde
+-- Looking for __unw_add_dynamic_fde - not found
+-- Looking for _Unwind_Backtrace
+-- Looking for _Unwind_Backtrace - found
+...
+-- Looking for setenv
+-- Looking for setenv - found
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC - Failed
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC - Success
+-- Looking for pthread_getname_np
+-- Looking for pthread_getname_np - found
+-- Looking for pthread_setname_np
+-- Looking for pthread_setname_np - found
+-- Looking for pthread_get_name_np
+-- Looking for pthread_get_name_np - not found
+...
+-- Performing Test SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG
+-- Performing Test SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG - Success
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_SUGGEST_OVERRIDE_FLAG
+-- Performing Test CXX_SUPPORTS_SUGGEST_OVERRIDE_FLAG - Success
+-- Performing Test CXX_WSUGGEST_OVERRIDE_ALLOWS_ONLY_FINAL
+-- Performing Test CXX_WSUGGEST_OVERRIDE_ALLOWS_ONLY_FINAL - Success
+-- Performing Test C_WCOMMENT_ALLOWS_LINE_WRAP
+-- Performing Test C_WCOMMENT_ALLOWS_LINE_WRAP - Failed
+...
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- 
+```
+
+### Iteration 1 — build failed (cmake_error)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                     |  2 +-
+ include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td     |  6 ++++--
+ lib/Analysis/AxisInfo.cpp                               |  3 ++-
+ lib/Dialect/TritonGPU/IR/Ops.cpp                        | 17 +++++++++++++++--
+ .../WarpSpecialization/OptimizePartitionWarps.cpp       |  2 +-
+ 5 files changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab..8b1460806 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a..ea2d1cd85 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -542,5 +542,6 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+@@ -618,5 +619,6 @@ def TTG_WarpSpecializePartitionsOp
+               HasParent<"WarpSpecializeOp">,
+               DeclareOpInterfaceMethods<
+-                  RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++                  RegionBranchOpInterface,
++                  ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "container op for `ttg.warp_specialize`";
+   let description = [{
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 5a64233ef..0a1e63382 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -147,4 +147,5 @@ private:
+   void visitNonControlFlowArgument
+```
+**Resulting error:**
+```
+-- Registering Bye as a pass plugin (static build: OFF)
+-- LLVM FileCheck Found: /home/wuxintong/SyncBots/triton/llvm-project/install/bin/FileCheck
+-- Google Benchmark version: v0.0.0, normalized to 0.0.0
+-- Performing Test HAVE_GNU_POSIX_REGEX -- failed to compile
+-- Performing Test HAVE_POSIX_REGEX -- success
+-- Performing Test HAVE_STEADY_CLOCK -- success
+-- Performing Test HAVE_PTHREAD_AFFINITY -- success
+-- Configuring done (4.5s)
+-- Generating done (4.7s)
+-- Build files have been written to: /home/wuxintong/SyncBots/triton/llvm-project/build
+
+CMake Deprecation Warning at /home/wuxintong/SyncBots/triton/llvm-project/cmake/Modules/CMakePolicy.cmake:6 (cmake_policy):
+...
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Error at llvm-project/install/lib/cmake/llvm/AddLLVM.cmake:807 (add_dependencies):
+  The dependency target "TritonNVIDIAGPUConversionPassIncGen" of target
+  "MLIRDialectPlugin" does not exist.
+Call Stack (most recent call first):
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:380 (llvm_add_library)
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:663 (add_mlir_library)
+  examples/plugins/DialectPlugins/DialectPlugin/lib/DialectPlugin/CMakeLists.txt:5 (add_mlir_dialect_library)
+
+
+...
+  examples/plugins/DialectPlugins/DialectPlugin/lib/DialectPlugin/CMakeLists.txt:5 (add_mlir_dialect_library)
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+
+--- exit 1 (1.0s) ---
+
+--- Build output tail ---
+-- Configuring done (0.5s)
+-- Generating done (0.3s)
+
+CMake Deprecation Warning at CMakeLists.txt:6 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Error at llvm-project/install/lib/cmake
+```
+
+## Current Error to Fix (iteration 2)
+**Error type:** `cmake_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+-- Registering Bye as a pass plugin (static build: OFF)
+-- LLVM FileCheck Found: /home/wuxintong/SyncBots/triton/llvm-project/install/bin/FileCheck
+-- Google Benchmark version: v0.0.0, normalized to 0.0.0
+-- Performing Test HAVE_GNU_POSIX_REGEX -- failed to compile
+-- Performing Test HAVE_POSIX_REGEX -- success
+-- Performing Test HAVE_STEADY_CLOCK -- success
+-- Performing Test HAVE_PTHREAD_AFFINITY -- success
+-- Configuring done (4.5s)
+-- Generating done (4.7s)
+-- Build files have been written to: /home/wuxintong/SyncBots/triton/llvm-project/build
+
+CMake Deprecation Warning at /home/wuxintong/SyncBots/triton/llvm-project/cmake/Modules/CMakePolicy.cmake:6 (cmake_policy):
+...
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Error at llvm-project/install/lib/cmake/llvm/AddLLVM.cmake:807 (add_dependencies):
+  The dependency target "TritonNVIDIAGPUConversionPassIncGen" of target
+  "MLIRDialectPlugin" does not exist.
+Call Stack (most recent call first):
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:380 (llvm_add_library)
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:663 (add_mlir_library)
+  examples/plugins/DialectPlugins/DialectPlugin/lib/DialectPlugin/CMakeLists.txt:5 (add_mlir_dialect_library)
+
+
+...
+  examples/plugins/DialectPlugins/DialectPlugin/lib/DialectPlugin/CMakeLists.txt:5 (add_mlir_dialect_library)
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+
+--- exit 1 (1.0s) ---
+
+--- Build output tail ---
+-- Configuring done (0.5s)
+-- Generating done (0.3s)
+
+CMake Deprecation Warning at CMakeLists.txt:6 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Error at llvm-project/install/lib/cmake/llvm/AddLLVM.cmake:807 (add_dependencies):
+  The dependency target "TritonNVIDIAGPUConversionPassIncGen" of target
+  "MLIRDialectPlugin" does not exist.
+Call Stack (most recent call first):
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:380 (llvm_add_library)
+  llvm-project/install/lib/cmake/mlir/AddMLIR.cmake:663 (add_mlir_library)
+  examples/plugins/DialectPlugins/DialectPlugin/lib/DialectPlugin/CMakeLists.txt:5 (add_mlir_dialect_library)
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+
+--- exit 1 (1.0s) ---
+```
+
+## Fix Strategy (cmake_error)
+1. Check CMakeLists.txt for renamed CMake modules or variables.
+2. Common: MLIR CMake function renames (e.g. add_mlir_dialect_library).
+3. Check if new required dependencies were added upstream.
+4. Look for find_package() calls that may need updating.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

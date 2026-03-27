@@ -1,0 +1,22 @@
+The diff looks correct. All changes are:
+1. `"emitc.constant"` → `"constant"` (generic format)
+2. `"emitc.variable"` → `"variable"` (generic format)
+3. `"emitc.member_of_ptr"` → `"member_of_ptr"` (generic format)
+4. `emitc.call_opaque` → `call_opaque` (pretty format)
+5. `emitc.apply` → `apply`
+6. `emitc.assign` → `assign`
+7. `emitc.load` → `load`
+8. `emitc.return` → `return`
+9. Types `!emitc.opaque`, `!emitc.ptr`, `!emitc.lvalue`, `#emitc.opaque` are preserved
+10. `emitc.func` in CHECK-LABEL and non-LABEL lines is preserved
+
+The changes are complete. Here's a summary:
+
+**Root cause**: LLVM commit `68a3908148c6` ("emitc: func: Set default dialect to 'emitc'") makes `emitc.func` implement `OpAsmOpInterface::getDefaultDialect`, so ops inside `emitc.func`'s body omit the `emitc.` prefix in the assembly output.
+
+**Fix**: Updated all 28 VMToEmitC test files to remove the `emitc.` prefix from op names in CHECK lines that match output inside `emitc.func` bodies, while preserving:
+- `emitc.func` at module scope (CHECK-LABEL and CHECK lines for function declarations)
+- Type references (`!emitc.opaque`, `!emitc.ptr`, `!emitc.lvalue`)
+- Attribute references (`#emitc.opaque`)
+
+The previously modified `DecomposePackUnPackOps.cpp` (renaming `Generalize` → `Decompose` patterns) was already correct.

@@ -1,0 +1,13 @@
+## Summary of Iteration 2 Fixes
+
+### 1. `maybeReplaceWithConstant` removed from public API (`RangeAnalysis.cpp:486`)
+
+**Root cause:** `mlir::dataflow::maybeReplaceWithConstant` was removed from the public header `mlir/Analysis/DataFlow/IntegerRangeAnalysis.h` and made a `static` function in `mlir/lib/Dialect/Arith/Transforms/IntRangeOptimizations.cpp`.
+
+**Fix:** Replaced the call with direct constant materialization. Since `cmpIIsStaticallyTrue` already determined the comparison is always true, we simply create an `arith::ConstantIntOp` with value 1 (i1 true) and replace all uses.
+
+### 2. `GlobalLoadLDSOp::build` signature changed (`LoadStoreOpToLLVM.cpp:719,735`)
+
+**Root cause:** `ROCDL::GlobalLoadLDSOp` no longer accepts `alias_scopes`, `noalias_scopes`, and `tbaa` parameters. The build signature was reduced to 5 operands: `globalPtr, ldsPtr, size, offset, aux`.
+
+**Fix:** Removed the three `nullptr` arguments from both `create<ROCDL::GlobalLoadLDSOp>` call sites.

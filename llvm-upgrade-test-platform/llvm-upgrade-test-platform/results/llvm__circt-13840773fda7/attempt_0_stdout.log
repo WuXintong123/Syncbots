@@ -1,0 +1,22 @@
+Based on my thorough analysis of all the API changes between the two LLVM versions, I found only one change that needs to be made in circt's own code:
+
+1. **`StringSwitch::Cases` with 3+ args deprecated** - One usage in `lib/Conversion/ImportVerilog/Expressions.cpp` which I've already fixed.
+
+All other changes are either:
+- Additive (new methods, new classes, new interfaces)
+- Internal refactoring that doesn't change the public API
+- Deprecations that produce warnings but don't break compilation (like `OpBuilder::create`)
+- Changes to MLIR dialects/tools not used by circt (NVVM, AMDGPU, SparseTensor, etc.)
+- Changes within the `llvm/` submodule itself (already updated)
+
+The single fix I made was:
+
+**`lib/Conversion/ImportVerilog/Expressions.cpp:1239`**: Updated `StringSwitch::Cases` from variadic args to initializer_list syntax:
+```cpp
+// Before:
+.Cases("$rose", "$fell", "$stable", "$past", true)
+// After:
+.Cases({"$rose", "$fell", "$stable", "$past"}, true)
+```
+
+This addresses the deprecation of `StringSwitch::Cases` with 3+ string arguments, which now uses `std::initializer_list<StringLiteral>` instead.

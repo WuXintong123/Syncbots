@@ -1,0 +1,3 @@
+The fix adds a default value for `TRITON_CODEGEN_BACKENDS` in non-Python build mode. When the variable is empty, it defaults to `"amd;nvidia"` — the two backends that `bin/RegisterTritonDialects.h` unconditionally depends on. This ensures the AMD and NVIDIA TableGen targets are created and the `.inc` files get generated.
+
+**Note:** The build will need cmake reconfiguration since `CMakeLists.txt` changed. The cached empty value of `TRITON_CODEGEN_BACKENDS` will be overridden at configure time by the `set()` call (which doesn't use `CACHE`).

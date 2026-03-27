@@ -1,0 +1,119 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for openxla/stablehlo
+
+**Repository path:** /home/wuxintong/SyncBots/stablehlo
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** build_tools/llvm_version.txt
+**Current LLVM hash:** 0078cf79adc2f24a168bc774cba1f39dda5e3752
+**Target LLVM hash:** c60f24dca96dad44afc60df3fcb80997737b6306
+**Upgrade type:** unknown
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (compile_error)
+**Changes applied:**
+```diff
+build_tools/llvm_version.txt                               | 2 +-
+ stablehlo/conversions/linalg/transforms/TypeConversion.cpp | 1 -
+ stablehlo/dialect/VhloTypes.cpp                            | 1 -
+ stablehlo/transforms/conversions/TypeConversion.cpp        | 1 -
+ 4 files changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 636a859f..52d7717c 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-0078cf79adc2f24a168bc774cba1f39dda5e3752
++c60f24dca96dad44afc60df3fcb80997737b6306
+diff --git a/stablehlo/conversions/linalg/transforms/TypeConversion.cpp b/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
+index a1633cde..a206ea20 100644
+--- a/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
++++ b/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
+@@ -62,5 +62,4 @@ Value scalarToTensor(OpBuilder &builder, Type type, ValueRange inputs,
+ 
+ LinalgTypeConverter::LinalgTypeConverter() : RemoveSignTypeConverter() {
+-  addArgumentMaterialization(scalarToTensor);
+   addSourceMaterialization(scalarToTensor);
+   addTargetMaterialization(scalarToTensor);
+diff --git a/stablehlo/dialect/VhloTypes.cpp b/stablehlo/dialect/VhloTypes.cpp
+index 6047ebfb..144d5852 100644
+--- a/stablehlo/dialect/VhloTypes.cpp
++++ b/stablehlo/dialect/VhloTypes.cpp
+@@ -334,5 +334,4 @@ void VhloTypeConverter::addUnrealizedMaterializations() {
+   addTargetMaterialization(materializeIllegalCast);
+   addSourceMaterialization(materializeIllegalCast);
+-  addArgumentMaterialization(materializeIllegalCast);
+ }
+ 
+diff --git a/stablehlo/transforms/conversions/TypeConversion.cpp b/stablehlo/transforms/conversions/TypeConversion.cpp
+index 382fdea3..f838f44c 100644
+--- a/stablehlo/transforms/conversions/TypeConversion.cpp
++++ b/stablehlo/transforms/conversions/TypeConversion.cpp
+@@ -78,5 +78,4 @@ RemoveSignTypeConverter::RemoveSignTypeConverter() {
+   addConversion(convertShapedType);
+ 
+-  addArgu
+```
+**Resulting error:**
+```
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-decls -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/tools/mlir/include -I/home/wuxintong/SyncBots/stablehlo -I/home/wuxintong/SyncBots/stablehlo/build /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td --write-if-changed -o stablehlo/dialect/VhloAttrs.h.inc -d stablehlo/dialect/VhloAttrs.h.inc.d
+Included from /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td:24:
+/home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloAttrs.td:103:5: error: Using a raw APInt parameter without a custom comparator is not supported because an assert in the equality operator is triggered when the two APInts have different bit widths. This can lead to unexpected crashes. Use an `APIntParameter` or provide a custom comparator.
+def VHLO_IntegerAttrV1 : VHLO_AttrDef<"IntegerV1", "0.9.0", "current"> {
+    ^
+[40/175] Building VhloOpInterfaces.h.inc...
+[41/175] Building VhloAttrs.cpp.inc...
+...
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-defs -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/tools/mlir/include -I/home/wuxintong/SyncBots/stablehlo -I/home/wuxintong/SyncBots/stablehlo/build /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td --write-if-changed -o stablehlo/dialect/VhloAttrs.cpp.inc -d stablehlo/dialect/VhloAttrs.cpp.inc.d
+Included from /home/wuxintong/SyncBots/stablehlo/stableh
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `compile_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-decls -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/tools/mlir/include -I/home/wuxintong/SyncBots/stablehlo -I/home/wuxintong/SyncBots/stablehlo/build /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td --write-if-changed -o stablehlo/dialect/VhloAttrs.h.inc -d stablehlo/dialect/VhloAttrs.h.inc.d
+Included from /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td:24:
+/home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloAttrs.td:103:5: error: Using a raw APInt parameter without a custom comparator is not supported because an assert in the equality operator is triggered when the two APInts have different bit widths. This can lead to unexpected crashes. Use an `APIntParameter` or provide a custom comparator.
+def VHLO_IntegerAttrV1 : VHLO_AttrDef<"IntegerV1", "0.9.0", "current"> {
+    ^
+[40/175] Building VhloOpInterfaces.h.inc...
+[41/175] Building VhloAttrs.cpp.inc...
+...
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-defs -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/tools/mlir/include -I/home/wuxintong/SyncBots/stablehlo -I/home/wuxintong/SyncBots/stablehlo/build /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td --write-if-changed -o stablehlo/dialect/VhloAttrs.cpp.inc -d stablehlo/dialect/VhloAttrs.cpp.inc.d
+Included from /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td:24:
+/home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloAttrs.td:103:5: error: Using a raw APInt parameter without a custom comparator is not supported because an assert in the equality operator is triggered when the two APInts have different bit widths. This can lead to unexpected crashes. Use an `APIntParameter` or provide a custom comparator.
+def VHLO_IntegerAttrV1 : VHLO_AttrDef<"IntegerV1", "0.9.0", "current"> {
+    ^
+[42/175] Building VhloOpInterfaces.cpp.inc...
+[43/175] Building VhloTypeDefs.cpp.inc...
+...
+[39/175] Building VhloAttrs.h.inc...
+FAILED: [code=1] stablehlo/dialect/VhloAttrs.h.inc /home/wuxintong/SyncBots/stablehlo/build/stablehlo/dialect/VhloAttrs.h.inc 
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-decls -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/tools/mlir/include -I/home/wuxintong/SyncBots/stablehlo -I/home/wuxintong/SyncBots/stablehlo/build /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td --write-if-changed -o stablehlo/dialect/VhloAttrs.h.inc -d stablehlo/dialect/VhloAttrs.h.inc.d
+Included from /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect/VhloOps.td:24:
+...
+[41/175] Building VhloAttrs.cpp.inc...
+FAILED: [code=1] stablehlo/dialect/VhloAttrs.cpp.inc /home/wuxintong/SyncBots/stablehlo/build/stablehlo/dialect/VhloAttrs.cpp.inc 
+cd /home/wuxintong/SyncBots/stablehlo/build && /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/mlir-tblgen -gen-attrdef-defs -I /home/wuxintong/SyncBots/stablehlo/stablehlo/dialect -I/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/include -I/home/wuxintong/SyncBots/stablehlo/llvm-build/include -I/home/wuxintong/SyncBots/stablehlo/llvm-project/mlir/inclu
+```
+
+## Fix Strategy (compile_error)
+1. Focus on the FIRST compiler error — later errors are usually cascading.
+2. Read the failing source file to understand the full context before editing.
+3. Check if the error is a renamed type/function — search the LLVM headers for the new name.
+4. If the error mentions a missing member, the class API may have changed — look for the new method signature.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

@@ -1,0 +1,19 @@
+Here's a summary of all the fixes made:
+
+**5 files fixed across 6 error locations:**
+
+1. **`lib/Dialect/TritonGPU/Transforms/WarpSpecialization/PartitionLoops.cpp`** (2 fixes)
+   - Line 341: `builder.create<scf::YieldOp>(...)` → `scf::YieldOp::create(builder, ...)`
+   - Line 452: `b.create<nvws::WarpGroupYieldOp>(...)` → `nvws::WarpGroupYieldOp::create(b, ...)`
+
+2. **`third_party/nvidia/lib/Dialect/NVWS/Transforms/LowerAref.cpp`** (1 fix)
+   - Line 309: `rewriter.create<triton::nvidia_gpu::AsyncTMACopyGlobalToLocalOp>(...)` → `triton::nvidia_gpu::AsyncTMACopyGlobalToLocalOp::create(rewriter, ...)`
+
+3. **`third_party/amd/lib/TritonAMDGPUToLLVM/MemoryOpToLLVM.cpp`** (1 fix)
+   - Line 484: `rewriter.create<amdgpu::MemoryCounterWaitOp>(...)` → `amdgpu::MemoryCounterWaitOp::create(rewriter, ...)`
+
+4. **`python/src/llvm.cc`** (1 fix)
+   - Line 60: Removed `opt.UnsafeFPMath = false;` — the `UnsafeFPMath` field was removed from `llvm::TargetOptions`
+
+5. **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/ConvertWarpSpecializeToLLVM.cpp`** (1 fix)
+   - Line 94: Updated `NVVM::BarrierOp::create` call to include the new required parameters (`reductionOp` and `reductionPredicate`) added to the op's definition, plus the new optional result type

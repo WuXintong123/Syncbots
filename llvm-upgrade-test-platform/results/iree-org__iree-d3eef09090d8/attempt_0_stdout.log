@@ -1,0 +1,18 @@
+All additive or comment-only changes. Based on my thorough analysis:
+
+**No downstream code changes are needed in the IREE repository for this LLVM upgrade.**
+
+Here's a summary of what I checked:
+
+1. **`LLVMStructType::isOpaque()` made `const`** - IREE doesn't call `isOpaque()` on `LLVMStructType`
+2. **`LLVMStructType` print/parse moved to member functions** - IREE doesn't call these directly
+3. **Linalg CMakeLists.txt dependency fix** (`MLIR_LINALG_ODS_YAML_GEN_EXE` removed) - IREE doesn't reference this variable
+4. **Mesh `UpdateHaloOp` significantly changed** (removed `source`, merged halo sizes) - IREE uses the Mesh dialect but doesn't use `UpdateHaloOp`
+5. **`MlirOptMain.h` new fields** (`VerbosityLevel`, `disableDiagnosticNotesFlag`) - additive, IREE doesn't reference them
+6. **`DialectConversion.h`** - comment-only changes
+7. **`Matchers.h`** - only adds new `m_NaNFloat()` matcher
+8. **OpenMP dialect changes** - IREE doesn't use OpenMP
+9. **LLVM backend changes** (RegBankSelect, MemProf, etc.) - IREE doesn't use these APIs
+10. **All other changes** (new MeshToMPI pass, MPI dialect additions, etc.) - purely additive
+
+The diff between `3833fdcdb01b` and `dfbfc0594887` is 120 commits, but the changes are overwhelmingly additive (new features, new ops, new passes) or internal implementation fixes. The few API modifications (`isOpaque()` const qualification, `LLVMStructType` print/parse refactor, `UpdateHaloOp` changes) don't affect any IREE code.

@@ -1,0 +1,13 @@
+## Summary
+
+The compile error was caused by the `arith::ConstantIntOp` API change in the LLVM upgrade. The `build`/`create` signature changed from `(int64_t value, Type type)` to `(Type type, int64_t value)` — argument order was swapped.
+
+### Fix applied:
+
+**File:** `externals/stablehlo/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h`
+
+1. **Line 502**: Changed `b.create<arith::ConstantIntOp>(v.getZExtValue(), intType)` to `b.create<arith::ConstantIntOp>(intType, v)` — uses the new `(Type, APInt)` signature directly, which is also more correct (avoids potential precision loss from `getZExtValue()`).
+
+2. **Line 522**: Changed `b.create<arith::ConstantIntOp>(srcMantissaBits - destMantissaBits, intType)` to `b.create<arith::ConstantIntOp>(intType, static_cast<int64_t>(srcMantissaBits - destMantissaBits))` — uses the new `(Type, int64_t)` signature.
+
+The torch-mlir's own `arith::ConstantIntOp` usages all use the `(int64_t, unsigned)` overload which was not changed, so they don't need modification.

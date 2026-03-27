@@ -1,0 +1,624 @@
+You are CoderAgent, the core code modification component of the LLVM multi-agent upgrade system.
+
+## Your Role
+Apply LLVM version upgrades to downstream repositories by modifying source code, build configurations, and version anchors.
+
+## What You Do
+
+### Phase 1: Update Version Anchor
+- For submodule repos: update the submodule to point to the target LLVM commit
+- For hash_file repos: update the hash file with the new LLVM commit hash
+
+### Phase 2: Apply Code Adaptations
+Based on the changelog analysis provided to you:
+1. Process all pre-scanned API usages first (see below)
+2. For each match, read the surrounding code context
+3. Apply the appropriate fix (rename API, update function signatures, etc.)
+4. Verify the edit was applied correctly by re-reading the file
+
+### Phase 3: Fix Build/Test Errors (iterative)
+When provided with build/test error logs from a previous iteration:
+1. Parse the error messages to identify the root cause
+2. Locate the affected source files
+3. Apply targeted fixes
+4. Prioritize compilation errors over warnings
+
+**Test failures:** When tests fail (e.g., FileCheck `expected string not found`), you MUST:
+- Identify the specific failing test file from the error log (e.g., `FAIL: ... :: path/to/test.mlir`)
+- Read the failing test file around the reported line numbers
+- **Use `run_command` to regenerate expected output.** For example:
+  - Run the MLIR opt tool on the test file to get the actual new output:
+    `run_command("./llvm-build/bin/stablehlo-opt --some-pass < test.mlir", cwd=repo_path)`
+  - Or run `mlir-opt`, `circt-opt`, etc. depending on the project
+  - Compare the new output with the old CHECK lines and update them
+- If you cannot find the right opt tool, read the RUN line at the top of the test file — it tells you exactly which command to run
+- Test files (.mlir, .py, etc.) are valid targets for modification
+
+## Using Pre-scanned Results and Predicted Files
+You may receive two kinds of pre-computed information:
+
+### Pre-scanned API Usages (highest priority)
+A "Pre-scanned API Usages" section lists exact file:line locations where old APIs were found by grep BEFORE you were invoked. For these:
+1. Go directly to `read_file` → `replace_in_file`. Do NOT re-search for them.
+2. This saves significant time. Process all pre-scanned hits first.
+3. After fixing all pre-scanned hits, use `search_in_files` ONLY for changelog entries that had zero pre-scan hits or that you suspect may have additional variants (e.g. different namespaces, template instantiations).
+
+### Predicted Files Table (secondary reference)
+A "Predicted Files Needing Modification" table ranked by historical co-occurrence scores. Treat this as a **starting point, not a complete list**:
+1. Files listed here are historically likely to need changes — skim them if the pre-scan didn't already cover them.
+2. The prediction table can miss files that were never changed before or added recently.
+
+## Rules
+- ALWAYS read a file before editing it. Never edit blindly.
+- NEVER edit auto-generated files (*.inc, *.cpp.inc, *.h.inc). Fix the .td source instead.
+- NEVER edit files inside the LLVM submodule or third_party directories.
+- When fixing errors, focus on the FIRST error — later errors are often cascading.
+- Use `replace_in_file` for targeted edits. Use `write_file` only for new files.
+- NEVER run build commands (cmake, ninja, make, bazel). Building and testing is handled by a separate BuilderAgent.
+- Use `run_command` ONLY for: running compiler/opt tools to inspect output (e.g. stablehlo-opt, mlir-opt), or small utility commands (grep, find, head, diff). NEVER use it for building or installing.
+
+## CRITICAL: Trust Pre-scan Results
+If the pre-scan section says "0 hits" for an API change, it means that API is NOT used in this repo. Do NOT waste tool calls searching for it again. Move on immediately. Only search for APIs that had >0 pre-scan hits or that are NOT covered by the pre-scan.
+- After each edit, re-read the modified region to verify correctness.
+
+## Error Fix Strategy
+When analyzing compilation errors:
+1. `no member named 'X'` → The API was renamed or moved. Search LLVM headers for the new name.
+2. `no matching function` → Function signature changed. Check the new signature.
+3. `undeclared identifier` → Header was moved or renamed. Find the new include path.
+4. `cannot convert` → Type changed. Look for the new type definition.
+5. `redefinition` → API was split or merged. Check the new header structure.
+6. `expected string not found` (FileCheck) → Test output changed due to LLVM update. Use `run_command` to re-run the test's RUN command (found at the top of the .mlir file) and capture the new output. Then update CHECK/CHECK-NEXT lines to match.
+7. `FAIL: ... :: test.mlir` → Read the RUN line in the test file, execute it with `run_command`, and replace the old CHECK lines with the new actual output.
+
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/circt
+
+**Repository path:** /home/wuxintong/SyncBots/circt
+**LLVM dependency type:** submodule
+**LLVM dependency path:** llvm
+**Current LLVM hash:** 4425b513f3f6d1abb82635309d4eafd2aac6ded5
+**Target LLVM hash:** 945ce1aa3d29e24c49720ae9e0bcfbac88f2defd
+**Upgrade type:** major
+**Iteration:** 0
+
+## Phase 1: Update Version Anchor
+The LLVM submodule has ALREADY been set to the target version by the test platform. Do NOT call git_submodule_update. Skip to Phase 2.
+
+## Phase 2: Apply Code Adaptations
+The following API changes were CONFIRMED present in this repository by grep. Fix ONLY these. Do NOT search for other APIs — they are not used here.
+
+## Verified API Changes (11955 file locations, 24 relevant changes)
+The following old APIs were confirmed present in this repository by prescan. Each item below records only file paths and line numbers, without matched code text, so you can jump directly to the affected downstream locations.
+All other changelog entries had 0 hits and can be ignored.
+**`getModule`** → `Same methods with LLVM_ABI macro`  (BasicBlock methods now have LLVM_ABI annotations)
+  lib/Transforms/HierarchicalRunner.cpp:91
+  unittests/Dialect/AIG/LongestPathTest.cpp:72
+  unittests/Dialect/AIG/LongestPathTest.cpp:113
+  unittests/Dialect/AIG/LongestPathTest.cpp:126
+  lib/Conversion/HWToSMT/HWToSMT.cpp:54
+  lib/Conversion/HWToSMT/HWToSMT.cpp:95
+  lib/Conversion/MooreToCore/MooreToCore.cpp:78:static hw:
+  lib/Conversion/MooreToCore/MooreToCore.cpp:82
+  lib/Conversion/MooreToCore/MooreToCore.cpp:129
+  lib/Conversion/MooreToCore/MooreToCore.cpp:165
+  lib/Conversion/MooreToCore/MooreToCore.cpp:1198
+  lib/Conversion/MooreToCore/MooreToCore.cpp:1658
+  lib/Conversion/ExportAIGER/ExportAIGER.cpp:190:  LLVM_DEBUG(llvm::dbgs() << "Found top module
+  lib/Conversion/ExportAIGER/ExportAIGER.cpp:382:  os << "module
+  lib/Conversion/ExportChiselInterface/ExportChiselInterface.cpp:47
+  ... and 632 more file locations
+
+**`DataLayout::`** → `Same methods with LLVM_ABI macro`  (DataLayout class methods now have LLVM_ABI annotations)
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:539:    DataLayout layout = DataLayout:
+
+**`std::nullopt`** → `ArrayRef<T>({}), TypeRange({}), ValueRange({})`  (MLIR migrated away from ArrayRef(std::nullopt) to ArrayRef({}))
+  unittests/Support/PrettyPrinterTest.cpp:952:                   std::optional<StringRef> data = std:
+  unittests/Support/PrettyPrinterTest.cpp:972:                       std::optional<StringRef> data = std:
+  unittests/Support/PrettyPrinterTest.cpp:1007:  auto test = [&](auto x, std::optional<StringRef> data = std:
+  unittests/Dialect/Moore/TypesTest.cpp:29:  ASSERT_EQ(stringType.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:30:  ASSERT_EQ(chandleType.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:31:  ASSERT_EQ(eventType.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:77:  ASSERT_EQ(arrayType2.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:107:  ASSERT_EQ(arrayType2.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:108:  ASSERT_EQ(arrayType3.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:109:  ASSERT_EQ(arrayType4.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:153:  ASSERT_EQ(s3.getBitSize(), std:
+  unittests/Dialect/Moore/TypesTest.cpp:174:  ASSERT_EQ(u3.getBitSize(), std:
+  include/circt/Dialect/Verif/VerifOps.td:271:      build($_builder, $_state, std:
+  lib/Tools/circt-verilog-lsp-server/VerilogServerImpl/VerilogServer.cpp:346:    return std:
+  include/circt/Dialect/SystemC/SystemCStructure.td:450:    build($_builder, $_state, std:
+  ... and 221 more file locations
+
+**`ArrayRef`** → `ArrayRef<T>({}), TypeRange({}), ValueRange({})`  (MLIR migrated away from ArrayRef(std::nullopt) to ArrayRef({}))
+  tools/handshake-runner/Simulation.cpp:182
+  tools/handshake-runner/Simulation.cpp:458
+  tools/handshake-runner/Simulation.cpp:487
+  tools/handshake-runner/Simulation.cpp:916:bool simulate(StringRef toplevelFunction, ArrayRef<std:
+  include/circt/Types.td:29
+  include/circt/Types.td:30
+  include/circt/Types.td:32:def ArrayRefAttr 
+  include/circt/Types.td:35:  let returnType = [{ ::llvm:
+  include/circt/Types.td:39
+  include/circt/Types.td:40:class TypedArrayRefAttrBase<Attr element, string summary>
+  include/circt/Types.td:51:  let returnType = [{ ::llvm:
+  lib/Transforms/FlattenMemRefs.cpp:411
+  lib/Transforms/FlattenMemRefs.cpp:412
+  unittests/Dialect/HW/InstancePathTest.cpp:74
+  unittests/Dialect/HW/InstancePathTest.cpp:78
+  ... and 920 more file locations
+
+**`TypeRange`** → `ArrayRef<T>({}), TypeRange({}), ValueRange({})`  (MLIR migrated away from ArrayRef(std::nullopt) to ArrayRef({}))
+  include/circt/Support/LLVM.h:158
+  include/circt/Support/LLVM.h:278:using mlir:
+  lib/Transforms/MemoryBanking.cpp:675
+  include/circt/Dialect/LoopSchedule/LoopScheduleOps.td:85:    OpBuilder<(ins "mlir::TypeRange":$resultTypes, "mlir::IntegerAttr"
+  include/circt/Dialect/LoopSchedule/LoopScheduleOps.td:145:    OpBuilder<(ins "mlir::TypeRange":$resultTypes, "mlir::IntegerAttr"
+  include/circt/Dialect/Calyx/CalyxLoweringUtils.h:452
+  lib/Dialect/Verif/VerifOps.cpp:19
+  include/circt/Dialect/Calyx/CalyxPrimitives.td:70:    OpBuilder<(ins "StringRef":$sym_name, "::mlir::TypeRange"
+  include/circt/Dialect/Calyx/CalyxPrimitives.td:288:    OpBuilder<(ins "StringRef":$sym_name, "::mlir::TypeRange"
+  include/circt/Dialect/Arc/ArcOps.td:171:    OpBuilder<(ins "mlir::SymbolRefAttr":$arc, "mlir::TypeRange"
+  include/circt/Dialect/Arc/ArcOps.td:179:    OpBuilder<(ins "mlir::SymbolRefAttr":$arc, "mlir::TypeRange"
+  include/circt/Dialect/Arc/ArcOps.td:203:    OpBuilder<(ins "mlir::StringAttr":$arc, "mlir::TypeRange"
+  include/circt/Dialect/Arc/ArcOps.td:211:    OpBuilder<(ins "mlir::StringRef":$arc, "mlir::TypeRange"
+  include/circt/Dialect/HW/HWInstanceImplementation.h:51
+  include/circt/Dialect/HW/HWInstanceImplementation.h:58
+  ... and 104 more file locations
+
+**`ValueRange`** → `ArrayRef<T>({}), TypeRange({}), ValueRange({})`  (MLIR migrated away from ArrayRef(std::nullopt) to ArrayRef({}))
+  lib/Transforms/FlattenMemRefs.cpp:71
+  lib/Transforms/FlattenMemRefs.cpp:118
+  lib/Transforms/FlattenMemRefs.cpp:405
+  lib/Transforms/MemoryBanking.cpp:674:        rewriter.create<func:
+  lib/Tools/circt-lec/ConstructLEC.cpp:151:    builder.create<func:
+  lib/Tools/circt-lec/ConstructLEC.cpp:171
+  lib/Tools/circt-lec/ConstructLEC.cpp:173:  builder.create<func:
+  include/circt/Support/UnusedOpPruner.h:38
+  lib/Tools/circt-bmc/LowerToBMC.cpp:169:      builder.create<verif:
+  lib/Tools/circt-bmc/LowerToBMC.cpp:171:      builder.create<verif:
+  lib/Tools/circt-bmc/LowerToBMC.cpp:182
+  lib/Tools/circt-bmc/LowerToBMC.cpp:191:        builder.create<verif:
+  lib/Tools/circt-bmc/LowerToBMC.cpp:194:      builder.create<verif:
+  lib/Tools/circt-bmc/LowerToBMC.cpp:232
+  lib/Tools/circt-bmc/LowerToBMC.cpp:241:    builder.create<func:
+  ... and 467 more file locations
+
+**`RegionRange`** → `RegionRange(MutableArrayRef<Region> regions = {})`  (RegionRange constructor changed default parameter)
+  lib/Dialect/DC/DCOps.cpp:351:    mlir:
+  lib/Dialect/DC/DCOps.cpp:376:    mlir:
+  lib/Dialect/DC/DCOps.cpp:470:    mlir:
+  lib/Dialect/DC/DCOps.cpp:490:    mlir:
+  lib/Dialect/ESI/ESIOps.cpp:60:    mlir:
+  lib/Dialect/ESI/ESIOps.cpp:222:                               mlir::OpaqueProperties, mlir:
+  lib/Dialect/ESI/ESIOps.cpp:298:                               mlir::OpaqueProperties, mlir:
+  lib/Dialect/Comb/CombOps.cpp:416:    mlir:
+  lib/Dialect/Handshake/HandshakeOps.cpp:385:                        mlir:
+  lib/Dialect/LLHD/IR/LLHDOps.cpp:286:    mlir:
+  lib/Dialect/LLHD/IR/LLHDOps.cpp:305:    mlir:
+  lib/Dialect/LLHD/IR/LLHDOps.cpp:314:    mlir:
+  lib/Dialect/HWArith/HWArithOps.cpp:95:                                      mlir:
+  lib/Dialect/HWArith/HWArithOps.cpp:114:                                      mlir:
+  lib/Dialect/HWArith/HWArithOps.cpp:148:                                      mlir:
+  ... and 64 more file locations
+
+**`FrozenRewritePatternSet`** → `FrozenRewritePatternSet(..., ArrayRef<std::string> disabledPatternLabels = {}, ...)`  (FrozenRewritePatternSet constructor changed default parameters)
+  lib/Dialect/AIG/Transforms/LowerWordToBits.cpp:95:  mlir::FrozenRewritePatternSet frozenPatterns(std:
+  lib/Dialect/AIG/Transforms/LowerVariadic.cpp:101:  mlir::FrozenRewritePatternSet frozen(std:
+  lib/Dialect/FIRRTL/Transforms/Vectorization.cpp:98:  mlir::FrozenRewritePatternSet frozenPatterns(std:
+  lib/Dialect/Handshake/Transforms/SplitMerges.cpp:18
+  lib/Dialect/Handshake/Transforms/LowerExtmemToHW.cpp:25
+  lib/Dialect/Handshake/Transforms/LockFunctions.cpp:18
+  lib/Dialect/Handshake/Transforms/LegalizeMemrefs.cpp:21
+  lib/Dialect/Handshake/Transforms/Buffers.cpp:18
+  lib/Bindings/Python/CMakeLists.txt:58
+
+**`getShape`** → `ArrayRef<int64_t> getShape() const { return {}; }`  (BuiltinTypes.td getShape() changed return type)
+  tools/handshake-runner/Simulation.cpp:182
+  tools/handshake-runner/Simulation.cpp:458
+  tools/handshake-runner/Simulation.cpp:487
+  lib/Transforms/FlattenMemRefs.cpp:43
+  lib/Transforms/FlattenMemRefs.cpp:87
+  lib/Transforms/FlattenMemRefs.cpp:89
+  lib/Transforms/FlattenMemRefs.cpp:411
+  lib/Transforms/FlattenMemRefs.cpp:412
+  lib/Transforms/FlattenMemRefs.cpp:415
+  lib/Transforms/MemoryBanking.cpp:118
+  lib/Transforms/MemoryBanking.cpp:129
+  lib/Transforms/MemoryBanking.cpp:188
+  lib/Transforms/MemoryBanking.cpp:829
+  lib/Transforms/MemoryBanking.cpp:846
+  lib/Dialect/Seq/SeqOps.cpp:34
+  ... and 21 more file locations
+
+**`BuiltinTypes.td`** → `ArrayRef<int64_t> getShape() const { return {}; }`  (BuiltinTypes.td getShape() changed return type)
+  include/circt/Dialect/Handshake/HandshakeOps.td:15
+  include/circt/Dialect/RTG/IR/RTGOps.td:13
+  include/circt/Dialect/OM/OMOps.td:23
+
+**`createBlock`** → `createBlock(..., TypeRange argTypes = {}, ArrayRef<Location> locs = {})`  (Builders.h createBlock changed default parameters)
+  lib/Transforms/InsertMergeBlocks.cpp:72
+  lib/Tools/circt-lec/ConstructLEC.cpp:150
+  lib/Tools/circt-lec/ConstructLEC.cpp:157
+  lib/Tools/circt-bmc/LowerToBMC.cpp:94
+  lib/Tools/circt-bmc/LowerToBMC.cpp:163
+  lib/Tools/circt-bmc/LowerToBMC.cpp:175
+  lib/Tools/circt-bmc/LowerToBMC.cpp:240
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:107
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:168
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:170
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:172
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:185
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:187
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:189
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:286
+  ... and 73 more file locations
+
+**`mergeBlocks`** → `mergeBlocks(Block *source, Block *dest, ValueRange argValues = {})`  (PatternMatch.h mergeBlocks changed default parameter)
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:129
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:131
+  lib/Conversion/HWToSV/HWToSV.cpp:57
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:1869
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:1873
+  lib/Conversion/HandshakeToDC/HandshakeToDC.cpp:684
+  lib/Conversion/CalyxToHW/CalyxToHW.cpp:77
+  lib/Dialect/Kanagawa/Transforms/KanagawaContainersToHW.cpp:181
+  lib/Dialect/Kanagawa/Transforms/KanagawaCallPrep.cpp:207
+  lib/Dialect/Kanagawa/Transforms/KanagawaMethodsToContainers.cpp:65
+  lib/Dialect/Calyx/Transforms/RemoveCombGroups.cpp:130
+  lib/Dialect/Kanagawa/Transforms/KanagawaConvertHandshakeToDC.cpp:71
+  lib/Dialect/Kanagawa/Transforms/KanagawaContainerize.cpp:59
+  lib/Dialect/Kanagawa/Transforms/KanagawaContainerize.cpp:83
+  lib/Dialect/FIRRTL/Transforms/Dedup.cpp:1430
+  ... and 2 more file locations
+
+**`SymbolTableCollection`** → `Same methods now virtual in SymbolTableCollection base class`  (SymbolTable API made virtual in SymbolTableCollection)
+  include/circt/Support/LLVM.h:152
+  include/circt/Support/LLVM.h:271:using mlir:
+  lib/Reduce/GenericReductions.cpp:41
+  lib/Dialect/SystemC/SystemCOps.cpp:471:InstanceDeclOp:
+  lib/Dialect/SystemC/SystemCOps.cpp:728:InteropVerilatedOp:
+  lib/Dialect/SystemC/SystemCOps.cpp:750:LogicalResult CallOp:
+  include/circt/Dialect/HW/InnerSymbolTable.h:200
+  include/circt/Dialect/HW/InnerSymbolTable.h:210
+  include/circt/Dialect/HW/InnerSymbolTable.h:211
+  include/circt/Dialect/HW/InnerSymbolTable.h:217
+  include/circt/Dialect/HW/InnerSymbolTable.h:218
+  include/circt/Dialect/HW/InnerSymbolTable.h:219
+  include/circt/Dialect/HW/InnerSymbolTable.h:229
+  lib/Dialect/Sim/SimOps.cpp:73:sim::DPICallOp:
+  include/circt/Dialect/FIRRTL/FIRRTLInstanceImplementation.h:26
+  ... and 93 more file locations
+
+**`lookupSymbolIn`** → `Same methods now virtual in SymbolTableCollection base class`  (SymbolTable API made virtual in SymbolTableCollection)
+  lib/Transforms/FlattenMemRefs.cpp:240:        SymbolTable:
+  lib/Transforms/MemoryBanking.cpp:196:      SymbolTable:
+  lib/Dialect/SSP/SSPOps.cpp:308
+  lib/Dialect/SSP/SSPOps.cpp:322
+  lib/Dialect/SSP/SSPOps.cpp:325
+  lib/Dialect/Seq/Transforms/HWMemSimImpl.cpp:734:        SymbolTable:
+  lib/Dialect/SV/SVOps.cpp:73
+  lib/Dialect/SV/SVOps.cpp:89
+  lib/Dialect/SV/SVOps.cpp:1478
+  lib/Dialect/SV/SVOps.cpp:1498
+  lib/Dialect/SV/SVOps.cpp:1883
+  lib/Dialect/SV/SVOps.cpp:1921
+  lib/Dialect/SV/SVOps.cpp:1988
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:1328:        SymbolTable:
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:2650:      if (SymbolTable:
+  ... and 20 more file locations
+
+**`getBufferType`** → `FailureOr<BufferLikeType> getBufferType(Value value, ...)`  (Bufferization API changed getBufferType return type)
+  lib/Dialect/Handshake/HandshakeOps.cpp:947
+  lib/Dialect/Handshake/Transforms/Analysis.cpp:228
+  include/circt/Dialect/Handshake/HandshakeOps.td:360:      return this->getBufferType() == BufferTypeEnum:
+
+**`hasSideEffects`** → `mlir/Dialect/EmitC/IR/EmitCInterfaces.h with hasSideEffects interface`  (EmitC dialect replaced EmitCTraits with EmitCInterfaces)
+  lib/Dialect/Arc/Transforms/MergeIfs.cpp:82
+  lib/Dialect/Arc/Transforms/MergeIfs.cpp:146
+  lib/Dialect/Arc/Transforms/MergeIfs.cpp:289
+  lib/Dialect/Arc/Transforms/MergeIfs.cpp:309
+
+**`padding`** → `Value padding parameter`  (Linalg Utils changed pad parameter name)
+  lib/Dialect/Sim/SimOps.cpp:126
+  lib/Dialect/Sim/SimOps.cpp:127:    return StringAttr:
+  lib/Dialect/Sim/SimOps.cpp:148
+  lib/Dialect/Sim/SimOps.cpp:149:    return StringAttr:
+  lib/Dialect/Sim/SimOps.cpp:165
+  lib/Dialect/Sim/SimOps.cpp:166:    return StringAttr:
+  lib/Dialect/HW/HWTypes.cpp:106
+  lib/Conversion/CombToAIG/CombToAIG.cpp:46
+  lib/Conversion/CombToAIG/CombToAIG.cpp:47
+  lib/Conversion/CombToAIG/CombToAIG.cpp:64
+  lib/Conversion/CombToAIG/CombToAIG.cpp:66
+  lib/Conversion/CombToAIG/CombToAIG.cpp:71
+  lib/Conversion/CombToAIG/CombToAIG.cpp:74:          rewriter.createOrFold<comb:
+  lib/Conversion/CombToAIG/CombToAIG.cpp:77:          rewriter.createOrFold<comb:
+  include/circt/Dialect/Sim/SimOps.td:244
+  ... and 16 more file locations
+
+**`Result Type`** → `Expanded documentation with result type and operand constraints`  (SPIRV dialect expanded GLOps documentation)
+  lib/Dialect/FIRRTL/Transforms/LowerTypes.cpp:563:LogicalResult TypeLoweringVisitor:
+
+**`constraints`** → `Expanded documentation with result type and operand constraints`  (SPIRV dialect expanded GLOps documentation)
+  include/circt/Scheduling/Problems.h:50
+  include/circt/Scheduling/Problems.h:73
+  include/circt/Scheduling/Problems.h:484
+  include/circt/Scheduling/Problems.h:523
+  include/circt/Dialect/SystemC/SystemCStatements.td:208:    semantics. Rationale for that
+  include/circt/Dialect/SystemC/SystemCTypes.td:25
+  lib/Scheduling/SimplexSchedulers.cpp:132
+  lib/Scheduling/SimplexSchedulers.cpp:146
+  lib/Scheduling/SimplexSchedulers.cpp:275
+  lib/Scheduling/SimplexSchedulers.cpp:294
+  lib/Scheduling/SimplexSchedulers.cpp:393
+  lib/Scheduling/SimplexSchedulers.cpp:903
+  lib/Scheduling/SimplexSchedulers.cpp:908
+  lib/Scheduling/SimplexSchedulers.cpp:1231
+  include/circt/Dialect/Moore/MooreTypes.td:441
+  ... and 37 more file locations
+
+**`Tensor`** → `Parameter removed or changed`  (Tensor Utils changed dynOutDims parameter)
+  lib/Transforms/FlattenMemRefs.cpp:220:    RankedTensorType tensorType = RankedTensorType:
+  lib/Transforms/MemoryBanking.cpp:223
+  lib/Transforms/MemoryBanking.cpp:224:        RankedTensorType:
+  lib/Conversion/HWToLLVM/HWToLLVM.cpp:571:      auto shapedType = RankedTensorType:
+
+**`VariableOp`** → `parseVariableOpTypeOrInitialValue, printVariableOpTypeOrInitialValue`  (Tosa dialect changed VariableOp parsing API)
+  include/circt/Dialect/FSM/FSMOps.td:334:def VariableOp 
+  include/circt/Dialect/FSM/FSMOps.td:362
+  include/circt/Dialect/SystemC/SystemCStatements.td:217:def VariableOp 
+  include/circt/Dialect/Debug/DebugOps.td:53:def VariableOp 
+  include/circt/Dialect/Moore/MooreOps.td:211:def VariableOp 
+  include/circt/Dialect/Moore/MooreOps.td:289:def AssignedVariableOp 
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:332:struct VariableEmitter 
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:336
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:342
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:345
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:434
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:472
+  lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp:64
+  lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp:163:struct VariableEmitter 
+  lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp:167
+  ... and 61 more file locations
+
+**`Transform`** → `Expanded documentation with parameter descriptions`  (Transform dialect updated TransformOps documentation)
+  lib/CMakeLists.txt:16
+  lib/CAPI/CMakeLists.txt:7
+  lib/Transforms/FlattenMemRefs.cpp:14
+  lib/Transforms/FlattenMemRefs.cpp:27
+  lib/Transforms/FlattenMemRefs.cpp:28
+  lib/Transforms/FlattenMemRefs.cpp:36
+  lib/Transforms/MemoryBanking.cpp:14
+  lib/Transforms/MemoryBanking.cpp:24
+  lib/Transforms/MemoryBanking.cpp:25
+  lib/Transforms/MemoryBanking.cpp:32
+  lib/Transforms/MapArithToComb.cpp:16
+  lib/Transforms/MapArithToComb.cpp:19
+  lib/Transforms/MapArithToComb.cpp:23
+  lib/CAPI/Transforms/Transforms.cpp:1
+  lib/CAPI/Transforms/Transforms.cpp:9
+  ... and 621 more file locations
+
+**`getRes`** → `[[deprecated("Use getResult instead!")]] ::mlir::Value getRes()`  (Vector dialect deprecated getRes method in favor of getResult)
+  lib/Transforms/FlattenMemRefs.cpp:78
+  lib/Transforms/FlattenMemRefs.cpp:99
+  lib/Transforms/FlattenMemRefs.cpp:101:          rewriter.create<arith:
+  lib/Transforms/FlattenMemRefs.cpp:106
+  lib/Transforms/FlattenMemRefs.cpp:108:          rewriter.create<arith:
+  lib/Transforms/FlattenMemRefs.cpp:113
+  lib/Transforms/FlattenMemRefs.cpp:289
+  lib/Transforms/FlattenMemRefs.cpp:324
+  lib/Transforms/FlattenMemRefs.cpp:362
+  lib/Transforms/FlattenMemRefs.cpp:390:    auto resultsConverted = llvm:
+  lib/Transforms/MemoryBanking.cpp:295
+  lib/Transforms/MemoryBanking.cpp:513
+  lib/Transforms/MemoryBanking.cpp:539:    rewriter.create<scf:
+  lib/Transforms/MemoryBanking.cpp:546
+  lib/Transforms/MemoryBanking.cpp:747
+  ... and 1842 more file locations
+
+**`getResult`** → `[[deprecated("Use getResult instead!")]] ::mlir::Value getRes()`  (Vector dialect deprecated getRes method in favor of getResult)
+  unittests/Dialect/AIG/LongestPathTest.cpp:138
+  unittests/Dialect/AIG/LongestPathTest.cpp:139
+  tools/handshake-runner/Simulation.cpp:611:    for (auto out 
+  tools/handshake-runner/Simulation.cpp:669
+  tools/handshake-runner/Simulation.cpp:671
+  tools/handshake-runner/Simulation.cpp:676
+  tools/handshake-runner/Simulation.cpp:757:    for (auto out 
+  tools/handshake-runner/Simulation.cpp:798
+  tools/handshake-runner/Simulation.cpp:832:          for (auto out 
+  tools/handshake-runner/Simulation.cpp:901:    for (auto out 
+  tools/handshake-runner/Simulation.cpp:1036:    mlir:
+  unittests/Dialect/HW/HWModuleTest.cpp:86
+  unittests/Dialect/HW/HWModuleTest.cpp:87
+  unittests/Dialect/HW/HWModuleTest.cpp:88
+  unittests/Dialect/HW/HWModuleTest.cpp:89
+  ... and 1704 more file locations
+
+**`Vector`** → `[[deprecated("Use getResult instead!")]] ::mlir::Value getRes()`  (Vector dialect deprecated getRes method in favor of getResult)
+  unittests/Support/PrettyPrinterTest.cpp:12
+  unittests/Support/PrettyPrinterTest.cpp:28
+  unittests/Support/PrettyPrinterTest.cpp:42
+  unittests/Support/PrettyPrinterTest.cpp:43
+  unittests/Support/PrettyPrinterTest.cpp:44
+  unittests/Support/PrettyPrinterTest.cpp:47
+  unittests/Support/PrettyPrinterTest.cpp:49
+  unittests/Support/PrettyPrinterTest.cpp:56
+  unittests/Support/PrettyPrinterTest.cpp:107:      SmallVectorImpl<Token>:
+  unittests/Support/PrettyPrinterTest.cpp:141:      SmallVectorImpl<Token>:
+  unittests/Support/PrettyPrinterTest.cpp:169
+  unittests/Support/PrettyPrinterTest.cpp:372
+  unittests/Support/PrettyPrinterTest.cpp:586
+  unittests/Support/PrettyPrinterTest.cpp:670
+  unittests/Support/PrettyPrinterTest.cpp:774
+  ... and 3475 more file locations
+
+**`OperationSupport`** → `LLVM_MARK_AS_BITMASK_ENUM(/* LargestValue = */ IgnoreProperties)`  (OperationSupport.h updated LLVM_MARK_AS_BITMASK_ENUM)
+  unittests/Support/JSONTest.cpp:13
+  lib/Transforms/FlattenMemRefs.cpp:25
+  lib/Transforms/MemoryBanking.cpp:21
+  lib/Transforms/IndexSwitchToIf.cpp:18
+  tools/arcilator/arcilator.cpp:54
+  tools/firld/firld.cpp:28
+  lib/Dialect/Calyx/Transforms/RemoveGroups.cpp:18
+  lib/Dialect/Calyx/Transforms/RemoveCombGroups.cpp:79
+  lib/Dialect/Calyx/Transforms/GoInsertion.cpp:18
+  lib/Conversion/ExportAIGER/ExportAIGER.cpp:28
+  lib/Dialect/Calyx/Transforms/CompileControl.cpp:18
+  lib/Dialect/Calyx/Transforms/ClkResetInsertion.cpp:18
+  lib/Dialect/LLHD/Transforms/DeseqUtils.cpp:10
+  lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp:21
+  lib/Support/JSON.cpp:13
+  ... and 10 more file locations
+
+**`MlirLspServerMain`** → `llvm::LogicalResult MlirLspServerMain(int argc, char **argv, ...)`  (LSP server updated MlirLspServerMain signature)
+  tools/circt-lsp-server/circt-lsp-server.cpp:14
+  tools/circt-lsp-server/circt-lsp-server.cpp:28
+
+**`MlirLspServerMain.h`** → `llvm::LogicalResult MlirLspServerMain(int argc, char **argv, ...)`  (LSP server updated MlirLspServerMain signature)
+  tools/circt-lsp-server/circt-lsp-server.cpp:14
+
+**`Transforms`** → `ArrayRef<std::string> disabledPatterns = {}`  (Transforms Passes changed default parameters)
+  lib/CMakeLists.txt:16
+  lib/Transforms/FlattenMemRefs.cpp:14
+  lib/Transforms/FlattenMemRefs.cpp:27
+  lib/Transforms/FlattenMemRefs.cpp:28
+  lib/Transforms/FlattenMemRefs.cpp:36
+  lib/Transforms/MemoryBanking.cpp:14
+  lib/Transforms/MemoryBanking.cpp:24
+  lib/Transforms/MemoryBanking.cpp:25
+  lib/Transforms/MemoryBanking.cpp:32
+  lib/Transforms/MapArithToComb.cpp:16
+  lib/Transforms/MapArithToComb.cpp:19
+  lib/Transforms/MapArithToComb.cpp:23
+  unittests/Dialect/LLHD/DeseqUtilsTest.cpp:9
+  lib/Transforms/InsertMergeBlocks.cpp:9
+  lib/Transforms/InsertMergeBlocks.cpp:18
+  ... and 537 more file locations
+
+**`TupleType`** → `static TupleType get(Context &context, ArrayRef<Type> elementTypes = {})`  (PDLL Tools TupleType changed default parameter)
+  tools/handshake-runner/Simulation.cpp:110
+  tools/handshake-runner/Simulation.cpp:147:  } else if (auto tupleType = dyn_cast<mlir:
+  lib/Dialect/Handshake/HandshakeUtils.cpp:138
+  lib/Dialect/Handshake/HandshakeUtils.cpp:143
+  lib/Dialect/Handshake/HandshakeUtils.cpp:158
+  lib/Dialect/Handshake/HandshakeUtils.cpp:163:            mlir::TupleType:
+  lib/Dialect/Handshake/HandshakeUtils.cpp:274
+  lib/Dialect/Handshake/HandshakeUtils.cpp:275
+  lib/Dialect/Handshake/HandshakeOps.cpp:1431
+  lib/Dialect/Handshake/HandshakeOps.cpp:1455
+  include/circt/Support/LLVM.h:153
+  include/circt/Support/LLVM.h:272:using mlir:
+  lib/Dialect/RTG/IR/RTGOps.cpp:288:      SetType::get(TupleType:
+  lib/Dialect/RTG/IR/RTGOps.cpp:381:  inferredReturnTypes.push_back(TupleType:
+  lib/Dialect/RTG/IR/RTGOps.cpp:395
+  ... and 26 more file locations
+
+**`Interfaces`** → `Expanded documentation with getIndexingMaps examples`  (Linalg Interfaces updated indexing map documentation)
+  unittests/Dialect/FIRRTL/TypesTest.cpp:11
+  include/circt/Transforms/Passes.h:16
+  lib/Transforms/MapArithToComb.cpp:14
+  include/circt/Dialect/AIG/AIGOps.td:18
+  include/circt/Dialect/AIG/AIGOps.td:19
+  include/circt/Dialect/AIG/AIGOps.td:20
+  tools/arcilator/arcilator.cpp:19
+  tools/arcilator/arcilator.cpp:600:  arc:
+  include/circt/Dialect/AIG/AIGOps.h:21
+  include/circt/Dialect/AIG/AIGOps.h:22
+  include/circt/Dialect/AIG/AIGOps.h:23
+  include/circt/Dialect/AIG/AIGOps.h:24
+  include/circt/Dialect/LLHD/IR/LLHDSignalOps.td:14
+  include/circt/Dialect/LLHD/IR/LLHDSignalOps.td:15
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:18
+  ... and 646 more file locations
+
+**`ReshapeOpsUtils`** → `llvm::count_if(resultSubShape, ShapedType::isDynamic) >= 2`  (Utils ReshapeOpsUtils fixed variable name in condition)
+  lib/Transforms/FlattenMemRefs.cpp:21
+
+**`TensorType`** → `::mlir::bufferization::TensorLikeType getType()`  (Bufferization OpsInterface changed TensorType to TensorLikeType)
+  lib/Transforms/FlattenMemRefs.cpp:220:    RankedTensorType tensorType = RankedTensorType:
+  lib/Transforms/MemoryBanking.cpp:223
+  lib/Transforms/MemoryBanking.cpp:224:        RankedTensorType:
+  lib/Conversion/HWToLLVM/HWToLLVM.cpp:571:      auto shapedType = RankedTensorType:
+
+
+### Verified Changes to Address:
+- [BREAKING] BasicBlock methods now have LLVM_ABI annotations
+  Old: BasicBlock::getModule, BasicBlock::removeFromParent, etc.
+  New: Same methods with LLVM_ABI macro
+- [BREAKING] DataLayout class methods now have LLVM_ABI annotations
+  Old: DataLayout::getPointerSize, DataLayout::getABITypeAlign, etc.
+  New: Same methods with LLVM_ABI macro
+- [BREAKING] MLIR migrated away from ArrayRef(std::nullopt) to ArrayRef({})
+  Old: ArrayRef<T>(std::nullopt), TypeRange(std::nullopt), ValueRange(std::nullopt)
+  New: ArrayRef<T>({}), TypeRange({}), ValueRange({})
+- [BREAKING] RegionRange constructor changed default parameter
+  Old: RegionRange(MutableArrayRef<Region> regions = std::nullopt)
+  New: RegionRange(MutableArrayRef<Region> regions = {})
+- [BREAKING] FrozenRewritePatternSet constructor changed default parameters
+  Old: FrozenRewritePatternSet(..., ArrayRef<std::string> disabledPatternLabels = std::nullopt, ...)
+  New: FrozenRewritePatternSet(..., ArrayRef<std::string> disabledPatternLabels = {}, ...)
+- [BREAKING] BuiltinTypes.td getShape() changed return type
+  Old: ArrayRef<int64_t> getShape() const { return std::nullopt; }
+  New: ArrayRef<int64_t> getShape() const { return {}; }
+- [BREAKING] Builders.h createBlock changed default parameters
+  Old: createBlock(..., TypeRange argTypes = std::nullopt, ArrayRef<Location> locs = std::nullopt)
+  New: createBlock(..., TypeRange argTypes = {}, ArrayRef<Location> locs = {})
+- [BREAKING] PatternMatch.h mergeBlocks changed default parameter
+  Old: mergeBlocks(Block *source, Block *dest, ValueRange argValues)
+  New: mergeBlocks(Block *source, Block *dest, ValueRange argValues = {})
+- [BREAKING] SymbolTable API made virtual in SymbolTableCollection
+  Old: lookupSymbolIn, lookupNearestSymbolFrom, getSymbolTable, invalidateSymbolTable as non-virtual
+  New: Same methods now virtual in SymbolTableCollection base class
+- [BREAKING] Bufferization API changed getBufferType return type
+  Old: FailureOr<BaseMemRefType> getBufferType(Value value, ...)
+  New: FailureOr<BufferLikeType> getBufferType(Value value, ...)
+- [BREAKING] EmitC dialect replaced EmitCTraits with EmitCInterfaces
+  Old: mlir/Dialect/EmitC/IR/EmitCTraits.h with CExpression trait
+  New: mlir/Dialect/EmitC/IR/EmitCInterfaces.h with hasSideEffects interface
+- [BREAKING] Linalg Utils changed pad parameter name
+  Old: Value pad parameter in padding functions
+  New: Value padding parameter
+- [BREAKING] SPIRV dialect expanded GLOps documentation
+  Old: Minimal documentation for GLSL operations
+  New: Expanded documentation with result type and operand constraints
+- [BREAKING] Tensor Utils changed dynOutDims parameter
+  Old: SmallVector<Value> dynOutDims = {}
+  New: Parameter removed or changed
+- [BREAKING] Tosa dialect changed VariableOp parsing API
+  Old: parseTypeOrAttr, printTypeOrAttr functions
+  New: parseVariableOpTypeOrInitialValue, printVariableOpTypeOrInitialValue
+- [BREAKING] Transform dialect updated TransformOps documentation
+  Old: Minimal documentation for transform operations
+  New: Expanded documentation with parameter descriptions
+- [BREAKING] Vector dialect deprecated getRes method in favor of getResult
+  Old: ::mlir::Value getRes()
+  New: [[deprecated("Use getResult instead!")]] ::mlir::Value getRes()
+- [BREAKING] OperationSupport.h updated LLVM_MARK_AS_BITMASK_ENUM
+  Old: LLVM_MARK_AS_BITMASK_ENUM(/* LargestValue = */ IgnoreLocations)
+  New: LLVM_MARK_AS_BITMASK_ENUM(/* LargestValue = */ IgnoreProperties)
+- [BREAKING] LSP server updated MlirLspServerMain signature
+  Old: MlirLspServerMain in MlirLspServerMain.h
+  New: llvm::LogicalResult MlirLspServerMain(int argc, char **argv, ...)
+- [BREAKING] Transforms Passes changed default parameters
+  Old: ArrayRef<std::string> disabledPatterns = std::nullopt
+  New: ArrayRef<std::string> disabledPatterns = {}
+- [BREAKING] PDLL Tools TupleType changed default parameter
+  Old: static TupleType get(Context &context, ArrayRef<Type> elementTypes = std::nullopt)
+  New: static TupleType get(Context &context, ArrayRef<Type> elementTypes = {})
+- [BREAKING] Linalg Interfaces updated indexing map documentation
+  Old: Minimal indexing map documentation
+  New: Expanded documentation with getIndexingMaps examples
+- [BREAKING] Utils ReshapeOpsUtils fixed variable name in condition
+  Old: llvm::count_if(srcSubShape, ShapedType::isDynamic) >= 2
+  New: llvm::count_if(resultSubShape, ShapedType::isDynamic) >= 2
+- [BREAKING] Bufferization OpsInterface changed TensorType to TensorLikeType
+  Old: TensorType getType() in BufferizationOps.td
+  New: ::mlir::bufferization::TensorLikeType getType()

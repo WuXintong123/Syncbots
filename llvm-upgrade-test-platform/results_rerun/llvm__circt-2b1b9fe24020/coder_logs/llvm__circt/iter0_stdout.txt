@@ -1,0 +1,25 @@
+## Summary
+
+After carefully analyzing all 9 verified API changes against the 709 pre-scanned file locations, **all hits are false positives**. Here's the breakdown:
+
+1. **`getSizeInBits`** (DIType change) - The hit at `CalyxEmitter.cpp:975` is `APFloat::getSizeInBits()`, not `DIType::getSizeInBits()`. **No change needed.**
+
+2. **`getColumn`** (DILabel change) - All hits are `FileLineColLoc::getColumn()` (MLIR Location API), not the DILabel constructor. **No change needed.**
+
+3. **`Disabled`** (OptBisect change) - All hits are unrelated uses of the word "Disabled" (e.g., `GreedySimplifyRegionLevel::Disabled`). The repo does not use `OptBisect::Disabled`. **No change needed.**
+
+4. **`constexpr`** (OptBisect change) - Generic keyword matches throughout the codebase. **No change needed.**
+
+5. **`mutable`** (OptBisect change) - Generic keyword matches throughout the codebase. **No change needed.**
+
+6. **`equivalent`** (FileSystem change) - All hits are in `.td` files and FIRRTL type equivalence logic, not `llvm::sys::fs::equivalent()`. **No change needed.**
+
+7. **`isIntN`** (MathExtras constexpr change) - The hits use `APInt::isSignedIntN()`, which is unaffected by the `maskTrailingOnes` constexpr change. Even if they did use it, making something `constexpr` is backwards-compatible. **No change needed.**
+
+8. **`SymbolTableCollection`** (FuncToLLVM header change) - The forward declaration was added to the LLVM header itself. Two downstream files include this header but don't need modification. The pre-scan hits are generic uses of `SymbolTableCollection` in op verifiers. **No change needed.**
+
+9. **`APFloat`** / Arith ConstantOp build signature change - All downstream hits use `APFloat` as a type or use circt-specific `ConstantOp::build` methods (e.g., `hw::ConstantOp`, `FIRRTL::ConstantOp`), not `arith::ConstantOp::build`. **No change needed.**
+
+10. **`getBufferType`** (Bufferization change) - All hits are `handshake::BufferOp::getBufferType()`, not `BufferizableOpInterface::getBufferType()`. **No change needed.**
+
+**No downstream code modifications are required for this LLVM upgrade.** All the API changes either don't affect APIs used by circt, or are backwards-compatible changes (like adding `constexpr` or `mutable` qualifiers). The submodule pointer update (already done) is the only change needed.

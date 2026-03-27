@@ -1,0 +1,21 @@
+## Summary
+
+After thorough analysis of all 371 prescan file locations across 10 verified API changes, **no code modifications are needed in the circt repository** for this LLVM upgrade.
+
+Every prescan hit was a **false positive** — the grep patterns matched circt's own APIs and code that happen to share names with the changed LLVM APIs:
+
+| Change | Verdict | Reason |
+|--------|---------|--------|
+| `getInstance` → `LLVM_ABI_FOR_TEST` | No change | All hits are circt's own instance methods, not `JobserverClient` |
+| `setLogLevel` → `LLVM_ABI_FOR_TEST` | No change | ABI annotation change in LLVM header, no downstream API change |
+| `Section` class refactor | No change | All hits are circt's own Section concepts, not `SpecialCaseList` |
+| `anchor` → `LLVM_ABI` | No change | All hits are circt's own anchor methods |
+| `opOperands` fully qualified | No change | All hits are circt's Handshake operand names, not `BufferizableOpInterface` |
+| `append_range` | No change | Already using `llvm::append_range` correctly |
+| `getMemRefType` → `getBaseType` | No change | All calls are on memref/affine ops, not `vector::TransferReadOp` |
+| `getBaseType` | No change | circt's own FIRRTL `getBaseType`, unrelated |
+| CMake `export_executable_symbols` ALIAS handling | No change | Internal to LLVM's AddLLVM.cmake |
+| CMake `add_unittest` default_gtest | No change | Internal to LLVM's AddLLVM.cmake with backward-compatible fallback |
+| CMake `AddMLIRPython` compile options | No change | Internal to LLVM's AddMLIRPython.cmake |
+
+The LLVM submodule has already been updated to the target commit. The build should proceed with no source-level adaptations required from circt's side for these particular API changes.

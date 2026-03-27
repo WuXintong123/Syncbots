@@ -1,0 +1,139 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 358199db..76eca2ef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Dialect/TMTensor/Transforms/Bufferize.cpp b/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
+index 2bb44f58..4be9c12b 100644
+--- a/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
++++ b/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
+@@ -6,10 +6,10 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
++#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
+ #include "mlir/Dialect/Bufferization/Transforms/Bufferize.h"
+ #include "mlir/Dialect/Arith/IR/Arith.h"
+ #include "mlir/Dialect/Arith/Utils/Utils.h"
+-#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+ #include "mlir/Dialect/Func/Transforms/Passes.h"
+ #include "mlir/Dialect/Linalg/Utils/Utils.h"
+@@ -177,7 +177,7 @@ struct TMTensorBufferizePass
+       }
+       if (isa<TensorType>(inputs[0].getType())) {
+         // Tensor to MemRef cast.
+-        return builder.create<bufferization::ToMemrefOp>(loc, type, inputs[0]);
++        return builder.create<bufferization::ToBufferOp>(loc, type, inputs[0]);
+       }
+       llvm_unreachable("only tensor/memref input types supported");
+     });
+diff --git a/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp b/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
+index 9c8936c8..8dd6e68c 100644
+--- a/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
++++ b/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
+@@ -251,7 +251,7 @@ bool InlineGlobalSlotsAnalysis::isValueSafeTransferFunction(Value value) {
+ 
+ SmallVector<Operation *> getBackwardSliceIncludingRoot(Value initialValue) {
+   SetVector<Operation *> sliceSet;
+-  getBackwardSlice(initialValue, &sliceSet);
++  (void)getBackwardSlice(initialValue, &sliceSet);
+   SmallVector<Operation *> slice;
+   llvm::append_range(slice, sliceSet);
+   slice.push_back(initialValue.getDefiningOp());
+diff --git a/lib/RefBackend/RefBackend.cpp b/lib/RefBackend/RefBackend.cpp
+index d40d02d4..0050a6c1 100644
+--- a/lib/RefBackend/RefBackend.cpp
++++ b/lib/RefBackend/RefBackend.cpp
+@@ -279,7 +279,7 @@ bufferizeMLProgramGlobaStoreOp(ml_program::GlobalStoreOp globalStoreOp,
+   Value memref = b.create<memref::GetGlobalOp>(
+       globalStoreOp.getLoc(), memrefType,
+       globalStoreOp.getGlobalAttr().getLeafReference());
+-  Value copyValue = b.create<bufferization::ToMemrefOp>(
++  Value copyValue = b.create<bufferization::ToBufferOp>(
+       globalStoreOp->getLoc(), memrefType, globalStoreOp.getValue());
+   b.create<memref::CopyOp>(globalStoreOp->getLoc(), copyValue, memref);
+   return success();
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )
+diff --git a/test/Dialect/TMTensor/bufferize.mlir b/test/Dialect/TMTensor/bufferize.mlir
+index 2d3a49c5..0f04dc51 100644
+--- a/test/Dialect/TMTensor/bufferize.mlir
++++ b/test/Dialect/TMTensor/bufferize.mlir
+@@ -4,7 +4,7 @@
+ // CHECK-LABEL:   func.func @scan_1d_inclusive(
+ // CHECK-SAME:            %[[IN_TENSOR:.*]]: tensor<128xi32>, %[[OUT_TENSOR:.*]]: tensor<128xi32>,
+ // CHECK-SAME:            %[[ACC_TENSOR:.*]]: tensor<i32>) -> (tensor<128xi32>, tensor<i32>) {
+-// CHECK-DAG:       %[[IN_MEMREF:.*]] = bufferization.to_memref %[[IN_TENSOR]] : tensor<128xi32> to memref<128xi32>
++// CHECK-DAG:       %[[IN_MEMREF:.*]] = bufferization.to_buffer %[[IN_TENSOR]] : tensor<128xi32> to memref<128xi32>
+ // CHECK-DAG:       %[[OUT_MEMREF_NEW:.*]] = memref.alloc() : memref<128xi32>
+ // CHECK-DAG:       %[[ACC_MEMREF_NEW:.*]] = memref.alloc() : memref<i32>
+ // CHECK-DAG:       %[[OUT_TENSOR_NEW:.*]] = bufferization.to_tensor %[[OUT_MEMREF_NEW]] : memref<128xi32> to tensor<128xi32>
+@@ -30,8 +30,8 @@ func.func @scan_1d_inclusive(%in: tensor<128xi32>, %out: tensor<128xi32>, %acc:
+ // CHECK-LABEL:   func.func @scan_1d_exclusive(
+ // CHECK-SAME:            %[[IN_TENSOR:.*]]: tensor<128xi32>, %[[OUT_TENSOR:.*]]: tensor<128xi32>,
+ // CHECK-SAME:            %[[ACC_TENSOR:.*]]: tensor<i32>) -> (tensor<128xi32>, tensor<i32>) {
+-// CHECK-DAG:       %[[IN_MEMREF:.*]] = bufferization.to_memref %[[IN_TENSOR]] : tensor<128xi32> to memref<128xi32>
+-// CHECK-DAG:       %[[ACC_MEMREF:.*]] = bufferization.to_memref %[[ACC_TENSOR]] : tensor<i32> to memref<i32>
++// CHECK-DAG:       %[[IN_MEMREF:.*]] = bufferization.to_buffer %[[IN_TENSOR]] : tensor<128xi32> to memref<128xi32>
++// CHECK-DAG:       %[[ACC_MEMREF:.*]] = bufferization.to_buffer %[[ACC_TENSOR]] : tensor<i32> to memref<i32>
+ // CHECK-DAG:       %[[OUT_MEMREF_NEW:.*]] = memref.alloc() : memref<128xi32>
+ // CHECK-DAG:       %[[ACC_MEMREF_NEW:.*]] = memref.alloc() : memref<i32>
+ // CHECK-DAG:       %[[OUT_TENSOR_NEW:.*]] = bufferization.to_tensor %[[OUT_MEMREF_NEW]] : memref<128xi32> to tensor<128xi32>
+@@ -59,9 +59,9 @@ func.func @scan_1d_exclusive(%in: tensor<128xi32>, %out: tensor<128xi32>, %acc:
+ // CHECK-SAME:            %[[ORIG_TENSOR:.*]]: tensor<8xi32>,
+ // CHECK-SAME:            %[[INDICES_TENSOR:.*]]: tensor<3x1xi32>,
+ // CHECK-SAME:            %[[UPDATES_TENSOR:.*]]: tensor<3xi32>) -> tensor<8xi32> {
+-// CHECK-DAG:       %[[UPDATES_MEMREF:.*]] = bufferization.to_memref %[[UPDATES_TENSOR]] : tensor<3xi32> to memref<3xi32>
+-// CHECK-DAG:       %[[INDICES_MEMREF:.*]] = bufferization.to_memref %[[INDICES_TENSOR]] : tensor<3x1xi32> to memref<3x1xi32>
+-// CHECK-DAG:       %[[ORIG_MEMREF:.*]] = bufferization.to_memref %[[ORIG_TENSOR]] : tensor<8xi32> to memref<8xi32>
++// CHECK-DAG:       %[[UPDATES_MEMREF:.*]] = bufferization.to_buffer %[[UPDATES_TENSOR]] : tensor<3xi32> to memref<3xi32>
++// CHECK-DAG:       %[[INDICES_MEMREF:.*]] = bufferization.to_buffer %[[INDICES_TENSOR]] : tensor<3x1xi32> to memref<3x1xi32>
++// CHECK-DAG:       %[[ORIG_MEMREF:.*]] = bufferization.to_buffer %[[ORIG_TENSOR]] : tensor<8xi32> to memref<8xi32>
+ // CHECK-DAG:       %[[ORIG_MEMREF_NEW:.*]] = memref.alloc() : memref<8xi32>
+ // CHECK-DAG:       %[[OUT_TENSOR:.*]] = bufferization.to_tensor %[[ORIG_MEMREF_NEW]] : memref<8xi32> to tensor<8xi32>
+ // CHECK:           memref.copy %[[ORIG_MEMREF]], %[[ORIG_MEMREF_NEW]] : memref<8xi32> to memref<8xi32>
+@@ -87,9 +87,9 @@ func.func @scatter_update_scalar_1D(
+ // CHECK-SAME:            %[[ORIG_TENSOR:.*]]: tensor<8xi32>,
+ // CHECK-SAME:            %[[INDICES_TENSOR:.*]]: tensor<3x1xi32>,
+ // CHECK-SAME:            %[[UPDATES_TENSOR:.*]]: tensor<3xi32>) -> tensor<8xi32> {
+-// CHECK-DAG:       %[[UPDATES_MEMREF:.*]] = bufferization.to_memref %[[UPDATES_TENSOR]] : tensor<3xi32> to memref<3xi32>
+-// CHECK-DAG:       %[[INDICES_MEMREF:.*]] = bufferization.to_memref %[[INDICES_TENSOR]] : tensor<3x1xi32> to memref<3x1xi32>
+-// CHECK-DAG:       %[[ORIG_MEMREF:.*]] = bufferization.to_memref %[[ORIG_TENSOR]] : tensor<8xi32> to memref<8xi32>
++// CHECK-DAG:       %[[UPDATES_MEMREF:.*]] = bufferization.to_buffer %[[UPDATES_TENSOR]] : tensor<3xi32> to memref<3xi32>
++// CHECK-DAG:       %[[INDICES_MEMREF:.*]] = bufferization.to_buffer %[[INDICES_TENSOR]] : tensor<3x1xi32> to memref<3x1xi32>
++// CHECK-DAG:       %[[ORIG_MEMREF:.*]] = bufferization.to_buffer %[[ORIG_TENSOR]] : tensor<8xi32> to memref<8xi32>
+ // CHECK-DAG:       %[[ORIG_MEMREF_NEW:.*]] = memref.alloc() : memref<8xi32>
+ // CHECK-DAG:       %[[OUT_TENSOR:.*]] = bufferization.to_tensor %[[ORIG_MEMREF_NEW]] : memref<8xi32> to tensor<8xi32>
+ // CHECK:           memref.copy %[[ORIG_MEMREF]], %[[ORIG_MEMREF_NEW]] : memref<8xi32> to memref<8xi32>
+diff --git a/test/RefBackend/mlprogram-bufferize.mlir b/test/RefBackend/mlprogram-bufferize.mlir
+index 9e8065f5..a0c2f9c6 100644
+--- a/test/RefBackend/mlprogram-bufferize.mlir
++++ b/test/RefBackend/mlprogram-bufferize.mlir
+@@ -9,7 +9,7 @@
+ // CHECK:           %[[NEXT_SEED:.*]] = arith.muli %[[SEED]], %[[CST127]] : i64
+ // CHECK:           %[[INSERTED:.*]] = tensor.insert %[[NEXT_SEED]] into %[[TENSOR]][] : tensor<i64>
+ // CHECK:           %[[GLOBAL_SEED_1:.*]] = memref.get_global @global_seed : memref<i64>
+-// CHECK:           %[[MEMREF:.*]] = bufferization.to_memref %[[INSERTED]] : tensor<i64> to memref<i64>
++// CHECK:           %[[MEMREF:.*]] = bufferization.to_buffer %[[INSERTED]] : tensor<i64> to memref<i64>
+ // CHECK:           memref.copy %[[MEMREF]], %[[GLOBAL_SEED_1]] : memref<i64> to memref<i64>
+ // CHECK:           return %[[NEXT_SEED]] : i64
+ module {

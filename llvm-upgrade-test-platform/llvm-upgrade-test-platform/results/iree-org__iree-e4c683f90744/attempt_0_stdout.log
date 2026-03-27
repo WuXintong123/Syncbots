@@ -1,0 +1,21 @@
+All in `third_party/llvm-project` - not in IREE's own code. 
+
+Based on my thorough analysis of the diff between the two LLVM versions:
+
+**No downstream code changes are needed in IREE.** 
+
+The changes between `2abf270e3e2d` and `ea7924e1412b` consist of:
+
+1. **Removed TableGen classes** (`TypeOrContainer`, `TypeOrContainerOfAnyRank`, `BoolLikeOfAnyRank`, `SignlessIntegerOrIndexLikeOfAnyRank`, `Arith_CompareOpOfAnyRank`) — IREE does not use any of these.
+
+2. **SPIRV opcode list reformatting** and addition of `OpGroupNonUniformBallotBitCount` — purely additive, no breaking changes.
+
+3. **LLVM CodeGen internal changes** (`RDFGraph.h`) — not used by IREE.
+
+4. **New LLVM features** (modf intrinsic, NVVM intrinsics, Orc JIT additions) — all additive.
+
+5. **MLIR lib implementation changes** (Vector lowering, ViewOpGraph) — internal implementation changes, no public API breakage.
+
+6. **TOSA RESHAPE change was applied then reverted** — net zero change.
+
+The submodule update should build cleanly without any modifications to IREE's source code.

@@ -1,0 +1,3186 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /home/wuxintong/SyncBots/torch-mlir
+model: gpt-5.4
+provider: etochat
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 019cf075-956d-7061-bd6c-13add3c5813f
+--------
+user
+You are upgrading the LLVM dependency in the llvm/torch-mlir repository.
+
+Repository path: /home/wuxintong/SyncBots/torch-mlir
+LLVM dependency: submodule at externals/llvm-project
+LLVM version changed: bb1f220d534b → 3ca2a5fc0b84
+
+## LLVM/MLIR Source Reference
+A full clone of llvm-project is available at: /home/wuxintong/SyncBots/llvm-project
+You can inspect the API changes between the two versions by running:
+  cd /home/wuxintong/SyncBots/llvm-project && git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/
+This lets you see exactly which headers, classes, methods, or function signatures were renamed, removed, or changed.
+You can also use `git log --oneline bb1f220d534b..3ca2a5fc0b84 -- <path>` to find relevant commits.
+
+The LLVM version anchor (externals/llvm-project) has already been updated to the new hash. Your job is to fix any downstream code that breaks due to LLVM/MLIR API changes between these two versions.
+
+## Recommended workflow
+1. Use `git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/` in /home/wuxintong/SyncBots/llvm-project to identify changed APIs.
+2. Search /home/wuxintong/SyncBots/torch-mlir for usages of the changed APIs.
+3. Update the downstream code to match the new API signatures.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). I will handle building and testing after you finish editing.
+- Do NOT run any test commands.
+- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.
+- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) to adapt to the new LLVM/MLIR API.
+
+mcp startup: no servers
+codex
+I’m checking the LLVM/MLIR header changes between `bb1f220d534b` and `3ca2a5fc0b84`, then I’ll map those API deltas onto this repo’s downstream uses and patch the affected source files without building.
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc 'git diff --name-only bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+llvm/include/llvm-c/IRReader.h
+llvm/include/llvm-c/Object.h
+llvm/include/llvm-c/OrcEE.h
+llvm/include/llvm/ADT/APFloat.h
+llvm/include/llvm/ADT/APInt.h
+llvm/include/llvm/ADT/ArrayRef.h
+llvm/include/llvm/ADT/FloatingPointMode.h
+llvm/include/llvm/ADT/GenericCycleInfo.h
+llvm/include/llvm/ADT/GenericUniformityImpl.h
+llvm/include/llvm/ADT/STLExtras.h
+llvm/include/llvm/ADT/STLForwardCompat.h
+llvm/include/llvm/ADT/SmallVector.h
+llvm/include/llvm/Analysis/BlockFrequencyInfoImpl.h
+llvm/include/llvm/Analysis/DependenceAnalysis.h
+llvm/include/llvm/Analysis/FunctionPropertiesAnalysis.h
+llvm/include/llvm/Analysis/IVDescriptors.h
+llvm/include/llvm/Analysis/LazyCallGraph.h
+llvm/include/llvm/Analysis/LoopAnalysisManager.h
+llvm/include/llvm/Analysis/MemorySSA.h
+llvm/include/llvm/Analysis/RuntimeLibcallInfo.h
+exec
+/bin/bash -lc 'git diff --stat bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+ llvm/include/llvm-c/IRReader.h                     |   17 +
+ llvm/include/llvm-c/Object.h                       |    4 +-
+ llvm/include/llvm-c/OrcEE.h                        |    9 +
+ llvm/include/llvm/ADT/APFloat.h                    |   81 +
+ llvm/include/llvm/ADT/APInt.h                      |   10 +-
+ llvm/include/llvm/ADT/ArrayRef.h                   |   23 -
+ llvm/include/llvm/ADT/FloatingPointMode.h          |   56 +
+ llvm/include/llvm/ADT/GenericCycleInfo.h           |   11 +-
+ llvm/include/llvm/ADT/GenericUniformityImpl.h      |   46 +-
+ llvm/include/llvm/ADT/STLExtras.h                  |   14 +
+ llvm/include/llvm/ADT/STLForwardCompat.h           |  145 ++
+ llvm/include/llvm/ADT/SmallVector.h                |    2 +
+ .../include/llvm/Analysis/BlockFrequencyInfoImpl.h |    9 +-
+ llvm/include/llvm/Analysis/DependenceAnalysis.h    |    7 -
+ .../llvm/Analysis/FunctionPropertiesAnalysis.h     |   11 +
+ llvm/include/llvm/Analysis/IVDescriptors.h         |   26 +-
+ llvm/include/llvm/Analysis/LazyCallGraph.h         |    8 +-
+ llvm/include/llvm/Analysis/LoopAnalysisManager.h   |    4 +-
+ llvm/include/llvm/Analysis/MemorySSA.h             |    6 +-
+ llvm/include/llvm/Analysis/RuntimeLibcallInfo.h    |    2 +
+ succeeded in 865ms:
+ M externals/llvm-project
+codex
+The upstream header churn is broad, so I’m narrowing it to the APIs this repo actually uses by intersecting torch-mlir’s includes and symbols with the changed MLIR/LLVM headers before I patch anything.
+exec
+/bin/bash -lc "rg -n 'mlir::|llvm::' include lib projects python test tools -g '*.{h,h.inc,hpp,cpp,cc,cxx,td,py}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+tools/torch-mlir-opt/torch-mlir-opt.cpp:24:  mlir::torch::registerAllPasses();
+tools/torch-mlir-opt/torch-mlir-opt.cpp:42:  mlir::torch::registerAllDialects(registry);
+tools/torch-mlir-opt/torch-mlir-opt.cpp:43:  mlir::torch::registerAllExtensions(registry);
+tools/torch-mlir-opt/torch-mlir-opt.cpp:44:  mlir::torch::registerOptionalInputDialects(registry);
+tools/torch-mlir-opt/torch-mlir-opt.cpp:47:  mlir::stablehlo::registerAllDialects(registry);
+tools/torch-mlir-opt/torch-mlir-opt.cpp:49:  return mlir::asMainReturnCode(mlir::MlirOptMain(
+tools/torch-mlir-lsp-server/torch-mlir-lsp-server.cpp:19:  mlir::torch::registerAllDialects(registry);
+tools/torch-mlir-lsp-server/torch-mlir-lsp-server.cpp:20:  mlir::torch::registerOptionalInputDialects(registry);
+lib/InitAll.cpp:43:void mlir::torch::registerAllDialects(mlir::DialectRegistry &registry) {
+lib/InitAll.cpp:44:  registry.insert<mlir::func::FuncDialect>();
+lib/InitAll.cpp:45:  registry.insert<mlir::torch::Torch::TorchDialect>();
+lib/InitAll.cpp:46:  registry.insert<mlir::torch::TorchConversion::TorchConversionDialect>();
+lib/InitAll.cpp:47:  registry.insert<mlir::torch::TMTensor::TMTensorDialect>();
+lib/InitAll.cpp:50:void mlir::torch::registerAllExtensions(mlir::DialectRegistry &registry) {
+lib/InitAll.cpp:51:  mlir::func::registerInlinerExtension(registry);
+lib/InitAll.cpp:56:void mlir::torch::registerOptionalInputDialects(
+lib/InitAll.cpp:57:    mlir::DialectRegistry &registry) {
+lib/InitAll.cpp:67:void mlir::torch::registerAllPasses() {
+lib/InitAll.cpp:68:  mlir::torch::registerTorchPasses();
+lib/InitAll.cpp:69:  mlir::torch::registerTorchConversionPasses();
+exec
+/bin/bash -lc "rg -n '"'^#include "(mlir|llvm)/'"' -g '*.{h,h.inc,hpp,cpp,cc,cxx,td}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 200ms:
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:9:#include "mlir/Conversion/VectorToLLVM/ConvertVectorToLLVM.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:11:#include "mlir/Conversion/ArithCommon/AttrToLLVMConverter.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:12:#include "mlir/Conversion/ConvertToLLVM/ToLLVMInterface.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:13:#include "mlir/Conversion/LLVMCommon/PrintCallHelper.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:14:#include "mlir/Conversion/LLVMCommon/TypeConverter.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:15:#include "mlir/Conversion/LLVMCommon/VectorPattern.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:16:#include "mlir/Dialect/Arith/IR/Arith.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:17:#include "mlir/Dialect/Arith/Utils/Utils.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:18:#include "mlir/Dialect/LLVMIR/FunctionCallUtils.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:19:#include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:20:#include "mlir/Dialect/MemRef/IR/MemRef.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:21:#include "mlir/Dialect/Vector/IR/VectorOps.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:22:#include "mlir/Dialect/Vector/Interfaces/MaskableOpInterface.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:23:#include "mlir/Dialect/Vector/Transforms/LoweringPatterns.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:24:#include "mlir/Dialect/Vector/Transforms/VectorTransforms.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:25:#include "mlir/IR/BuiltinAttributes.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:26:#include "mlir/IR/BuiltinTypeInterfaces.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:27:#include "mlir/IR/BuiltinTypes.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:28:#include "mlir/IR/TypeUtilities.h"
+externals/llvm-project/mlir/lib/Conversion/VectorToLLVM/ConvertVectorToLLVM.cpp:29:#include "mlir/Target/LLVMIR/TypeToLLVM.h"
+codex
+I’ve reduced the search space to a few likely breakpoints: custom op/interface implementations, pass registration headers, and TOSA/Linalg utility code. Next I’m checking the upstream signature changes in those areas against this repo’s implementations.
+exec
+/bin/bash -lc "rg -n 'getSuccessorRegions|getEntrySuccessorOperands|getSuccessorForOperands|getMutableSuccessorOperands|getLoopRegions|getRegionInvocationBounds|getSuccessorEntryOperands' include lib projects -g '*.{h,cpp,td,inc}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:417:OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:422:void PrimLoopOp::getSuccessorRegions(
+lib/Dialect/Torch/IR/TorchOps.cpp:444:PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:493:void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+lib/Dialect/Torch/IR/TorchOps.cpp:5369:getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+lib/Dialect/Torch/IR/TorchOps.cpp:5387:void ShapeCalculateOp::getSuccessorRegions(
+lib/Dialect/Torch/IR/TorchOps.cpp:5389:  getSuccessorRegionsForCalculateOp(*this, point, regions);
+lib/Dialect/Torch/IR/TorchOps.cpp:5396:void DtypeCalculateOp::getSuccessorRegions(
+lib/Dialect/Torch/IR/TorchOps.cpp:5398:  getSuccessorRegionsForCalculateOp(*this, point, regions);
+lib/Dialect/Torch/IR/TorchOps.cpp:5405:MutableOperandRange ShapeCalculateYieldShapesOp::getMutableSuccessorOperands(
+lib/Dialect/Torch/IR/TorchOps.cpp:6229:MutableOperandRange DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands(
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:510:  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
+exec
+/bin/bash -lc 'git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/mlir/Interfaces/ControlFlowInterfaces.h mlir/include/mlir/Interfaces/ControlFlowInterfaces.td mlir/include/mlir/IR/OpImplementation.h mlir/include/mlir/Dialect/Linalg/Transforms/Transforms.h mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h mlir/include/mlir/Transforms/Passes.h mlir/include/mlir/Dialect/Tosa/Transforms/Passes.h mlir/include/mlir/Bindings/Python/IRCore.h mlir/include/mlir/Bindings/Python/IRTypes.h mlir/include/mlir/Bindings/Python/Globals.h mlir/include/mlir/Bindings/Python/NanobindUtils.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Bindings/Python/Globals.h b/mlir/include/mlir/Bindings/Python/Globals.h
+new file mode 100644
+index 000000000000..5548a716cbe2
+--- /dev/null
++++ b/mlir/include/mlir/Bindings/Python/Globals.h
+@@ -0,0 +1,204 @@
++//===- Globals.h - MLIR Python extension globals --------------------------===//
++//
++// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
++// See https://llvm.org/LICENSE.txt for license information.
++// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
++//
++//===----------------------------------------------------------------------===//
++
++#ifndef MLIR_BINDINGS_PYTHON_GLOBALS_H
++#define MLIR_BINDINGS_PYTHON_GLOBALS_H
++
++#include <optional>
++#include <regex>
++#include <string>
+exec
+/bin/bash -lc "rg -n 'RegionBranchOpInterface|LoopLikeOpInterface|TilingInterface|InferTypeOpInterface|Nanobind|PyGlobals|PyType|registerAllPasses|PassPipelineRegistration|create.*Pass\\(' include lib python projects -g '*.{h,cpp,td,py}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+python/TorchMLIRModule.cpp:12:#include "mlir/Bindings/Python/NanobindAdaptors.h"
+include/torch-mlir/InitAll.h:28:void registerAllPasses();
+lib/InitAll.cpp:21:#include "mlir/Dialect/Tensor/IR/TensorInferTypeOpInterfaceImpl.h"
+lib/InitAll.cpp:52:  tensor::registerInferTypeOpInterfaceExternalModels(registry);
+lib/InitAll.cpp:67:void mlir::torch::registerAllPasses() {
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:17:  let constructor = "mlir::torch::TorchConversion::createFuncBackendTypeConversionPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:27:  let constructor = "mlir::torch::TorchConversion::createFuncBackendTypeConversionForStablehloPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:39:    "mlir::torch::TorchConversion::createFinalizingBackendTypeConversionPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:51:    "mlir::torch::TorchConversion::createFinalizingBackendTypeConversionForStablehloPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:61:  let constructor = "mlir::torch::TorchConversion::createVerifyLinalgOnTensorsBackendContractPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:67:  let constructor = "mlir::torch::TorchConversion::createVerifyTosaBackendContractPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:74:  let constructor = "mlir::torch::TorchConversion::createVerifyStablehloBackendContractPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:82:  let constructor = "mlir::torch::TorchConversion::createUnpackQuantTensorPass()";
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:87:  let constructor = "mlir::torch::TorchConversion::createConvertCustomQuantOpPass()";
+include/torch-mlir-dialects/Dialect/TMTensor/Transforms/Passes.td:18:  let constructor = "mlir::torch::TMTensor::createTMTensorToLoopsPass()";
+include/torch-mlir-dialects/Dialect/TMTensor/Transforms/Passes.td:23:  let constructor = "mlir::torch::TMTensor::createTMTensorBufferizePass()";
+include/torch-mlir-dialects/Dialect/TMTensor/Transforms/Passes.h:20:std::unique_ptr<OperationPass<func::FuncOp>> createTMTensorToLoopsPass();
+include/torch-mlir-dialects/Dialect/TMTensor/Transforms/Passes.h:21:std::unique_ptr<OperationPass<func::FuncOp>> createTMTensorBufferizePass();
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:45:std::unique_ptr<OperationPass<ModuleOp>> createVerifyTosaBackendContractPass();
+include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:68:createFuncBackendTypeConversionForStablehloPass();
+exec
+/bin/bash -lc "sed -n '380,560p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+}
+
+//===----------------------------------------------------------------------===//
+// ClassTypeOp
+//===----------------------------------------------------------------------===//
+
+LogicalResult ClassTypeOp::verify() {
+  llvm::StringMap<Operation *> namesToOps;
+  for (Operation &child : getBody()->without_terminator()) {
+    if (!isa<AttrOp, MethodOp>(&child))
+      return child.emitOpError() << "is not allowed inside `torch.class_type`";
+    StringRef name;
+    if (auto attr = dyn_cast<AttrOp>(child))
+      name = attr.getName();
+    else
+      name = cast<MethodOp>(child).getName();
+    auto itAndWasInserted = namesToOps.insert({name, &child});
+    auto it = itAndWasInserted.first;
+    bool wasInserted = itAndWasInserted.second;
+    if (!wasInserted) {
+exec
+/bin/bash -lc "rg -n 'RegionSuccessor\\(' include lib projects -g '*.{h,cpp,td}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:497:    regions.push_back(RegionSuccessor(getOperation(), getResults()));
+lib/Dialect/Torch/IR/TorchOps.cpp:505:    regions.push_back(RegionSuccessor(executedRegion));
+lib/Dialect/Torch/IR/TorchOps.cpp:510:  regions.push_back(RegionSuccessor(&getThenRegion()));
+lib/Dialect/Torch/IR/TorchOps.cpp:511:  regions.push_back(RegionSuccessor(&getElseRegion()));
+exec
+/bin/bash -lc "sed -n '5360,6255p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+      std::min(lhs.getValue().getSExtValue(), rhs.getValue().getSExtValue()));
+}
+
+//===----------------------------------------------------------------------===//
+// ShapeCalculateOp
+//===----------------------------------------------------------------------===//
+
+template <typename CalculateOp>
+static void
+getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+                                  SmallVectorImpl<RegionSuccessor> &regions) {
+  if (!point.getTerminatorPredecessorOrNull()) {
+    // First thing the op does is branch into the calculation.
+    regions.emplace_back(&op.getCalculation());
+    return;
+  }
+  Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+  if (region == &op.getBody()) {
+    // Body returns control to the outer op, passing through results.
+    regions.emplace_back(op.getOperation(), op.getResults());
+codex
+The control-flow interface changed in a nontrivial way: `RegionSuccessor` no longer carries forwarded values, so any op implementing `RegionBranchOpInterface` now has to report successor inputs separately. I’m checking upstream patterns and then I’ll rewrite this repo’s region-branch ops accordingly.
+exec
+/bin/bash -lc "sed -n '1,220p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===-------------------------------------------------------*- tablegen -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Also available under a BSD-style license. See LICENSE.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef TORCH_OPS
+#define TORCH_OPS
+
+include "torch-mlir/Dialect/Torch/IR/TorchTypes.td"
+include "mlir/IR/BuiltinAttributes.td"
+include "mlir/IR/OpAsmInterface.td"
+include "mlir/IR/SymbolInterfaces.td"
+include "mlir/Interfaces/CastInterfaces.td"
+include "mlir/Interfaces/ControlFlowInterfaces.td"
+include "mlir/Interfaces/InferTypeOpInterface.td"
+include "mlir/Interfaces/SideEffectInterfaces.td"
+exec
+/bin/bash -lc "sed -n '480,1320p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  let summary = "TorchScript prim::SetAttr op";
+
+  let arguments = (ins
+    StrAttr:$name,
+    Torch_NnModuleType:$receiver,
+    AnyTorchType:$value
+  );
+  let results = (outs);
+
+  let assemblyFormat = [{
+    $receiver `[` $name `]` `=` $value attr-dict `:` qualified(type($receiver)) `,` qualified(type($value))
+  }];
+}
+
+def Torch_PrimCallMethodOp : Torch_Op<"prim.CallMethod", []> {
+  let summary = "TorchScript prim::CallMethod op";
+
+  let arguments = (ins
+    StrAttr:$name,
+    Torch_NnModuleType:$receiver,
+exec
+/bin/bash -lc "rg -n 'getSuccessorInputs\\(|RegionSuccessor::parent\\(|getEntrySuccessorOperands\\(' mlir/lib mlir/include -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+mlir/lib/Interfaces/ControlFlowInterfaces.cpp:188:    TypeRange succInputsTypes = succ.getSuccessorInputs().getTypes();
+mlir/lib/Interfaces/ControlFlowInterfaces.cpp:225:    return regionInterface.getEntrySuccessorOperands(successor).getTypes();
+mlir/lib/Transforms/RemoveDeadValues.cpp:449:                   : regionBranchOp.getEntrySuccessorOperands(successor);
+mlir/lib/Transforms/RemoveDeadValues.cpp:505:                         successor.getSuccessorInputs())) {
+mlir/lib/Transforms/RemoveDeadValues.cpp:533:                         successor.getSuccessorInputs())) {
+mlir/lib/Transforms/RemoveDeadValues.cpp:569:                           successor.getSuccessorInputs())) {
+mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:216:  ValueRange getSuccessorInputs() const { return inputs; }
+mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:293:            << " with " << successor.getSuccessorInputs().size() << " inputs>";
+mlir/lib/Dialect/XeGPU/Transforms/XeGPUPropagateLayout.cpp:924:    mlir::ValueRange successorInputs = successor.getSuccessorInputs();
+mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:294:            predecessorValues.push_back($_op.getEntrySuccessorOperands(successor)[index]);
+mlir/lib/Analysis/SliceWalk.cpp:57:    OperandRange operands = regionOp.getEntrySuccessorOperands(successor);
+mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:293:      operands = branch.getEntrySuccessorOperands(successor);
+mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:305:    ValueRange inputs = predecessors->getSuccessorInputs(op);
+mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:604:    OperandRange operands = branch.getEntrySuccessorOperands(successor);
+mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:606:    ValueRange inputs = successor.getSuccessorInputs();
+mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:638:    ValueRange inputs = successor.getSuccessorInputs();
+mlir/lib/Analysis/DataFlow/LivenessAnalysis.cpp:180:        ValueRange regionInputs = successor.getSuccessorInputs();
+mlir/lib/Analysis/DataFlow/DeadCodeAnalysis.cpp:530:        predecessors->join(predecessorOp, successor.getSuccessorInputs()));
+mlir/lib/Analysis/AliasAnalysis/LocalAliasAnalysis.cpp:60:  ValueRange inputs = initialSuccessor.getSuccessorInputs();
+mlir/lib/Dialect/Bufferization/Transforms/OwnershipBasedBufferDeallocation.cpp:710:      op.getEntrySuccessorOperands(regions.front()));
+exec
+/bin/bash -lc "sed -n '720,830p' mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+
+  // Move the loop body to the new op.
+  rewriter.mergeBlocks(getBody(), newLoop.getBody(),
+                       newLoop.getBody()->getArguments().take_front(
+                           getBody()->getNumArguments()));
+
+  if (replaceInitOperandUsesInLoop) {
+    // Replace all uses of `newInitOperands` with the corresponding basic block
+    // arguments.
+    for (auto it : llvm::zip(newInitOperands, newIterArgs)) {
+      rewriter.replaceUsesWithIf(std::get<0>(it), std::get<1>(it),
+                                 [&](OpOperand &use) {
+                                   Operation *user = use.getOwner();
+                                   return newLoop->isProperAncestor(user);
+                                 });
+    }
+  }
+
+  // Replace the old loop.
+  rewriter.replaceOp(getOperation(),
+exec
+/bin/bash -lc "sed -n '3500,3595p' mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+}
+
+YieldOp WhileOp::getYieldOp() {
+  return cast<YieldOp>(getAfterBody()->getTerminator());
+}
+
+std::optional<MutableArrayRef<OpOperand>> WhileOp::getYieldedValuesMutable() {
+  return getYieldOp().getResultsMutable();
+}
+
+Block::BlockArgListType WhileOp::getBeforeArguments() {
+  return getBeforeBody()->getArguments();
+}
+
+Block::BlockArgListType WhileOp::getAfterArguments() {
+  return getAfterBody()->getArguments();
+}
+
+Block::BlockArgListType WhileOp::getRegionIterArgs() {
+  return getBeforeArguments();
+exec
+/bin/bash -lc "sed -n '1,120p' mlir/lib/Dialect/Async/IR/Async.cpp" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+//===- Async.cpp - MLIR Async Operations ----------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+#include "mlir/Dialect/Async/IR/Async.h"
+
+#include "mlir/IR/DialectImplementation.h"
+#include "mlir/Interfaces/FunctionImplementation.h"
+#include "llvm/ADT/TypeSwitch.h"
+
+using namespace mlir;
+using namespace mlir::async;
+
+#include "mlir/Dialect/Async/IR/AsyncOpsDialect.cpp.inc"
+
+constexpr StringRef AsyncDialect::kAllowedToBlockAttrName;
+codex
+I found an inconsistency in the reference clone versus the checked-out submodule, so I’m validating against the actual `externals/llvm-project` headers in this repo before editing. That avoids patching to a stale intermediate API.
+exec
+/bin/bash -lc 'git -C externals/llvm-project rev-parse HEAD' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+3ca2a5fc0b84762f0e7d8a0e613fd69f7e344219
+exec
+/bin/bash -lc "sed -n '180,260p' externals/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/// A mapping from successor operands to successor inputs.
+///
+/// * A successor operand is an operand of a region branch op or region
+///   branch terminator, that is forwarded to a successor input.
+/// * A successor input is a block argument of a region or a result of the
+///   region branch op, that is populated by a successor operand.
+///
+/// The mapping is 1:N. Each successor operand may be forwarded to multiple
+/// successor inputs. (Because the control flow can dispatch to multiple
+/// possible successors.) Operands that not forwarded at all are not present in
+/// the mapping.
+using RegionBranchSuccessorMapping = DenseMap<OpOperand *, SmallVector<Value>>;
+using RegionBranchInverseSuccessorMapping =
+    DenseMap<Value, SmallVector<OpOperand *>>;
+
+/// This class represents a successor of a region. A region successor can either
+/// be another region, or the parent operation (i.e., the operation that
+/// implements the `RegionBranchOpInterface`). In the latter case, the control
+/// flow branches after/out of the region branch operation.
+class RegionSuccessor {
+exec
+/bin/bash -lc "sed -n '730,810p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  }
+
+  promote(rewriter, *this);
+  return success();
+}
+
+Block::BlockArgListType ForallOp::getRegionIterArgs() {
+  return getBody()->getArguments().drop_front(getRank());
+}
+
+MutableArrayRef<OpOperand> ForallOp::getInitsMutable() {
+  return getOutputsMutable();
+}
+
+/// Promotes the loop body of a scf::ForallOp to its containing block.
+void mlir::scf::promote(RewriterBase &rewriter, scf::ForallOp forallOp) {
+  OpBuilder::InsertionGuard g(rewriter);
+  scf::InParallelOp terminator = forallOp.getTerminator();
+
+  // Replace block arguments with lower bounds (replacements for IVs) and
+exec
+/bin/bash -lc "sed -n '748,790p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+  // Replace block arguments with lower bounds (replacements for IVs) and
+  // outputs.
+  SmallVector<Value> bbArgReplacements = forallOp.getLowerBound(rewriter);
+  bbArgReplacements.append(forallOp.getOutputs().begin(),
+                           forallOp.getOutputs().end());
+
+  // Move the loop body operations to the loop's containing block.
+  rewriter.inlineBlockBefore(forallOp.getBody(), forallOp->getBlock(),
+                             forallOp->getIterator(), bbArgReplacements);
+
+  // Replace the terminator with tensor.insert_slice ops.
+  rewriter.setInsertionPointAfter(forallOp);
+  SmallVector<Value> results;
+  results.reserve(forallOp.getResults().size());
+  for (auto &yieldingOp : terminator.getYieldingOps()) {
+    auto parallelInsertSliceOp =
+        dyn_cast<tensor::ParallelInsertSliceOp>(yieldingOp);
+    if (!parallelInsertSliceOp)
+      continue;
+exec
+/bin/bash -lc "rg -n 'ForOp::getSuccessorInputs|WhileOp::getSuccessorInputs|ExecuteOp::getSuccessorInputs|getSuccessorInputs\\(' externals/llvm-project/mlir/lib -g '*.{cpp,h}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:196:      ValueRange succInputs = regionInterface.getSuccessorInputs(successor);
+externals/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:457:    assert(operands.size() == branchOp.getSuccessorInputs(dst).size() &&
+externals/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:460:             operandsToOpOperands(operands), branchOp.getSuccessorInputs(dst)))
+externals/llvm-project/mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:308:    ValueRange inputs = predecessors->getSuccessorInputs(op);
+externals/llvm-project/mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp:620:    ValueRange inputs = branch.getSuccessorInputs(successor);
+externals/llvm-project/mlir/lib/Analysis/AliasAnalysis/LocalAliasAnalysis.cpp:60:  ValueRange inputs = branch.getSuccessorInputs(initialSuccessor);
+externals/llvm-project/mlir/lib/Analysis/DataFlow/DeadCodeAnalysis.cpp:531:                           regionBranchOp.getSuccessorInputs(successor)));
+externals/llvm-project/mlir/lib/Dialect/Affine/IR/AffineOps.cpp:2767:ValueRange AffineForOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/Affine/IR/AffineOps.cpp:3170:ValueRange AffineIfOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/Async/IR/Async.cpp:66:ValueRange ExecuteOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:440:ValueRange KernelsOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:450:ValueRange ParallelOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:460:ValueRange SerialOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:470:ValueRange KernelEnvironmentOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:480:ValueRange DataOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:490:ValueRange HostDataOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/OpenACC/IR/OpenACC.cpp:513:ValueRange LoopOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/EmitC/IR/EmitC.cpp:895:ValueRange IfOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/Shape/IR/Shape.cpp:356:ValueRange AssumingOp::getSuccessorInputs(RegionSuccessor successor) {
+externals/llvm-project/mlir/lib/Dialect/GPU/IR/GPUDialect.cpp:2409:ValueRange WarpExecuteOnLane0Op::getSuccessorInputs(RegionSuccessor successor) {
+exec
+/bin/bash -lc "sed -n '3520,3565p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    SetVector<Value> additionalUsedValuesSet;
+    visitUsedValuesDefinedAbove(ifOp.getThenRegion(), [&](OpOperand *operand) {
+      if (&op.getBefore() == operand->get().getParentRegion())
+        additionalUsedValuesSet.insert(operand->get());
+    });
+
+    // Create new whileOp with additional used values as results.
+    auto additionalUsedValues = additionalUsedValuesSet.getArrayRef();
+    auto additionalValueTypes = llvm::map_to_vector(
+        additionalUsedValues, [](Value val) { return val.getType(); });
+    size_t additionalValueSize = additionalUsedValues.size();
+    SmallVector<Type> newResultTypes(op.getResultTypes());
+    newResultTypes.append(additionalValueTypes);
+
+    auto newWhileOp =
+        scf::WhileOp::create(rewriter, loc, newResultTypes, op.getInits());
+
+    rewriter.modifyOpInPlace(newWhileOp, [&] {
+      newWhileOp.getBefore().takeBody(op.getBefore());
+      newWhileOp.getAfter().takeBody(op.getAfter());
+exec
+/bin/bash -lc "sed -n '700,740p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+OperandRange ForOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+  return getInitArgs();
+}
+
+void ForOp::getSuccessorRegions(RegionBranchPoint point,
+                                SmallVectorImpl<RegionSuccessor> &regions) {
+  // Both the operation itself and the region may be branching into the body or
+  // back into the operation itself. It is possible for loop not to enter the
+  // body.
+  regions.push_back(RegionSuccessor(&getRegion()));
+  regions.push_back(RegionSuccessor::parent());
+}
+
+ValueRange ForOp::getSuccessorInputs(RegionSuccessor successor) {
+  return successor.isParent() ? ValueRange(getResults())
+                              : ValueRange(getRegionIterArgs());
+}
+
+SmallVector<Region *> ForallOp::getLoopRegions() { return {&getRegion()}; }
+exec
+/bin/bash -lc "sed -n '300,330p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+void ExecuteRegionOp::getSuccessorRegions(
+    RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+  // If the predecessor is the ExecuteRegionOp, branch into the body.
+  if (point.isParent()) {
+    regions.push_back(RegionSuccessor(&getRegion()));
+    return;
+  }
+
+  // Otherwise, the region branches back to the parent operation.
+  regions.push_back(RegionSuccessor::parent());
+}
+
+ValueRange ExecuteRegionOp::getSuccessorInputs(RegionSuccessor successor) {
+  return successor.isParent() ? ValueRange(getOperation()->getResults())
+                              : ValueRange();
+}
+
+//===----------------------------------------------------------------------===//
+// ConditionOp
+exec
+/bin/bash -lc "sed -n '3330,3365p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+  regions.push_back(RegionSuccessor::parent());
+  regions.emplace_back(&getAfter());
+}
+
+ValueRange WhileOp::getSuccessorInputs(RegionSuccessor successor) {
+  if (successor.isParent())
+    return getOperation()->getResults();
+  if (successor == &getBefore())
+    return getBefore().getArguments();
+  if (successor == &getAfter())
+    return getAfter().getArguments();
+  llvm_unreachable("invalid region successor");
+}
+
+SmallVector<Region *> WhileOp::getLoopRegions() {
+  return {&getBefore(), &getAfter()};
+}
+
+/// Parses a `while` op.
+exec
+/bin/bash -lc "sed -n '620,710p' externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+      return getBody()->getArgument(getRank() + opResult.getResultNumber());
+    }
+
+    ::mlir::Value getInductionVar(int64_t idx) {
+      return getInductionVars()[idx];
+    }
+
+    ::mlir::Block::BlockArgListType getRegionOutArgs() {
+      return getBody()->getArguments().drop_front(getRank());
+    }
+
+    /// Checks if the lbs are zeros and steps are ones.
+    bool isNormalized();
+
+    InParallelOp getTerminator();
+
+    // Declare the shared_outs as inits/outs to DestinationStyleOpInterface.
+    MutableOperandRange getDpsInitsMutable() { return getOutputsMutable(); }
+
+    /// Returns operations within scf.forall.in_parallel whose destination
+exec
+/bin/bash -lc "sed -n '1740,1785p' externals/llvm-project/mlir/include/mlir/Dialect/Transform/IR/TransformOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'DeclareOpInterfaceMethods<RegionBranchOpInterface' externals/llvm-project/mlir/include -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/llvm-project/mlir/include/mlir/Dialect/MemRef/IR/MemRefOps.td:423:       DeclareOpInterfaceMethods<RegionBranchOpInterface, [
+externals/llvm-project/mlir/include/mlir/Dialect/SparseTensor/IR/SparseTensorOps.td:1564:     DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/Async/IR/AsyncOps.td:37:                       DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/Affine/IR/AffineOps.td:130:     DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/Affine/IR/AffineOps.td:343:                            DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/Shape/IR/ShapeOps.td:821:    DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:1687:                  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:1889:                  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:2031:                  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:2214:                  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:2268:                   DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:2545:                  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/OpenACC/OpenACCOps.td:2592:                   DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:80:    DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:162:       DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:331:       DeclareOpInterfaceMethods<RegionBranchOpInterface>,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:701:def IfOp : SCF_Op<"if", [DeclareOpInterfaceMethods<RegionBranchOpInterface, [
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:808:     DeclareOpInterfaceMethods<RegionBranchOpInterface>,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:985:    [DeclareOpInterfaceMethods<RegionBranchOpInterface,
+externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td:1138:    DeclareOpInterfaceMethods<RegionBranchOpInterface,
+exec
+/bin/bash -lc 'ls externals/llvm-project/mlir/include/mlir/Bindings/Python' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+Diagnostics.h
+Globals.h
+IRAttributes.h
+IRCore.h
+IRTypes.h
+Nanobind.h
+NanobindAdaptors.h
+NanobindUtils.h
+exec
+/bin/bash -lc "sed -n '1,240p' python/TorchMLIRModule.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===-- TorchBind.td - Torch dialect bind ------------------*- tablegen -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Also available under a BSD-style license. See LICENSE.
+//
+//===----------------------------------------------------------------------===//
+
+#include <cstdint>
+
+#include "mlir/Bindings/Python/NanobindAdaptors.h"
+#include "torch-mlir-c/Dialects.h"
+#include "torch-mlir-c/Registration.h"
+
+namespace nb = nanobind;
+
+NB_MODULE(_torchMlir, m) {
+  torchMlirRegisterAllPasses();
+
+exec
+/bin/bash -lc "rg -n 'Nanobind|PyGlobals|PyType|PyMlirContext|adaptors|registerOperationImpl|registerTypeCaster' python projects -g '*.{cpp,h,py}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+python/TorchMLIRModule.cpp:12:#include "mlir/Bindings/Python/NanobindAdaptors.h"
+projects/pt1/python/torch_mlir/csrc/jit_ir_importer/get_registered_ops.cpp:38:      "pytype": str -> PyType style type annotation
+exec
+/bin/bash -lc "rg -n 'DownscaleDepthwiseConv2DNhwcHwcOp|DownscaleConv2DOp|linalg::LinalgOp|populate.*Linalg|RewritePatternSet.*Linalg|OpInterfaceRewritePattern' include lib projects -g '*.{cpp,h}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1225:struct FoldTensorCastOp : public OpInterfaceRewritePattern<TMTensorOp> {
+lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1226:  using OpInterfaceRewritePattern<TMTensorOp>::OpInterfaceRewritePattern;
+exec
+/bin/bash -lc 'git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/mlir/Dialect/Func/Utils/Utils.h mlir/include/mlir/Dialect/Linalg/Utils/Utils.h mlir/include/mlir/Dialect/Utils/ReshapeOpsUtils.h mlir/include/mlir/Transforms/Passes.td mlir/include/mlir/Dialect/MemRef/IR/MemRefOps.td mlir/include/mlir/Dialect/SCF/IR/SCFOps.td mlir/include/mlir/Interfaces/InferTypeOpInterface.td' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Dialect/Func/Utils/Utils.h b/mlir/include/mlir/Dialect/Func/Utils/Utils.h
+index 079c1f461b6e..3cddc65f2f2a 100644
+--- a/mlir/include/mlir/Dialect/Func/Utils/Utils.h
++++ b/mlir/include/mlir/Dialect/Func/Utils/Utils.h
+@@ -86,4 +86,4 @@ lookupOrCreateFnDecl(OpBuilder &b, SymbolOpInterface symTable, StringRef name,
+ } // namespace func
+ } // namespace mlir
+ 
+-#endif // MLIR_DIALECT_FUNC_UTILS_H
+\ No newline at end of file
++#endif // MLIR_DIALECT_FUNC_UTILS_H
+diff --git a/mlir/include/mlir/Dialect/Linalg/Utils/Utils.h b/mlir/include/mlir/Dialect/Linalg/Utils/Utils.h
+index 9da01f30b52d..06e7a472a818 100644
+--- a/mlir/include/mlir/Dialect/Linalg/Utils/Utils.h
++++ b/mlir/include/mlir/Dialect/Linalg/Utils/Utils.h
+@@ -106,12 +106,26 @@ getReassociationMapForFoldingUnitDims(ArrayRef<OpFoldResult> mixedSizes);
+ // Convolution matcher utility
+ //===----------------------------------------------------------------------===//
+ 
+-/// Given a linalg `op` this function returns true if it is a convolution op of
+exec
+/bin/bash -lc "rg -n 'replaceOpWithNewOp<.*Tosa|createTosa|verifyTosaShapeOperator|TosaShapeOperator|createTosaInputShapePass|InferTypeOpInterface|inferReturnTypes' include lib projects -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/InitAll.cpp:21:#include "mlir/Dialect/Tensor/IR/TensorInferTypeOpInterfaceImpl.h"
+lib/InitAll.cpp:52:  tensor::registerInferTypeOpInterfaceExternalModels(registry);
+lib/Dialect/TorchConversion/Transforms/Passes.cpp:125:  pm.addNestedPass<func::FuncOp>(createTosaLayerwiseConstantFoldPass());
+lib/Dialect/TorchConversion/Transforms/Passes.cpp:128:  pm.addNestedPass<func::FuncOp>(createTosaReduceTransposes());
+lib/Dialect/TorchConversion/Transforms/Passes.cpp:131:  pm.addNestedPass<func::FuncOp>(createTosaMakeBroadcastablePass());
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.h:17:#include "mlir/Interfaces/InferTypeOpInterface.h"
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:15:include "mlir/Interfaces/InferTypeOpInterface.td"
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:66:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:85:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:104:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:123:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:142:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:161:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:180:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:198:    DeclareOpInterfaceMethods<InferTypeOpInterface>
+include/torch-mlir/Dialect/TorchConversion/IR/TorchConversionOps.td:220:    DeclareOpInterfaceMethods<InferTypeOpInterface>,
+include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h:20:#include "mlir/Interfaces/InferTypeOpInterface.h"    // from @llvm-project
+lib/Conversion/TorchToTosa/TorchToTosa.cpp:290:    rewriter.replaceOpWithNewOp<TosaOpT>(op, resultTy, self);
+lib/Conversion/TorchToTosa/TorchToTosa.cpp:324:    rewriter.replaceOpWithNewOp<TosaOpT>(op, outType, self);
+lib/Conversion/TorchToTosa/TorchToTosa.cpp:1095:    rewriter.replaceOpWithNewOp<TosaOpT>(op, resultTy, self);
+exec
+/bin/bash -lc "rg -n 'ComposeExpandOfCollapseOp<' include lib projects -g '*.{cpp,h}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'isaConvolutionOpOfType<["'^>]+>'"\\s*\\(' include lib projects -g '*.{cpp,h}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'createRemoveDeadValuesPass\\(|RemoveDeadValues' include lib projects -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "ls /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces | rg 'InferTypeOpInterface'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+InferTypeOpInterface.h
+InferTypeOpInterface.td
+exec
+/bin/bash -lc 'git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/mlir/Interfaces/InferTypeOpInterface.td mlir/include/mlir/Interfaces/InferTypeOpInterface.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+
+exec
+/bin/bash -lc "sed -n '3150,3325p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    results.push_back(DenseElementsAttr::get(
+        indicesType, builder.getZeroAttr(indicesType.getElementType())));
+    return success();
+  }
+
+  return failure();
+}
+
+//===----------------------------------------------------------------------===//
+// NonValueTensorLiteralOp
+//===----------------------------------------------------------------------===//
+
+LogicalResult NonValueTensorLiteralOp::inferReturnTypes(
+    MLIRContext *context, std::optional<Location> location, ValueRange operands,
+    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
+    SmallVectorImpl<Type> &inferredReturnTypes) {
+  auto attr =
+      dyn_cast_or_null<ElementsAttr>(properties.as<Properties *>()->getValue());
+  if (!attr)
+    return failure();
+exec
+/bin/bash -lc "rg -n 'DeclareOpInterfaceMethods<RegionBranchOpInterface' include -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:510:  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:562:  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1186:  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1266:  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
+exec
+/bin/bash -lc "rg -n 'getTerminatorPredecessorOrNull\\(\\)' include lib projects -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:425:  if (!point.getTerminatorPredecessorOrNull()) {
+lib/Dialect/Torch/IR/TorchOps.cpp:429:  assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+lib/Dialect/Torch/IR/TorchOps.cpp:496:  if (point.getTerminatorPredecessorOrNull()) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5371:  if (!point.getTerminatorPredecessorOrNull()) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5376:  Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+exec
+/bin/bash -lc "rg -n 'def YieldOp|DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>|ReturnLike' externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+665:       ReturnLike,
+907:    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>]> {
+1203:def YieldOp : SCF_Op<"yield", [Pure, ReturnLike, Terminator,
+exec
+/bin/bash -lc "sed -n '730,790p' externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    } else {
+      %x_false = ...
+      %y_false = ...
+      scf.yield %x_false, %y_false : f32, f32
+    }
+    ```
+
+    The "then" region has exactly 1 block. The "else" region may have 0 or 1
+    block. In case the `scf.if` produces results, the "else" region must also
+    have exactly 1 block.
+
+    The blocks are always terminated with `scf.yield`. If `scf.if` defines no
+    values, the `scf.yield` can be left out, and will be inserted implicitly.
+    Otherwise, it must be explicit.
+
+    Example:
+
+    ```mlir
+    scf.if %b  {
+      ...
+exec
+/bin/bash -lc "sed -n '60,110p' externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+]> {
+  let summary = "loop continuation condition";
+  let description = [{
+    This operation accepts the continuation (i.e., inverse of exit) condition
+    of the `scf.while` construct. If its first argument is true, the "after"
+    region of `scf.while` is executed, with the remaining arguments forwarded
+    to the entry block of the region. Otherwise, the loop terminates.
+  }];
+
+  let arguments = (ins I1:$condition, Variadic<AnyType>:$args);
+
+  let assemblyFormat =
+      [{ `(` $condition `)` attr-dict ($args^ `:` type($args))? }];
+}
+
+//===----------------------------------------------------------------------===//
+// ExecuteRegionOp
+//===----------------------------------------------------------------------===//
+
+def ExecuteRegionOp : SCF_Op<"execute_region", [
+exec
+/bin/bash -lc "sed -n '1190,1235p' externals/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+    /// Get the body of a case region.
+    Block &getCaseBlock(unsigned idx);
+  }];
+
+  let hasCanonicalizer = 1;
+  let hasVerifier = 1;
+}
+
+//===----------------------------------------------------------------------===//
+// YieldOp
+//===----------------------------------------------------------------------===//
+
+def YieldOp : SCF_Op<"yield", [Pure, ReturnLike, Terminator,
+    ParentOneOf<["ExecuteRegionOp", "ForOp", "IfOp", "IndexSwitchOp",
+                 "WhileOp"]>]> {
+  let summary = "loop yield and termination operation";
+  let description = [{
+    The `scf.yield` operation yields an SSA value from the SCF dialect op region and
+    terminates the regions. The semantics of how the values are yielded is
+exec
+/bin/bash -lc "sed -n '400,520p' externals/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+}
+
+bool RegionBranchOpInterface::hasLoop() {
+  LDBG() << "Checking if operation " << getOperation()->getName()
+         << " has loops";
+
+  SmallVector<RegionSuccessor> entryRegions;
+  getSuccessorRegions(RegionBranchPoint::parent(), entryRegions);
+  LDBG() << "Found " << entryRegions.size() << " entry regions";
+
+  for (RegionSuccessor successor : entryRegions) {
+    if (!successor.isParent()) {
+      LDBG() << "Checking entry region #"
+             << successor.getSuccessor()->getRegionNumber() << " for loops";
+
+      bool hasLoop =
+          traverseRegionGraph(successor.getSuccessor(),
+                              [](Region *nextRegion, ArrayRef<bool> visited) {
+                                // Interrupt traversal if the region was already
+                                // visited.
+exec
+/bin/bash -lc "sed -n '150,240p' externals/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  return verifyWeights(op, weights, op->getNumRegions(), "region", "regions");
+}
+
+//===----------------------------------------------------------------------===//
+// RegionBranchOpInterface
+//===----------------------------------------------------------------------===//
+
+/// Verify that types match along control flow edges described the given op.
+LogicalResult detail::verifyRegionBranchOpInterface(Operation *op) {
+  auto regionInterface = cast<RegionBranchOpInterface>(op);
+
+  // Verify all control flow edges from region branch points to region
+  // successors.
+  SmallVector<RegionBranchPoint> regionBranchPoints =
+      regionInterface.getAllRegionBranchPoints();
+  for (const RegionBranchPoint &branchPoint : regionBranchPoints) {
+    SmallVector<RegionSuccessor> successors;
+    regionInterface.getSuccessorRegions(branchPoint, successors);
+    for (const RegionSuccessor &successor : successors) {
+      // Helper function that print the region branch point and the region
+exec
+/bin/bash -lc "sed -n '230,340p' externals/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+        These are the regions that may be selected during the flow of control.
+
+        When `point = RegionBranchPoint::parent()`, this method returns the
+        region successors when entering the operation. Otherwise, this method
+        returns the successor regions when branching from the region indicated
+        by `point`.
+
+        Example: In the above example, this method returns the region of the
+        `scf.for` and `parent` for either region branch point. An implementation
+        may choose to filter out region successors when it is statically known
+        (e.g., by examining the operands of this op) that those successors are
+        not branched to.
+      }],
+      "void", "getSuccessorRegions",
+      (ins "::mlir::RegionBranchPoint":$point,
+           "::llvm::SmallVectorImpl<::mlir::RegionSuccessor> &":$regions)
+    >,
+    InterfaceMethod<[{
+        Returns the potential region successors when branching from any
+        terminator in `region`.
+exec
+/bin/bash -lc "rg -n 'IfOp::getPredecessors|ForOp::getPredecessors|WhileOp::getPredecessors' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "sed -n '2120,2165p' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+void IfOp::getSuccessorRegions(RegionBranchPoint point,
+                               SmallVectorImpl<RegionSuccessor> &regions) {
+  // The `then` and the `else` region branch back to the parent operation or one
+  // of the recursive parent operations (early exit case).
+  if (!point.isParent()) {
+    regions.push_back(RegionSuccessor::parent());
+    return;
+  }
+
+  regions.push_back(RegionSuccessor(&getThenRegion()));
+
+  // Don't consider the else region if it is empty.
+  Region *elseRegion = &this->getElseRegion();
+  if (elseRegion->empty())
+    regions.push_back(RegionSuccessor::parent());
+  else
+    regions.push_back(RegionSuccessor(elseRegion));
+}
+
+exec
+/bin/bash -lc "rg -n 'IfOp::getSuccessorRegions|IfOp::getEntrySuccessorRegions|IfOp::getSuccessorInputs' externals/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+2121:void IfOp::getSuccessorRegions(RegionBranchPoint point,
+2140:ValueRange IfOp::getSuccessorInputs(RegionSuccessor successor) {
+2145:void IfOp::getEntrySuccessorRegions(ArrayRef<Attribute> operands,
+exec
+/bin/bash -lc "sed -n '405,470p' externals/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+def RegionBranchTerminatorOpInterface :
+  OpInterface<"RegionBranchTerminatorOpInterface"> {
+  let description = [{
+    This interface provides information for branching terminator operations
+    in the presence of a parent `RegionBranchOpInterface` implementation. It
+    acts as a marker for valid region branch points and specifies which
+    operands are passed to which region successor.
+
+    Note: If an operation does not implement the
+    `RegionBranchTerminatorOpInterface`, then that op has no region successors.
+    (However, there may be other block terminators in the same region that
+    implement the `RegionBranchTerminatorOpInterface`, so the enclosing region
+    may have region successors.)
+  }];
+  let cppNamespace = "::mlir";
+
+  let methods = [
+    InterfaceMethod<[{
+        Returns a mutable range of operands that are semantically "returned" by
+codex
+Control-flow is definitely one break site, and there’s also a smaller chance of C API fallout because the MLIR C headers changed in this range. I’m checking the repo’s `mlir-c` usage before I commit to just the IR-side fixes.
+exec
+/bin/bash -lc 'git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/mlir-c/BuiltinAttributes.h mlir/include/mlir-c/BuiltinTypes.h mlir/include/mlir-c/Support.h mlir/include/mlir-c/Dialect/Func.h mlir/include/mlir-c/Dialect/Tosa.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir-c/BuiltinAttributes.h b/mlir/include/mlir-c/BuiltinAttributes.h
+index 1d0edf9ea809..eab732365f6b 100644
+--- a/mlir/include/mlir-c/BuiltinAttributes.h
++++ b/mlir/include/mlir-c/BuiltinAttributes.h
+@@ -43,6 +43,8 @@ MLIR_CAPI_EXPORTED bool mlirAttributeIsAAffineMap(MlirAttribute attr);
+ /// belongs to the same context as the affine map.
+ MLIR_CAPI_EXPORTED MlirAttribute mlirAffineMapAttrGet(MlirAffineMap map);
+ 
++MLIR_CAPI_EXPORTED MlirStringRef mlirAffineMapAttrGetName(void);
++
+ /// Returns the affine map wrapped in the given affine map attribute.
+ MLIR_CAPI_EXPORTED MlirAffineMap mlirAffineMapAttrGetValue(MlirAttribute attr);
+ 
+@@ -61,6 +63,8 @@ MLIR_CAPI_EXPORTED bool mlirAttributeIsAArray(MlirAttribute attr);
+ MLIR_CAPI_EXPORTED MlirAttribute mlirArrayAttrGet(
+     MlirContext ctx, intptr_t numElements, MlirAttribute const *elements);
+ 
++MLIR_CAPI_EXPORTED MlirStringRef mlirArrayAttrGetName(void);
++
+ /// Returns the number of elements stored in the given array attribute.
+exec
+/bin/bash -lc "sed -n '1,240p' lib/CAPI/TorchTypes.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===- TorchTypes.cpp - C Interface for torch types -----------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Also available under a BSD-style license. See LICENSE.
+//
+//===----------------------------------------------------------------------===//
+
+#include "torch-mlir-c/TorchTypes.h"
+
+#include "mlir/CAPI/IR.h"
+#include "mlir/CAPI/Support.h"
+#include "mlir/IR/BuiltinTypes.h"
+#include "torch-mlir/Dialect/Torch/IR/TorchTypes.h"
+
+using namespace mlir;
+using namespace mlir::torch;
+
+bool torchMlirTypeIsValidSubtype(MlirType subtype, MlirType type) {
+exec
+/bin/bash -lc "rg -n 'mlir[A-Z][A-Za-z0-9_]+' lib/CAPI projects/jit_ir_common python -g '*.{cpp,h,c}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+python/TorchMLIRModule.cpp:26:        MlirDialectHandle handle = mlirGetDialectHandle__torch__();
+python/TorchMLIRModule.cpp:27:        mlirDialectHandleRegisterDialect(handle, context);
+python/TorchMLIRModule.cpp:29:          mlirDialectHandleLoadDialect(handle, context);
+lib/CAPI/TorchTypes.cpp:500:  auto unknownLoc = unwrap(mlirLocationUnknownGet(context));
+lib/CAPI/TorchOps.cpp:31:  OpBuilder builder(unwrap(mlirTypeGetContext(desiredType_)));
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:26:  return mlirStringRefCreate(s.data(), s.size());
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:30:  return mlirStringRefCreate(s, std::strlen(s));
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:35:  MlirContext context = mlirAttributeGetContext(attr);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:36:  MlirIdentifier ident = mlirIdentifierGet(context, toMlirStringRef(s));
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:37:  return mlirNamedAttributeGet(ident, attr);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:42:  mlirOperationStateAddAttributes(&state, 1, &namedAttr);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:47:  mlirOperationStateAddOwnedRegions(&state, 1, &region);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:52:  mlirOperationStateAddOperands(&state, 1, &value);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:57:  mlirOperationStateAddOperands(&state, values.size(), values.data());
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:62:  mlirOperationStateAddOperands(&state, values.size(), values.data());
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:67:  mlirOperationStateAddResults(&state, 1, &resultType);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:74:  mlirOperationStateAddResults(&state, resultTypes.size(), resultTypes.data());
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:81:  mlirOperationStateAddResults(&state, resultTypes.size(), resultTypes.data());
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:103:  MlirOperationState state = mlirOperationStateGet(toMlirStringRef(name), loc);
+projects/jit_ir_common/csrc/jit_ir_importer/mlir_utils.h:105:  return mlirOperationCreate(&state);
+codex
+I’ve isolated the concrete downstream breakage to the Torch dialect’s `RegionBranchOpInterface` implementations. I’m updating the ODS declarations and the corresponding C++ methods so they match the new `RegionSuccessor` model and explicitly report successor inputs.
+exec
+/bin/bash -lc "rg -n 'getResultsMutable\\(' lib include -g '*.{cpp,h}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+I’m applying the Torch dialect changes now. This is limited to the custom control-flow ops and their terminators; I’m not touching the LLVM submodule or running any builds.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -421,2 +421,7 @@
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+@@ -425,3 +430,3 @@
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+@@ -429,4 +434,4 @@
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+@@ -449,2 +454,7 @@
+ 
++MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+@@ -496,3 +506,3 @@
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+@@ -514,2 +524,6 @@
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+@@ -5378,3 +5392,3 @@
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+@@ -5386,2 +5400,8 @@
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+@@ -5391,2 +5411,6 @@
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+@@ -5400,2 +5424,11 @@
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+@@ -5419,2 +5452,7 @@
+ 
++MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+M /home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -509,3 +509,5 @@
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+@@ -561,3 +563,3 @@
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+@@ -587,2 +589,3 @@
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+@@ -1185,3 +1188,3 @@
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+@@ -1218,2 +1221,3 @@
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+@@ -1265,3 +1269,3 @@
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+@@ -1298,2 +1302,3 @@
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+apply_patch(auto_approved=true) exited 0 in 26ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..58d4e63c5481cc62727d065bb7f7d2a02f3c9980
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..58d4e63c5481cc62727d065bb7f7d2a02f3c9980
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+codex
+The first pass of edits is in. I’m doing a static sweep for any remaining old `RegionSuccessor` usage and for declaration/definition mismatches introduced by the new interface methods.
+exec
+/bin/bash -lc "rg -n 'RegionSuccessor\\(' include lib projects -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:515:    regions.push_back(RegionSuccessor(executedRegion));
+lib/Dialect/Torch/IR/TorchOps.cpp:520:  regions.push_back(RegionSuccessor(&getThenRegion()));
+lib/Dialect/Torch/IR/TorchOps.cpp:521:  regions.push_back(RegionSuccessor(&getElseRegion()));
+exec
+/bin/bash -lc "rg -n 'getSuccessorInputs\\(|getMutableSuccessorOperands\\(' include/torch-mlir lib/Dialect/Torch/IR -g '*.{td,h,cpp}'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:422:ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:449:PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:455:MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
+lib/Dialect/Torch/IR/TorchOps.cpp:525:ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5412:ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5425:ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5429:MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
+lib/Dialect/Torch/IR/TorchOps.cpp:5438:MutableOperandRange ShapeCalculateYieldShapesOp::getMutableSuccessorOperands(
+lib/Dialect/Torch/IR/TorchOps.cpp:5453:MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
+lib/Dialect/Torch/IR/TorchOps.cpp:6267:MutableOperandRange DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands(
+exec
+/bin/bash -lc 'git diff -- include/torch-mlir/Dialect/Torch/IR/TorchOps.td lib/Dialect/Torch/IR/TorchOps.cpp' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc7179..22736b1f 100644
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@ def Torch_PrimCallMethodOp : Torch_Op<"prim.CallMethod", []> {
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@ def Torch_PrimLoopConditionOp : Torch_Op<"prim.Loop.condition", [
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..58d4e63c5481cc62727d065bb7f7d2a02f3c9980
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
++    RegionSuccessor successor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+codex
+The static sweep looks clean for the old constructor pattern. I’m making one small cleanup pass now to keep the new terminator hooks warning-free and consistent with the rest of the file.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -454,4 +454,4 @@
+ 
+-MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
+-    RegionSuccessor successor) {
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+   return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+@@ -5428,4 +5428,4 @@
+ 
+-MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
+-    RegionSuccessor successor) {
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+   return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+@@ -5452,4 +5452,4 @@
+ 
+-MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
+-    RegionSuccessor successor) {
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+   return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+apply_patch(auto_approved=true) exited 0 in 21ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+codex
+I’ve only changed the repo’s own Torch dialect so far. Before I stop, I’m checking the vendored `stablehlo` sources for the same API break patterns, since they build against the same MLIR headers.
+exec
+/bin/bash -lc "rg -n 'RegionSuccessor\\(|getSuccessorInputs\\(|DeclareOpInterfaceMethods<RegionBranchOpInterface|DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface' externals/stablehlo -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'isaConvolutionOpOfType<|matchConvolutionOpOfType<|ComposeExpandOfCollapseOp<' externals/stablehlo -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'verifyTosaShapeOperator|TosaShapeOperator|mlir/Bindings/Python/(Globals|IRCore|IRTypes|NanobindUtils)\\.h|RegionBranchPoint::parent\\(|getTerminatorPredecessorOrNull\\(' externals/stablehlo -g '*.{cpp,h,td}'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+exec
+/bin/bash -lc "nl -ba include/torch-mlir/Dialect/Torch/IR/TorchOps.td | sed -n '505,610p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+   505	    $receiver `[` $name `]` `(` $methodOperands `)` attr-dict `:` qualified(type($receiver)) `,` functional-type($methodOperands, $result)
+   506	  }];
+   507	}
+   508	
+   509	def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+   510	  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+   511	                            ["getEntrySuccessorOperands",
+   512	                             "getSuccessorInputs"]>]> {
+   513	  let summary = "TorchScript prim::Loop op";
+   514	  let description = [{
+   515	    This op (together with prim.Loop.condition) define a looping construct
+   516	    that combines `for` and `while` behavior.
+   517	
+   518	    See: https://github.com/pytorch/pytorch/blob/master/torch/csrc/jit/OVERVIEW.md#loops
+   519	  }];
+   520	
+   521	  let arguments = (ins
+   522	    Torch_IntType:$maxTripCount,
+   523	    Torch_BoolType:$initialCondition,
+   524	    Variadic<AnyTorchType>:$iterArgsInit
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "nl -ba include/torch-mlir/Dialect/Torch/IR/TorchOps.td | sed -n '1180,1315p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  1180	  let assemblyFormat = "$condition `,` $message attr-dict";
+  1181	  let hasCanonicalizer = 1;
+  1182	}
+  1183	
+  1184	//===----------------------------------------------------------------------===//
+  1185	// Shape modeling ops.
+  1186	//===----------------------------------------------------------------------===//
+  1187	
+  1188	def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+  1189	  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+  1190	  let summary = "Shape calculation encapsulation op";
+  1191	  let description = [{
+  1192	    The `torch.shape.calculate` op captures a shape calculation
+  1193	    (in the region `calculation`) which calculates the shapes for
+  1194	    the set of values yielded by the `body` region.
+  1195	
+  1196	    The `calculation` region yields a `!torch.list<int>` for each
+  1197	    value yielded by the `body` region.
+  1198	
+  1199	    Conceptually, the `calculation` region executes first, then `body`
+ succeeded in 385ms:
+ M externals/llvm-project
+ M include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+ M lib/Dialect/Torch/IR/TorchOps.cpp
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+exec
+/bin/bash -lc "nl -ba lib/Dialect/Torch/IR/TorchOps.cpp | sed -n '415,545p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+   415	//===----------------------------------------------------------------------===//
+   416	
+   417	OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+   418	  assert(successor.getSuccessor() == &getRegion());
+   419	  return getIterArgsInit();
+   420	}
+   421	
+   422	ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
+   423	  return successor.isParent() ? ValueRange(getResults())
+   424	                              : ValueRange(getRegion().getArguments().slice(1));
+   425	}
+   426	
+   427	void PrimLoopOp::getSuccessorRegions(
+   428	    RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   429	  Region &region = getRegion();
+   430	  if (!point.getTerminatorPredecessorOrNull()) {
+   431	    regions.emplace_back(&region);
+   432	    return;
+   433	  }
+   434	  assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+exec
+/bin/bash -lc "nl -ba lib/Dialect/Torch/IR/TorchOps.cpp | sed -n '5380,5465p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  5380	
+  5381	template <typename CalculateOp>
+  5382	static void
+  5383	getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+  5384	                                  SmallVectorImpl<RegionSuccessor> &regions) {
+  5385	  if (!point.getTerminatorPredecessorOrNull()) {
+  5386	    // First thing the op does is branch into the calculation.
+  5387	    regions.emplace_back(&op.getCalculation());
+  5388	    return;
+  5389	  }
+  5390	  Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+  5391	  if (region == &op.getBody()) {
+  5392	    // Body returns control to the outer op, passing through results.
+  5393	    regions.emplace_back(RegionSuccessor::parent());
+  5394	    return;
+  5395	  }
+  5396	  assert(region == &op.getCalculation());
+  5397	  // Calculation branches to the body.
+  5398	  regions.emplace_back(&op.getBody());
+  5399	}
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+codex
+Updated the Torch dialect control-flow ops to the new MLIR region-branch API in [TorchOps.td](/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td#L509) and [TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp#L417). The main change is that `RegionSuccessor` no longer carries forwarded values, so `prim.Loop`, `prim.If`, `shape.calculate`, and `dtype.calculate` now implement `getSuccessorInputs`, and their `getSuccessorRegions` implementations use `RegionSuccessor::parent()`.
+
+I also marked the yield-style terminators that return to the parent op as `RegionBranchTerminatorOpInterface` and added the corresponding `getMutableSuccessorOperands` hooks in [TorchOps.td](/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.td#L589) and [TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp#L455). No build or tests were run, per your constraint.
+file update:
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc717914fd835f3eb432941ec2ddd3ea65ae03..22736b1fb1cf881b28ec1ea033372e2a156a6b33
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,9 @@
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++                            ["getEntrySuccessorOperands",
++                             "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +561,7 @@
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -585,6 +587,7 @@
+ }
+ 
+ def Torch_PrimIfYieldOp : Torch_Op<"prim.If.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     Pure,
+@@ -1183,7 +1186,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1216,6 +1219,7 @@
+ }
+ 
+ def Torch_ShapeCalculateYieldOp : Torch_Op<"shape.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::ShapeCalculateOp">]> {
+@@ -1263,7 +1267,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+@@ -1296,6 +1300,7 @@
+ }
+ 
+ def Torch_DtypeCalculateYieldOp : Torch_Op<"dtype.calculate.yield", [
++    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+     Terminator,
+     ReturnLike,
+     HasParent<"::mlir::torch::Torch::DtypeCalculateOp">]> {
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd8444b6c4a66e379be078dd138dd9ba45..7f82eef2296ecdb1b4cbecd8200ea5d8879b1651
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -447,6 +452,11 @@
+   return getIterArgsMutable();
+ }
+ 
++MutableOperandRange
++PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -494,7 +504,7 @@
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +522,10 @@
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5390,7 @@
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5398,21 @@
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5422,15 @@
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
++MutableOperandRange
++ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5417,6 +5450,11 @@
+   return success();
+ }
+ 
++MutableOperandRange
++DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
++  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
++}
++
+ //===----------------------------------------------------------------------===//
+ // AtenNormScalarOp
+ //===----------------------------------------------------------------------===//
+
+tokens used
+160,108

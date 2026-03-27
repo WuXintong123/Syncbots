@@ -1,0 +1,9 @@
+Good. However, there's a subtlety — the build system will use the CMakeCache.txt which already has `LLVM_EXTERNAL_LIT:STRING=` cached. A cmake re-run will pick up our new code, but the `unset(LLVM_EXTERNAL_LIT CACHE)` should handle that.
+
+But wait — the builder might not re-run cmake. Since `build.ninja` already has `/llvm-lit` hardcoded, the fix requires a cmake reconfigure. The builder should handle this since `CMakeLists.txt` was modified (ninja will re-trigger cmake).
+
+## Summary of this fix
+
+The test failure (`/bin/sh: 1: /llvm-lit: not found`, exit code 127) was caused by `llvm-lit` not being installed in the LLVM install prefix, and `LLVM_EXTERNAL_LIT` being empty. This caused the lit path to resolve to `/llvm-lit` (just the filename with a leading slash from an empty directory component).
+
+**Fix:** Added a fallback `find_program` in `CMakeLists.txt` that looks for `llvm-lit` or `lit` in the LLVM library directory and system PATH before the `test` subdirectory is processed.

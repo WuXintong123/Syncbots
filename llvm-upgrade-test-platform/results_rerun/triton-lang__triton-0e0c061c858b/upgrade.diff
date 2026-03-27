@@ -1,0 +1,79 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index eadb62a15..47a39edcf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -161,6 +161,10 @@ include_directories(${PROJECT_BINARY_DIR}/third_party) # Tablegen'd files
+ 
+ # link_directories(${LLVM_LIBRARY_DIR})
+ add_subdirectory(include)
++# Process nvidia tablegen include directories early so that tablegen targets
++# (NVWSTableGen, NVGPUTableGen, etc.) are available for lib/ targets that
++# transitively include nvidia dialect headers.
++add_subdirectory(third_party/nvidia/include ${PROJECT_BINARY_DIR}/third_party/nvidia/include)
+ add_subdirectory(lib)
+ 
+ # TODO: Figure out which target is sufficient to fix errors; triton is
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index e98554890..b93a9df83 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0a83e96f6616c79a2ac63588a550ed420798791f
++064f02dac0c81c19350a74415b3245f42fed09dc
+diff --git a/lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt b/lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt
+index 5a3c37930..1da380c91 100644
+--- a/lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt
++++ b/lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt
+@@ -1,6 +1,10 @@
+ add_triton_library(TritonInstrumentToLLVM
+     InstrumentationToLLVM.cpp
+ 
++    DEPENDS
++    NVGPUTableGen
++    NVGPUAttrDefsIncGen
++
+     LINK_LIBS PUBLIC
+     MLIRIR
+     MLIRPass
+diff --git a/lib/Dialect/TritonGPU/Transforms/CMakeLists.txt b/lib/Dialect/TritonGPU/Transforms/CMakeLists.txt
+index f3e0e2acf..92a7d00be 100644
+--- a/lib/Dialect/TritonGPU/Transforms/CMakeLists.txt
++++ b/lib/Dialect/TritonGPU/Transforms/CMakeLists.txt
+@@ -37,6 +37,9 @@ add_triton_library(TritonGPUTransforms
+   WarpSpecialization/RewritePartitionDependencies.cpp
+   DEPENDS
+   TritonGPUTransformsIncGen
++  NVWSTableGen
++  NVWSAttrDefsIncGen
++  NVWSTransformsIncGen
+ 
+   LINK_LIBS PUBLIC
+   MLIRTransforms
+diff --git a/lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt b/lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt
+index e7786d4c5..f1711f2e1 100644
+--- a/lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt
++++ b/lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt
+@@ -15,6 +15,9 @@ add_triton_library(TritonNvidiaGPUTransforms
+ 
+   DEPENDS
+   TritonNvidiaGPUTransformsIncGen
++  NVWSTableGen
++  NVWSAttrDefsIncGen
++  NVWSTransformsIncGen
+ 
+   LINK_LIBS PUBLIC
+   TritonIR
+diff --git a/third_party/nvidia/CMakeLists.txt b/third_party/nvidia/CMakeLists.txt
+index ff1ea248d..6f23b46bd 100644
+--- a/third_party/nvidia/CMakeLists.txt
++++ b/third_party/nvidia/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+ include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
+-add_subdirectory(include)
++if(NOT TARGET NVWSTableGen)
++  add_subdirectory(include)
++endif()
+ add_subdirectory(lib)
+ if(TRITON_BUILD_PYTHON_MODULE)
+   add_triton_plugin(TritonNVIDIA ${CMAKE_CURRENT_SOURCE_DIR}/triton_nvidia.cc LINK_LIBS TritonNVIDIAGPUToLLVM NVGPUToLLVM)

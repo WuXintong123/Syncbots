@@ -1,0 +1,180 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for triton-lang/triton
+
+**Repository path:** /home/wuxintong/SyncBots/triton
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** cmake/llvm-hash.txt
+**Current LLVM hash:** 570885128351868c1308bb22e8ca351d318bc4a1
+**Target LLVM hash:** bc773632355b3cebde350b0341624e88be40b744
+**Upgrade type:** unknown
+**Iteration:** 2
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (compile_error)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                                    | 2 +-
+ include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h         | 2 +-
+ include/triton/Dialect/TritonGPU/Transforms/Schedule.h                 | 2 +-
+ lib/Conversion/TritonInstrumentToLLVM/InstrumentationToLLVM.cpp        | 2 +-
+ lib/Dialect/Gluon/Transforms/ResolveAutoEncodings.cpp                  | 2 +-
+ lib/Dialect/TritonGPU/Transforms/FuseNestedLoops.cpp                   | 2 +-
+ lib/Dialect/TritonGPU/Transforms/OptimizeThreadLocality.cpp            | 2 +-
+ lib/Dialect/TritonGPU/Transforms/Pipeliner/PipeliningUtility.cpp       | 2 +-
+ lib/Dialect/TritonGPU/Transforms/WarpSpecialization/PartitionLoops.cpp | 2 +-
+ lib/Dialect/TritonInstrument/Transforms/ConcurrencySanitizer.cpp       | 2 +-
+ 10 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 625f32378..dc717ba4b 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-570885128351868c1308bb22e8ca351d318bc4a1
++bc773632355b3cebde350b0341624e88be40b744
+diff --git a/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h b/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
+index 41342cfdf..006acebd6 100644
+--- a/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
++++ b/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
+@@ -2,5 +2,5 @@
+ #define TRITON_TRITONGPU_TRANSFORMS_PARTITIONBUILDER_H
+ 
+-#include "mlir/IR/ImplicitLocOpBuilder.h"
++#include "mlir/IR/Builders.h"
+ 
+ namespace mlir::triton::gpu {
+diff --git a/include/triton/Dialect/TritonGPU/Transforms/Schedule.h b/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
+index feab0160b..1dd84ac5c 100644
+--- a/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
++++ b/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
+@@ -3,5 +3,5 @@
+ 
+ #include "mlir/Dialect/SCF/IR/SCF.h"
+-#include "mlir/IR/ImplicitLocOpBuilder.h"
++#include "mlir/IR/Builders.h"
+ #include "mlir
+```
+**Resulting error:**
+```
+FAILED: [code=1] lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/ResolveAutoEncodings.cpp.o 
+/usr/bin/ccache /usr/bin/c++ -DGTEST_HAS_RTTI=0 -I/home/wuxintong/SyncBots/triton/build/lib/Dialect/Gluon/Transforms -I/home/wuxintong/SyncBots/triton/lib/Dialect/Gluon/Transforms -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/install/include -I/home/wuxintong/SyncBots/triton/build/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/third_party -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O3 -DNDEBUG -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/ResolveAutoEncodings.cpp.o -MF lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/ResolveAutoEncodings.cpp.o.d -o lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/ResolveAutoEncodings.cpp.o -c /home/wuxintong/SyncBots/triton/lib/Dialect/Gluon/Transforms/ResolveAutoEncodings.cpp
+/home/wuxintong/SyncBots/triton/lib/Dialect/Gluon/Transforms/ResolveAutoEncodings.cpp:3:10: fatal error: mlir/Support/WalkResult.h: No such file or directory
+    3 | #include "mlir/Support/WalkResult.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+[116/262] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/F32DotTC.cpp.o
+...
+In file included from /home/wuxintong/SyncBots/triton/include/triton/Dialect/TritonGPU/Transforms/Passes.h:5,
+                 from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/F32DotTC.cpp:3:
+/home/wuxintong/SyncBots/triton/third_party/nvidia/include/Dialect/NVWS/IR/Dialect.h:31:10: fatal error: nvidia/include/Dialect/NVWS/IR/Dialect.h.inc: No such file or directory
+   31 | #include "nvidia/include/Dialect/NVWS/IR/Dialect.h.inc"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+### Iteration 1 — build failed (compile_error)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                                    | 2 +-
+ include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h         | 2 +-
+ include/triton/Dialect/TritonGPU/Transforms/Schedule.h                 | 2 +-
+ lib/Conversion/TritonInstrumentToLLVM/InstrumentationToLLVM.cpp        | 2 +-
+ lib/Dialect/TritonGPU/Transforms/FuseNestedLoops.cpp                   | 2 +-
+ lib/Dialect/TritonGPU/Transforms/OptimizeThreadLocality.cpp            | 2 +-
+ lib/Dialect/TritonGPU/Transforms/Pipeliner/PipeliningUtility.cpp       | 2 +-
+ lib/Dialect/TritonGPU/Transforms/WarpSpecialization/PartitionLoops.cpp | 2 +-
+ lib/Dialect/TritonInstrument/Transforms/ConcurrencySanitizer.cpp       | 2 +-
+ 9 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 625f32378..dc717ba4b 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-570885128351868c1308bb22e8ca351d318bc4a1
++bc773632355b3cebde350b0341624e88be40b744
+diff --git a/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h b/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
+index 41342cfdf..006acebd6 100644
+--- a/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
++++ b/include/triton/Dialect/TritonGPU/Transforms/PartitionBuilder.h
+@@ -2,5 +2,5 @@
+ #define TRITON_TRITONGPU_TRANSFORMS_PARTITIONBUILDER_H
+ 
+-#include "mlir/IR/ImplicitLocOpBuilder.h"
++#include "mlir/IR/Builders.h"
+ 
+ namespace mlir::triton::gpu {
+diff --git a/include/triton/Dialect/TritonGPU/Transforms/Schedule.h b/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
+index feab0160b..1dd84ac5c 100644
+--- a/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
++++ b/include/triton/Dialect/TritonGPU/Transforms/Schedule.h
+@@ -3,5 +3,5 @@
+ 
+ #include "mlir/Dialect/SCF/IR/SCF.h"
+-#include "mlir/IR/ImplicitLocOpBuilder.h"
++#include "mlir/IR/Builders.h"
+ #include "mlir/Support/LLVM.h"
+ #include "triton/Analysis/AxisInfo.h"
+diff --git a/lib/Conversio
+```
+**Resulting error:**
+```
+/usr/bin/ccache /usr/bin/c++ -DGTEST_HAS_RTTI=0 -I/home/wuxintong/SyncBots/triton/build/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/install/include -I/home/wuxintong/SyncBots/triton/build/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/third_party -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O3 -DNDEBUG -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o -MF lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o.d -o lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o -c /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/AutomaticWarpSpecialization.cpp
+In file included from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/AutomaticWarpSpecialization.cpp:6:
+/home/wuxintong/SyncBots/triton/./third_party/nvidia/include/Dialect/NVWS/Transforms/Passes.h:34:10: fatal error: nvidia/include/Dialect/NVWS/Transforms/Passes.h.inc: No such file or directory
+   34 | #include "nvidia/include/Dialect/NVWS/Transforms/Passes.h.inc"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+[4/59] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/F32DotTC.cpp.o
+...
+In file included from /home/wuxintong/SyncBots/triton/include/triton/Dialect/TritonGPU/Transforms/Passes.h:5,
+                 from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/F32DotTC.cpp:3:
+/home/wuxintong/SyncBots/triton
+```
+
+## Current Error to Fix (iteration 2)
+**Error type:** `compile_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+/usr/bin/ccache /usr/bin/c++ -DGTEST_HAS_RTTI=0 -I/home/wuxintong/SyncBots/triton/build/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/install/include -I/home/wuxintong/SyncBots/triton/build/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/third_party -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O3 -DNDEBUG -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o -MF lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o.d -o lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o -c /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/AutomaticWarpSpecialization.cpp
+In file included from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/AutomaticWarpSpecialization.cpp:6:
+/home/wuxintong/SyncBots/triton/./third_party/nvidia/include/Dialect/NVWS/Transforms/Passes.h:34:10: fatal error: nvidia/include/Dialect/NVWS/Transforms/Passes.h.inc: No such file or directory
+   34 | #include "nvidia/include/Dialect/NVWS/Transforms/Passes.h.inc"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+[4/59] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/F32DotTC.cpp.o
+...
+In file included from /home/wuxintong/SyncBots/triton/include/triton/Dialect/TritonGPU/Transforms/Passes.h:5,
+                 from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/F32DotTC.cpp:3:
+/home/wuxintong/SyncBots/triton/third_party/nvidia/include/Dialect/NVWS/IR/Dialect.h:31:10: fatal error: nvidia/include/Dialect/NVWS/IR/Dialect.h.inc: No such file or directory
+   31 | #include "nvidia/include/Dialect/NVWS/IR/Dialect.h.inc"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+[5/59] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionLoops.cpp.o
+...
+/usr/bin/ccache /usr/bin/c++ -DGTEST_HAS_RTTI=0 -I/home/wuxintong/SyncBots/triton/build/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/install/include -I/home/wuxintong/SyncBots/triton/build/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/third_party -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O3 -DNDEBUG -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionLoops.cpp.o -MF lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionLoops.cpp.o.d -o lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionLoops.cpp.o -c /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/PartitionLoops.cpp
+In file included from /home/wuxintong/SyncBots/triton/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/PartitionLoops.cpp:9:
+/home/wuxintong/SyncBots/triton/third_party/nvidia/include/Dialect/NVWS/IR/Dialect.h:31:10: fatal error: nvidia/include/Dialect/NVWS/IR/Dialect.h.inc: No such file or directory
+   31 | #include "nvidia/include/Dialect/NVWS/IR/Dialect.h.inc"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+[6/59] Building 
+```
+
+## Fix Strategy (compile_error)
+1. Focus on the FIRST compiler error — later errors are usually cascading.
+2. Read the failing source file to understand the full context before editing.
+3. Check if the error is a renamed type/function — search the LLVM headers for the new name.
+4. If the error mentions a missing member, the class API may have changed — look for the new method signature.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

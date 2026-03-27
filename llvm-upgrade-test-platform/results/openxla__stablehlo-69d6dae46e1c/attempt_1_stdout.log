@@ -1,0 +1,7 @@
+No `regionBuilder` calls there. The two edits should fix both build errors. Here's a summary:
+
+**Root cause:** The `RegionBuilderFunType` signature in MLIR's linalg dialect changed to add a 4th parameter `function_ref<InFlightDiagnostic()>` (a diagnostic emitter callback). This was done in the upstream commit range.
+
+**Changes made:**
+1. **`StablehloToLinalgConvolution.cpp:582`** — Added `[&]() { return op.emitError(); }` as the 4th argument to `linalg::Conv2DOp::regionBuilder()`
+2. **`StablehloToLinalgDotProduct.cpp:302`** — Added `[&]() { return op.emitError(); }` as the 4th argument to `linalg::MatmulOp::regionBuilder()`

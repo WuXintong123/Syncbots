@@ -1,0 +1,21 @@
+## Summary of Changes
+
+All code adaptations for the LLVM upgrade have been applied. Here's what was done:
+
+### Changes Made (2 files, 10 call sites)
+
+**`lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp`** — 8 call sites fixed:
+- Replaced `.isFloat8E4M3()` → `isa<Float8E4M3Type>(...)` (4 locations)
+- Replaced `.isFloat8E5M2()` → `isa<Float8E5M2Type>(...)` (4 locations)
+
+**`lib/Dialect/Torch/Utils/Utils.cpp`** — 4 call sites fixed:
+- Replaced `.isFloat8E5M2()` → `isa<Float8E5M2Type>(...)`
+- Replaced `.isFloat8E4M3FN()` → `isa<Float8E4M3FNType>(...)`
+- Replaced `.isFloat8E5M2FNUZ()` → `isa<Float8E5M2FNUZType>(...)`
+- Replaced `.isFloat8E4M3FNUZ()` → `isa<Float8E4M3FNUZType>(...)`
+
+### Changes NOT Needed (skipped):
+- **`NamedAttribute`** — Existing code already passes `StringAttr`/`StringRef`, compatible with the new constructor.
+- **`TypeRange`/`ValueRange`/`RegionRange`/`BlockRange`** — The `LLVM_LIFETIME_BOUND` annotation is source-compatible; no downstream changes needed.
+- **`error()` override** — CMakeLists.txt matches are false positives, not actual method implementations.
+- **`add_custom_command`** — These are downstream CMake files, not the LLVM AddMLIRPython module itself.

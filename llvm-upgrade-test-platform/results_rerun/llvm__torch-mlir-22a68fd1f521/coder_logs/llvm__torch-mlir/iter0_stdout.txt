@@ -1,0 +1,19 @@
+The template methods call through the virtual base methods - this is fully backwards compatible. The downstream code calling `symbolTable.lookupNearestSymbolFrom<func::FuncOp>(...)` will still work correctly.
+
+**Summary: After careful analysis, none of the 13 pre-scanned file locations require actual code changes.**
+
+Here's why for each:
+
+1. **`CMAKE_C_COMPILER_LAUNCHER` / `CMAKE_CXX_COMPILER_LAUNCHER`** (projects/CMakeLists.txt:21-22) - False positive. These lines set environment variables for compiler launchers, completely unrelated to the `CMAKE_MAKE_PROGRAM` quoting change in `CrossCompile.cmake`.
+
+2. **`SymbolTableCollection`** (TorchOps.cpp:240, 275) - The methods `verifySymbolUses` receive `SymbolTableCollection &` and call `lookupNearestSymbolFrom`. Adding `virtual` to the base class methods is backwards-compatible; no code change needed.
+
+3. **`BufferizableOpInterface`** (Bufferize.cpp:11) - This is just a `#include` of the header. The file doesn't call `getBufferType`, so the signature change doesn't affect it.
+
+4. **`pretty` / `printAsTextualPipeline`** (TorchOps.cpp:519) - False positive. Line 519 contains the word "pretty" in a code comment, not a call to `printAsTextualPipeline`.
+
+5. **`lookupSymbolIn`** (TorchConversionToMLProgram.cpp:30) - Uses `SymbolTable::lookupSymbolIn` (static method), not `SymbolTableCollection::lookupSymbolIn`. Static methods are unaffected by the `virtual` change.
+
+6. **`lookupNearestSymbolFrom`** (InlineGlobalSlots.cpp:162, 197, 237, 325) - All use `SymbolTable::lookupNearestSymbolFrom` (static method), not the `SymbolTableCollection` instance method. Unaffected.
+
+No code modifications are required for this LLVM upgrade. The downstream code is already compatible with the target LLVM version. The build system will need to verify this through compilation.

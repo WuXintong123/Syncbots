@@ -1,0 +1,133 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for openxla/stablehlo
+
+**Repository path:** /home/wuxintong/SyncBots/stablehlo
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** build_tools/llvm_version.txt
+**Current LLVM hash:** 113f01aa82d055410f22a9d03b3468fa68600589
+**Target LLVM hash:** 3a6b818132e3133c7d33f8f577e62503f12869b4
+**Upgrade type:** unknown
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — test failed (test_failure)
+**Changes applied:**
+```diff
+build_tools/llvm_version.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index f03f7d50..29e19ddf 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-113f01aa82d055410f22a9d03b3468fa68600589
++3a6b818132e3133c7d33f8f577e62503f12869b4
+```
+**Resulting error:**
+```
+$ /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/llvm-lit -sv /home/wuxintong/SyncBots/stablehlo/build/stablehlo/tests
+-- Testing: 248 tests, 192 workers --
+Testing: 
+UNRESOLVED: STABLEHLO_TESTS_SUITE :: interpret/probe.mlir (1 of 248)
+******************** TEST 'STABLEHLO_TESTS_SUITE :: interpret/probe.mlir' FAILED ********************
+Exception during script execution:
+Traceback (most recent call last):
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/worker.py", line 77, in _execute_test_handle_errors
+    result = test.config.test_format.execute(test, lit_config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/formats/shtest.py", line 29, in execute
+    return lit.TestRunner.executeShTest(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 2471, in executeShTest
+    script = applySubstitutions(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 1965, in applySubstitutions
+    output.append(unescapePercents(process(line)))
+                                   ^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 1927, in processLine
+    raise ValueError(
+ValueError: %T is no longer supported. Please create directories with names based on %t.
+
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Unresolved Tests (1):
+  STABLEHLO_TESTS_SUITE :: interpret/probe.mlir
+
+
+Testing Time: 1.20s
+
+Total Discovered Tests: 248
+  Passed    : 247 (99.60%)
+  Unresolved:   1 (0.40%)
+
+
+--- exit 1 (1.3s) ---
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `test_failure`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+$ /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/llvm-lit -sv /home/wuxintong/SyncBots/stablehlo/build/stablehlo/tests
+-- Testing: 248 tests, 192 workers --
+Testing: 
+UNRESOLVED: STABLEHLO_TESTS_SUITE :: interpret/probe.mlir (1 of 248)
+******************** TEST 'STABLEHLO_TESTS_SUITE :: interpret/probe.mlir' FAILED ********************
+Exception during script execution:
+Traceback (most recent call last):
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/worker.py", line 77, in _execute_test_handle_errors
+    result = test.config.test_format.execute(test, lit_config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/formats/shtest.py", line 29, in execute
+    return lit.TestRunner.executeShTest(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 2471, in executeShTest
+    script = applySubstitutions(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 1965, in applySubstitutions
+    output.append(unescapePercents(process(line)))
+                                   ^^^^^^^^^^^^^
+  File "/home/wuxintong/SyncBots/stablehlo/llvm-project/llvm/utils/lit/lit/TestRunner.py", line 1927, in processLine
+    raise ValueError(
+ValueError: %T is no longer supported. Please create directories with names based on %t.
+
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Unresolved Tests (1):
+  STABLEHLO_TESTS_SUITE :: interpret/probe.mlir
+
+
+Testing Time: 1.20s
+
+Total Discovered Tests: 248
+  Passed    : 247 (99.60%)
+  Unresolved:   1 (0.40%)
+
+
+--- exit 1 (1.3s) ---
+```
+
+## Fix Strategy (test_failure)
+1. Test failures often mean the expected output changed, not a code bug.
+2. Read the failing test file to understand what it checks.
+3. If CHECK lines fail, update the expected patterns to match the new output.
+4. If a test is in xfail_sets.py, consider adding/removing entries.
+5. Do NOT blindly delete failing tests — update them to match new behavior.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

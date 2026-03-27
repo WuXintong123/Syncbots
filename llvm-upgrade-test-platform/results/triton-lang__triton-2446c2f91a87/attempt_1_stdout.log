@@ -1,0 +1,7 @@
+The fix is clean. To summarize:
+
+**Root cause**: LLVM commit `504b50789602` made `replaceUsesWithIf` virtual in `RewriterBase` and added an override in `ConversionPatternRewriter` that crashes with `llvm::report_fatal_error` when called with a functor in rollback mode (the default). Since `replaceAllUsesExcept` calls `replaceUsesWithIf` with a functor, any call to `rewriter.replaceAllUsesExcept()` inside a conversion pattern now crashes.
+
+**Fix**: In `RelayoutTritonGPU.cpp`, changed `rewriter.replaceAllUsesExcept(op.getResult(), cvt, cvt)` to `op.getResult().replaceAllUsesExcept(cvt.getResult(), cvt)`, bypassing the `ConversionPatternRewriter` and calling the method directly on the `Value` object (as suggested by the LLVM commit's documentation).
+
+**Both test failures** (`relayout_tritongpu.mlir` and `optimize-partition-warps.mlir`) should be fixed by this single change, since the second test internally runs the relayout pass as part of its optimization pipeline.

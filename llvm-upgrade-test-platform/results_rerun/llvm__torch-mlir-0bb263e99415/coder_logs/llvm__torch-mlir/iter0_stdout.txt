@@ -1,0 +1,31 @@
+Good. The changes look correct. Let me summarize what was done:
+
+## Summary
+
+After carefully analyzing all 12 verified API changes and their 369 pre-scanned file locations, I found that **only 1 change required actual code modification**:
+
+### Applied Fix: `MLIR_INCLUDE_DIR` / `MLIR_MAIN_SRC_DIR` removal (`CMakeLists.txt`)
+
+**Problem:** `MLIRConfig.cmake` no longer exports `MLIR_INCLUDE_DIR` (singular) or `MLIR_MAIN_SRC_DIR`. Out-of-tree builds would break because:
+1. `torch_mlir_target_includes()` used `${MLIR_INCLUDE_DIR}` and `${MLIR_GENERATED_INCLUDE_DIR}` directly
+2. `list(APPEND CMAKE_MODULE_PATH ${MLIR_MAIN_SRC_DIR}/cmake/modules)` ran unconditionally
+
+**Fix:**
+1. Changed `torch_mlir_target_includes()` to iterate over `${MLIR_INCLUDE_DIRS}` (plural, still provided by MLIRConfig.cmake) instead of hardcoding `${MLIR_INCLUDE_DIR}` and `${MLIR_GENERATED_INCLUDE_DIR}`
+2. Guarded the `MLIR_MAIN_SRC_DIR` cmake module path with `if(MLIR_MAIN_SRC_DIR)` so it only applies in in-tree builds (where the variable is set explicitly at line 144)
+
+### All Other Changes: False Positives (No Code Changes Needed)
+
+| Change | Reason No Fix Needed |
+|--------|---------------------|
+| `inferResultType` return type | `RankedTensorType` implicitly converts to `Type` |
+| `InterfacePass`/`FunctionOpInterface` | Code already uses `InterfacePass<FunctionOpInterface>` correctly |
+| `TensorInterfaces` header removal | Pre-scan matched `TMTensorInterfaces` (project's own), not upstream |
+| `Placeholder` (EmitC) | Matched `CreateDataPlaceholder` method name, unrelated |
+| `emitError` (DLTI) | Matched standard `op->emitError()` calls, not DLTI query API |
+| `operator==` (AffineValueMap) | Matched a local `operator==` for `ArgInstance` |
+| `mlir_tablegen` | Matched CMake function calls `mlir_tablegen()`, not the change itself |
+| `regionBuilder` | Matched local `OpBuilder regionBuilder(...)` variables and comments |
+| `trailing dimension` | Comment/documentation string match |
+| `ProgramPoint`/`LatticeAnchor` | Code already uses correct API signatures |
+| `getMul` removal | All matches are `getMultiDimIdentityMap` or `getMultiplier` |

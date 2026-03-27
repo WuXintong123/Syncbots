@@ -1,0 +1,42 @@
+All changes have been applied. Here's a summary of what was done:
+
+## Changes Applied
+
+### Phase 1: Version Anchor
+- Updated `build_tools/llvm_version.txt` from `c60f24dca96dad44afc60df3fcb80997737b6306` to `2d287f51eff2a5fbf84458a33f7fb2493cf67965`
+
+### Phase 2: Code Adaptations
+
+**1. GreedyRewriteConfig API refactoring** (10 files):
+- `config.useTopDownTraversal = X` → `config.setUseTopDownTraversal(X)`
+- `config.enableRegionSimplification = X` → `config.setRegionSimplificationLevel(X)`
+- `config.maxIterations = X` → `config.setMaxIterations(X)`
+- `config.maxNumRewrites = X` → `config.setMaxNumRewrites(X)`
+- `config.strictMode = X` → `config.setStrictness(X)`
+- `config.maxIterations` (reads) → `config.getMaxIterations()`
+
+Files modified:
+- `stablehlo/transforms/StablehloRefineShapes.cpp`
+- `stablehlo/transforms/StablehloCanonicalizeDynamism.cpp`
+- `stablehlo/transforms/StablehloComplexMathExpander.cpp`
+- `stablehlo/transforms/StablehloCompatibilityExpander.cpp`
+- `stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp`
+- `stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp`
+- `stablehlo/transforms/StablehloWrapInComposite.cpp`
+- `stablehlo/tests/TestUtils.cpp`
+
+**2. eraseArguments now returns LogicalResult** (2 files):
+- `func.eraseArguments(...)` → `if (failed(func.eraseArguments(...))) return failure();`
+- `block->eraseArguments(...)` → `if (failed(block->eraseArguments(...))) return failure();`
+
+Files modified:
+- `stablehlo/transforms/StablehloRefineShapes.cpp:1100`
+- `stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:1220, 1389-1390`
+
+**3. CMP0116 policy removal** (1 file):
+- Removed the `CMP0116` policy block from `CMakeLists.txt`
+
+### Skipped (false positives):
+- **`getValue`**: Pre-scan matches were MLIR attribute `getValue()`, not `InstructionCost::getValue()`
+- **`#include <vector>`**: Files already include `<vector>` directly, unaffected by transitive include removal
+- **`verifyTrait`**: Base.h already uses the simple `static LogicalResult verifyTrait(Operation *op)` signature

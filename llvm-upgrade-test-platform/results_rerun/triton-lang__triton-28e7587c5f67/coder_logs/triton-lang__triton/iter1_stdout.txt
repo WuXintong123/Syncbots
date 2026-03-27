@@ -1,0 +1,8 @@
+The edit looks correct. The key change: the `remat_subgraph` test previously expected the warp-specialized partition to rematerialize the `add`/`mul`/`udiv` computation inline, but the new LLVM version changed the behavior so the value is now passed through shared memory (a `getelementptr` + `load` from a packed struct in address space 3). The CHECK lines now match the actual output:
+
+1. `getelementptr` into the shared memory struct at `[0, 0]`
+2. `load` the value from shared memory
+3. barrier sync
+4. `getelementptr` for the pointer operand
+5. `"use"` with the loaded value and pointer
+6. barrier sync

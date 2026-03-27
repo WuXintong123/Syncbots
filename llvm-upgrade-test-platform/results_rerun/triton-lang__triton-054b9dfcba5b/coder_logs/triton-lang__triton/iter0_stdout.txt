@@ -1,0 +1,31 @@
+This uses `APInt::getSignedMinValue/MaxValue`, not `ConstantInt::getSigned`. These are `APInt` static methods, not affected by the `ConstantInt` change. **No change needed.**
+
+All critical changes have been applied. Let me do a final summary of all changes:
+
+## Summary of Changes Applied
+
+### Phase 1: Version Anchor
+- **`cmake/llvm-hash.txt`**: Updated LLVM hash from `0729a74e...` to `2eb709b95d8f...`
+
+### Phase 2: Code Adaptations
+
+1. **`include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td`**:
+   - `WarpSpecializeOp`: Added `["getSuccessorInputs"]` to `DeclareOpInterfaceMethods<RegionBranchOpInterface>`
+   - `WarpSpecializePartitionsOp`: Added `"getSuccessorInputs"` to the interface methods list alongside `"getEntrySuccessorOperands"`
+
+2. **`lib/Dialect/TritonGPU/IR/Ops.cpp`**:
+   - `WarpSpecializeOp::getSuccessorRegions`: Changed `RegionSuccessor(getOperation(), getResults())` to `RegionSuccessor::parent()`
+   - Added new method `WarpSpecializeOp::getSuccessorInputs(RegionSuccessor)` returning results when returning to parent
+   - `WarpSpecializePartitionsOp::getSuccessorRegions`: Removed region arguments from `emplace_back(&region, region.getArguments())` → `emplace_back(&region)`
+   - Added new method `WarpSpecializePartitionsOp::getSuccessorInputs(RegionSuccessor)` returning block arguments
+
+3. **`lib/Analysis/AxisInfo.cpp`**:
+   - Updated `visitNonControlFlowArguments` override signature from `(Op*, RegionSuccessor&, ArrayRef<Lattice*>, unsigned)` to `(Op*, RegionSuccessor&, ValueRange, ArrayRef<Lattice*>)`
+   - Simplified body to just `setAllToEntryStates(argLattices)` (no more manual slicing)
+
+4. **`third_party/amd/lib/Analysis/RangeAnalysis.cpp`**:
+   - Replaced old `visitNonControlFlowArguments` calls that used `RegionSuccessor(branch, ...)` and `RegionSuccessor(region, ...)` 2-arg constructors with new pattern using `appendNonSuccessorInputs` lambda
+   - Fixed `getUpper` optional bool usage: `getUpper ?` → `getUpper.value_or(false) ?` (2 occurrences)
+
+5. **`lib/Dialect/TritonGPU/Transforms/WarpSpecialization/OptimizePartitionWarps.cpp`**:
+   - Replaced deprecated `llvm::make_scope_exit(...)` with `llvm::scope_exit remove(...)`

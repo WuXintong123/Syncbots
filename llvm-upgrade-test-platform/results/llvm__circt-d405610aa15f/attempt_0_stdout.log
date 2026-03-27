@@ -1,0 +1,17 @@
+All changes are complete. Here's a summary of what was updated:
+
+## Summary of Changes
+
+The LLVM upgrade moved the LSP server support library from MLIR to LLVM (commit `a3a25996b114`). This required the following changes across 12 files:
+
+### Include path changes (6 files)
+- `mlir/Tools/lsp-server-support/Logging.h` → `llvm/Support/LSP/Logging.h`
+- `mlir/Tools/lsp-server-support/Protocol.h` → `llvm/Support/LSP/Protocol.h`
+- `mlir/Tools/lsp-server-support/Transport.h` → `llvm/Support/LSP/Transport.h`
+
+### Namespace changes (8 files)
+- All `mlir::lsp::` references → `llvm::lsp::` for types that moved (Logger, URIForFile, JSONTransport, JSONStreamStyle, Diagnostic, DiagnosticSeverity, Position, Range, Location, TextDocumentContentChangeEvent, etc.)
+- Forward declarations updated from `namespace mlir { namespace lsp { ... } }` to `namespace llvm { namespace lsp { ... } }`
+
+### CMake changes (4 files)
+- Added `LINK_COMPONENTS SupportLSP` to all three `add_circt_library()` calls and the tool's CMakeLists.txt to link against the new `LLVMSupportLSP` LLVM component

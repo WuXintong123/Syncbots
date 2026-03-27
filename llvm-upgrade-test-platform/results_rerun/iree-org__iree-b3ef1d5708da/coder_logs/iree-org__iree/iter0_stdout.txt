@@ -1,0 +1,25 @@
+## Summary: No Code Changes Required
+
+After thoroughly analyzing all 4 verified API changes against the IREE codebase, **no source code modifications are needed**:
+
+### 1. `populateComplexToLLVMConversionPatterns` signature change
+- **Change**: Added optional `ComplexRangeFlags` parameter with default value
+- **Impact on IREE**: None. The 3 call sites (ConvertToNVVM.cpp:148, ConvertToROCDL.cpp:219, ConvertToLLVM.cpp:1042) all call with `(converter, patterns)` which is still valid since the new parameter has a default.
+
+### 2. `populateComplexToStandardConversionPatterns` signature change
+- **Change**: Added optional `ComplexRangeFlags` parameter with default value
+- **Impact on IREE**: None. IREE uses `createConvertComplexToStandardPass()` (the pass), not the populate function directly. The pass still exists.
+
+### 3. TOSA `OptionalAttr` removal (`input_zp`/`weight_zp`)
+- **Impact on IREE**: None. All prescan hits are IREE's own `OptionalAttr<StrAttr>`, `OptionalAttr<FlatSymbolRefAttr>`, etc. in `iree-dialects` `.td` files — completely unrelated to TOSA quantized ops. No IREE-owned code uses `input_zp` or `weight_zp`.
+
+### 4. `getauxval` / sys/auxv.h detection change
+- **Impact on IREE**: None. The hit at `cpu_data.h:46` is just a comment mentioning `getauxval` — not an actual code usage. The CMake detection change is within LLVM's own build system.
+
+### 5. `InterfacePass<FunctionOpInterface>` (AffineLoopUnroll)
+- **Impact on IREE**: None. IREE does not call `createLoopUnrollPass`. The prescan hits matched IREE's own pass declarations that already use `InterfacePass<FunctionOpInterface>`.
+
+### CMake dependencies
+- The new `MLIRComplexDivisionConversion` target is a `PUBLIC` dependency of `MLIRComplexToLLVM` and `MLIRComplexToStandard`, both of which IREE already links against. No CMakeLists.txt changes needed.
+
+The LLVM submodule has already been updated to the target commit. The codebase should build cleanly without any source modifications.

@@ -1,0 +1,25 @@
+## Summary of Changes
+
+All code adaptations for the LLVM upgrade have been applied:
+
+### 1. `AnyVector` → `AnyVectorOfNonZeroRank` (14 locations across 5 files)
+
+| File | Lines Changed |
+|------|--------------|
+| `llvm-external-projects/iree-dialects/include/iree-dialects/Dialect/Input/InputOps.td` | 552, 576 |
+| `compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td` | 749, 767 |
+| `compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td` | 174 |
+| `compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td` | 1272, 1318 |
+| `compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td` | 343, 378, 1629, 1677, 2292, 2333 |
+
+### 2. `concatAffineMaps` signature update (1 location)
+
+| File | Line |
+|------|------|
+| `compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp` | 2189 |
+
+Added the required `context` parameter: `concatAffineMaps(modifiedMaps)` → `concatAffineMaps(modifiedMaps, context)`
+
+### Skipped (no changes needed)
+- **`AnyVectorOfAnyRank`** in `VectorExtOps.td` — still exists in the new LLVM, no rename needed
+- **`RankedTensorOrVectorOf`/`VectorOf<`** in `IREEGPUDialect.td` — IREE-defined class using `IsVectorTypePred`, not affected by LLVM changes

@@ -1,0 +1,1 @@
+The fix is done. The issue was that in the new LLVM version, `ROCDL::GlobalLoadLDSOp`'s `size`, `offset`, and `aux` parameters changed from `I32` (runtime `Value`) to `I32Attr` (compile-time `IntegerAttr`). The two `create<ROCDL::GlobalLoadLDSOp>` calls at lines 680 and 696 needed to wrap their integer arguments with `rewriter.getI32IntegerAttr()`.

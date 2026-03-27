@@ -1,0 +1,22 @@
+All changes are applied. Here's a summary of what was done:
+
+## Summary of Changes
+
+### GreedyRewriteConfig API migration (11 files)
+All public member accesses were migrated to getter/setter methods:
+- `config.useTopDownTraversal = true` → `config.setUseTopDownTraversal(true)` (7 locations)
+- `config.enableRegionSimplification = ...` → `config.setRegionSimplificationLevel(...)` (8 locations)
+- `config.strictMode = ...` → `config.setStrictness(...)` (2 locations)
+- `config.maxIterations = ...` → `config.setMaxIterations(...)` (3 locations)
+- `config.listener = ...` → `config.setListener(...)` (1 location)
+
+### FunctionOpInterface return type change (2 files)
+Methods that previously returned `void` now return `[[nodiscard]] LogicalResult`. Added `(void)` casts to suppress warnings:
+- `LowerExtmemToHW.cpp`: `func.insertArgument(...)`, `func.insertResult(...)`, `func.eraseArgument(...)`
+- `ArcCanonicalizer.cpp`: `op.eraseArguments(toDelete)`
+
+### Changes NOT needed (correctly skipped)
+- **verifyTrait/verifyRegionTrait**: No `enable_if` patterns in circt code - already uses simple implementations
+- **Block::insertArgument/eraseArgument**: Return types unchanged (`BlockArgument`/`void`)
+- **tryFold**: New parameter has a default value, existing calls compile fine
+- **getUnknown, commit, getValue, LLVMTypeConverter, CYGWIN**: All false positive grep matches on unrelated code

@@ -1,0 +1,13 @@
+Here's a summary of all the changes made to adapt to the LLVM/MLIR API changes between `e2402615a5a7` and `5d6d982df61d`:
+
+### Changes made:
+
+1. **`lib/Dialect/Torch/Utils/Utils.cpp`** - Replaced removed `Type::isFloat8E5M2()`, `isFloat8E4M3FN()`, `isFloat8E5M2FNUZ()`, `isFloat8E4M3FNUZ()` member function calls with `isa<Float8E5M2Type>()`, `isa<Float8E4M3FNType>()`, etc.
+
+2. **`lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp`** - 
+   - Replaced all `isFloat8E4M3()` and `isFloat8E5M2()` calls with `isa<Float8E4M3Type>()` and `isa<Float8E5M2Type>()` (in both `checkValidityOfCast` and `getConvOpsAccType`)
+   - Removed the local `getTosaConstShape` function (it's now provided by upstream `mlir/Dialect/Tosa/Utils/ConversionUtils.h`)
+
+3. **`include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h`** - Removed the `getTosaConstShape` declaration (now available from upstream)
+
+4. **`lib/Conversion/TorchToTosa/TorchToTosa.cpp`** - Fixed `tosa::PadOp` creation to use `tosa::getTosaConstShape` (producing `Tosa_Shape` type) instead of `tosa::ConstOp` (producing a tensor), matching the new `tosa.pad` op signature where `padding` changed from `TosaTensorRankOf<[Tosa_Int32Or64], [1]>` to `Tosa_Shape`.

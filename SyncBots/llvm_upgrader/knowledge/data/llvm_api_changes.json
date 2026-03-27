@@ -1,0 +1,407 @@
+{
+  "description": "Version-agnostic LLVM/MLIR API migration knowledge base. Organized by change category to help agents identify and fix breaking changes during LLVM dependency upgrades.",
+  "categories": [
+    {
+      "id": "cmake_tablegen",
+      "name": "CMake / TableGen Build System",
+      "description": "LLVM/MLIR periodically renames CMake macros for TableGen targets and build utilities. These changes affect CMakeLists.txt files in downstream projects.",
+      "patterns": [
+        {
+          "old": "add_public_tablegen_target",
+          "new": "add_mlir_dialect_tablegen_target",
+          "scope": "CMakeLists.txt",
+          "note": "Macro for generating TableGen dialect targets was renamed; some versions later renamed back or to add_mlir_generic_tablegen_target"
+        },
+        {
+          "old": "add_dependencies(<target> <tablegen>)",
+          "new": "add_mlir_dialect_tablegen_target / add_mlir_generic_tablegen_target",
+          "scope": "CMakeLists.txt",
+          "note": "Explicit add_dependencies on TableGen replaced by dedicated macros"
+        },
+        {
+          "old": "add_library(...MODULE ...)",
+          "new": "Python3_add_library(... MODULE WITH_SOABI ...)",
+          "scope": "CMakeLists.txt (Python bindings)",
+          "note": "LLVM switched to CMake's native Python3_add_library for building Python extension modules"
+        },
+        {
+          "old": "LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING not set",
+          "new": "set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING \"DISABLED\")",
+          "scope": "CMakeLists.txt (stablehlo/subprojects)",
+          "note": "Some LLVM versions introduce new CMake cache variables that subprojects must explicitly set to avoid build errors"
+        }
+      ],
+      "fix_guidance": "Search CMakeLists.txt for old macro names and replace. Check build errors referencing unknown CMake commands. When LLVM adds new cache variables, subprojects embedding LLVM may need to set them explicitly."
+    },
+    {
+      "id": "mlir_type_system",
+      "name": "MLIR Type System Refactoring",
+      "description": "MLIR has been gradually replacing parameterized type accessors (e.g. FloatType::getF32()) with concrete type classes (e.g. Float32Type::get()). This also affects integer types and complex types.",
+      "patterns": [
+        {
+          "old": "mlir::FloatType::getF32(ctx)",
+          "new": "mlir::Float32Type::get(ctx)",
+          "note": "FloatType is being split into concrete types: Float16Type, Float32Type, Float64Type, BFloat16Type, etc."
+        },
+        {
+          "old": "mlir::FloatType::getF64(ctx)",
+          "new": "mlir::Float64Type::get(ctx)",
+          "note": "Same pattern as getF32; applies to all width-specific float types"
+        },
+        {
+          "old": "mlir::FloatType::getF16(ctx)",
+          "new": "mlir::Float16Type::get(ctx)",
+          "note": "Same concrete type pattern"
+        },
+        {
+          "old": "mlir::FloatType::getBF16(ctx)",
+          "new": "mlir::BFloat16Type::get(ctx)",
+          "note": "Same concrete type pattern"
+        },
+        {
+          "old": "dyn_cast<mlir::FloatType>(ty).getWidth()",
+          "new": "Use isa<Float32Type>/isa<Float64Type> or llvm::TypeSwitch",
+          "note": "When FloatType is replaced by concrete types, width-based dispatch should use isa/TypeSwitch"
+        },
+        {
+          "old": "mlir::TypedValue<T>",
+          "new": "mlir::Value (with cast at use site)",
+          "note": "Some MLIR versions remove or change TypedValue; check if cast<> is needed at use site"
+        },
+        {
+          "old": "arith::ConstantOp::create(b, loc, b.getZeroAttr(complexElemTy))",
+          "new": "complex::CreateOp::create(b, loc, complexTy, realZero, imagZero)",
+          "note": "Zero/one initialization of complex types requires explicit real+imag construction instead of getZeroAttr on element type"
+        }
+      ],
+      "fix_guidance": "Search for FloatType::getF{16,32,64} and replace with concrete type ::get(). For complex types, ensure zero/one initialization uses complex::CreateOp. Check that TypedValue usages still compile."
+    },
+    {
+      "id": "mlir_op_creation",
+      "name": "MLIR Op Creation Pattern",
+      "description": "MLIR is transitioning from builder.create<OpT>(...) to OpT::create(builder, ...) for constructing operations. This affects virtually all downstream code that creates MLIR ops.",
+      "patterns": [
+        {
+          "old": "rewriter.create<SomeOp>(loc, args...)",
+          "new": "SomeOp::create(rewriter, loc, args...)",
+          "note": "Static factory method replaces builder template method. Both may coexist in transition periods."
+        },
+        {
+          "old": "builder.create<arith::ConstantOp>(loc, attr)",
+          "new": "arith::ConstantOp::create(builder, loc, attr)",
+          "note": "Common example of the pattern"
+        }
+      ],
+      "fix_guidance": "If build errors reference 'no member create in OpBuilder' or template errors with create<>, try the static method form. Both patterns may work during transition. Check which form the current LLVM version expects."
+    },
+    {
+      "id": "header_reorg",
+      "name": "Header File Reorganizations",
+      "description": "LLVM/MLIR periodically reorganizes header file locations. This causes 'file not found' errors on #include directives.",
+      "patterns": [
+        {
+          "old": "mlir/Dialect/Transform/IR/TransformInterfaces.h",
+          "new": "mlir/Dialect/Transform/Interfaces/TransformInterfaces.h",
+          "note": "Transform dialect interfaces moved to separate Interfaces/ directory"
+        },
+        {
+          "old": "mlir/Support/LogicalResult.h",
+          "new": "mlir/Support/LLVM.h",
+          "note": "LogicalResult moved into the LLVM support header"
+        },
+        {
+          "old": "mlir/Dialect/Quant/QuantTypes.h",
+          "new": "mlir/Dialect/Quant/IR/QuantTypes.h",
+          "note": "Quant dialect headers moved into IR/ subdirectory"
+        },
+        {
+          "old": "mlir/Dialect/Bufferization/Transforms/Bufferize.h",
+          "new": "mlir/Dialect/Bufferization/IR/BufferizableOpInterface.h",
+          "note": "Bufferize.h split; interface moved to IR/"
+        },
+        {
+          "old": "mlir/Transforms/DialectConversion.h (implicit)",
+          "new": "mlir/Transforms/DialectConversion.h (explicit include required)",
+          "note": "Previously included transitively, now may need explicit #include"
+        },
+        {
+          "old": "mlir/Dialect/Quant/QuantOps.h",
+          "new": "mlir/Dialect/Quant/IR/Quant.h",
+          "note": "Quant dialect main header also moved into IR/ subdirectory. Seen across stablehlo and iree."
+        },
+        {
+          "old": "mlir/Bindings/Python/PybindAdaptors.h",
+          "new": "mlir/Bindings/Python/NanobindAdaptors.h",
+          "note": "MLIR Python bindings migrated from pybind11 to nanobind"
+        },
+        {
+          "old": "mlir/Transforms/OneToNTypeConversion.h",
+          "new": "mlir/Transforms/DialectConversion.h",
+          "note": "OneToNTypeConversion merged into DialectConversion.h"
+        }
+      ],
+      "fix_guidance": "When encountering 'file not found' for MLIR headers, check if the header was moved to a subdirectory (IR/, Interfaces/, Transforms/). Common patterns: dialect-level headers move into IR/ subdirectory; interface headers move into Interfaces/. Use grep on the LLVM source tree to find the new location."
+    },
+    {
+      "id": "region_branch_interface",
+      "name": "RegionBranchOpInterface Changes",
+      "description": "The MLIR RegionBranchOpInterface has undergone several signature changes affecting getSuccessorRegions, getEntrySuccessorOperands, and related methods.",
+      "patterns": [
+        {
+          "old": "getEntrySuccessorOperands(RegionBranchPoint)",
+          "new": "getEntrySuccessorOperands + getSuccessorInputs (both declared in DeclareOpInterfaceMethods)",
+          "note": "Some versions require declaring getSuccessorInputs in .td files"
+        },
+        {
+          "old": "regions.emplace_back(&region, region.getArguments().slice(1))",
+          "new": "regions.emplace_back(&region)",
+          "note": "getSuccessorRegions no longer passes explicit argument slices; use getSuccessorInputs instead"
+        },
+        {
+          "old": "DeclareOpInterfaceMethods<RegionBranchOpInterface>",
+          "new": "DeclareOpInterfaceMethods<RegionBranchOpInterface, [\"getSuccessorInputs\"]>",
+          "note": "In .td files, must explicitly declare new interface methods"
+        }
+      ],
+      "fix_guidance": "Search .td files for DeclareOpInterfaceMethods<RegionBranchOpInterface> and add newly required methods. In .cpp implementations of getSuccessorRegions, remove explicit argument slicing if getSuccessorInputs is now responsible for that."
+    },
+    {
+      "id": "bufferization_api",
+      "name": "Bufferization API Changes",
+      "description": "The MLIR bufferization infrastructure periodically renames ops and utilities.",
+      "patterns": [
+        {
+          "old": "bufferization::ToMemrefOp",
+          "new": "bufferization::ToBufferOp",
+          "note": "ToMemrefOp renamed to ToBufferOp"
+        },
+        {
+          "old": "mlir::Dialect::Bufferization::Transforms::Bufferize.h",
+          "new": "mlir::Dialect::Bufferization::IR::BufferizableOpInterface.h + mlir::Transforms::DialectConversion.h",
+          "note": "Header split into interface and conversion parts"
+        }
+      ],
+      "fix_guidance": "Search for ToMemrefOp and replace with ToBufferOp if the build fails. Check that bufferization includes are up to date."
+    },
+    {
+      "id": "llvm_ir_api",
+      "name": "LLVM IR API Changes",
+      "description": "Core LLVM IR API evolves with pointer opaquification, instruction creation changes, and intrinsic declaration patterns.",
+      "patterns": [
+        {
+          "old": "llvm::PointerType::get(elementType, addrSpace)",
+          "new": "llvm::PointerType::get(context, addrSpace)",
+          "note": "Opaque pointers: PointerType no longer takes an element type parameter"
+        },
+        {
+          "old": "llvm::ConstantPointerNull::get(ptrTy)",
+          "new": "llvm::Constant::getNullValue(ptrTy) or llvm::PoisonValue::get(ptrTy)",
+          "note": "ConstantPointerNull may be removed in favor of getNullValue"
+        },
+        {
+          "old": "llvm::Intrinsic::getDeclaration(module, id, types)",
+          "new": "llvm::Intrinsic::getOrInsertDeclaration(module, id, types)",
+          "note": "getDeclaration renamed to getOrInsertDeclaration for clarity"
+        },
+        {
+          "old": "llvm::UndefValue::get(ty)",
+          "new": "llvm::PoisonValue::get(ty)",
+          "note": "LLVM is replacing undef with poison values; prefer PoisonValue"
+        },
+        {
+          "old": "llvm::orc::shared::CWrapperFunctionResult",
+          "new": "llvm::orc::shared::CWrapperFunctionBuffer",
+          "note": "ORC JIT type rename"
+        },
+        {
+          "old": "Instruction (class name in some contexts)",
+          "new": "SingleLLVMInstructionImpl",
+          "note": "Some LLVM dialects rename internal instruction wrappers"
+        },
+        {
+          "old": "llvm::FixedVectorType::get(",
+          "new": "llvm::VectorType::get(",
+          "note": "FixedVectorType::get renamed to VectorType::get. High frequency (8x) in triton."
+        },
+        {
+          "old": "ptrType->getPointerTo()",
+          "new": "llvm::PointerType::get(ctx, addrSpace)",
+          "note": "getPointerTo() removed with opaque pointers; use PointerType::get directly"
+        }
+      ],
+      "fix_guidance": "For opaque pointer errors, remove element type from PointerType::get. Replace getDeclaration with getOrInsertDeclaration. Replace UndefValue with PoisonValue where semantically appropriate. Replace FixedVectorType::get with VectorType::get."
+    },
+    {
+      "id": "pass_pipeline",
+      "name": "Pass Registration and Pipeline API",
+      "description": "LLVM/MLIR pass infrastructure changes include function renames, pipeline construction changes, and pass manager API updates.",
+      "patterns": [
+        {
+          "old": "addPass(somePass)",
+          "new": "addMachineFunctionPass(somePass) / addFunctionPass(somePass)",
+          "note": "Pass addition now distinguishes between machine-function-level and function-level passes"
+        },
+        {
+          "old": "createTosaToTensor(...)",
+          "new": "createTosaToTensorPass(...)",
+          "note": "TOSA conversion pass factories add 'Pass' suffix"
+        },
+        {
+          "old": "createTosaToSCF(...)",
+          "new": "createTosaToSCFPass(...)",
+          "note": "Same 'Pass' suffix pattern"
+        },
+        {
+          "old": "registerTosaToArith()",
+          "new": "registerTosaToArithPass()",
+          "note": "Pass registration functions add 'Pass' suffix"
+        },
+        {
+          "old": "FunctionOpInterface eraseArguments(BitVector)",
+          "new": "FailureOr<void> eraseArguments(BitVector) — must check return value",
+          "note": "eraseArguments now returns FailureOr; callers must handle failure"
+        },
+        {
+          "old": "func.eraseArguments(argsToErase);",
+          "new": "if (failed(func.eraseArguments(argsToErase))) return failure();",
+          "note": "Concrete example of the eraseArguments change"
+        },
+        {
+          "old": "applyPatternsAndFoldGreedily",
+          "new": "applyPatternsGreedily",
+          "note": "Greedy pattern rewriter function renamed; 'AndFold' dropped. Seen across circt, triton, stablehlo."
+        },
+        {
+          "old": "createConvertSCFToCFPass",
+          "new": "createSCFToControlFlowPass",
+          "note": "SCF-to-CF pass factory renamed. Seen in circt (3x)."
+        }
+      ],
+      "fix_guidance": "When pass-related APIs fail to compile, check if function names gained a 'Pass' suffix. For addPass errors, check if the new API splits passes by level (Module/Function/MachineFunction). Check if methods that previously returned void now return FailureOr. Also check for renamed utility functions like applyPatternsAndFoldGreedily -> applyPatternsGreedily."
+    },
+    {
+      "id": "tosa_dialect",
+      "name": "TOSA Dialect Changes",
+      "description": "The TOSA (Tensor Operator Set Architecture) dialect in MLIR undergoes frequent API changes including enum types, validation profiles, and op attributes.",
+      "patterns": [
+        {
+          "old": "rewriter.getStringAttr(\"PROPAGATE\")",
+          "new": "tosa::NanPropagationModeAttr::get(ctx, tosa::NanPropagationMode::PROPAGATE)",
+          "note": "String attributes replaced with typed enum attributes for nan_mode"
+        },
+        {
+          "old": "tosaValidationOptions.profile = {\"bi\", \"mi\", \"mt\"};",
+          "new": "tosaValidationOptions.profile = {\"pro_int\", \"pro_fp\"};",
+          "note": "TOSA profile names changed from abbreviated to descriptive"
+        },
+        {
+          "old": "StringRef rounding_mode parameter",
+          "new": "tosa::RoundingMode rounding_mode (enum type)",
+          "note": "Rounding mode parameters switched from string to typed enum"
+        },
+        {
+          "old": "promoteType(",
+          "new": "tosaCastTensorToType(",
+          "note": "TOSA type promotion helper renamed. High frequency (10x) in torch-mlir."
+        }
+      ],
+      "fix_guidance": "When TOSA-related code fails to compile, check if string attributes were replaced with typed enum attributes. Look for enum types like NanPropagationMode, RoundingMode in the TOSA dialect headers. Also check for renamed helper functions like promoteType."
+    },
+    {
+      "id": "dataflow_analysis",
+      "name": "MLIR Dataflow / Analysis Framework",
+      "description": "MLIR's dataflow analysis framework renames concepts like ProgramPoint to LatticeAnchor.",
+      "patterns": [
+        {
+          "old": "FlatSymbolRefProgramPoint",
+          "new": "FlatSymbolRefLatticeAnchor",
+          "note": "ProgramPoint terminology replaced with LatticeAnchor"
+        },
+        {
+          "old": "ProgramPoint",
+          "new": "LatticeAnchor",
+          "note": "General rename across the analysis framework"
+        }
+      ],
+      "fix_guidance": "If build errors reference ProgramPoint, replace with LatticeAnchor. Check the dataflow analysis headers for updated names."
+    },
+    {
+      "id": "misc_renames",
+      "name": "Other Common API Renames",
+      "description": "Various API renames that don't fit neatly into other categories but appear frequently across downstream projects.",
+      "patterns": [
+        {
+          "old": "llvm::json::Path",
+          "new": "llvm::json::Value (or different json API)",
+          "note": "JSON library API changes"
+        },
+        {
+          "old": "ELFAttributeParser",
+          "new": "ELFCompactAttrParser",
+          "note": "ELF attribute parsing class rename"
+        },
+        {
+          "old": "mlir::RewriterBase (parameter type)",
+          "new": "mlir::OpBuilder (in some signatures)",
+          "note": "Some APIs widen parameter type from RewriterBase to OpBuilder"
+        },
+        {
+          "old": "PYBIND11_MODULE(...)",
+          "new": "NB_MODULE(...)",
+          "note": "Some LLVM-adjacent projects switch from pybind11 to nanobind"
+        },
+        {
+          "old": "setPackPaddings / packPaddings",
+          "new": "setNofoldFlags / nofoldFlags",
+          "note": "Linalg packing/padding API rename"
+        },
+        {
+          "old": "mesh (ShardingInterface)",
+          "new": "grid",
+          "note": "Mesh sharding terminology change"
+        },
+        {
+          "old": "exactClass",
+          "new": "ExactClass",
+          "note": "Capitalization change in some MLIR utility functions"
+        },
+        {
+          "old": "function_interface_impl::parseFunctionSignature(",
+          "new": "function_interface_impl::parseFunctionSignatureWithArguments(",
+          "note": "Function signature parser renamed for clarity. Seen in circt."
+        },
+        {
+          "old": "resolveCallable(",
+          "new": "resolveCallableInTable(",
+          "note": "CallOpInterface method renamed. Seen in circt."
+        },
+        {
+          "old": "populateSinkVectorBroadcastPatterns(",
+          "new": "populateSinkVectorOpsPatterns(",
+          "note": "Vector pattern population function broadened and renamed. Seen in iree."
+        },
+        {
+          "old": "replaceUsesWithinBlock(",
+          "new": "replaceOpUsesWithinBlock(",
+          "note": "Block-scoped use replacement method renamed. Seen in iree."
+        },
+        {
+          "old": "quant::QuantizationDialect",
+          "new": "quant::QuantDialect",
+          "note": "Quant dialect class name shortened. Seen in stablehlo (3x)."
+        },
+        {
+          "old": "llvm::SmallSet<",
+          "new": "llvm::DenseSet<",
+          "note": "Some usages of SmallSet replaced with DenseSet. Check if SmallSet was removed or deprecated."
+        },
+        {
+          "old": "getOperands()",
+          "new": "getDataOperands()",
+          "note": "In handshake/dataflow dialects, getOperands renamed to getDataOperands to distinguish from control operands."
+        }
+      ],
+      "fix_guidance": "For unfamiliar compile errors on MLIR/LLVM API names, use grep on the LLVM source tree (target version) to find the current name. Check if the function was renamed, moved, or had its signature changed."
+    }
+  ]
+}

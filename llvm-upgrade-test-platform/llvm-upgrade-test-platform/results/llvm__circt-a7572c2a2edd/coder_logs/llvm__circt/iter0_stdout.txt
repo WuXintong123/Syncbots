@@ -1,0 +1,16 @@
+Good. Not used.
+
+After this thorough analysis, **no code changes are needed in the circt repository for this LLVM upgrade**. All the prescan hits are false positives:
+
+1. **LLVM_ABI annotations** (APFloat, APInt, APSInt, APFixedPoint, StringExtras) - These are internal LLVM declaration changes. Downstream callers are unaffected.
+2. **PatternMatch `match()` const-qualification** - Circt doesn't define custom PatternMatch matchers.
+3. **`virtual void anchor()` removed** - Only from ConstantFolder/NoFolder; circt's `IntrinsicConverter::anchor()` is unaffected.
+4. **`getBackwardSlice()` returns LogicalResult** - Circt has its own local `getBackwardSlice` in SVExtractTestCode.cpp; it doesn't call `mlir::getBackwardSlice`.
+5. **`getStridedElementPtr()` signature change** - Circt subclasses `ConvertToLLVMPattern` but never calls `getStridedElementPtr`.
+6. **`initializeEquivalentLatticeAnchor()` change** - Not overridden in circt.
+7. **`intrinsicRewrite()` change** - Not used in circt.
+8. **BitmaskEnum `operator!`** - These are circt's own operator definitions, unrelated to the LLVM BitmaskEnum change.
+9. **Affine Passes.td documentation** - Documentation-only change, no code impact.
+10. **Generic method names** (`convert`, `negate`, `toString`, `compare`, `getMax`, `getMin`, `getEpsilon`, `getToken`, `try_emplace`, `Profile`, `LLVM_DUMP_METHOD`) - All hits are circt's own methods/usage, not the LLVM APIs that changed.
+
+**Summary: No downstream code modifications are required for this LLVM upgrade.** The LLVM submodule has already been updated to the target commit. The build should be attempted to verify there are no unexpected breakages beyond what the changelog analysis covers.

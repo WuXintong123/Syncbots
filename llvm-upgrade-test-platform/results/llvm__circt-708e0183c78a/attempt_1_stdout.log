@@ -1,0 +1,11 @@
+The test passes. Here's a summary of the fix:
+
+**Root cause**: MLIR commit `87e6fd161a6a` ("[MLIR] Erase unreachable blocks before applying patterns in the greedy rewriter") now removes unreachable blocks before pattern application, regardless of the `region-simplify=disabled` flag. The three test cases in `canonicalization.mlir` had `^bb1` blocks with no predecessors (unreachable), which got erased before canonicalization patterns could run.
+
+**Fix**: Made `^bb1` reachable in all three test cases by:
+1. Adding `%cond = arith.cmpi eq, %arg0, %arg1 : i32` in `^bb0`
+2. Replacing the unregistered `"terminator"()` in `^bb0` with `cf.cond_br %cond, ^bb1, ^bb2`
+3. Adding a `^bb2` block with `"terminator"() : () -> ()` as the false branch
+4. Updating CHECK lines to match the new output (including `cf.cond_br` and the `^bb2` block)
+
+The tests still verify the original intent: comb operations should not be flattened/merged across block boundaries.

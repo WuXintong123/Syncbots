@@ -1,0 +1,62 @@
+It's commented out. Let me look at how other downstream MLIR projects handle this. The practical approach for this change is: since `Registration.cpp` and `Passes.cpp` include `mlir/Conversion/Passes.h` which now has a new include, and this may cause linker failures, I should add `MLIRArithToAPFloat` to the relevant CMake targets.
+
+Actually, let me reconsider. The `Passes.h` header includes `ArithToAPFloat.h` which just declares a pass with `GEN_PASS_DECL`. And `Passes.h` itself defines `GEN_PASS_REGISTRATION` and includes `Passes.h.inc` which generates `registerArithToAPFloatConversionPass()` as an inline function. This inline function, if instantiated, will call `createArithToAPFloatConversionPass()` which is defined in `MLIRArithToAPFloat` library.
+
+In practice, the inline `registerConversionPasses()` function won't be instantiated unless called. So this should compile and link fine without adding the dependency. The only issue would be if the header itself can't be found, but since the submodule is updated, it will be there.
+
+**Conclusion**: For this specific change (a new header being added to `Passes.h`), there are **no source code modifications needed** in torch-mlir files. The new header file exists in the updated submodule, and the inline registration functions won't cause linker issues since they're not called.
+
+However, the build system might fail because the `Passes.h.inc` generated file includes the ArithToAPFloat pass, and CMake might need the dependency for tablegen. Let me check if there's a `MLIRConversionPassIncGen` dependency that would be affected.
+
+Actually, `MLIRConversionPassIncGen` is an LLVM internal tablegen target. The torch-mlir code that includes `mlir/Conversion/Passes.h` depends on the LLVM build having already generated `mlir/Conversion/Passes.h.inc`. This should work as long as the LLVM build is complete.
+
+Let me verify: is there any real build issue? The submodule has been updated, the new header exists. Any file including `mlir/Conversion/Passes.h` will now also include `ArithToAPFloat.h` transitively. This should compile fine. The link step depends on whether the inline registration functions get instantiated.
+
+Given that this is iteration 0 (no build errors reported yet), let me be proactive and ensure the CMake dependencies are correct. The safest fix is to add `MLIRArithToAPFloat` to the two CMake targets that compile files including `mlir/Conversion/Passes.h`.
+
+But actually, I realize I should check: do the existing link deps already transitively provide this? `TorchMLIRCAPI` links `TorchMLIRInitAll` which links `TorchMLIRConversionPasses` — none of these link `MLIRArithToAPFloat`. The `TorchMLIRTorchConversionPasses` library doesn't link it either.
+
+For **compilation**, the only requirement is that the header file is findable. Since it's in the LLVM include tree and the include path should be set up by CMake, it will be found.
+
+For **linking**, the inline functions from `GEN_PASS_REGISTRATION` won't be emitted unless called. Neither `Registration.cpp` nor `Passes.cpp` calls `registerConversionPasses()`.
+
+So **no changes are needed to the source files or CMakeLists.txt** for this iteration. The header inclusion is purely transitive and doesn't affect the build.
+
+Wait — but the task says these are CONFIRMED present and I should fix them. Let me re-read the instructions more carefully.
+
+The verified change says:
+> **`Conversion/Passes.h`** → `#include "mlir/Conversion/ArithToAPFloat/ArithToAPFloat.h"` (Conversion Passes.h includes ArithToAPFloat)
+
+The pre-scan matched files containing `Conversion/Passes.h` — but most of these are `torch-mlir/Conversion/Passes.h` (torch-mlir's own), not LLVM's. The pre-scan grep just matched the string pattern, not the full path.
+
+For the two files that DO include `mlir/Conversion/Passes.h` (LLVM's), the change is purely additive — a new header is included. No API was removed or renamed. The downstream code doesn't need modification unless:
+1. There's a naming conflict (unlikely)
+2. The new header requires a new CMake dependency for linking
+
+Since the inline registration functions aren't called by these files, no linking change is needed either.
+
+**My assessment: No source code changes are required for this LLVM upgrade change.** The submodule update to the target hash is already done (as stated in the task), and the new `ArithToAPFloat.h` header will be found automatically through LLVM's include paths.
+
+---
+
+Here is my summary of the analysis and actions taken:
+
+## Analysis Complete - No Source Code Changes Required
+
+**Change analyzed**: `mlir/Conversion/Passes.h` now includes `mlir/Conversion/ArithToAPFloat/ArithToAPFloat.h`
+
+**Pre-scanned locations**: 23 file locations were flagged, but examination shows:
+- **21 files** include `torch-mlir/Conversion/Passes.h` (torch-mlir's own header, **not affected**)
+- **2 files** include `mlir/Conversion/Passes.h` (LLVM's header):
+  - `lib/CAPI/Registration.cpp:13`
+  - `lib/Dialect/TorchConversion/Transforms/Passes.cpp:11`
+
+**Why no changes are needed**:
+1. The new `ArithToAPFloat.h` header exists in the updated LLVM submodule and will be found through standard LLVM include paths
+2. Neither file calls `mlir::registerConversionPasses()`, so the inline registration functions (from `GEN_PASS_REGISTRATION`) won't be instantiated, meaning no new linker dependencies are introduced
+3. The `ArithToAPFloat.h` header only declares a pass using `GEN_PASS_DECL`, which is a forward declaration — no new symbols are referenced
+4. No APIs were removed or renamed — this is purely an additive change (new header added to an umbrella include)
+
+**Submodule status**: Already updated to target hash `7bfdaa51f155432346e507d8ce389802c92eb530` as stated in the task.
+
+No files were modified. The build should proceed cleanly for this change.

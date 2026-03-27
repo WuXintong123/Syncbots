@@ -1,0 +1,126 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/torch-mlir
+
+**Repository path:** /home/wuxintong/SyncBots/torch-mlir
+**LLVM dependency type:** submodule
+**LLVM dependency path:** externals/llvm-project
+**Current LLVM hash:** a854c266b98468ad4479a7d3c56a3fa76437e30d
+**Target LLVM hash:** 65e44b4301eb1ae6838ad101f35a7d987949e13b
+**Upgrade type:** major
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (compile_error)
+**Changes applied:**
+```diff
+CMakeLists.txt         | 11 +++++++----
+ externals/llvm-project |  2 +-
+ test/CMakeLists.txt    |  1 -
+ 3 files changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c0f94046..04a20e1a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -159,9 +159,10 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
+ function(torch_mlir_target_includes target)
+   set(_dirs
+-    $<BUILD_INTERFACE:${MLIR_INCLUDE_DIR}>
+-    $<BUILD_INTERFACE:${MLIR_GENERATED_INCLUDE_DIR}>
+     $<BUILD_INTERFACE:${TORCH_MLIR_SOURCE_DIR}/include>
+     $<BUILD_INTERFACE:${TORCH_MLIR_BINARY_DIR}/include>
+   )
++  foreach(_dir ${MLIR_INCLUDE_DIRS})
++    list(APPEND _dirs $<BUILD_INTERFACE:${_dir}>)
++  endforeach()
+   # In LLVM parlance, the actual target may just be an interface and may not
+   # be responsible for actually compiling anything. The corresponding obj.
+@@ -176,5 +177,7 @@ endfunction()
+ 
+ # Configure CMake.
+-list(APPEND CMAKE_MODULE_PATH ${MLIR_MAIN_SRC_DIR}/cmake/modules)
++if(MLIR_MAIN_SRC_DIR)
++  list(APPEND CMAKE_MODULE_PATH ${MLIR_MAIN_SRC_DIR}/cmake/modules)
++endif()
+ list(APPEND CMAKE_MODULE_PATH ${LLVM_MAIN_SRC_DIR}/cmake)
+ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/build_tools/cmake)
+@@ -253,5 +256,5 @@ endif()
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+diff --git a/externals/llvm-project b/externals/llvm-project
+index a854c266..65e44b43 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit a854c266b98468ad4479a7d3c56a3fa76437e30d
++Subproject commit 65e44b4301eb1ae6838ad101f35a7d987949e13b
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLi
+```
+**Resulting error:**
+```
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h: In instantiation of ‘OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::tosa::ResizeOp; Args = {mlir::RankedTensorType&, mlir::detail::TypedValue<mlir::TensorType>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::StringAttr&}]’:
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:6801:34:   required from here
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: no matching function for call to ‘mlir::tosa::ResizeOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::RankedTensorType&, mlir::detail::TypedValue<mlir::TensorType>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::StringAttr&)’
+  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h:162,
+                 from /home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:14:
+...
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h: In instantiation of ‘OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::tosa::ClampOp; Args = {mlir::TensorType&, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr, mlir::FloatAttr, mlir::FloatAttr, mlir::StringAttr}]’:
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:8487:36:   required from here
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: no matching function for call to ‘mlir::tosa::Clam
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `compile_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h: In instantiation of ‘OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::tosa::ResizeOp; Args = {mlir::RankedTensorType&, mlir::detail::TypedValue<mlir::TensorType>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::StringAttr&}]’:
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:6801:34:   required from here
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: no matching function for call to ‘mlir::tosa::ResizeOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::RankedTensorType&, mlir::detail::TypedValue<mlir::TensorType>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::detail::DenseArrayAttrImpl<long int>&, mlir::StringAttr&)’
+  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h:162,
+                 from /home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:14:
+...
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h: In instantiation of ‘OpTy mlir::OpBuilder::create(mlir::Location, Args&& ...) [with OpTy = mlir::tosa::ClampOp; Args = {mlir::TensorType&, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr, mlir::FloatAttr, mlir::FloatAttr, mlir::StringAttr}]’:
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:8487:36:   required from here
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: no matching function for call to ‘mlir::tosa::ClampOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::TensorType&, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr, mlir::FloatAttr, mlir::FloatAttr, mlir::StringAttr)’
+  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/wuxintong/SyncBots/torch-mlir/build/tools/mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h.inc:2951:15: note: candidate: ‘static void mlir::tosa::ClampOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::Type, mlir::Value, mlir::Attribute, mlir::Attribute, mlir::StringAttr)’
+ 2951 |   static void build(::mlir::OpBuilder &odsBuilder, ::mlir::OperationState &odsState, ::mlir::Type output, ::mlir::Value input, ::mlir::Attribute min_val, ::mlir::Attribute max_val, ::mlir::StringAttr nan_mode);
+...
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/PatternMatch.h:543:30:   required from ‘OpTy mlir::RewriterBase::replaceOpWithNewOp(mlir::Operation*, Args&& ...) [with OpTy = mlir::tosa::ClampOp; Args = {mlir::Type, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr, mlir::FloatAttr, mlir::FloatAttr, mlir::StringAttr}]’
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:888:45:   required from here
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: no matching function for call to ‘mlir::tosa::ClampOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::Type, mlir::Value&, mlir::IntegerAttr, mlir::IntegerAttr, mlir::FloatAttr, mlir::FloatAttr, mlir::StringAttr)’
+  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/wuxintong/SyncBots/torch-mlir/build/tools/mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h.inc:2951:15: note: candidate: ‘static void mlir::tosa::ClampOp::build(mlir::OpBuilder&, mlir::OperationState&, mlir::Type, mlir::Value, mlir::Attribute, ml
+```
+
+## Fix Strategy (compile_error)
+1. Focus on the FIRST compiler error — later errors are usually cascading.
+2. Read the failing source file to understand the full context before editing.
+3. Check if the error is a renamed type/function — search the LLVM headers for the new name.
+4. If the error mentions a missing member, the class API may have changed — look for the new method signature.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

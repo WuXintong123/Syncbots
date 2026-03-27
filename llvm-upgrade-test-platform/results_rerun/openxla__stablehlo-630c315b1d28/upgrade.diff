@@ -1,0 +1,193 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bf5f0172..2bcc4025 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -28,12 +28,6 @@ if(POLICY CMP0077)
+   cmake_policy(SET CMP0077 NEW)
+ endif()
+ 
+-# CMP0116: Ninja generators transform `DEPFILE`s from `add_custom_command()`
+-# New in CMake 3.20. https://cmake.org/cmake/help/latest/policy/CMP0116.html
+-if(POLICY CMP0116)
+-  cmake_policy(SET CMP0116 OLD)
+-endif()
+-
+ # Support for return(PROPAGATE ...) in functions.
+ if (POLICY CMP0140)
+   cmake_policy(SET CMP0140 NEW)
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 52d7717c..e2ea4443 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-c60f24dca96dad44afc60df3fcb80997737b6306
++2d287f51eff2a5fbf84458a33f7fb2493cf67965
+diff --git a/stablehlo/tests/TestUtils.cpp b/stablehlo/tests/TestUtils.cpp
+index ce5ea4d4..8f9ff130 100644
+--- a/stablehlo/tests/TestUtils.cpp
++++ b/stablehlo/tests/TestUtils.cpp
+@@ -172,9 +172,9 @@ struct HloTestSpeculatabilityPass
+ 
+   void runOnOperation() override {
+     GreedyRewriteConfig config;
+-    config.maxIterations = 1;
+-    config.useTopDownTraversal = true;
+-    config.enableRegionSimplification = GreedySimplifyRegionLevel::Disabled;
++    config.setMaxIterations(1);
++    config.setUseTopDownTraversal(true);
++    config.setRegionSimplificationLevel(GreedySimplifyRegionLevel::Disabled);
+     (void)applyPatternsGreedily(getOperation(), std::move(patterns));
+   }
+ 
+diff --git a/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp b/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
+index 2bcdda4f..a7c32e3d 100644
+--- a/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
++++ b/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
+@@ -308,11 +308,11 @@ struct StablehloCanonicalizeDynamismPass
+       StablehloCanonicalizeDynamismPassBase;
+ 
+   LogicalResult initialize(MLIRContext* context) override {
+-    config.useTopDownTraversal = true;
+-    config.enableRegionSimplification = GreedySimplifyRegionLevel::Aggressive;
+-    config.maxIterations = 2;
+-    config.maxNumRewrites = GreedyRewriteConfig::kNoLimit;
+-    config.strictMode = GreedyRewriteStrictness::AnyOp;
++    config.setUseTopDownTraversal(true);
++    config.setRegionSimplificationLevel(GreedySimplifyRegionLevel::Aggressive);
++    config.setMaxIterations(2);
++    config.setMaxNumRewrites(GreedyRewriteConfig::kNoLimit);
++    config.setStrictness(GreedyRewriteStrictness::AnyOp);
+ 
+     RewritePatternSet patterns_(context);
+     populateStablehloCanonicalizeDynamismPatterns(context, &patterns_);
+@@ -325,7 +325,7 @@ struct StablehloCanonicalizeDynamismPass
+     auto func = getOperation();
+     if (failed(applyPatternsGreedily(func, patterns, config))) {
+       func.emitError("Failed to converge StablehloCanonicalizeDynamism in ")
+-          << config.maxIterations << " iterations";
++          << config.getMaxIterations() << " iterations";
+     }
+   }
+ 
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpander.cpp b/stablehlo/transforms/StablehloCompatibilityExpander.cpp
+index aa178250..3fea9e60 100644
+--- a/stablehlo/transforms/StablehloCompatibilityExpander.cpp
++++ b/stablehlo/transforms/StablehloCompatibilityExpander.cpp
+@@ -329,7 +329,7 @@ struct StablehloCompatibilityExpanderPass
+   LogicalResult initialize(MLIRContext *context) override {
+     auto targetVersion = validateTargetVersion(targetVersionOption);
+ 
+-    config.useTopDownTraversal = true;
++    config.setUseTopDownTraversal(true);
+ 
+     RewritePatternSet patterns_(context);
+     populateStablehloCompatibilityExpanderPatterns(context, &patterns_,
+@@ -347,7 +347,7 @@ struct StablehloCompatibilityExpanderPass
+         failed(applyPatternsGreedily(module, patterns, config))) {
+       module.emitError(
+           "Failed to converge StableHLOCompatibilityExpanderPass in ")
+-          << config.maxIterations << " iterations";
++          << config.getMaxIterations() << " iterations";
+       signalPassFailure();
+     }
+   }
+diff --git a/stablehlo/transforms/StablehloComplexMathExpander.cpp b/stablehlo/transforms/StablehloComplexMathExpander.cpp
+index ec359417..95bfea59 100644
+--- a/stablehlo/transforms/StablehloComplexMathExpander.cpp
++++ b/stablehlo/transforms/StablehloComplexMathExpander.cpp
+@@ -51,7 +51,7 @@ struct StablehloComplexMathExpanderPass
+ 
+  public:
+   LogicalResult initialize(MLIRContext *context) override {
+-    config.useTopDownTraversal = true;
++    config.setUseTopDownTraversal(true);
+     RewritePatternSet patterns_(context);
+     populateStablehloComplexMathExpanderPatterns(context, &patterns_);
+     patterns = std::move(patterns_);
+@@ -62,7 +62,7 @@ struct StablehloComplexMathExpanderPass
+     auto func = getOperation();
+     if (failed(applyPatternsGreedily(func, patterns, config))) {
+       func.emitError("Failed to converge StableHLOComplexMathExpanderPass in ")
+-          << config.maxIterations << " iterations";
++          << config.getMaxIterations() << " iterations";
+       signalPassFailure();
+     }
+   }
+diff --git a/stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp b/stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp
+index 01f78bd1..693e5105 100644
+--- a/stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp
++++ b/stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp
+@@ -115,7 +115,7 @@ class StablehloLegalizeQDQToQuantizedOpPass
+     if (failed(applyPatternsGreedily(func, patterns, config))) {
+       func.emitError(
+           "Failed to converge StablehloLegalizeQDQToQuantizedOpPass in ")
+-          << config.maxIterations << " iterations";
++          << config.getMaxIterations() << " iterations";
+       signalPassFailure();
+     }
+   }
+diff --git a/stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp b/stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp
+index 6b96c90b..33bca94e 100644
+--- a/stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp
++++ b/stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp
+@@ -125,7 +125,7 @@ class StablehloLegalizeQuantizedOpToQDQPass
+     auto func = getOperation();
+     if (failed(applyPatternsGreedily(func, patterns, config))) {
+       func.emitError("Failed to converge StablehloLegalizeQuantizedOpToQDQ in ")
+-          << config.maxIterations << " iterations";
++          << config.getMaxIterations() << " iterations";
+       signalPassFailure();
+     }
+   }
+diff --git a/stablehlo/transforms/StablehloRefineShapes.cpp b/stablehlo/transforms/StablehloRefineShapes.cpp
+index fe9c1d83..7c2ea417 100644
+--- a/stablehlo/transforms/StablehloRefineShapes.cpp
++++ b/stablehlo/transforms/StablehloRefineShapes.cpp
+@@ -1026,11 +1026,11 @@ LogicalResult applyShapeRefinementPatterns(func::FuncOp func,
+   // TODO(#1048): Find out why .maxIterations = 1 no longer works.
+   // There have been recent refactors to applyPatternsGreedily
+   // upstream, and that might be the reason.
+-  config.useTopDownTraversal = true;
+-  config.enableRegionSimplification = GreedySimplifyRegionLevel::Aggressive;
+-  config.maxIterations = 2;
+-  config.maxNumRewrites = GreedyRewriteConfig::kNoLimit;
+-  config.strictMode = GreedyRewriteStrictness::AnyOp;
++  config.setUseTopDownTraversal(true);
++  config.setRegionSimplificationLevel(GreedySimplifyRegionLevel::Aggressive);
++  config.setMaxIterations(2);
++  config.setMaxNumRewrites(GreedyRewriteConfig::kNoLimit);
++  config.setStrictness(GreedyRewriteStrictness::AnyOp);
+ 
+   populateStablehloRefineShapesPatterns(context, &patterns);
+   patterns.add<RefineCallOpPattern>(context, state);
+@@ -1049,7 +1049,7 @@ LogicalResult applyShapeRefinementPatterns(func::FuncOp func,
+ 
+   if (failed(applyPatternsGreedily(func, std::move(patterns), config)))
+     func.emitError("Failed to converge StablehloRefineShapes in ")
+-        << config.maxIterations << " iterations";
++        << config.getMaxIterations() << " iterations";
+ 
+   return success();
+ }
+@@ -1097,7 +1097,7 @@ LogicalResult refineFunction(MLIRContext& context, RefineShapeState& state,
+   size_t firstFunctionalArgument =
+       leadingTokenOperands + key.getGlobalConstants().size();
+   argIndices.set(leadingTokenOperands, firstFunctionalArgument);
+-  func.eraseArguments(argIndices);
++  if (failed(func.eraseArguments(argIndices))) return failure();
+ 
+   // Refine the remaining argument types, wrap with shape buffer custom calls.
+   SmallVector<Type> refinedTypes =
+diff --git a/stablehlo/transforms/StablehloWrapInComposite.cpp b/stablehlo/transforms/StablehloWrapInComposite.cpp
+index fe4cc4e3..48191d8f 100644
+--- a/stablehlo/transforms/StablehloWrapInComposite.cpp
++++ b/stablehlo/transforms/StablehloWrapInComposite.cpp
+@@ -183,7 +183,7 @@ class StablehloWrapInCompositePass
+ 
+   void runOnOperation() override {
+     GreedyRewriteConfig config;
+-    config.strictMode = GreedyRewriteStrictness::ExistingOps;
++    config.setStrictness(GreedyRewriteStrictness::ExistingOps);
+     if (failed(applyPatternsGreedily(getOperation(), std::move(patterns),
+                                      config))) {
+       signalPassFailure();

@@ -1,0 +1,12 @@
+## Summary
+
+The linker error was caused by a **duplicate symbol definition** of `mlir::tosa::getTosaConstShape`:
+
+- torch-mlir had a temporary local copy in `TosaLegalizeUtils.cpp` (with a TODO comment to remove it once upstream added it)
+- The target LLVM version (commit `7e622b613205 [TOSA] Change PadOp padding to tosa.shape`) added `getTosaConstShape` to upstream MLIR's `ConversionUtils.cpp`
+
+**Fix applied:**
+1. **Removed** the function definition from `lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp`
+2. **Removed** the function declaration from `include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h`
+
+All callers (`TorchToTosa.cpp`, `TosaLegalizeCommon.cpp`) already include `mlir/Dialect/Tosa/Utils/ConversionUtils.h` which provides the upstream version with an identical signature.

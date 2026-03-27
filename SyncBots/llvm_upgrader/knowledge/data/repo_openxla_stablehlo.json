@@ -1,0 +1,1223 @@
+{
+  "repo": "openxla/stablehlo",
+  "total_upgrades": 96,
+  "file_change_frequency": {
+    "BUILD.bazel": 12,
+    "stablehlo/transforms/StablehloRefineShapes.cpp": 9,
+    "stablehlo/dialect/StablehloOps.cpp": 9,
+    "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 8,
+    "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 8,
+    "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir": 8,
+    "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td": 8,
+    "stablehlo/dialect/Base.cpp": 7,
+    "stablehlo/dialect/StablehloOps.h": 7,
+    "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp": 7,
+    "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp": 6,
+    "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp": 6,
+    "stablehlo/dialect/VhloTypes.cpp": 6,
+    "stablehlo/dialect/TypeInference.cpp": 6,
+    "stablehlo/transforms/ChloLegalizeToStablehlo.cpp": 5,
+    "stablehlo/conversions/linalg/tests/miscellaneous.mlir": 5,
+    "stablehlo/conversions/linalg/transforms/TypeConversion.cpp": 5,
+    "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll": 5,
+    "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp": 5,
+    "stablehlo/dialect/Base.td": 5,
+    "stablehlo/dialect/StablehloOps.td": 5,
+    "stablehlo/dialect/Base.h": 4,
+    "stablehlo/dialect/ChloOps.cpp": 4,
+    "stablehlo/tests/TestUtils.cpp": 4,
+    "stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp": 4,
+    "stablehlo/transforms/StablehloCanonicalizeDynamism.cpp": 4,
+    "stablehlo/transforms/StablehloCompatibilityExpander.cpp": 4,
+    "stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp": 4,
+    "stablehlo/transforms/VhloToVersion.cpp": 4,
+    "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp": 4,
+    "stablehlo/conversions/tosa/tests/binary.mlir": 4,
+    "stablehlo/conversions/tosa/tests/unary.mlir": 4,
+    "docs/generated/stablehlo_tosa_passes.md": 4,
+    "stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir": 3,
+    "stablehlo/transforms/StablehloBroadcastLowering.cpp": 3,
+    "stablehlo/transforms/StablehloBroadcastLowering.h": 3,
+    "stablehlo/tests/BUILD.bazel": 3,
+    "examples/c++/ExampleAdd.cpp": 3,
+    "stablehlo/conversions/linalg/transforms/LegalizeToLinalgUtils.cpp": 3,
+    "stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h": 3,
+    "stablehlo/tests/transforms/stablehlo_refine_shapes.mlir": 3,
+    "stablehlo/transforms/StablehloLegalizeQuantToMath.cpp": 3,
+    "stablehlo/transforms/StablehloLegalizeToVhlo.cpp": 3,
+    "stablehlo/transforms/StablehloRefineArguments.cpp": 3,
+    "stablehlo/transforms/VhloLegalizeToStablehlo.cpp": 3,
+    "stablehlo/dialect/StablehloAttrs.td": 3,
+    "docs/generated/stablehlo_linalg_passes.md": 3,
+    "stablehlo/tools/StablehloTranslateMain.cpp": 3,
+    "stablehlo/transforms/Passes.h": 3,
+    "docs/generated/stablehlo_passes.md": 3,
+    "stablehlo/tests/ops_stablehlo_quantized.mlir": 3,
+    "MODULE.bazel.lock": 2,
+    "stablehlo/integrations/cpp/builder/StablehloBuilder.cpp": 2,
+    "stablehlo/tests/chlo/chlo_legalize_to_stablehlo_broadcast.mlir": 2,
+    "stablehlo/transforms/CMakeLists.txt": 2,
+    "stablehlo/integrations/cpp/builder/MlirBuilderTblgen.cpp": 2,
+    "stablehlo/integrations/cpp/builder/StablehloBuilderTest.cpp": 2
+  },
+  "dir_change_frequency": {
+    "stablehlo/tests": 113,
+    "stablehlo/transforms": 102,
+    "stablehlo/conversions": 85,
+    "stablehlo/dialect": 76,
+    "stablehlo/integrations": 27,
+    "docs/generated": 17,
+    "stablehlo/reference": 7,
+    "build_tools/github_actions": 4,
+    "stablehlo/tools": 4,
+    "stablehlo/testdata": 4,
+    "examples/c++": 3,
+    "stablehlo/api": 3,
+    "docs/spec.md": 2,
+    "build_tools/integrate": 2,
+    "build_tools/math": 2,
+    "docs/interpreter_status.md": 1,
+    "build_tools/mlir.patch": 1
+  },
+  "common_patterns": [
+    {
+      "type": "header_move",
+      "old": "mlir/Dialect/Quant/QuantTypes.h",
+      "new": "mlir/Dialect/Quant/IR/QuantTypes.h",
+      "count": 10
+    },
+    {
+      "type": "header_move",
+      "old": "mlir/Dialect/Quant/QuantOps.h",
+      "new": "mlir/Dialect/Quant/IR/Quant.h",
+      "count": 6
+    },
+    {
+      "type": "function_rename",
+      "old": "applyPatternsAndFoldGreedily",
+      "new": "applyPatternsGreedily",
+      "count": 3
+    },
+    {
+      "type": "header_move",
+      "old": "mlir/Bindings/Python/PybindAdaptors.h",
+      "new": "mlir/Bindings/Python/NanobindAdaptors.h",
+      "count": 3
+    },
+    {
+      "type": "type_change",
+      "old": "mlir::quant::QuantizationDialect",
+      "new": "mlir::quant::QuantDialect",
+      "count": 3
+    },
+    {
+      "type": "function_rename",
+      "old": "PYBIND11_MODULE",
+      "new": "NB_MODULE",
+      "count": 2
+    },
+    {
+      "type": "function_rename",
+      "old": "VhloTypeConverterBase",
+      "new": "VhloTypeConverter",
+      "count": 1
+    },
+    {
+      "type": "type_change",
+      "old": "llvm::SmallSet",
+      "new": "llvm::DenseSet",
+      "count": 1
+    },
+    {
+      "type": "type_change",
+      "old": "mlir::FloatType::getF32",
+      "new": "mlir::Float32Type::get",
+      "count": 1
+    },
+    {
+      "type": "function_rename",
+      "old": "inferDotGeneralOp",
+      "new": "checkDotGeneralConstraints",
+      "count": 1
+    },
+    {
+      "type": "header_move",
+      "old": "mlir/Dialect/Quant/QuantTypes.h",
+      "new": "mlir/Dialect/Quant/IR/Quant.h",
+      "count": 1
+    }
+  ],
+  "upgrade_examples": [
+    {
+      "llvm_before": "f8cb7987c64d",
+      "llvm_after": "6d4a0935c850",
+      "changed_files": [
+        "BUILD.bazel",
+        "stablehlo/conversions/linalg/transforms/LegalizeToLinalgUtils.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp",
+        "stablehlo/dialect/StablehloOps.td",
+        "stablehlo/integrations/python/tests/stablehlo.py",
+        "stablehlo/reference/InterpreterInstrumentWithProbe.cpp",
+        "stablehlo/reference/NumPy.cpp",
+        "stablehlo/tests/interpret/probe.mlir",
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir",
+        "stablehlo/tests/transforms/stablehlo_probe_instrumentation.mlir",
+        "stablehlo/tests/transforms/stablehlo_refine_shapes.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.0_16_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.0_9_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_11_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_1_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_2_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_4_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_5_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_6_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_7_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_8_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_9_0.mlir",
+        "stablehlo/tools/CMakeLists.txt",
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp"
+      ],
+      "diff_stat": "BUILD.bazel                                        |   9 +\n WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n .../linalg/transforms/LegalizeToLinalgUtils.cpp    |  50 +-\n .../transforms/StablehloLegalizeToLinalg.cpp       | 577 +++++++++++----------\n .../transforms/StablehloToLinalgConvolution.cpp    | 188 +++----\n .../transforms/StablehloToLinalgDotProduct.cpp     |  34 +-\n stablehlo/dialect/StablehloOps.td                 "
+    },
+    {
+      "llvm_before": "7a3356951053",
+      "llvm_after": "f8cb7987c64d",
+      "changed_files": [
+        "stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp",
+        "stablehlo/dialect/StablehloOps.cpp",
+        "stablehlo/dialect/TypeInference.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 ++--\n build_tools/llvm_version.txt                       |  2 +-\n .../linalg/transforms/MapStablehloToScalarOp.h     | 26 +++++++++++-----------\n .../transforms/StablehloToLinalgConvolution.cpp    |  5 +++--\n .../transforms/StablehloToLinalgDotProduct.cpp     |  3 ++-\n stablehlo/dialect/StablehloOps.cpp                 |  8 +++----\n stablehlo/dialect/TypeInference.cpp                |  2 +-\n 7 files changed, 26 insertions(+), 24 deletions(-"
+    },
+    {
+      "llvm_before": "af65cb68f553",
+      "llvm_after": "7a3356951053",
+      "changed_files": [
+        "stablehlo/dialect/StablehloAttrs.td",
+        "stablehlo/dialect/StablehloOps.cpp",
+        "stablehlo/dialect/StablehloOps.h",
+        "stablehlo/dialect/TypeInference.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                     |  4 +--\n build_tools/llvm_version.txt        |  2 +-\n stablehlo/dialect/StablehloAttrs.td |  9 ++++++\n stablehlo/dialect/StablehloOps.cpp  | 30 ++++++++++++++++++\n stablehlo/dialect/StablehloOps.h    | 11 ++++++-\n stablehlo/dialect/TypeInference.cpp | 63 +++++++++++++++++++------------------\n 6 files changed, 84 insertions(+), 35 deletions(-)"
+    },
+    {
+      "llvm_before": "2c440232e261",
+      "llvm_after": "af65cb68f553",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "842377882a3f",
+      "llvm_after": "2c440232e261",
+      "changed_files": [
+        "stablehlo/conversions/linalg/tests/miscellaneous.mlir",
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgRandom.cpp",
+        "stablehlo/dialect/VhloTypes.cpp",
+        "stablehlo/dialect/VhloTypes.td"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                        |  4 ++--\n build_tools/llvm_version.txt                           |  2 +-\n stablehlo/conversions/linalg/tests/miscellaneous.mlir  | 13 +++++++------\n .../linalg/transforms/StablehloLegalizeToLinalg.cpp    | 18 +++++++++++++++---\n .../linalg/transforms/StablehloToLinalgRandom.cpp      |  2 ++\n stablehlo/dialect/VhloTypes.cpp                        | 13 +++++++++++++\n stablehlo/dialect/VhloTypes.td                         |  8 +++++---\n 7 file"
+    },
+    {
+      "llvm_before": "2b8bff6f66fd",
+      "llvm_after": "842377882a3f",
+      "changed_files": [
+        "stablehlo/dialect/VhloAttrs.td",
+        "stablehlo/dialect/VhloTypes.h",
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir",
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir",
+        "stablehlo/tests/transforms/stablehlo_refine_shapes.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo_mixed.mlir",
+        "stablehlo/tests/vhlo/vhlo_attributes_invalid.mlir",
+        "stablehlo/tools/StablehloTranslateMain.cpp",
+        "stablehlo/transforms/Passes.h",
+        "stablehlo/transforms/StablehloLegalizeToVhlo.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.cpp",
+        "stablehlo/transforms/VhloLegalizeToStablehlo.cpp",
+        "stablehlo/transforms/VhloToVersion.cpp",
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp",
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n stablehlo/dialect/VhloAttrs.td                     |  14 +-\n stablehlo/dialect/VhloTypes.h                      |  23 +-\n .../transforms/stablehlo_aggressive_folder.mlir    |  37 +-\n .../stablehlo_aggressive_simplification.mlir       |   2 +-\n .../tests/transforms/stablehlo_refine_shapes.mlir  |  10 +-\n .../vhlo/stablehlo_legalize_to_vhlo_mixed.mlir     |  38 +-\n stablehlo/te"
+    },
+    {
+      "llvm_before": "741fef3a4453",
+      "llvm_after": "2b8bff6f66fd",
+      "changed_files": [
+        "stablehlo/dialect/StablehloOps.h",
+        "stablehlo/dialect/TypeInference.cpp",
+        "stablehlo/integrations/c/StablehloDialectApi.cpp",
+        "stablehlo/integrations/c/StablehloDialectApi.h",
+        "stablehlo/integrations/python/StablehloApi.cpp",
+        "stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 +--\n build_tools/llvm_version.txt                       |  2 +-\n stablehlo/dialect/StablehloOps.h                   | 17 ++++++++++++\n stablehlo/dialect/TypeInference.cpp                | 32 ++++++++++++----------\n stablehlo/integrations/c/StablehloDialectApi.cpp   |  5 ++--\n stablehlo/integrations/c/StablehloDialectApi.h     |  3 +-\n stablehlo/integrations/python/StablehloApi.cpp     |  8 ++++--\n .../transforms/stablehlo_convert_to_signles"
+    },
+    {
+      "llvm_before": "2d287f51eff2",
+      "llvm_after": "741fef3a4453",
+      "changed_files": [
+        "stablehlo/dialect/StablehloOps.cpp",
+        "stablehlo/dialect/StablehloOps.td",
+        "stablehlo/tests/canonicalize.mlir"
+      ],
+      "diff_stat": "WORKSPACE.bazel                    |  4 ++--\n build_tools/llvm_version.txt       |  2 +-\n stablehlo/dialect/StablehloOps.cpp | 33 +++++++++++++++++++++++++++++++++\n stablehlo/dialect/StablehloOps.td  |  3 +++\n stablehlo/tests/canonicalize.mlir  | 13 +++++++++++++\n 5 files changed, 52 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "c60f24dca96d",
+      "llvm_after": "2d287f51eff2",
+      "changed_files": [
+        "stablehlo/conversions/linalg/tests/gather.mlir",
+        "stablehlo/conversions/linalg/tests/miscellaneous.mlir",
+        "stablehlo/tests/TestUtils.cpp",
+        "stablehlo/transforms/StablehloCanonicalizeDynamism.cpp",
+        "stablehlo/transforms/StablehloCompatibilityExpander.cpp",
+        "stablehlo/transforms/StablehloComplexMathExpander.cpp",
+        "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp",
+        "stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.cpp",
+        "stablehlo/transforms/StablehloWrapInComposite.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                          |  4 ++--\n build_tools/llvm_version.txt                             |  2 +-\n stablehlo/conversions/linalg/tests/gather.mlir           |  5 ++---\n stablehlo/conversions/linalg/tests/miscellaneous.mlir    |  8 ++++----\n stablehlo/tests/TestUtils.cpp                            |  6 +++---\n stablehlo/transforms/StablehloCanonicalizeDynamism.cpp   | 12 ++++++------\n stablehlo/transforms/StablehloCompatibilityExpander.cpp  |  4 ++--\n stablehlo/t"
+    },
+    {
+      "llvm_before": "0078cf79adc2",
+      "llvm_after": "c60f24dca96d",
+      "changed_files": [
+        "stablehlo/conversions/linalg/transforms/TypeConversion.cpp",
+        "stablehlo/dialect/StablehloAttrs.td",
+        "stablehlo/dialect/VhloAttrs.td",
+        "stablehlo/dialect/VhloTypes.cpp",
+        "stablehlo/transforms/conversions/TypeConversion.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                            | 4 ++--\n build_tools/llvm_version.txt                               | 2 +-\n stablehlo/conversions/linalg/transforms/TypeConversion.cpp | 1 -\n stablehlo/dialect/StablehloAttrs.td                        | 2 +-\n stablehlo/dialect/VhloAttrs.td                             | 2 +-\n stablehlo/dialect/VhloTypes.cpp                            | 1 -\n stablehlo/transforms/conversions/TypeConversion.cpp        | 1 -\n 7 files changed, 5 insertions(+)"
+    },
+    {
+      "llvm_before": "cbbf562d1c2a",
+      "llvm_after": "0078cf79adc2",
+      "changed_files": [
+        "build_tools/github_actions/ci_build_bazel.sh"
+      ],
+      "diff_stat": "WORKSPACE.bazel                              |  4 ++--\n build_tools/github_actions/ci_build_bazel.sh | 13 ++++++++++---\n build_tools/llvm_version.txt                 |  2 +-\n 3 files changed, 13 insertions(+), 6 deletions(-)"
+    },
+    {
+      "llvm_before": "69f59d59cb02",
+      "llvm_after": "cbbf562d1c2a",
+      "changed_files": [
+        "BUILD.bazel",
+        "stablehlo/conversions/tosa/tests/binary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll",
+        "stablehlo/tests/BUILD.bazel"
+      ],
+      "diff_stat": "BUILD.bazel                                        | 410 +++++++--------------\n WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n stablehlo/conversions/tosa/tests/binary.mlir       |   2 +-\n .../tosa/transforms/StablehloLegalizeToTosa.pdll   |   2 +-\n stablehlo/tests/BUILD.bazel                        |  27 +-\n 6 files changed, 136 insertions(+), 311 deletions(-)"
+    },
+    {
+      "llvm_before": "799e9053641a",
+      "llvm_after": "69f59d59cb02",
+      "changed_files": [
+        "stablehlo/testdata/fft_complex128_14_15_0_17.mlir",
+        "stablehlo/testdata/fft_complex64_14_15_0_17.mlir",
+        "stablehlo/testdata/fft_float32_14_15_0_17.mlir",
+        "stablehlo/testdata/fft_float64_14_15_0_17.mlir",
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp",
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                                       | 4 ++--\n build_tools/llvm_version.txt                                          | 2 +-\n stablehlo/testdata/fft_complex128_14_15_0_17.mlir                     | 2 +-\n stablehlo/testdata/fft_complex64_14_15_0_17.mlir                      | 2 +-\n stablehlo/testdata/fft_float32_14_15_0_17.mlir                        | 2 +-\n stablehlo/testdata/fft_float64_14_15_0_17.mlir                        | 2 +-\n .../transforms/optimization/St"
+    },
+    {
+      "llvm_before": "ac9049df7e62",
+      "llvm_after": "799e9053641a",
+      "changed_files": [
+        "docs/generated/chlo.md",
+        "docs/generated/stablehlo_passes.md",
+        "stablehlo/dialect/Serialization.cpp",
+        "stablehlo/dialect/Serialization.h",
+        "stablehlo/dialect/VhloTypes.cpp",
+        "stablehlo/dialect/VhloTypes.h",
+        "stablehlo/tests/ops_stablehlo_quantized.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo_mixed.mlir",
+        "stablehlo/transforms/Passes.td",
+        "stablehlo/transforms/StablehloCompatibilityExpander.cpp",
+        "stablehlo/transforms/StablehloLegalizeToVhlo.cpp",
+        "stablehlo/transforms/VhloLegalizeToStablehlo.cpp",
+        "stablehlo/transforms/VhloToVersion.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n docs/generated/chlo.md                             |  20 ---\n docs/generated/stablehlo_passes.md                 |  38 ++++-\n stablehlo/dialect/Serialization.cpp                |  13 +-\n stablehlo/dialect/Serialization.h                  |   3 +-\n stablehlo/dialect/VhloTypes.cpp                    |  14 ++\n stablehlo/dialect/VhloTypes.h                      |   3 +\n stablehlo"
+    },
+    {
+      "llvm_before": "dd3addf954ac",
+      "llvm_after": "ac9049df7e62",
+      "changed_files": [
+        "stablehlo/conversions/tosa/tests/unary.mlir"
+      ],
+      "diff_stat": "WORKSPACE.bazel                             | 4 ++--\n build_tools/llvm_version.txt                | 2 +-\n stablehlo/conversions/tosa/tests/unary.mlir | 4 ++--\n 3 files changed, 5 insertions(+), 5 deletions(-)"
+    },
+    {
+      "llvm_before": "0230d63b4a8b",
+      "llvm_after": "dd3addf954ac",
+      "changed_files": [
+        "BUILD.bazel",
+        "docs/generated/stablehlo_tosa_passes.md",
+        "stablehlo/conversions/tosa/tests/BUILD.bazel",
+        "stablehlo/conversions/tosa/tests/lit.cfg.py",
+        "stablehlo/conversions/tosa/transforms/CMakeLists.txt",
+        "stablehlo/conversions/tosa/transforms/Passes.td"
+      ],
+      "diff_stat": "BUILD.bazel                                        |  5 +--\n WORKSPACE.bazel                                    |  4 +-\n build_tools/llvm_version.txt                       |  2 +-\n docs/generated/stablehlo_tosa_passes.md            | 14 +++++++\n stablehlo/conversions/tosa/tests/BUILD.bazel       | 13 +------\n stablehlo/conversions/tosa/tests/lit.cfg.py        |  2 -\n .../conversions/tosa/transforms/CMakeLists.txt     |  6 +--\n stablehlo/conversions/tosa/transforms/Passes.td    | 43 +++++++++++--"
+    },
+    {
+      "llvm_before": "f01e760c0836",
+      "llvm_after": "0230d63b4a8b",
+      "changed_files": [
+        "BUILD.bazel",
+        "build_tools/integrate/llvm_bump_revision.sh",
+        "docs/generated/stablehlo_tosa_passes.md",
+        "stablehlo/conversions/tosa/tests/BUILD.bazel",
+        "stablehlo/conversions/tosa/tests/lit.cfg.py",
+        "stablehlo/conversions/tosa/transforms/CMakeLists.txt",
+        "stablehlo/conversions/tosa/transforms/Passes.td"
+      ],
+      "diff_stat": "BUILD.bazel                                        |  5 ++-\n WORKSPACE.bazel                                    |  4 +-\n build_tools/integrate/llvm_bump_revision.sh        |  5 ++-\n build_tools/llvm_version.txt                       |  2 +-\n docs/generated/stablehlo_tosa_passes.md            | 14 -------\n stablehlo/conversions/tosa/tests/BUILD.bazel       | 13 ++++++-\n stablehlo/conversions/tosa/tests/lit.cfg.py        |  2 +\n .../conversions/tosa/transforms/CMakeLists.txt     |  6 ++-\n stablehl"
+    },
+    {
+      "llvm_before": "e739ce2e10e6",
+      "llvm_after": "f01e760c0836",
+      "changed_files": [
+        "build_tools/integrate/llvm_bump_revision.sh",
+        "stablehlo/transforms/VhloToVersion.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                             |  4 ++--\n build_tools/integrate/llvm_bump_revision.sh | 23 ++++++++++++++++++++++-\n build_tools/llvm_version.txt                |  2 +-\n stablehlo/transforms/VhloToVersion.cpp      |  6 +++++-\n 4 files changed, 30 insertions(+), 5 deletions(-)"
+    },
+    {
+      "llvm_before": "fd9a882ce31c",
+      "llvm_after": "e739ce2e10e6",
+      "changed_files": [
+        "build_tools/github_actions/ci_build_bazel.sh",
+        "docs/generated/chlo.md",
+        "stablehlo/conversions/tosa/tests/legalize_quant_ops_to_tosa_rescale.mlir",
+        "stablehlo/conversions/tosa/tests/legalize_tosa_rescale_to_stablehlo.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp",
+        "stablehlo/dialect/Base.cpp",
+        "stablehlo/dialect/Base.h",
+        "stablehlo/dialect/ChloOps.cpp",
+        "stablehlo/dialect/ChloOps.td"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 +-\n build_tools/github_actions/ci_build_bazel.sh       |  6 ++-\n build_tools/llvm_version.txt                       |  2 +-\n docs/generated/chlo.md                             |  2 +-\n .../tests/legalize_quant_ops_to_tosa_rescale.mlir  | 48 +++++++++++-----------\n .../tests/legalize_tosa_rescale_to_stablehlo.mlir  |  2 +-\n .../StablehloQuantLegalizeToTosaRescale.cpp        |  4 +-\n stablehlo/dialect/Base.cpp                         |  1 +\n "
+    },
+    {
+      "llvm_before": "d23da7d6300e",
+      "llvm_after": "fd9a882ce31c",
+      "changed_files": [
+        "stablehlo/conversions/tosa/tests/unary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp",
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir",
+        "stablehlo/transforms/optimization/Passes.h",
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp",
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 ++--\n build_tools/llvm_version.txt                       |  2 +-\n stablehlo/conversions/tosa/tests/unary.mlir        |  3 +--\n .../tosa/transforms/StablehloLegalizeToTosa.cpp    |  9 +++------\n .../stablehlo_aggressive_simplification.mlir       | 22 ++++++++++++++++++++++\n stablehlo/transforms/optimization/Passes.h         |  7 +++++++\n .../StablehloAggressiveSimplification.cpp          | 18 +++++++++++++++++-\n .../StablehloAggressiveSimpli"
+    },
+    {
+      "llvm_before": "43d71baae36c",
+      "llvm_after": "d23da7d6300e",
+      "changed_files": [
+        "stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir",
+        "stablehlo/tests/transforms/stablehlo_legalize_qdq_to_quantized_op.mlir",
+        "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                              |  4 ++--\n build_tools/llvm_version.txt                                 |  2 +-\n stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir          |  2 +-\n .../transforms/stablehlo_legalize_qdq_to_quantized_op.mlir   | 12 ++++++++++++\n stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp   |  4 ++++\n 5 files changed, 20 insertions(+), 4 deletions(-)"
+    },
+    {
+      "llvm_before": "0e779ad4998e",
+      "llvm_after": "43d71baae36c",
+      "changed_files": [
+        "BUILD.bazel",
+        "stablehlo/dialect/ChloOps.cpp",
+        "stablehlo/dialect/ChloOps.td",
+        "stablehlo/tests/ops_chlo.mlir",
+        "stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir",
+        "stablehlo/transforms/PassUtils.cpp",
+        "stablehlo/transforms/PassUtils.h",
+        "stablehlo/transforms/StablehloLegalizeQuantToMath.cpp"
+      ],
+      "diff_stat": "BUILD.bazel                                        |   2 +-\n WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n stablehlo/dialect/ChloOps.cpp                      | 159 ++++++++++++++++-----\n stablehlo/dialect/ChloOps.td                       |   4 +-\n stablehlo/tests/ops_chlo.mlir                      |  77 +++++++++-\n .../stablehlo_legalize_quant_to_int.mlir           |  70 +++++++++\n stablehlo/transforms/PassUtils.cpp     "
+    },
+    {
+      "llvm_before": "f8287f6c373f",
+      "llvm_after": "0e779ad4998e",
+      "changed_files": [
+        "BUILD.bazel",
+        "docs/generated/interpreter_passes.md",
+        "docs/generated/stablehlo_linalg_passes.md",
+        "docs/generated/stablehlo_optimization_passes.md",
+        "docs/generated/stablehlo_passes.md",
+        "docs/generated/stablehlo_tosa_passes.md",
+        "stablehlo/conversions/tosa/tests/binary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll",
+        "stablehlo/dialect/Base.cpp",
+        "stablehlo/dialect/Base.td",
+        "stablehlo/dialect/StablehloOps.td",
+        "stablehlo/tests/ops_stablehlo_quantized.mlir"
+      ],
+      "diff_stat": "BUILD.bazel                                        |  5 +-\n WORKSPACE.bazel                                    |  4 +-\n build_tools/llvm_version.txt                       |  2 +-\n docs/generated/interpreter_passes.md               |  2 +\n docs/generated/stablehlo_linalg_passes.md          |  4 +-\n docs/generated/stablehlo_optimization_passes.md    |  6 +-\n docs/generated/stablehlo_passes.md                 | 23 ++++--\n docs/generated/stablehlo_tosa_passes.md            |  4 +-\n stablehlo/convers"
+    },
+    {
+      "llvm_before": "956c0707d909",
+      "llvm_after": "f8287f6c373f",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "aa65f93b71de",
+      "llvm_after": "956c0707d909",
+      "changed_files": [
+        "stablehlo/conversions/tosa/tests/unary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 +-\n build_tools/llvm_version.txt                       |  2 +-\n stablehlo/conversions/tosa/tests/unary.mlir        |  4 +-\n .../tosa/transforms/StablehloLegalizeToTosa.cpp    |  5 ++-\n .../tosa/transforms/StablehloLegalizeToTosa.pdll   | 49 +++++++++++++++-------\n 5 files changed, 43 insertions(+), 21 deletions(-)"
+    },
+    {
+      "llvm_before": "e2402615a5a7",
+      "llvm_after": "aa65f93b71de",
+      "changed_files": [
+        "stablehlo/dialect/Base.cpp",
+        "stablehlo/dialect/Base.h",
+        "stablehlo/dialect/Base.td",
+        "stablehlo/dialect/StablehloOps.td",
+        "stablehlo/dialect/TypeInference.cpp",
+        "stablehlo/dialect/Version.cpp",
+        "stablehlo/dialect/VhloOps.cpp",
+        "stablehlo/reference/Types.cpp",
+        "stablehlo/tests/ops_stablehlo.mlir",
+        "stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir",
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir",
+        "stablehlo/transforms/Passes.h",
+        "stablehlo/transforms/StablehloAggressiveSimplification.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |  4 +-\n build_tools/llvm_version.txt                       |  2 +-\n stablehlo/dialect/Base.cpp                         | 17 ++++++\n stablehlo/dialect/Base.h                           |  3 ++\n stablehlo/dialect/Base.td                          | 17 ++++++\n stablehlo/dialect/StablehloOps.td                  |  4 +-\n stablehlo/dialect/TypeInference.cpp                |  8 +--\n stablehlo/dialect/Version.cpp                      |  2 +-\n stablehlo/d"
+    },
+    {
+      "llvm_before": "b270525f730b",
+      "llvm_after": "e2402615a5a7",
+      "changed_files": [
+        "examples/c++/ExampleAdd.cpp",
+        "stablehlo/conversions/tosa/tests/nullary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp",
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir",
+        "stablehlo/tests/interpret/chlo/ragged_dot.mlir",
+        "stablehlo/tests/transforms/stablehlo_refine_parameters.mlir",
+        "stablehlo/transforms/ChloLegalizeToStablehlo.cpp",
+        "stablehlo/transforms/StablehloRefineArguments.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.h"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n examples/c++/ExampleAdd.cpp                        |   2 +-\n stablehlo/conversions/tosa/tests/nullary.mlir      |  10 +-\n .../tosa/transforms/StablehloLegalizeToTosa.cpp    |   8 +-\n .../tests/chlo/chlo_legalize_to_stablehlo.mlir     |  65 ++++++\n stablehlo/tests/interpret/chlo/ragged_dot.mlir     | 189 ++++++++++++++++\n .../transforms/stablehlo_refine_parameters.mlir    |   "
+    },
+    {
+      "llvm_before": "faa3f7528969",
+      "llvm_after": "b270525f730b",
+      "changed_files": [
+        "docs/spec.md"
+      ],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n docs/spec.md                 | 5 +++--\n 3 files changed, 6 insertions(+), 5 deletions(-)"
+    },
+    {
+      "llvm_before": "e86910337f98",
+      "llvm_after": "faa3f7528969",
+      "changed_files": [
+        "build_tools/math/generate_ChloDecompositionPatternsMath.py",
+        "build_tools/math/generate_tests.py",
+        "stablehlo/conversions/linalg/transforms/TypeConversion.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloPrepareForTosa.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp",
+        "stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp",
+        "stablehlo/tests/TestUtils.cpp",
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_18_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_19_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_20_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_0_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_1_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_2_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_3_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_4_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_5_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_6_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_7_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_8_0.mlir.bc",
+        "stablehlo/transforms/StablehloAggressiveFolder.cpp",
+        "stablehlo/transforms/StablehloAggressiveSimplification.cpp",
+        "stablehlo/transforms/StablehloCanonicalizeDynamism.cpp",
+        "stablehlo/transforms/StablehloCompatibilityExpander.cpp",
+        "stablehlo/transforms/StablehloComplexMathExpander.cpp",
+        "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp",
+        "stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                     |   4 ++--\n build_tools/llvm_version.txt                        |   2 +-\n .../math/generate_ChloDecompositionPatternsMath.py  |  14 +++++++++++---\n build_tools/math/generate_tests.py                  |  15 ++++++++++-----\n .../linalg/transforms/TypeConversion.cpp            |   2 ++\n .../tosa/transforms/StablehloLegalizeToTosa.cpp     |   2 +-\n .../tosa/transforms/StablehloPrepareForTosa.cpp     |   2 +-\n .../StablehloQuantLegalizeToTosaRescale"
+    },
+    {
+      "llvm_before": "af20aff35ec3",
+      "llvm_after": "e86910337f98",
+      "changed_files": [
+        "stablehlo/integrations/python/CMakeLists.txt",
+        "stablehlo/integrations/python/CheckModule.cpp",
+        "stablehlo/integrations/python/ChloModule.cpp",
+        "stablehlo/integrations/python/StablehloApi.cpp",
+        "stablehlo/integrations/python/StablehloApi.h",
+        "stablehlo/integrations/python/StablehloModule.cpp",
+        "stablehlo/integrations/python/VhloModule.cpp",
+        "stablehlo/tests/ops_chlo.mlir"
+      ],
+      "diff_stat": ".github/workflows/buildAndTestCMake.yml           |   3 +-\n .github/workflows/publishWheelRelease.yml         |   3 +-\n WORKSPACE.bazel                                   |   4 +-\n build_tools/llvm_version.txt                      |   2 +-\n stablehlo/integrations/python/CMakeLists.txt      |   9 +\n stablehlo/integrations/python/CheckModule.cpp     |   9 +-\n stablehlo/integrations/python/ChloModule.cpp      |  30 +--\n stablehlo/integrations/python/StablehloApi.cpp    | 123 ++++++++----\n stablehlo/"
+    },
+    {
+      "llvm_before": "0876c11ceeb0",
+      "llvm_after": "af20aff35ec3",
+      "changed_files": [
+        "stablehlo/transforms/StablehloRefineShapes.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.h"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                |  4 ++--\n build_tools/llvm_version.txt                   |  2 +-\n stablehlo/transforms/StablehloRefineShapes.cpp | 32 ++++++++++++++++++++++----\n stablehlo/transforms/StablehloRefineShapes.h   | 13 ++++++++++-\n 4 files changed, 42 insertions(+), 9 deletions(-)"
+    },
+    {
+      "llvm_before": "2ccf7ed277df",
+      "llvm_after": "0876c11ceeb0",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "bd92e4620433",
+      "llvm_after": "2ccf7ed277df",
+      "changed_files": [
+        "BUILD.bazel",
+        "stablehlo/dialect/Serialization.cpp",
+        "stablehlo/dialect/Serialization.h",
+        "stablehlo/dialect/TypeInference.cpp",
+        "stablehlo/dialect/TypeInference.h",
+        "stablehlo/tests/print_types_invalid.mlir",
+        "stablehlo/tests/transforms/stablehlo_refine_parameters.mlir",
+        "stablehlo/tests/vhlo/vhlo_emit_version_api.1_1_0.mlir",
+        "stablehlo/tests/vhlo/vhlo_emit_version_api.1_1_0.mlir.bc",
+        "stablehlo/tools/StablehloTranslateMain.cpp",
+        "stablehlo/transforms/StablehloRefineArguments.cpp"
+      ],
+      "diff_stat": "BUILD.bazel                                        |   1 +\n WORKSPACE.bazel                                    |   4 +--\n build_tools/llvm_version.txt                       |   2 +-\n stablehlo/dialect/Serialization.cpp                |  36 +++++++++++++++++++++\n stablehlo/dialect/Serialization.h                  |  12 +++++++\n stablehlo/dialect/TypeInference.cpp                |  28 +++++++++++++---\n stablehlo/dialect/TypeInference.h                  |  23 +++++++++++++\n stablehlo/tests/print_ty"
+    },
+    {
+      "llvm_before": "33fcd6acc755",
+      "llvm_after": "bd92e4620433",
+      "changed_files": [
+        "docs/interpreter_status.md",
+        "stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir",
+        "stablehlo/transforms/StablehloAggressiveFolder.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                               | 4 ++--\n build_tools/llvm_version.txt                                  | 2 +-\n docs/interpreter_status.md                                    | 9 ---------\n stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir | 4 ++--\n stablehlo/transforms/StablehloAggressiveFolder.cpp            | 5 +++--\n 5 files changed, 8 insertions(+), 16 deletions(-)"
+    },
+    {
+      "llvm_before": "01d233ff4038",
+      "llvm_after": "33fcd6acc755",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "95c2d798148f",
+      "llvm_after": "01d233ff4038",
+      "changed_files": [
+        "stablehlo/reference/Tensor.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                |  4 ++--\n build_tools/llvm_version.txt   |  2 +-\n stablehlo/reference/Tensor.cpp | 44 ++++++++++++------------------------------\n 3 files changed, 15 insertions(+), 35 deletions(-)"
+    },
+    {
+      "llvm_before": "ac4bd74190fe",
+      "llvm_after": "95c2d798148f",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "6c64c8a6f3f7",
+      "llvm_after": "ac4bd74190fe",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "12bcea3292a1",
+      "llvm_after": "6c64c8a6f3f7",
+      "changed_files": [
+        "docs/generated/stablehlo_linalg_passes.md",
+        "docs/generated/stablehlo_passes.md",
+        "docs/generated/stablehlo_tosa_passes.md",
+        "stablehlo/conversions/linalg/transforms/TypeConversion.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                       |  4 ++--\n build_tools/llvm_version.txt                          |  2 +-\n docs/generated/stablehlo_linalg_passes.md             |  1 +\n docs/generated/stablehlo_passes.md                    |  7 +++++++\n docs/generated/stablehlo_tosa_passes.md               |  1 +\n .../conversions/linalg/transforms/TypeConversion.cpp  | 19 +++++++++----------\n 6 files changed, 21 insertions(+), 13 deletions(-)"
+    },
+    {
+      "llvm_before": "efcfa6e71168",
+      "llvm_after": "12bcea3292a1",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "00128a20eec2",
+      "llvm_after": "efcfa6e71168",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "ac2a2816e3fe",
+      "llvm_after": "00128a20eec2",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "29b92d07746f",
+      "llvm_after": "ac2a2816e3fe",
+      "changed_files": [
+        "examples/c++/ExampleAdd.cpp",
+        "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp",
+        "stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp",
+        "stablehlo/dialect/Base.cpp",
+        "stablehlo/dialect/ChloOps.h",
+        "stablehlo/dialect/Register.cpp",
+        "stablehlo/dialect/StablehloOps.cpp",
+        "stablehlo/dialect/StablehloOps.h",
+        "stablehlo/dialect/TypeInference.cpp",
+        "stablehlo/dialect/VhloTypes.cpp",
+        "stablehlo/reference/Api.cpp",
+        "stablehlo/tests/CheckOps.h",
+        "stablehlo/tests/ops_stablehlo_quantized.mlir",
+        "stablehlo/tools/StablehloTranslateMain.cpp",
+        "stablehlo/transforms/Passes.h",
+        "stablehlo/transforms/Passes.td",
+        "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp",
+        "stablehlo/transforms/StablehloLegalizeQuantToMath.cpp",
+        "stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                                     | 4 ++--\n build_tools/llvm_version.txt                                        | 2 +-\n examples/c++/ExampleAdd.cpp                                         | 4 ++--\n .../tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp         | 2 +-\n .../conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp  | 2 +-\n stablehlo/dialect/Base.cpp                                          | 2 +-\n stablehlo/dialect/ChloOps.h             "
+    },
+    {
+      "llvm_before": "42b696d7b994",
+      "llvm_after": "29b92d07746f",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "94c024adedcb",
+      "llvm_after": "42b696d7b994",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "36adf8ecedb6",
+      "llvm_after": "94c024adedcb",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "eaa95a1c2bd3",
+      "llvm_after": "36adf8ecedb6",
+      "changed_files": [
+        "stablehlo/conversions/tosa/tests/unary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                                   | 4 ++--\n build_tools/llvm_version.txt                                      | 2 +-\n stablehlo/conversions/tosa/tests/unary.mlir                       | 4 ++--\n stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp | 5 +++--\n 4 files changed, 8 insertions(+), 7 deletions(-)"
+    },
+    {
+      "llvm_before": "6b4b8dc4a45d",
+      "llvm_after": "eaa95a1c2bd3",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "f142f8afe21b",
+      "llvm_after": "6b4b8dc4a45d",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "2f4232db0b72",
+      "llvm_after": "f142f8afe21b",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "f9031f00f2c9",
+      "llvm_after": "2f4232db0b72",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "c8b5d30f7077",
+      "llvm_after": "f9031f00f2c9",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "4c5ef6690040",
+      "llvm_after": "c8b5d30f7077",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "0c25f85e5b88",
+      "llvm_after": "4c5ef6690040",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "60a7d33106d3",
+      "llvm_after": "0c25f85e5b88",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "99bb9a719cec",
+      "llvm_after": "60a7d33106d3",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "84658fb82b67",
+      "llvm_after": "99bb9a719cec",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "dd7d81ea49bf",
+      "llvm_after": "84658fb82b67",
+      "changed_files": [
+        "stablehlo/conversions/linalg/transforms/TypeConversion.cpp",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_18_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_19_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_20_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_0_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_1_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_2_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_3_0.mlir.bc",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.1_4_0.mlir.bc",
+        "stablehlo/transforms/StablehloLegalizeQuantToInt.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                    |   4 ++--\n build_tools/llvm_version.txt                       |   2 +-\n .../linalg/transforms/TypeConversion.cpp           |  22 ++++++++++++++-------\n .../vhlo/stablehlo_legalize_to_vhlo.0_18_0.mlir.bc | Bin 17376 -> 17379 bytes\n .../vhlo/stablehlo_legalize_to_vhlo.0_19_0.mlir.bc | Bin 17636 -> 17639 bytes\n .../vhlo/stablehlo_legalize_to_vhlo.0_20_0.mlir.bc | Bin 17653 -> 17656 bytes\n .../vhlo/stablehlo_legalize_to_vhlo.1_0_0.mlir.bc  | Bin 17"
+    },
+    {
+      "llvm_before": "0913547d0e39",
+      "llvm_after": "dd7d81ea49bf",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "9ddfe62f5c11",
+      "llvm_after": "0913547d0e39",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "0a95f2f7fe3a",
+      "llvm_after": "9ddfe62f5c11",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 8 ++------\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 7 deletions(-)"
+    },
+    {
+      "llvm_before": "6461b921fd06",
+      "llvm_after": "0a95f2f7fe3a",
+      "changed_files": [
+        "build_tools/github_actions/lint_check_license.sh",
+        "build_tools/mlir.patch",
+        "stablehlo/api/PortableApi.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                  |  8 ++++++--\n build_tools/github_actions/lint_check_license.sh |  1 +\n build_tools/llvm_version.txt                     |  2 +-\n build_tools/mlir.patch                           | 11 +++++++++++\n stablehlo/api/PortableApi.cpp                    |  4 ++--\n 5 files changed, 21 insertions(+), 5 deletions(-)"
+    },
+    {
+      "llvm_before": "8598bcb9934d",
+      "llvm_after": "6461b921fd06",
+      "changed_files": [
+        "stablehlo/api/PortableApi.cpp",
+        "stablehlo/api/PortableApi.h"
+      ],
+      "diff_stat": "WORKSPACE.bazel               |  4 ++--\n build_tools/llvm_version.txt  |  2 +-\n stablehlo/api/PortableApi.cpp |  6 +++---\n stablehlo/api/PortableApi.h   | 10 +++++-----\n 4 files changed, 11 insertions(+), 11 deletions(-)"
+    },
+    {
+      "llvm_before": "5cd0ba30f53d",
+      "llvm_after": "8598bcb9934d",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "c07be08df573",
+      "llvm_after": "5cd0ba30f53d",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "52d87de7a42d",
+      "llvm_after": "c07be08df573",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "e83adfe59632",
+      "llvm_after": "52d87de7a42d",
+      "changed_files": [
+        "stablehlo/tests/TestUtils.cpp",
+        "stablehlo/transforms/StablehloCanonicalizeDynamism.cpp",
+        "stablehlo/transforms/StablehloRefineShapes.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                        | 4 ++--\n build_tools/llvm_version.txt                           | 2 +-\n stablehlo/tests/TestUtils.cpp                          | 2 +-\n stablehlo/transforms/StablehloCanonicalizeDynamism.cpp | 2 +-\n stablehlo/transforms/StablehloRefineShapes.cpp         | 2 +-\n 5 files changed, 6 insertions(+), 6 deletions(-)"
+    },
+    {
+      "llvm_before": "c012e487b724",
+      "llvm_after": "e83adfe59632",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "765206e05045",
+      "llvm_after": "c012e487b724",
+      "changed_files": [
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp",
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgReduce.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                              |  4 ++--\n build_tools/llvm_version.txt                                 |  2 +-\n .../linalg/transforms/StablehloLegalizeToLinalg.cpp          | 12 ++++++------\n .../linalg/transforms/StablehloToLinalgReduce.cpp            |  6 +++---\n 4 files changed, 12 insertions(+), 12 deletions(-)"
+    },
+    {
+      "llvm_before": "9b79acedd689",
+      "llvm_after": "765206e05045",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "1e5f29af81a5",
+      "llvm_after": "9b79acedd689",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "a6d7828f4c50",
+      "llvm_after": "1e5f29af81a5",
+      "changed_files": [
+        "stablehlo/conversions/tosa/tests/binary.mlir",
+        "stablehlo/conversions/tosa/tests/nullary.mlir"
+      ],
+      "diff_stat": "WORKSPACE.bazel                               | 4 ++--\n build_tools/llvm_version.txt                  | 2 +-\n stablehlo/conversions/tosa/tests/binary.mlir  | 2 +-\n stablehlo/conversions/tosa/tests/nullary.mlir | 3 +--\n 4 files changed, 5 insertions(+), 6 deletions(-)"
+    },
+    {
+      "llvm_before": "fc57f88f0074",
+      "llvm_after": "a6d7828f4c50",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "2914a11e3fad",
+      "llvm_after": "fc57f88f0074",
+      "changed_files": [
+        "stablehlo/conversions/linalg/tests/convolution.mlir",
+        "stablehlo/conversions/linalg/tests/miscellaneous.mlir",
+        "stablehlo/conversions/linalg/tests/random.mlir",
+        "stablehlo/conversions/tosa/tests/binary.mlir",
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_15_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_16_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_18_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_19_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_20_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_9_0.mlir",
+        "stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.mlir"
+      ],
+      "diff_stat": ".github/workflows/buildAndTestCMake.yml            |   2 +\n WORKSPACE.bazel                                    |   4 +-\n build_tools/llvm_version.txt                       |   2 +-\n .../conversions/linalg/tests/convolution.mlir      |   2 +-\n .../conversions/linalg/tests/miscellaneous.mlir    |   8 +-\n stablehlo/conversions/linalg/tests/random.mlir     |  12 +-\n stablehlo/conversions/tosa/tests/binary.mlir       |  10 +-\n .../tosa/transforms/StablehloLegalizeToTosa.pdll   |   2 +-\n .../vhlo/stab"
+    },
+    {
+      "llvm_before": "2a47ee070145",
+      "llvm_after": "2914a11e3fad",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "676d3bafc09d",
+      "llvm_after": "2a47ee070145",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "20ed5b1f4587",
+      "llvm_after": "676d3bafc09d",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "1e6ce5e284f5",
+      "llvm_after": "20ed5b1f4587",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "c511c90680ee",
+      "llvm_after": "1e6ce5e284f5",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "3cf169ca160e",
+      "llvm_after": "c511c90680ee",
+      "changed_files": [
+        "BUILD.bazel",
+        "stablehlo/tests/BUILD.bazel"
+      ],
+      "diff_stat": "BUILD.bazel                  | 7 +++++++\n WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n stablehlo/tests/BUILD.bazel  | 2 ++\n 4 files changed, 12 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "7ac7d418ac2b",
+      "llvm_after": "3cf169ca160e",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "a4ca07f13b56",
+      "llvm_after": "7ac7d418ac2b",
+      "changed_files": [
+        "BUILD.bazel"
+      ],
+      "diff_stat": "BUILD.bazel                  | 2 ++\n WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 3 files changed, 5 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "e371ada409b2",
+      "llvm_after": "a4ca07f13b56",
+      "changed_files": [],
+      "diff_stat": "WORKSPACE.bazel              | 4 ++--\n build_tools/llvm_version.txt | 2 +-\n 2 files changed, 3 insertions(+), 3 deletions(-)"
+    },
+    {
+      "llvm_before": "be15a6b3b68b",
+      "llvm_after": "e371ada409b2",
+      "changed_files": [
+        "stablehlo/transforms/StablehloRefineShapes.cpp"
+      ],
+      "diff_stat": "WORKSPACE.bazel                                | 4 ++--\n build_tools/llvm_version.txt                   | 2 +-\n stablehlo/transforms/StablehloRefineShapes.cpp | 6 +++---\n 3 files changed, 6 insertions(+), 6 deletions(-)"
+    }
+  ],
+  "category_file_scores": {
+    "llvm_ir_api": {
+      "total_upgrades": 3,
+      "files": {
+        "stablehlo/transforms/StablehloRefineShapes.cpp": 1,
+        "docs/generated/FuncBuilder.md": 1,
+        "docs/generated/StablehloBuilder.md": 1,
+        "stablehlo/conversions/linalg/tests/miscellaneous.mlir": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp": 1,
+        "stablehlo/dialect/StablehloOps.cpp": 1,
+        "stablehlo/dialect/StablehloOps.h": 1,
+        "stablehlo/integrations/cpp/builder/MlirBuilderTblgen.cpp": 1,
+        "stablehlo/integrations/cpp/builder/StablehloBuilderTest.cpp": 1,
+        "stablehlo/tests/ops_broadcasting.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir": 1,
+        "stablehlo/transforms/StablehloBroadcastLowering.cpp": 1,
+        "stablehlo/transforms/StablehloBroadcastLowering.h": 1,
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 1,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td": 1,
+        "docs/generated/stablehlo_linalg_passes.md": 1,
+        "docs/generated/stablehlo_passes.md": 1,
+        "docs/generated/stablehlo_tosa_passes.md": 1,
+        "stablehlo/conversions/linalg/transforms/TypeConversion.cpp": 1
+      }
+    },
+    "dataflow_analysis": {
+      "total_upgrades": 14,
+      "files": {
+        "BUILD.bazel": 5,
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 4,
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 4,
+        "stablehlo/transforms/StablehloRefineShapes.cpp": 3,
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir": 3,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td": 3,
+        "MODULE.bazel.lock": 2,
+        "stablehlo/dialect/Base.cpp": 2,
+        "stablehlo/dialect/ChloOps.cpp": 2,
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo_broadcast.mlir": 2,
+        "stablehlo/transforms/CMakeLists.txt": 2,
+        "stablehlo/transforms/ChloLegalizeToStablehlo.cpp": 2,
+        "stablehlo/transforms/StablehloBroadcastLowering.cpp": 2,
+        "stablehlo/transforms/StablehloBroadcastLowering.h": 2,
+        "stablehlo/dialect/StablehloOps.cpp": 2,
+        "stablehlo/dialect/StablehloOps.h": 2,
+        "stablehlo/tests/TestUtils.cpp": 2,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp": 2,
+        "stablehlo/dialect/StablehloAttrs.td": 2,
+        "stablehlo/dialect/VhloAttrs.td": 2,
+        ".bazelversion": 1,
+        "stablehlo/dialect/Base.h": 1,
+        "stablehlo/integrations/cpp/builder/CMakeLists.txt": 1,
+        "stablehlo/integrations/cpp/builder/ChloBuilder.cpp": 1,
+        "stablehlo/integrations/cpp/builder/ChloBuilder.h": 1,
+        "stablehlo/integrations/cpp/builder/ChloBuilderTest.cpp": 1,
+        "stablehlo/integrations/cpp/builder/StablehloBuilder.cpp": 1,
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir": 1,
+        "stablehlo/tests/ops_stablehlo_roundtrip.mlir": 1,
+        "stablehlo/integrations/python/mlir/dialects/InterpreterOps.td": 1,
+        "stablehlo/tests/BUILD.bazel": 1,
+        "stablehlo/tests/CMakeLists.txt": 1,
+        "stablehlo/tests/TestUtils.td": 1,
+        "stablehlo/tests/ops_broadcasting.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_target_independent_optimization.mlir": 1,
+        ".gitignore": 1
+      }
+    },
+    "misc_renames": {
+      "total_upgrades": 6,
+      "files": {
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir": 4,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td": 4,
+        "stablehlo/dialect/StablehloOps.cpp": 3,
+        "stablehlo/dialect/StablehloOps.h": 3,
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 3,
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 3,
+        "BUILD.bazel": 3,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp": 3,
+        "stablehlo/integrations/cpp/builder/MlirBuilderTblgen.cpp": 2,
+        "stablehlo/tests/ops_broadcasting.mlir": 2,
+        "stablehlo/transforms/StablehloBroadcastLowering.cpp": 2,
+        "stablehlo/transforms/StablehloBroadcastLowering.h": 2,
+        "stablehlo/tests/transforms/stablehlo_target_independent_optimization.mlir": 2,
+        "docs/generated/FuncBuilder.md": 1,
+        "docs/generated/StablehloBuilder.md": 1,
+        "stablehlo/conversions/linalg/tests/miscellaneous.mlir": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp": 1,
+        "stablehlo/integrations/cpp/builder/StablehloBuilderTest.cpp": 1,
+        "stablehlo/integrations/python/mlir/dialects/InterpreterOps.td": 1,
+        "stablehlo/tests/BUILD.bazel": 1,
+        "stablehlo/tests/CMakeLists.txt": 1,
+        "stablehlo/tests/TestUtils.cpp": 1,
+        "stablehlo/tests/TestUtils.td": 1,
+        "stablehlo/transforms/CMakeLists.txt": 1,
+        ".gitignore": 1,
+        "MODULE.bazel": 1,
+        "MODULE.bazel.lock": 1,
+        "stablehlo/conversions/tosa/tests/legalize_quant_ops_to_tosa_rescale.mlir": 1,
+        "stablehlo/conversions/tosa/tests/legalize_tosa_rescale_to_stablehlo.mlir": 1,
+        "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp": 1,
+        "stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp": 1,
+        "stablehlo/integrations/python/tests/testdata_generator_test.py": 1,
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo_broadcast.mlir": 1,
+        "stablehlo/transforms/ChloLegalizeToStablehlo.cpp": 1,
+        "stablehlo/dialect/TypeInference.cpp": 1,
+        "stablehlo/integrations/c/StablehloDialectApi.cpp": 1
+      }
+    },
+    "cmake_tablegen": {
+      "total_upgrades": 11,
+      "files": {
+        "BUILD.bazel": 5,
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 3,
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 3,
+        "stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp": 2,
+        "stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp": 2,
+        "stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir": 2,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td": 2,
+        "stablehlo/tests/transforms/stablehlo_refine_shapes.mlir": 2,
+        "stablehlo/tools/StablehloTranslateMain.cpp": 2,
+        "stablehlo/transforms/Passes.h": 2,
+        "stablehlo/transforms/StablehloRefineShapes.cpp": 2,
+        "stablehlo/dialect/StablehloOps.h": 2,
+        "stablehlo/dialect/TypeInference.cpp": 2,
+        "stablehlo/transforms/StablehloLegalizeQDQToQuantizedOp.cpp": 2,
+        "stablehlo/transforms/StablehloLegalizeQuantizedOpToQDQ.cpp": 2,
+        "stablehlo/transforms/StablehloLegalizeQuantToMath.cpp": 2,
+        ".gitignore": 1,
+        "MODULE.bazel": 1,
+        "MODULE.bazel.lock": 1,
+        "stablehlo/conversions/tosa/tests/legalize_quant_ops_to_tosa_rescale.mlir": 1,
+        "stablehlo/conversions/tosa/tests/legalize_tosa_rescale_to_stablehlo.mlir": 1,
+        "stablehlo/integrations/cpp/builder/MlirBuilderTblgen.cpp": 1,
+        "stablehlo/integrations/python/tests/testdata_generator_test.py": 1,
+        "stablehlo/tests/chlo/chlo_legalize_to_stablehlo_broadcast.mlir": 1,
+        "stablehlo/transforms/ChloLegalizeToStablehlo.cpp": 1,
+        "stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/LegalizeToLinalgUtils.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp": 1,
+        "stablehlo/dialect/StablehloOps.td": 1,
+        "stablehlo/integrations/python/tests/stablehlo.py": 1,
+        "stablehlo/reference/InterpreterInstrumentWithProbe.cpp": 1,
+        "stablehlo/reference/NumPy.cpp": 1,
+        "stablehlo/tests/interpret/probe.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_probe_instrumentation.mlir": 1
+      }
+    },
+    "header_reorg": {
+      "total_upgrades": 11,
+      "files": {
+        "BUILD.bazel": 3,
+        "stablehlo/dialect/StablehloOps.td": 2,
+        "stablehlo/dialect/Base.cpp": 2,
+        "stablehlo/tests/ops_stablehlo_quantized.mlir": 2,
+        "stablehlo/conversions/linalg/transforms/LegalizeToLinalgUtils.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp": 1,
+        "stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp": 1,
+        "stablehlo/integrations/python/tests/stablehlo.py": 1,
+        "stablehlo/reference/InterpreterInstrumentWithProbe.cpp": 1,
+        "stablehlo/reference/NumPy.cpp": 1,
+        "stablehlo/tests/interpret/probe.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_aggressive_folder.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_probe_instrumentation.mlir": 1,
+        "stablehlo/tests/transforms/stablehlo_refine_shapes.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.0_16_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.0_9_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_11_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_1_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_2_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_4_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_5_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_6_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_7_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_8_0.mlir": 1,
+        "stablehlo/tests/vhlo/vhlo_to_version_downgrade_invalid.1_9_0.mlir": 1,
+        "stablehlo/tools/CMakeLists.txt": 1,
+        "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": 1,
+        "docs/generated/interpreter_passes.md": 1,
+        "docs/generated/stablehlo_linalg_passes.md": 1,
+        "docs/generated/stablehlo_optimization_passes.md": 1,
+        "docs/generated/stablehlo_passes.md": 1,
+        "docs/generated/stablehlo_tosa_passes.md": 1,
+        "stablehlo/conversions/tosa/tests/binary.mlir": 1,
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp": 1,
+        "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll": 1,
+        "stablehlo/dialect/Base.td": 1,
+        "examples/c++/ExampleAdd.cpp": 1
+      }
+    },
+    "bufferization_api": {
+      "total_upgrades": 6,
+      "files": {
+        "stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir": 2,
+        "stablehlo/dialect/StablehloOps.h": 1,
+        "stablehlo/dialect/TypeInference.cpp": 1,
+        "stablehlo/integrations/c/StablehloDialectApi.cpp": 1,
+        "stablehlo/integrations/c/StablehloDialectApi.h": 1,
+        "stablehlo/integrations/python/StablehloApi.cpp": 1,
+        "BUILD.bazel": 1,
+        "build_tools/integrate/llvm_bump_revision.sh": 1,
+        "docs/generated/stablehlo_tosa_passes.md": 1,
+        "stablehlo/conversions/tosa/tests/BUILD.bazel": 1,
+        "stablehlo/conversions/tosa/tests/lit.cfg.py": 1,
+        "stablehlo/conversions/tosa/transforms/CMakeLists.txt": 1,
+        "stablehlo/conversions/tosa/transforms/Passes.td": 1,
+        "docs/interpreter_status.md": 1,
+        "stablehlo/transforms/StablehloAggressiveFolder.cpp": 1,
+        "stablehlo/reference/Tensor.cpp": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Now I see the full picture. IREE already sets `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES=ON` at line 166 of `iree_llvm.cmake`. The upstream macro now checks this variable internally.
+
+The code at `llvm-external-projects/iree-dialects/CMakeLists.txt:52` calls `mlir_configure_python_dev_packages()` directly. With the new upstream change, this call is now safe even when `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES` is ON — the macro itself will short-circuit.
+
+This means **no code change is actually needed** for the downstream file at `llvm-external-projects/iree-dialects/CMakeLists.txt:52`. The call to `mlir_configure_python_dev_packages()` will still work correctly because:
+
+1. When `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES` is ON (set by `iree_llvm.cmake`), the macro is now a no-op internally.
+2. When building standalone with `MLIR_ENABLE_BINDINGS_PYTHON=ON` and `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES` not set (defaults to OFF/0), the macro executes as before.
+
+The API change is **non-breaking** for this repository — the macro still exists with the same name, it just has an internal guard now. No modification is required.
+
+**Summary:** The `mlir_configure_python_dev_packages` macro in the new LLVM version now internally checks `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES` before executing. IREE already sets this variable to ON in `build_tools/cmake/iree_llvm.cmake:166`, so the existing call at `llvm-external-projects/iree-dialects/CMakeLists.txt:52` remains compatible — no code changes needed. Phase 2 is complete with zero edits required.

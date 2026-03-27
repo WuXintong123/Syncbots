@@ -1,0 +1,638 @@
+{
+  "repo": "llvm/torch-mlir",
+  "total_upgrades": 38,
+  "file_change_frequency": {
+    "projects/pt1/e2e_testing/xfail_sets.py": 12,
+    "test/Conversion/TorchToTosa/basic.mlir": 12,
+    "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 9,
+    "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": 7,
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": 6,
+    "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 6,
+    "lib/Dialect/Torch/IR/TorchOps.cpp": 5,
+    "test/Dialect/TMTensor/bufferize.mlir": 5,
+    "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py": 4,
+    "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 4,
+    "lib/RefBackend/RefBackend.cpp": 3,
+    "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 3,
+    "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp": 3,
+    "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 2,
+    "CMakeLists.txt": 2,
+    "test/RefBackend/mlprogram-bufferize.mlir": 2,
+    "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp": 2,
+    "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp": 2,
+    "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp": 2,
+    "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp": 2,
+    "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp": 2,
+    "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp": 2,
+    "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp": 2,
+    "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp": 2,
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h": 2,
+    "lib/Dialect/Torch/Utils/Utils.cpp": 2,
+    "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp": 2,
+    "test/Dialect/Torch/adjust-calling-conventions.mlir": 2,
+    "test/Conversion/TorchToStablehlo/linear.mlir": 2,
+    "test/Conversion/TorchToSCF/basic.mlir": 2,
+    "test/Conversion/TorchToStablehlo/basic.mlir": 2,
+    "lib/Dialect/TMTensor/IR/TMTensorOps.cpp": 2,
+    "include/torch-mlir/Dialect/Torch/IR/TorchOps.td": 1,
+    "projects/pt1/python/torch_mlir/csrc/jit_ir_importer/CMakeLists.txt": 1,
+    "projects/pt1/python/torch_mlir/csrc/reference_lazy_backend/CMakeLists.txt": 1,
+    "python/CMakeLists.txt": 1,
+    "python/TorchMLIRModule.cpp": 1,
+    "lib/Conversion/Utils/Utils.cpp": 1,
+    "lib/Dialect/TorchConversion/Transforms/CMakeLists.txt": 1,
+    "test/Conversion/TorchToLinalg/spectral.mlir": 1,
+    "include/torch-mlir/Dialect/Torch/IR/GeneratedTorchOps.td": 1,
+    "projects/pt1/python/torch_mlir/jit_ir_importer/build_tools/torch_ods_gen.py": 1,
+    "lib/Dialect/Torch/Transforms/GlobalizeObjectGraph.cpp": 1,
+    "lib/Conversion/TorchToLinalg/Pooling.cpp": 1,
+    "test/Conversion/TorchToLinalg/datamovement.mlir": 1,
+    "test/Conversion/TorchToLinalg/pooling.mlir": 1,
+    "test/Dialect/Torch/invalid.mlir": 1,
+    "test/python/fx_importer/sparsity/sparse_test.py": 1,
+    "test/python/fx_importer/v2.3/mutation_import.py": 1,
+    "lib/Conversion/TorchToLinalg/Uncategorized.cpp": 1,
+    "lib/Dialect/TMTensor/Transforms/ConvertToLoops.cpp": 1,
+    "lib/Dialect/Torch/Transforms/FuseQuantizedOps.cpp": 1,
+    "lib/Dialect/Torch/Transforms/MatchQuantizedOps.cpp": 1,
+    "lib/Dialect/Torch/Transforms/MaximizeValueSemantics.cpp": 1,
+    "lib/Dialect/Torch/Transforms/PrepareForGlobalizeObjectGraph.cpp": 1,
+    "lib/Conversion/TorchToStablehlo/Linear.cpp": 1,
+    "test/python/compile.py": 1
+  },
+  "dir_change_frequency": {
+    "lib/Dialect": 42,
+    "test/Conversion": 37,
+    "lib/Conversion": 28,
+    "projects/pt1": 21,
+    "include/torch-mlir": 10,
+    "test/Dialect": 9,
+    "test/python": 4,
+    "lib/RefBackend": 3,
+    "test/RefBackend": 2,
+    "python/torch_mlir": 2,
+    "python/CMakeLists.txt": 1,
+    "python/TorchMLIRModule.cpp": 1,
+    "docs/development.md": 1,
+    "include/torch-mlir-dialects": 1
+  },
+  "common_patterns": [
+    {
+      "type": "function_rename",
+      "old": "promoteType",
+      "new": "tosaCastTensorToType",
+      "count": 10
+    },
+    {
+      "type": "type_change",
+      "old": "mlir::FloatType::getF64",
+      "new": "mlir::Float64Type::get",
+      "count": 3
+    },
+    {
+      "type": "header_move",
+      "old": "mlir/Dialect/Quant/QuantTypes.h",
+      "new": "mlir/Dialect/Quant/IR/QuantTypes.h",
+      "count": 1
+    },
+    {
+      "type": "function_rename",
+      "old": "FlatSymbolRefProgramPoint",
+      "new": "FlatSymbolRefLatticeAnchor",
+      "count": 1
+    }
+  ],
+  "upgrade_examples": [
+    {
+      "llvm_before": "f427890a1dcd",
+      "llvm_after": "8404b29b4151",
+      "changed_files": [
+        "lib/Dialect/Torch/Transforms/GlobalizeObjectGraph.cpp"
+      ],
+      "diff_stat": "externals/llvm-project                                | 2 +-\n lib/Dialect/Torch/Transforms/GlobalizeObjectGraph.cpp | 4 +++-\n 2 files changed, 4 insertions(+), 2 deletions(-)"
+    },
+    {
+      "llvm_before": "72144d119a72",
+      "llvm_after": "f427890a1dcd",
+      "changed_files": [
+        "lib/Conversion/TorchToLinalg/Pooling.cpp",
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp",
+        "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp",
+        "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp",
+        "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp",
+        "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp",
+        "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp",
+        "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp",
+        "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp",
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp",
+        "test/Conversion/TorchToLinalg/datamovement.mlir",
+        "test/Conversion/TorchToLinalg/pooling.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n lib/Conversion/TorchToLinalg/Pooling.cpp           |  4 +--\n lib/Dialect/TMTensor/Transforms/Bufferize.cpp      |  1 -\n .../Torch/Transforms/AdjustCallingConventions.cpp  |  1 -\n .../Torch/Transforms/DecomposeComplexOps.cpp       |  4 +--\n .../Torch/Transforms/RecomposeComplexOps.cpp       |  4 +--\n .../Transforms/RestructureNonConstantAxes.cpp      |  4 +--\n lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp   |  2 +-\n .../Torch/Transfor"
+    },
+    {
+      "llvm_before": "8885b5c06260",
+      "llvm_after": "72144d119a72",
+      "changed_files": [
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir",
+        "test/Dialect/Torch/invalid.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n .../Conversion/TorchToTosa/TosaLegalizeUtils.h     |  2 +-\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp  |  2 +-\n lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp   | 64 +++++++++++++++-------\n projects/pt1/e2e_testing/xfail_sets.py             | 17 +++++-\n test/Conversion/TorchToTosa/basic.mlir             | 37 +++++++------\n .../torch-backend-to-tosa-backend-pipeline.mlir    |  2 +-\n test/Dialect/Torch/invalid.mlir              "
+    },
+    {
+      "llvm_before": "6d847b1aada5",
+      "llvm_after": "8885b5c06260",
+      "changed_files": [
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |   2 +-\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         |  52 +-\n lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp   |  74 +-\n projects/pt1/e2e_testing/xfail_sets.py             |   2 -\n test/Conversion/TorchToTosa/basic.mlir             | 854 +++++++++++----------\n .../torch-backend-to-tosa-backend-pipeline.mlir    |  12 +-\n 6 files changed, 537 insertions(+), 459 deletions(-)"
+    },
+    {
+      "llvm_before": "65e44b4301eb",
+      "llvm_after": "6d847b1aada5",
+      "changed_files": [
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "test/Conversion/TorchToTosa/basic.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                            |   2 +-\n lib/Conversion/TorchToTosa/TorchToTosa.cpp        | 214 +++++++------\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp |   2 +-\n projects/pt1/e2e_testing/xfail_sets.py            |   2 -\n test/Conversion/TorchToTosa/basic.mlir            | 348 ++++++++++++++--------\n 5 files changed, 333 insertions(+), 235 deletions(-)"
+    },
+    {
+      "llvm_before": "a854c266b984",
+      "llvm_after": "65e44b4301eb",
+      "changed_files": [
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/python/fx_importer/sparsity/sparse_test.py"
+      ],
+      "diff_stat": "externals/llvm-project                             |   2 +-\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         | 145 ++++++++++++---------\n projects/pt1/e2e_testing/xfail_sets.py             |   4 +\n .../linalg_on_tensors_backends/refbackend.py       |   2 +-\n test/Conversion/TorchToTosa/basic.mlir             |  59 +++++----\n test/python/fx_importer/sparsity/sparse_test.py    |  86 ++++++------\n 6 files changed, 169 insertions(+), 129 deletions(-)"
+    },
+    {
+      "llvm_before": "5d6d982df61d",
+      "llvm_after": "a854c266b984",
+      "changed_files": [
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h",
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir",
+        "test/python/fx_importer/v2.3/mutation_import.py"
+      ],
+      "diff_stat": "externals/llvm-project                             |    2 +-\n .../Conversion/TorchToTosa/TosaLegalizeCommon.h    |    5 +-\n .../Conversion/TorchToTosa/TosaLegalizeUtils.h     |   74 +-\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         |  604 ++++---\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp  |   63 +-\n lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp   |  133 +-\n test/Conversion/TorchToTosa/basic.mlir             | 1861 +++++++++++---------\n .../torch-backend-to-tosa-backend-pipeline."
+    },
+    {
+      "llvm_before": "e2402615a5a7",
+      "llvm_after": "5d6d982df61d",
+      "changed_files": [
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+        "lib/Dialect/Torch/Utils/Utils.cpp",
+        "test/Conversion/TorchToTosa/basic.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |   2 +-\n externals/stablehlo                                |   2 +-\n .../Conversion/TorchToTosa/TosaLegalizeUtils.h     |   5 -\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         | 518 ++++++++++---\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp  |  59 +-\n lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp   |  52 +-\n lib/Dialect/Torch/Utils/Utils.cpp                  |   8 +-\n test/Conversion/TorchToTosa/basic.mlir             | 832 ++++++"
+    },
+    {
+      "llvm_before": "813f7c3820d0",
+      "llvm_after": "e2402615a5a7",
+      "changed_files": [
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+        "lib/Conversion/TorchToLinalg/Uncategorized.cpp",
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp",
+        "lib/Dialect/TMTensor/Transforms/ConvertToLoops.cpp",
+        "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp",
+        "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp",
+        "lib/Dialect/Torch/Transforms/FuseQuantizedOps.cpp",
+        "lib/Dialect/Torch/Transforms/MatchQuantizedOps.cpp",
+        "lib/Dialect/Torch/Transforms/MaximizeValueSemantics.cpp",
+        "lib/Dialect/Torch/Transforms/PrepareForGlobalizeObjectGraph.cpp",
+        "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp",
+        "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp",
+        "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp",
+        "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp",
+        "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp",
+        "lib/Dialect/Torch/Utils/Utils.cpp",
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp",
+        "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp",
+        "lib/RefBackend/RefBackend.cpp",
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Dialect/TMTensor/bufferize.mlir",
+        "test/Dialect/Torch/adjust-calling-conventions.mlir",
+        "test/RefBackend/mlprogram-bufferize.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |   2 +-\n externals/stablehlo                                |   2 +-\n .../Conversion/TorchToTosa/TosaLegalizeUtils.h     |  11 ++\n lib/Conversion/TorchToLinalg/Uncategorized.cpp     |   6 +-\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         |  65 ++++++---\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp  |   6 +-\n lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp   |  58 ++++++++\n lib/Dialect/TMTensor/Transforms/Bufferize.cpp      |  50 +++"
+    },
+    {
+      "llvm_before": "6c64c8a6f3f7",
+      "llvm_after": "813f7c3820d0",
+      "changed_files": [
+        "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp"
+      ],
+      "diff_stat": "externals/llvm-project                                       | 2 +-\n lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp | 3 ++-\n 2 files changed, 3 insertions(+), 2 deletions(-)"
+    },
+    {
+      "llvm_before": "f0b3b6d15b2c",
+      "llvm_after": "6c64c8a6f3f7",
+      "changed_files": [
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n externals/stablehlo                                |  2 +-\n .../Transforms/BackendTypeConversion.cpp           | 86 +++++++++++-----------\n 3 files changed, 45 insertions(+), 45 deletions(-)"
+    },
+    {
+      "llvm_before": "c13f806f17ac",
+      "llvm_after": "f0b3b6d15b2c",
+      "changed_files": [],
+      "diff_stat": "externals/llvm-project | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+    },
+    {
+      "llvm_before": "e813750354bb",
+      "llvm_after": "c13f806f17ac",
+      "changed_files": [
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp | 17 ++++++++++-------\n 2 files changed, 11 insertions(+), 8 deletions(-)"
+    },
+    {
+      "llvm_before": "d418a03e01e6",
+      "llvm_after": "e813750354bb",
+      "changed_files": [
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+        "lib/Conversion/TorchToStablehlo/Linear.cpp",
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Dialect/TMTensor/bufferize.mlir",
+        "test/python/compile.py"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n externals/stablehlo                                |  2 +-\n .../Conversion/TorchToTosa/TosaLegalizeUtils.h     |  2 +-\n lib/Conversion/TorchToStablehlo/Linear.cpp         |  5 +--\n lib/Conversion/TorchToTosa/TorchToTosa.cpp         |  8 +++--\n projects/pt1/e2e_testing/xfail_sets.py             |  4 +++\n test/Conversion/TorchToTosa/basic.mlir             | 42 +++++++++++-----------\n test/Dialect/TMTensor/bufferize.mlir               | 26"
+    },
+    {
+      "llvm_before": "b6603e1bf11d",
+      "llvm_after": "d418a03e01e6",
+      "changed_files": [],
+      "diff_stat": "externals/llvm-project | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+    },
+    {
+      "llvm_before": "f9031f00f2c9",
+      "llvm_after": "b6603e1bf11d",
+      "changed_files": [
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp",
+        "test/Conversion/TorchToStablehlo/linear.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |   2 +-\n lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp | 117 +++++++++------------\n test/Conversion/TorchToStablehlo/linear.mlir       |   9 --\n 3 files changed, 53 insertions(+), 75 deletions(-)"
+    },
+    {
+      "llvm_before": "585523750e2b",
+      "llvm_after": "f9031f00f2c9",
+      "changed_files": [
+        "test/Conversion/TorchToSCF/basic.mlir",
+        "test/Conversion/TorchToStablehlo/basic.mlir",
+        "test/Conversion/TorchToStablehlo/pooling.mlir",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Dialect/TMTensor/bufferize.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                        | 2 +-\n test/Conversion/TorchToSCF/basic.mlir         | 8 ++++----\n test/Conversion/TorchToStablehlo/basic.mlir   | 4 +---\n test/Conversion/TorchToStablehlo/pooling.mlir | 4 ++--\n test/Conversion/TorchToTosa/basic.mlir        | 4 +---\n test/Dialect/TMTensor/bufferize.mlir          | 8 ++++----\n 6 files changed, 13 insertions(+), 17 deletions(-)"
+    },
+    {
+      "llvm_before": "d16b21b17d13",
+      "llvm_after": "585523750e2b",
+      "changed_files": [
+        "projects/pt1/e2e_testing/xfail_sets.py"
+      ],
+      "diff_stat": "externals/llvm-project                 | 2 +-\n projects/pt1/e2e_testing/xfail_sets.py | 6 +++++-\n 2 files changed, 6 insertions(+), 2 deletions(-)"
+    },
+    {
+      "llvm_before": "9b78ddf3b2ab",
+      "llvm_after": "d16b21b17d13",
+      "changed_files": [],
+      "diff_stat": "externals/llvm-project | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+    },
+    {
+      "llvm_before": "5207632f8698",
+      "llvm_after": "9b78ddf3b2ab",
+      "changed_files": [
+        "docs/development.md",
+        "lib/Dialect/TMTensor/IR/TMTensorOps.cpp",
+        "lib/Dialect/Torch/IR/TorchOps.cpp",
+        "projects/pt1/e2e_testing/main.py",
+        "projects/pt1/python/torch_mlir_e2e_test/framework.py",
+        "python/torch_mlir/compiler_utils.py"
+      ],
+      "diff_stat": "docs/development.md                                  | 14 ++++++++++++++\n externals/llvm-project                               |  2 +-\n lib/Dialect/TMTensor/IR/TMTensorOps.cpp              | 13 +++++++------\n lib/Dialect/Torch/IR/TorchOps.cpp                    |  6 ++++--\n projects/pt1/e2e_testing/main.py                     |  4 ++++\n projects/pt1/python/torch_mlir_e2e_test/framework.py | 14 +++++++++++++-\n python/torch_mlir/compiler_utils.py                  |  3 +++\n 7 files changed, 46 inse"
+    },
+    {
+      "llvm_before": "27ac46e6bea2",
+      "llvm_after": "5207632f8698",
+      "changed_files": [
+        "test/Conversion/TorchToArith/basic.mlir",
+        "test/Conversion/TorchToLinalg/basic.mlir",
+        "test/Conversion/TorchToLinalg/elementwise.mlir",
+        "test/Conversion/TorchToLinalg/sparse.mlir",
+        "test/Conversion/TorchToSCF/basic.mlir",
+        "test/Conversion/TorchToStablehlo/basic.mlir",
+        "test/Conversion/TorchToStablehlo/elementwise.mlir",
+        "test/Conversion/TorchToStablehlo/gather.mlir",
+        "test/Conversion/TorchToStablehlo/linear.mlir",
+        "test/Conversion/TorchToStablehlo/scatter.mlir",
+        "test/Conversion/TorchToTosa/basic.mlir",
+        "test/Dialect/TMTensor/bufferize.mlir",
+        "test/Dialect/Torch/adjust-calling-conventions.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                             |  2 +-\n externals/stablehlo                                |  2 +-\n test/Conversion/TorchToArith/basic.mlir            | 64 ++++++++---------\n test/Conversion/TorchToLinalg/basic.mlir           |  4 +-\n test/Conversion/TorchToLinalg/elementwise.mlir     |  6 +-\n test/Conversion/TorchToLinalg/sparse.mlir          |  4 +-\n test/Conversion/TorchToSCF/basic.mlir              |  4 +-\n test/Conversion/TorchToStablehlo/basic.mlir        | 32 ++++-----"
+    },
+    {
+      "llvm_before": "1e5f29af81a5",
+      "llvm_after": "6127f15e5b48",
+      "changed_files": [
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py"
+      ],
+      "diff_stat": "externals/llvm-project                                             | 2 +-\n .../torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py   | 7 +------\n 2 files changed, 2 insertions(+), 7 deletions(-)"
+    },
+    {
+      "llvm_before": "70e227a404e5",
+      "llvm_after": "1e5f29af81a5",
+      "changed_files": [
+        "lib/Conversion/TorchToStablehlo/GatherScatter.cpp",
+        "lib/Conversion/TorchToStablehlo/ViewLike.cpp",
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "test/Conversion/TorchToStablehlo/view_like.mlir"
+      ],
+      "diff_stat": "externals/llvm-project                            |  2 +-\n externals/stablehlo                               |  2 +-\n lib/Conversion/TorchToStablehlo/GatherScatter.cpp | 10 +++++++\n lib/Conversion/TorchToStablehlo/ViewLike.cpp      | 34 +++++++++++++++++++++--\n projects/pt1/e2e_testing/xfail_sets.py            |  8 +++++-\n test/Conversion/TorchToStablehlo/view_like.mlir   | 24 +++++++++-------\n 6 files changed, 64 insertions(+), 16 deletions(-)"
+    },
+    {
+      "llvm_before": "dabdec1001dc",
+      "llvm_after": "70e227a404e5",
+      "changed_files": [],
+      "diff_stat": "externals/llvm-project | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+    },
+    {
+      "llvm_before": "593f6fdcb4bb",
+      "llvm_after": "dabdec1001dc",
+      "changed_files": [
+        "CMakeLists.txt",
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h",
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+        "test/Conversion/TorchToLinalg/flatten.mlir",
+        "test/Conversion/TorchToLinalg/unsqueeze.mlir",
+        "test/Conversion/TorchToLinalg/view.mlir",
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir",
+        "test/Dialect/TorchConversion/convert-custom-quant-op.mlir"
+      ],
+      "diff_stat": "CMakeLists.txt                                         |  7 +++++++\n externals/llvm-project                                 |  2 +-\n .../Conversion/TorchToTosa/TosaLegalizeCommon.h        |  6 +++---\n lib/Conversion/TorchToTosa/TorchToTosa.cpp             |  9 ++++-----\n lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp      | 14 +++++++-------\n test/Conversion/TorchToLinalg/flatten.mlir             |  2 +-\n test/Conversion/TorchToLinalg/unsqueeze.mlir           | 10 +++++-----\n test/Conversion/"
+    },
+    {
+      "llvm_before": "a952c123880e",
+      "llvm_after": "593f6fdcb4bb",
+      "changed_files": [
+        "include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorInterfaces.h",
+        "lib/Dialect/TMTensor/IR/TMTensorOps.cpp"
+      ],
+      "diff_stat": "externals/llvm-project                                               | 2 +-\n include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorInterfaces.h | 4 ++--\n lib/Dialect/TMTensor/IR/TMTensorOps.cpp                              | 2 +-\n 3 files changed, 4 insertions(+), 4 deletions(-)"
+    },
+    {
+      "llvm_before": "0030fc4ac74a",
+      "llvm_after": "a952c123880e",
+      "changed_files": [],
+      "diff_stat": "externals/llvm-project | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+    },
+    {
+      "llvm_before": "e5ed7b6e2fd3",
+      "llvm_after": "0030fc4ac74a",
+      "changed_files": [
+        "projects/pt1/e2e_testing/xfail_sets.py",
+        "python/torch_mlir/extras/fx_importer.py",
+        "test/python/fx_importer/sparse_test.py"
+      ],
+      "diff_stat": "externals/llvm-project                  |   2 +-\n externals/stablehlo                     |   2 +-\n projects/pt1/e2e_testing/xfail_sets.py  | 196 +++++++++++---------------------\n python/torch_mlir/extras/fx_importer.py |   2 +-\n test/python/fx_importer/sparse_test.py  |  23 ++--\n 5 files changed, 85 insertions(+), 140 deletions(-)"
+    }
+  ],
+  "category_file_scores": {
+    "cmake_tablegen": {
+      "total_upgrades": 8,
+      "files": {
+        "projects/pt1/e2e_testing/xfail_sets.py": 5,
+        "test/Conversion/TorchToTosa/basic.mlir": 4,
+        "test/Dialect/TMTensor/bufferize.mlir": 3,
+        "lib/Dialect/Torch/IR/TorchOps.cpp": 2,
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": 2,
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 2,
+        "include/torch-mlir/Dialect/Torch/IR/TorchOps.td": 1,
+        "include/torch-mlir/Dialect/Torch/IR/GeneratedTorchOps.td": 1,
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 1,
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp": 1,
+        "lib/RefBackend/RefBackend.cpp": 1,
+        "projects/pt1/python/torch_mlir/jit_ir_importer/build_tools/torch_ods_gen.py": 1,
+        "test/RefBackend/mlprogram-bufferize.mlir": 1,
+        "lib/Dialect/Torch/Transforms/GlobalizeObjectGraph.cpp": 1,
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": 1,
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 1,
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 1,
+        "test/Dialect/Torch/invalid.mlir": 1,
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py": 1,
+        "test/python/fx_importer/sparsity/sparse_test.py": 1,
+        "lib/Conversion/TorchToStablehlo/Linear.cpp": 1,
+        "test/python/compile.py": 1,
+        "test/Conversion/TorchToArith/basic.mlir": 1,
+        "test/Conversion/TorchToLinalg/basic.mlir": 1,
+        "test/Conversion/TorchToLinalg/elementwise.mlir": 1,
+        "test/Conversion/TorchToLinalg/sparse.mlir": 1,
+        "test/Conversion/TorchToSCF/basic.mlir": 1,
+        "test/Conversion/TorchToStablehlo/basic.mlir": 1,
+        "test/Conversion/TorchToStablehlo/elementwise.mlir": 1,
+        "test/Conversion/TorchToStablehlo/gather.mlir": 1,
+        "test/Conversion/TorchToStablehlo/linear.mlir": 1,
+        "test/Conversion/TorchToStablehlo/scatter.mlir": 1,
+        "test/Dialect/Torch/adjust-calling-conventions.mlir": 1,
+        "python/torch_mlir/extras/fx_importer.py": 1,
+        "test/python/fx_importer/sparse_test.py": 1
+      }
+    },
+    "dataflow_analysis": {
+      "total_upgrades": 11,
+      "files": {
+        "test/Conversion/TorchToTosa/basic.mlir": 4,
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 3,
+        "lib/Dialect/Torch/IR/TorchOps.cpp": 2,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 2,
+        "projects/pt1/e2e_testing/xfail_sets.py": 2,
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 2,
+        "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp": 2,
+        "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp": 2,
+        "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp": 2,
+        "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp": 2,
+        "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp": 2,
+        "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp": 2,
+        "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp": 2,
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py": 2,
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": 2,
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": 2,
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 2,
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp": 2,
+        "include/torch-mlir/Dialect/Torch/IR/TorchOps.td": 1,
+        "projects/pt1/python/torch_mlir/csrc/jit_ir_importer/CMakeLists.txt": 1,
+        "projects/pt1/python/torch_mlir/csrc/reference_lazy_backend/CMakeLists.txt": 1,
+        "python/CMakeLists.txt": 1,
+        "python/TorchMLIRModule.cpp": 1,
+        "lib/Conversion/Utils/Utils.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/CMakeLists.txt": 1,
+        "test/Conversion/TorchToLinalg/spectral.mlir": 1,
+        "lib/Dialect/Torch/Transforms/GlobalizeObjectGraph.cpp": 1,
+        "lib/Conversion/TorchToLinalg/Pooling.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp": 1,
+        "test/Conversion/TorchToLinalg/datamovement.mlir": 1,
+        "test/Conversion/TorchToLinalg/pooling.mlir": 1,
+        "test/python/fx_importer/sparsity/sparse_test.py": 1,
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h": 1,
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 1,
+        "test/python/fx_importer/v2.3/mutation_import.py": 1,
+        "lib/Conversion/TorchToLinalg/Uncategorized.cpp": 1,
+        "lib/Dialect/TMTensor/Transforms/ConvertToLoops.cpp": 1,
+        "lib/Dialect/Torch/Transforms/FuseQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MatchQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MaximizeValueSemantics.cpp": 1
+      }
+    },
+    "llvm_ir_api": {
+      "total_upgrades": 3,
+      "files": {
+        "lib/Dialect/Torch/IR/TorchOps.cpp": 1,
+        "projects/pt1/python/torch_mlir/csrc/jit_ir_importer/CMakeLists.txt": 1,
+        "projects/pt1/python/torch_mlir/csrc/reference_lazy_backend/CMakeLists.txt": 1,
+        "python/CMakeLists.txt": 1,
+        "python/TorchMLIRModule.cpp": 1,
+        "lib/Conversion/Utils/Utils.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/CMakeLists.txt": 1,
+        "test/Conversion/TorchToLinalg/spectral.mlir": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp": 1
+      }
+    },
+    "misc_renames": {
+      "total_upgrades": 3,
+      "files": {
+        "projects/pt1/e2e_testing/xfail_sets.py": 2,
+        "lib/Conversion/Utils/Utils.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/CMakeLists.txt": 1,
+        "test/Conversion/TorchToLinalg/spectral.mlir": 1,
+        "include/torch-mlir/Dialect/Torch/IR/GeneratedTorchOps.td": 1,
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 1,
+        "lib/Dialect/Torch/IR/TorchOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp": 1,
+        "lib/RefBackend/RefBackend.cpp": 1,
+        "projects/pt1/python/torch_mlir/jit_ir_importer/build_tools/torch_ods_gen.py": 1,
+        "test/Dialect/TMTensor/bufferize.mlir": 1,
+        "test/RefBackend/mlprogram-bufferize.mlir": 1,
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 1,
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 1,
+        "test/Conversion/TorchToTosa/basic.mlir": 1,
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 1
+      }
+    },
+    "bufferization_api": {
+      "total_upgrades": 5,
+      "files": {
+        "test/Dialect/TMTensor/bufferize.mlir": 3,
+        "test/Conversion/TorchToTosa/basic.mlir": 3,
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 2,
+        "lib/RefBackend/RefBackend.cpp": 2,
+        "projects/pt1/e2e_testing/xfail_sets.py": 2,
+        "test/RefBackend/mlprogram-bufferize.mlir": 2,
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 2,
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 2,
+        "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp": 2,
+        "test/Dialect/Torch/adjust-calling-conventions.mlir": 2,
+        "include/torch-mlir/Dialect/Torch/IR/GeneratedTorchOps.td": 1,
+        "lib/Dialect/Torch/IR/TorchOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp": 1,
+        "projects/pt1/python/torch_mlir/jit_ir_importer/build_tools/torch_ods_gen.py": 1,
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 1,
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": 1,
+        "lib/Conversion/TorchToLinalg/Uncategorized.cpp": 1,
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": 1,
+        "lib/Dialect/TMTensor/Transforms/ConvertToLoops.cpp": 1,
+        "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp": 1,
+        "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/FuseQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MatchQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MaximizeValueSemantics.cpp": 1,
+        "lib/Dialect/Torch/Transforms/PrepareForGlobalizeObjectGraph.cpp": 1,
+        "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp": 1,
+        "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp": 1,
+        "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp": 1,
+        "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp": 1,
+        "lib/Dialect/Torch/Utils/Utils.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 1,
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py": 1,
+        "test/Conversion/TorchToArith/basic.mlir": 1,
+        "test/Conversion/TorchToLinalg/basic.mlir": 1,
+        "test/Conversion/TorchToLinalg/elementwise.mlir": 1,
+        "test/Conversion/TorchToLinalg/sparse.mlir": 1,
+        "test/Conversion/TorchToSCF/basic.mlir": 1,
+        "test/Conversion/TorchToStablehlo/basic.mlir": 1,
+        "test/Conversion/TorchToStablehlo/elementwise.mlir": 1
+      }
+    },
+    "header_reorg": {
+      "total_upgrades": 7,
+      "files": {
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": 3,
+        "lib/Conversion/TorchToTosa/TorchToTosa.cpp": 3,
+        "test/Conversion/TorchToTosa/basic.mlir": 3,
+        "projects/pt1/e2e_testing/xfail_sets.py": 3,
+        "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": 2,
+        "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": 2,
+        "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp": 2,
+        "projects/pt1/python/torch_mlir_e2e_test/linalg_on_tensors_backends/refbackend.py": 2,
+        "test/Dialect/TMTensor/bufferize.mlir": 2,
+        "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h": 1,
+        "test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir": 1,
+        "test/python/fx_importer/v2.3/mutation_import.py": 1,
+        "lib/Conversion/TorchToLinalg/Uncategorized.cpp": 1,
+        "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": 1,
+        "lib/Dialect/TMTensor/Transforms/ConvertToLoops.cpp": 1,
+        "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp": 1,
+        "lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/FuseQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MatchQuantizedOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/MaximizeValueSemantics.cpp": 1,
+        "lib/Dialect/Torch/Transforms/PrepareForGlobalizeObjectGraph.cpp": 1,
+        "lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp": 1,
+        "lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp": 1,
+        "lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp": 1,
+        "lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp": 1,
+        "lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp": 1,
+        "lib/Dialect/Torch/Utils/Utils.cpp": 1,
+        "lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp": 1,
+        "lib/RefBackend/RefBackend.cpp": 1,
+        "test/Dialect/Torch/adjust-calling-conventions.mlir": 1,
+        "test/RefBackend/mlprogram-bufferize.mlir": 1,
+        "lib/Conversion/TorchToStablehlo/Linear.cpp": 1,
+        "test/python/compile.py": 1,
+        "python/torch_mlir/extras/fx_importer.py": 1,
+        "test/python/fx_importer/sparse_test.py": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+Updated the vendored StableHLO/CHLO ODS definitions to match the MLIR change where `InferTypeOpInterface` now auto-generates inferred-result builders. Specifically, I removed the now-redundant custom builders for `stablehlo.constant`, `stablehlo.compare`, `stablehlo.sort`, and `chlo.broadcast_compare` in [StablehloOps.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td#L90) and [ChloOps.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.td#L784). Those custom builders are the likely downstream break after the LLVM bump because they now collide with MLIR-generated builder overloads.
+
+I also did a static sweep for the other relevant API changes in this LLVM range, including `BranchWeightOpInterface` -> `WeightedBranchOpInterface` and the `FuncToLLVM`/`MemRefToLLVM`/`ControlFlowToLLVM` helper signature changes, and I didn’t find downstream references in torch-mlir that needed source edits.
+
+I did not run any build or test commands. The LLVM submodule pointer was not modified beyond the version change already present; the only code edits are inside the `externals/stablehlo` working tree.

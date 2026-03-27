@@ -1,0 +1,22 @@
+## Summary of Changes Made
+
+### Phase 1: Version Anchor Updated
+- **`build_tools/llvm_version.txt`**: Updated LLVM hash from `7a33569510535f0b917a2e50f644bf57490aee24` to `f8cb7987c64dcffb72414a40560055cb717dbf74`
+
+### Phase 2: Code Adaptations Applied
+
+**Linalg regionBuilder callback signature change** (added `function_ref<InFlightDiagnostic()>` parameter):
+
+1. **`stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp:302`** — Added `nullptr` as 4th argument to `linalg::MatmulOp::regionBuilder()` call
+
+2. **`stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp:582`** — Added `nullptr` as 4th argument to `linalg::Conv2DOp::regionBuilder()` call
+
+### Changes NOT Needed (confirmed false positives)
+All other prescan hits were false positives:
+- **ArrayRef/MutableArrayRef** — Constructor refactoring is backward compatible
+- **SizeInBits** — Hits use APFloat/DataLayout, not DIBasicType
+- **equivalent/operator==** — Hits are comments or stablehlo's own definitions
+- **isUIntN/isIntN** — Just marked `constexpr`, backward compatible
+- **ConstantOp::build** — Hit is stablehlo's own ConstantOp, not arith::
+- **WalkResult** — Transitive includes still work (Visitors.h includes WalkResult.h)
+- **transpose/reductionDims/SetVector/APPEND** — All unrelated usages in stablehlo's own code

@@ -1,0 +1,5 @@
+The fix is applied. The change updates the TOSA `fully_connected` op syntax from the removed `quantization_info = #tosa.conv_quant<input_zp = ..., weight_zp = ...>` attribute to the new inline `input_zp = ... : i32, weight_zp = ... : i32` attributes, matching the upstream MLIR change `[mlir][tosa] Remove Quantization Attribute (#125479)`.
+
+**Summary of the fix:**
+- **File:** `tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir`
+- **Change:** Replaced 3 occurrences of `{quantization_info = #tosa.conv_quant<input_zp = -128, weight_zp = 0>}` with `{input_zp = -128 : i32, weight_zp = 0 : i32}` on the `tosa.fully_connected` ops, matching the new TOSA attribute format after the upstream removal of `Tosa_ConvOpQuantizationAttr`.

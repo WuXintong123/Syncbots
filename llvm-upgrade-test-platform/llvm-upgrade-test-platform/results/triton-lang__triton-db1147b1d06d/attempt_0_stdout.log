@@ -1,0 +1,24 @@
+All changes are complete. Here's a summary of what was modified:
+
+## Changes Made
+
+### 1. `LLVM::getFixedVectorType` → `LLVM::getVectorType` (3 files, 9 occurrences)
+
+The helper `LLVM::getFixedVectorType(elementType, numElements)` was removed upstream. The replacement `LLVM::getVectorType(elementType, numElements)` has the same signature (with `isScalable=false` default).
+
+- **`third_party/amd/lib/TritonAMDGPUToLLVM/Utility.cpp`** — 2 occurrences (lines 52, 73)
+- **`third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp`** — 5 occurrences (lines 369, 469, 821, 1041, 1151)
+- **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp`** — 2 occurrences (lines 308, 379)
+
+### 2. `NVVM::VoteBallotOp` → `NVVM::VoteSyncOp` (1 file, 1 occurrence)
+
+The `NVVM_VoteBallotOp` (`nvvm.vote.ballot.sync`) was replaced by a more general `NVVM_VoteSyncOp` (`nvvm.vote.sync`) with a `VoteSyncKind` enum parameter.
+
+- **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp`** line 131 — Changed from `VoteBallotOp(loc, type, mask, pred)` to `VoteSyncOp(loc, type, mask, pred, VoteSyncKind::ballot)`
+
+### Not affected (verified)
+- `inlineRegionBefore` — triton uses `RewriterBase::inlineRegionBefore()`, not the free `mlir::inlineRegion()` function that changed signatures
+- `SplitMatchAndRewrite` / `OperationT` — not used in triton
+- `DataLayoutIdentifiedEntryMap` — not used in triton
+- `LLVMFixedVectorType` / `LLVMScalableVectorType` C++ types — not used in triton
+- ROCDL ABI version — triton explicitly sets `500`, unaffected by the default change

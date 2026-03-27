@@ -1,0 +1,17 @@
+## Summary of Changes (Iteration 2)
+
+The CMake error was because the NVWS/NVGPU tablegen targets didn't exist when `lib/` was configured (they're defined in `third_party/nvidia/include/` which is processed later).
+
+### Strategy
+1. **Process nvidia tablegen definitions early** — Added `add_subdirectory(third_party/nvidia/include ...)` in the top-level `CMakeLists.txt` BEFORE `add_subdirectory(lib)`, so tablegen targets exist when lib targets reference them.
+
+2. **Guard against double-inclusion** — Modified `third_party/nvidia/CMakeLists.txt` to skip `add_subdirectory(include)` if the targets already exist (checked via `if(NOT TARGET NVWSTableGen)`).
+
+3. **Add explicit DEPENDS** — Added NVWS/NVGPU tablegen targets to DEPENDS in three `lib/` CMakeLists.txt files to ensure build-time ordering.
+
+### Files Modified:
+- **`CMakeLists.txt`** — Added early `add_subdirectory(third_party/nvidia/include)` before `add_subdirectory(lib)`
+- **`third_party/nvidia/CMakeLists.txt`** — Guarded `add_subdirectory(include)` to prevent double-inclusion
+- **`lib/Dialect/TritonGPU/Transforms/CMakeLists.txt`** — Added NVWS tablegen DEPENDS
+- **`lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt`** — Added NVWS tablegen DEPENDS
+- **`lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt`** — Added NVGPU tablegen DEPENDS

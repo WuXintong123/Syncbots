@@ -1,0 +1,15 @@
+Done. Here's a summary of the changes:
+
+**One breaking change found and fixed:**
+
+- **`arith::ConstantIntOp::build`** — The `(int64_t value, Type type)` overload had its parameter order swapped to `(Type type, int64_t value)`. 
+  - Fixed in `lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:1257`: changed `create<arith::ConstantIntOp>(loc, absMask, intTy)` → `create<arith::ConstantIntOp>(loc, intTy, absMask)`
+
+**Other call site not affected:**
+- `lib/Conversion/HandshakeToDC/HandshakeToDC.cpp:606` uses the `(int64_t value, unsigned width)` overload which was **not changed**.
+
+**Other API changes reviewed (all backward compatible for circt):**
+- `populateFuncToLLVMConversionPatterns` — changed `const SymbolTable *` to `SymbolTableCollection *` with default `nullptr`; circt doesn't pass this param
+- `lookupOrCreateFn`, `lookupOrCreateMallocFn`, `lookupOrCreateFreeFn` — added optional `SymbolTableCollection *` param; backward compatible
+- `replaceUsesOfBlockArgument` — changed `Value` to `ValueRange`; not used by circt
+- `WalkResult` moved to separate header; still included transitively via `Visitors.h`

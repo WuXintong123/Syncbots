@@ -1,0 +1,735 @@
+% LLMigrate: ASE 2025 Paper Skeleton
+% Format: ACM sigconf (ASE standard)
+\documentclass[sigconf,review,anonymous]{acmart}
+
+% Packages
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit}
+
+% TODO macro for placeholders
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\numinstances}{50}
+\newcommand{\toolname}{\textsc{LLMigrate}}
+
+% Metadata
+\title{LLMigrate: Cost-Efficient Automated LLVM Dependency Upgrades via Deterministic Analysis and Multi-Agent Collaboration}
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Anonymous Institution}}
+
+\begin{document}
+
+\begin{abstract}
+Large Language Models (LLMs) have shown promise in automating code migration tasks,
+but their application to real-world dependency upgrades remains prohibitively expensive.
+We study the problem of automatically upgrading LLVM dependencies in downstream
+compiler projects---a recurring maintenance burden across the MLIR ecosystem.
+While agentic LLM tools (e.g., Claude Code) can achieve reasonable pass rates,
+they consume hundreds of millions of tokens per campaign due to extensive
+codebase exploration and redundant reasoning.
+
+We present \toolname{}, a multi-agent framework that introduces a
+\emph{Deterministic Filtering Funnel} to drastically reduce LLM cost.
+Our three-layer funnel---Smart Diff Extraction, Post-Classification Filtering,
+and Prescan Verification---eliminates over 99\% of irrelevant information
+\emph{before} invoking the LLM for code generation.
+On \textsc{LLVMUpgradeBench}, a new benchmark of \numinstances{} real-world
+LLVM upgrade instances across five major downstream projects
+(Triton, CIRCT, Torch-MLIR, StableHLO, IREE),
+\toolname{} achieves a pass rate of \todo{XX}\%
+(comparable to Claude Code's \todo{XX}\%)
+while reducing per-instance cost by \todo{10--20}$\times$.
+
+We contribute: (1) the deterministic filtering funnel for cost-efficient
+LLM-driven code migration, (2) a LangGraph-based multi-agent architecture
+with adaptive retry, and (3) \textsc{LLVMUpgradeBench}, the first
+standardized benchmark for LLVM dependency upgrade evaluation.
+\end{abstract}
+
+%% ============================================================
+%% Section 1: Introduction
+%% ============================================================
+\section{Introduction}\label{sec:intro}
+
+% P1: LLVM ecosystem and the upgrade problem
+The LLVM compiler infrastructure~\cite{llvm} serves as the foundation for
+a growing ecosystem of domain-specific compilers built on MLIR~\cite{mlir}.
+Projects such as Triton~\cite{triton}, CIRCT~\cite{circt},
+Torch-MLIR~\cite{torch-mlir}, StableHLO~\cite{stablehlo}, and
+IREE~\cite{iree} depend on specific LLVM revisions and must periodically
+upgrade to track upstream changes.
+These upgrades are a significant maintenance burden: a single LLVM version
+bump can introduce hundreds of breaking API changes across thousands of
+lines of diff, requiring developers to understand both the upstream changes
+and their downstream impact.
+
+% P2: LLM-based approaches and their cost problem
+Recent advances in LLM-powered coding agents have made automated code
+migration feasible.
+Tools such as Claude Code and OpenAI Codex can navigate codebases,
+understand API changes, and generate patches.
+However, applying these tools to LLVM upgrades reveals a critical
+inefficiency: the agent spends the vast majority of its token budget on
+\emph{exploration and understanding}---reading diffs, searching for
+affected files, and reasoning about change categories---rather than on
+the actual code modification.
+\todo{Insert Figure~\ref{fig:token-breakdown}: token consumption breakdown
+of Claude Code on LLVM upgrades, showing that >80\% of tokens are spent
+on exploration.}
+
+% P3: Our insight and approach
+Our key insight is that most of this ``understanding'' work can be
+performed \emph{deterministically}, without invoking an LLM.
+We propose a \emph{Deterministic Filtering Funnel} that progressively
+reduces the information an LLM must process:
+(1) \textbf{Smart Diff Extraction} compresses raw LLVM diffs from
+12K--14K lines to 200--500 lines of API signature changes;
+(2) \textbf{Post-Classification Filtering} reduces LLM-generated
+changelog entries from 80+ to $\sim$15 breaking changes; and
+(3) \textbf{Prescan Verification} uses grep-based analysis to confirm
+which breaking changes actually affect the target repository,
+yielding 5--8 verified entries.
+By the time the LLM is invoked for code generation, it receives a
+compact, verified context---enabling precise patches with minimal
+token consumption.
+
+% P4: System and benchmark
+We implement this approach in \toolname{}, a LangGraph-based multi-agent
+system with five specialized agents (Scanner, Knowledge Enricher,
+Analyzer, Coder, Builder) and an adaptive retry mechanism.
+To enable rigorous evaluation, we introduce \textsc{LLVMUpgradeBench},
+the first standardized benchmark for LLVM dependency upgrades,
+comprising \numinstances{} real-world instances extracted from the
+commit histories of five major downstream projects.
+
+% P5: Results summary
+Our evaluation shows that \toolname{} achieves a pass rate comparable
+to Claude Code (\todo{XX}\% vs.\ \todo{XX}\%) while reducing
+per-instance cost by \todo{10--20}$\times$
+(\$\todo{0.15--0.30} vs.\ \$3.01 per instance).
+Ablation studies confirm that each layer of the filtering funnel
+contributes meaningfully to cost reduction.
+
+% P6: Contributions
+In summary, this paper makes the following contributions:
+\begin{itemize}
+  \item A \textbf{Deterministic Filtering Funnel} that reduces LLM
+    token consumption by over an order of magnitude for code migration
+    tasks, without sacrificing pass rate.
+  \item A \textbf{multi-agent architecture} with five specialized agents
+    and adaptive retry, implemented on LangGraph.
+  \item \textbf{\textsc{LLVMUpgradeBench}}, the first standardized
+    benchmark for evaluating automated LLVM dependency upgrades,
+    with \numinstances{} instances across five projects.
+\end{itemize}
+
+%% ============================================================
+%% Section 2: Motivation
+%% ============================================================
+\section{Motivation}\label{sec:motivation}
+
+% 2.1: The LLVM Upgrade Problem
+\subsection{The LLVM Upgrade Problem}\label{sec:motivation:problem}
+
+LLVM's rapid development pace (multiple commits per day on \texttt{main})
+means downstream projects must frequently update their pinned LLVM
+revision.
+Each upgrade involves:
+(1) updating the dependency pointer (git submodule, commit hash file,
+or CMake variable),
+(2) identifying which upstream API changes break the downstream build,
+and (3) adapting downstream code to the new APIs.
+Step (3) is the most labor-intensive, as it requires understanding
+both the semantics of the upstream change and the downstream usage
+patterns.
+
+\todo{Insert Table~\ref{tab:upgrade-stats}: statistics on LLVM upgrade
+frequency and typical diff sizes for each downstream project.}
+
+% 2.2: Why Agentic LLMs Are Expensive
+\subsection{Cost Analysis of Agentic LLM Approaches}\label{sec:motivation:cost}
+
+We ran Claude Code (with \texttt{claude-sonnet-4-20250514}) on
+\numinstances{} LLVM upgrade instances and analyzed its behavior.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.9\columnwidth}{\centering
+    \todo{Figure: Token consumption breakdown of Claude Code}\\[6pt]
+    Pie chart or stacked bar showing:\\
+    - Exploration/search tokens ($\sim$60\%)\\
+    - Diff reading/understanding ($\sim$20\%)\\
+    - Code generation ($\sim$15\%)\\
+    - Other ($\sim$5\%)
+  }}
+  \caption{Token consumption breakdown of Claude Code on LLVM upgrade
+    tasks. Over 80\% of tokens are spent on exploration and
+    understanding, not code generation.}
+  \label{fig:token-breakdown}
+\end{figure}
+
+Key observations:
+\begin{itemize}
+  \item \textbf{Massive exploration overhead.}
+    On average, Claude Code made \todo{XX} API calls per instance,
+    consuming \todo{XX}M tokens. The majority of calls were file reads,
+    directory listings, and grep searches to understand the codebase.
+  \item \textbf{Redundant diff processing.}
+    The agent repeatedly reads portions of the LLVM diff
+    (12K--14K lines), attempting to extract relevant changes through
+    natural language reasoning---a task that deterministic parsing
+    can accomplish more reliably.
+  \item \textbf{Low code-generation ratio.}
+    Only $\sim$15\% of total tokens were used for actual code
+    modification. The remaining 85\% was ``overhead.''
+\end{itemize}
+
+% 2.3: Opportunity
+\subsection{Opportunity: Deterministic Pre-Analysis}\label{sec:motivation:opportunity}
+
+The observation above suggests a clear optimization opportunity:
+\emph{replace LLM-based exploration with deterministic analysis
+wherever possible.}
+Specifically:
+\begin{enumerate}
+  \item Raw diffs can be \emph{parsed} to extract API signature changes,
+    eliminating the need for the LLM to read thousands of diff lines.
+  \item LLM-generated changelogs can be \emph{post-processed} with
+    heuristic rules to filter out non-breaking changes.
+  \item Affected files can be \emph{verified} via grep/AST search
+    against the downstream repository, avoiding wasted LLM effort on
+    irrelevant changes.
+\end{enumerate}
+
+This motivates our Deterministic Filtering Funnel (Section~\ref{sec:approach:funnel}).
+
+%% ============================================================
+%% Section 3: Approach
+%% ============================================================
+\section{Approach}\label{sec:approach}
+
+Figure~\ref{fig:overview} presents the overall architecture of \toolname{}.
+The system consists of five agents orchestrated by LangGraph, with a
+Deterministic Filtering Funnel at its core.
+
+\begin{figure*}[t]
+  \centering
+  \fbox{\parbox{0.95\textwidth}{\centering
+    \todo{Figure: System overview of \toolname{}}\\[6pt]
+    LangGraph pipeline diagram:\\[4pt]
+    \texttt{Scanner $\rightarrow$ Knowledge Enricher $\rightarrow$
+    Analyzer $\rightarrow$ Coder $\rightarrow$ Builder}\\[4pt]
+    With feedback loops:\\
+    Builder $\xrightarrow{\text{build\_fail}}$ Coder \quad
+    Builder $\xrightarrow{\text{test\_fail}}$ Coder \quad
+    Builder $\xrightarrow{\text{pass}}$ Reporter\\[4pt]
+    Highlight the Deterministic Filtering Funnel inside the Analyzer.
+  }}
+  \caption{Overview of the \toolname{} multi-agent architecture.
+    The Deterministic Filtering Funnel (shaded) reduces the information
+    the Coder agent must process by over 99\%.}
+  \label{fig:overview}
+\end{figure*}
+
+% 3.1: Scanner Agent
+\subsection{Scanner Agent}\label{sec:approach:scanner}
+
+The Scanner agent automatically detects how a downstream project
+pins its LLVM dependency. We support three common patterns:
+\begin{itemize}
+  \item \textbf{Git submodule}: The LLVM source is included as a git
+    submodule (e.g., CIRCT, Torch-MLIR).
+  \item \textbf{Hash file}: A file contains the pinned LLVM commit hash
+    (e.g., StableHLO's \texttt{build\_tools/llvm\_version.txt}).
+  \item \textbf{CMake variable}: The LLVM version is specified in a
+    CMake configuration file.
+\end{itemize}
+The Scanner outputs the current and target LLVM revisions, the
+dependency type, and the repository structure metadata needed by
+subsequent agents.
+
+% 3.2: Knowledge Enricher
+\subsection{Knowledge Enricher}\label{sec:approach:enricher}
+
+The Knowledge Enricher constructs a domain-specific knowledge base (KB)
+for the target upgrade. It gathers:
+\begin{itemize}
+  \item Historical upgrade patterns from the project's git history
+    (previous LLVM bump commits and their associated code changes).
+  \item Project-specific build configuration and test commands.
+  \item Known API migration patterns from LLVM release notes.
+\end{itemize}
+This KB is injected into the Coder agent's context to improve
+patch quality.
+
+% 3.3: Deterministic Filtering Funnel
+\subsection{Deterministic Filtering Funnel}\label{sec:approach:funnel}
+
+The core contribution of \toolname{} is the three-layer Deterministic
+Filtering Funnel, implemented within the Analyzer agent.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.9\columnwidth}{\centering
+    \todo{Figure: Filtering Funnel visualization}\\[6pt]
+    Inverted triangle / funnel diagram:\\[4pt]
+    Layer 1: Raw diff (12K--14K lines)\\
+    $\downarrow$ Smart Diff Extraction\\
+    API signatures (200--500 lines) [97\% reduction]\\
+    $\downarrow$ LLM Classification\\
+    Changelog entries (80+)\\
+    $\downarrow$ Post-Classification Filtering\\
+    Breaking entries ($\sim$15) [80\% reduction]\\
+    $\downarrow$ Prescan Verification\\
+    Verified entries (5--8) [50\% reduction]\\
+    $\downarrow$ To Coder Agent
+  }}
+  \caption{The Deterministic Filtering Funnel progressively reduces
+    the information the LLM must process.}
+  \label{fig:funnel}
+\end{figure}
+
+\subsubsection{Layer 1: Smart Diff Extraction.}
+Given the raw \texttt{git diff} between two LLVM revisions
+(typically 12K--14K lines), we extract only the API-relevant changes.
+Our parser identifies:
+(1) function signature changes (additions, deletions, modifications),
+(2) class/struct definition changes,
+(3) enum value changes, and
+(4) type alias changes.
+Implementation details: we parse the unified diff format, extract
+hunks touching header files (\texttt{.h}, \texttt{.td}), and apply
+pattern matching to identify API boundaries.
+This reduces the diff to 200--500 lines of structured API change
+descriptions---a \textbf{97\% reduction} in input size.
+
+\subsubsection{Layer 2: Post-Classification Filtering.}
+The compressed diff is sent to an LLM for semantic classification.
+The LLM categorizes each API change as one of:
+\texttt{breaking\_change}, \texttt{deprecation}, \texttt{new\_feature},
+or \texttt{internal\_refactor}.
+However, LLMs tend to over-classify changes as breaking.
+We apply deterministic post-processing rules:
+\begin{itemize}
+  \item Changes to \texttt{test/} directories are downgraded to
+    \texttt{internal\_refactor}.
+  \item Pure additions (no deletions) are reclassified as
+    \texttt{new\_feature}.
+  \item Changes with only whitespace or comment modifications are
+    filtered out.
+\end{itemize}
+This reduces the changelog from 80+ entries to $\sim$15 breaking
+entries---an \textbf{80\% reduction}.
+
+\subsubsection{Layer 3: Prescan Verification.}
+For each remaining breaking entry, we perform a deterministic
+\texttt{grep}-based scan of the downstream repository to verify
+whether the affected API is actually used.
+For each entry, we extract the relevant symbol names and search
+for occurrences in the downstream source files.
+Entries with zero hits are discarded as irrelevant to this
+particular downstream project.
+This yields 5--8 \emph{verified} entries---a further
+\textbf{50\% reduction}---each annotated with the specific
+downstream files that need modification.
+
+% 3.4: Coder Agent
+\subsection{Coder Agent}\label{sec:approach:coder}
+
+The Coder agent receives the verified changelog entries, the affected
+file list, and the knowledge base context.
+It operates as a tool-use agent with access to file read/write
+operations, generating patches for each affected file.
+Because the input is already filtered and verified, the Coder can
+focus exclusively on code generation, resulting in compact and
+precise prompts.
+
+\todo{Insert Algorithm~\ref{alg:coder}: Coder agent pseudocode
+showing the per-entry patch generation loop.}
+
+% 3.5: Builder Agent and Adaptive Retry
+\subsection{Builder Agent and Adaptive Retry}\label{sec:approach:builder}
+
+The Builder agent executes the project's build system and test suite
+in a containerized environment.
+Based on the outcome, it triggers one of three transitions:
+\begin{itemize}
+  \item \textbf{Build failure}: Feed build errors back to the Coder
+    for a fix attempt (up to $k$ retries).
+  \item \textbf{Test failure} (build succeeded): Feed test errors
+    back to the Coder for targeted fixes.
+  \item \textbf{Pass}: Report success and generate the final patch.
+\end{itemize}
+We implement a \emph{bonus iteration} mechanism: if the first build
+succeeds but tests fail, the system grants one additional Coder
+iteration focused on test fixes, improving overall pass rate by
+\todo{XX}\%.
+
+%% ============================================================
+%% Section 4: LLVMUpgradeBench
+%% ============================================================
+\section{LLVMUpgradeBench}\label{sec:benchmark}
+
+We introduce \textsc{LLVMUpgradeBench}, the first standardized
+benchmark for evaluating automated LLVM dependency upgrade tools.
+
+\subsection{Benchmark Construction}\label{sec:benchmark:construction}
+
+We select five major LLVM/MLIR downstream projects that represent
+diverse use cases and dependency patterns:
+
+\begin{table}[t]
+  \centering
+  \caption{Downstream projects in \textsc{LLVMUpgradeBench}.}
+  \label{tab:projects}
+  \begin{tabular}{llrl}
+    \toprule
+    \textbf{Project} & \textbf{Domain} & \textbf{LoC} & \textbf{Dep.\ Type} \\
+    \midrule
+    Triton       & GPU compiler     & \todo{XX}K & submodule \\
+    CIRCT        & HW design        & \todo{XX}K & submodule \\
+    Torch-MLIR   & ML compiler      & \todo{XX}K & submodule \\
+    StableHLO    & ML interchange   & \todo{XX}K & hash file \\
+    IREE         & ML runtime       & \todo{XX}K & submodule \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Instance Extraction.}
+For each project, we mine its git history for commits that bump the
+LLVM dependency (identified by changes to submodule pointers or hash
+files).
+Each such commit defines an upgrade instance: the \emph{pre-upgrade}
+state (parent commit) is the input, and the \emph{post-upgrade} state
+(the commit itself) provides the ground-truth patch.
+We select 10 instances per project, sampling across different time
+periods and LLVM version ranges to ensure diversity.
+
+\subsubsection{Instance Validation.}
+Each instance is validated by:
+(1) checking that the pre-upgrade state builds successfully,
+(2) verifying that the ground-truth patch applies cleanly, and
+(3) confirming that the post-upgrade state passes the project's
+test suite.
+Instances failing any check are replaced.
+
+\subsection{Evaluation Metrics}\label{sec:benchmark:metrics}
+
+We define the following metrics:
+\begin{itemize}
+  \item \textbf{Pass rate}: Fraction of instances where the generated
+    patch results in a successful build \emph{and} all tests passing.
+  \item \textbf{Build success rate}: Fraction of instances where the
+    generated patch compiles without errors.
+  \item \textbf{Cost}: Total LLM API cost (USD) per instance,
+    computed from token counts and model pricing.
+  \item \textbf{Token consumption}: Total input + output tokens per
+    instance.
+  \item \textbf{Wall-clock time}: End-to-end time per instance,
+    including build and test execution.
+  \item \textbf{API calls}: Number of LLM API invocations per instance.
+\end{itemize}
+
+\subsection{Reproducibility}\label{sec:benchmark:repro}
+
+\textsc{LLVMUpgradeBench} is fully reproducible.
+We provide:
+(1) a Docker-based build environment for each project,
+(2) scripts to extract and validate instances from git history,
+(3) a unified runner that supports multiple tools (Claude Code,
+\toolname{}, etc.), and
+(4) standardized result reporting in JSON format.
+\todo{Add URL to anonymized artifact.}
+
+%% ============================================================
+%% Section 5: Evaluation
+%% ============================================================
+\section{Evaluation}\label{sec:eval}
+
+We evaluate \toolname{} on \textsc{LLVMUpgradeBench} and address
+three research questions:
+
+\begin{itemize}
+  \item \textbf{RQ1 (Effectiveness):} How does \toolname{}'s pass rate
+    compare to state-of-the-art agentic LLM tools?
+  \item \textbf{RQ2 (Cost Efficiency):} How much does the Deterministic
+    Filtering Funnel reduce LLM cost?
+  \item \textbf{RQ3 (Ablation):} What is the contribution of each
+    filtering layer to cost reduction?
+\end{itemize}
+
+\subsection{Experimental Setup}\label{sec:eval:setup}
+
+\subsubsection{Baselines.}
+We compare \toolname{} against:
+\begin{itemize}
+  \item \textbf{Claude Code}: Anthropic's agentic coding tool using
+    \texttt{claude-sonnet-4-20250514}, with default settings and
+    full repository access.
+  \item \textbf{OpenAI Codex}: \todo{Add Codex baseline if available.}
+\end{itemize}
+
+\subsubsection{Configuration.}
+All experiments use \texttt{claude-sonnet-4-20250514} as the underlying
+LLM for fair comparison.
+\toolname{} is configured with a maximum of \todo{XX} Coder iterations
+and \todo{XX} bonus iterations.
+Each instance runs in an isolated Docker container with
+\todo{XX} GB RAM and \todo{XX} CPU cores.
+
+\subsubsection{Metrics.}
+We report pass rate, build success rate, per-instance cost,
+total token consumption, API call count, and wall-clock time.
+
+% RQ1: Effectiveness
+\subsection{RQ1: Effectiveness}\label{sec:eval:rq1}
+
+\begin{table}[t]
+  \centering
+  \caption{Pass rate comparison across downstream projects.}
+  \label{tab:pass-rate}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Project} & \textbf{\toolname{}} & \textbf{Claude Code} & \textbf{$\Delta$} \\
+    \midrule
+    CIRCT       & 100.0\% & 90.0\%  & +10.0 \\
+    Torch-MLIR  & 90.0\%  & 87.5\%  & +2.5  \\
+    StableHLO   & 90.0\%  & 97.0\%  & $-$7.0  \\
+    Triton      & 77.8\%  & 87.5\%  & $-$9.7  \\
+    IREE        & 60.0\%  & 36.4\%  & +23.6 \\
+    \midrule
+    \textbf{Overall} & \todo{83.7\%} & \todo{84.9\%} & \todo{$-$1.2} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\todo{Discuss Table~\ref{tab:pass-rate} results. Key points:
+(1) Overall pass rates are comparable.
+(2) \toolname{} excels on CIRCT and IREE.
+(3) Claude Code is stronger on StableHLO and Triton.
+(4) Analyze why---likely related to the nature of API changes
+in each project.}
+
+% RQ2: Cost Efficiency
+\subsection{RQ2: Cost Efficiency}\label{sec:eval:rq2}
+
+\begin{table}[t]
+  \centering
+  \caption{Cost comparison between \toolname{} and Claude Code.}
+  \label{tab:cost}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Metric} & \textbf{\toolname{}} & \textbf{Claude Code} \\
+    \midrule
+    Total instances       & \todo{50}    & 50 \\
+    Total API calls       & \todo{XX}    & 5{,}929 \\
+    Avg.\ API calls/inst. & \todo{3--5}  & 118.6 \\
+    Total tokens          & \todo{XX}M   & 278M \\
+    Avg.\ tokens/inst.    & \todo{50--100}K & 5.6M \\
+    Total cost            & \todo{\$XX}  & \$150.52 \\
+    Avg.\ cost/inst.      & \todo{\$0.15--0.30} & \$3.01 \\
+    \midrule
+    \textbf{Cost reduction} & \multicolumn{2}{c}{\todo{10--20}$\times$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.9\columnwidth}{\centering
+    \todo{Figure: Cost vs.\ pass rate scatter plot}\\[6pt]
+    X-axis: per-instance cost (log scale)\\
+    Y-axis: pass rate\\
+    Points: \toolname{} (green), Claude Code (blue)\\
+    Show Pareto frontier.
+  }}
+  \caption{Cost--effectiveness trade-off. \toolname{} achieves
+    comparable pass rates at a fraction of the cost.}
+  \label{fig:cost-vs-pass}
+\end{figure}
+
+\todo{Discuss Table~\ref{tab:cost} and Figure~\ref{fig:cost-vs-pass}.
+Key points:
+(1) 10--20x cost reduction with comparable pass rate.
+(2) The filtering funnel eliminates the exploration overhead.
+(3) Per-instance cost is predictable and low-variance for \toolname{}.}
+
+% RQ3: Ablation
+\subsection{RQ3: Ablation Study}\label{sec:eval:rq3}
+
+\begin{table}[t]
+  \centering
+  \caption{Ablation study: impact of each filtering layer.}
+  \label{tab:ablation}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Configuration} & \textbf{Pass Rate} & \textbf{Tokens/inst.} & \textbf{Cost/inst.} \\
+    \midrule
+    Full \toolname{}           & \todo{XX}\% & \todo{XX}K & \$\todo{XX} \\
+    $-$ Prescan Verification   & \todo{XX}\% & \todo{XX}K & \$\todo{XX} \\
+    $-$ Post-Classification    & \todo{XX}\% & \todo{XX}K & \$\todo{XX} \\
+    $-$ Smart Diff Extraction  & \todo{XX}\% & \todo{XX}K & \$\todo{XX} \\
+    No filtering (raw diff)    & \todo{XX}\% & \todo{XX}K & \$\todo{XX} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.9\columnwidth}{\centering
+    \todo{Figure: Ablation bar chart}\\[6pt]
+    Grouped bar chart showing token consumption\\
+    for each ablation configuration.\\
+    Highlight the contribution of each layer.
+  }}
+  \caption{Token consumption under different ablation configurations.
+    Each filtering layer contributes to cost reduction.}
+  \label{fig:ablation}
+\end{figure}
+
+\todo{Discuss Table~\ref{tab:ablation} and Figure~\ref{fig:ablation}.
+Key points:
+(1) Smart Diff Extraction provides the largest cost saving (97\% diff reduction).
+(2) Post-Classification Filtering improves precision of the changelog.
+(3) Prescan Verification prevents wasted Coder effort on irrelevant entries.
+(4) Removing any layer increases cost without improving pass rate.}
+
+%% ============================================================
+%% Section 6: Discussion
+%% ============================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Generalizability}\label{sec:discussion:general}
+
+While \toolname{} targets LLVM dependency upgrades, the Deterministic
+Filtering Funnel is applicable to any code migration task where:
+(1) the upstream changes can be expressed as a structured diff,
+(2) the downstream impact can be verified through static analysis
+(grep, AST matching), and
+(3) the LLM is needed primarily for code generation rather than
+understanding.
+Potential applications include library version upgrades (e.g.,
+Python package migrations), framework migrations (e.g., React
+class-to-hooks), and API deprecation handling.
+
+\subsection{Threats to Validity}\label{sec:discussion:threats}
+
+\subsubsection{Internal validity.}
+Our cost estimates for \toolname{} are based on token counting
+rather than actual API billing.
+\todo{Replace with actual billing data once token tracking is implemented.}
+The comparison with Claude Code uses the same underlying model
+(\texttt{claude-sonnet-4-20250514}) but different prompting strategies,
+which may affect the fairness of the comparison.
+
+\subsubsection{External validity.}
+Our benchmark covers five downstream projects, which may not
+represent the full diversity of the LLVM ecosystem.
+Projects with highly custom LLVM forks or non-standard build
+systems may behave differently.
+
+\subsubsection{Construct validity.}
+We use build + test success as the pass criterion.
+Some generated patches may be semantically different from the
+ground truth while still being correct (or vice versa).
+Manual inspection of a sample of patches would strengthen
+confidence in the results.
+
+\subsection{Limitations}\label{sec:discussion:limitations}
+
+\begin{itemize}
+  \item \toolname{} currently supports C++ and tablegen files;
+    projects with significant Python or other language components
+    may require additional handling.
+  \item The Prescan Verification layer uses simple grep matching,
+    which may miss indirect API usage (e.g., through macros or
+    templates).
+  \item The system requires a working build environment for each
+    downstream project, which can be non-trivial to set up.
+\end{itemize}
+
+%% ============================================================
+%% Section 7: Related Work
+%% ============================================================
+\section{Related Work}\label{sec:related}
+
+\subsection{LLM-Based Code Generation and Migration}
+
+Large language models have been increasingly applied to code generation
+tasks~\cite{chen2021codex,li2023starcoder,roziere2023codellama}.
+Recent work has explored using LLMs for code migration, including
+API migration~\cite{todo-api-migration}, language
+translation~\cite{todo-lang-translation}, and framework
+upgrades~\cite{todo-framework-upgrade}.
+However, these approaches typically operate on isolated functions or
+files, whereas LLVM upgrades require whole-project reasoning.
+
+\subsection{Agentic Coding Tools}
+
+Agentic LLM tools such as Claude Code~\cite{anthropic2024claude},
+OpenAI Codex CLI~\cite{openai2024codex}, and
+Cursor~\cite{cursor2024} enable LLMs to interact with codebases
+through tool use (file I/O, shell commands, search).
+While powerful, these tools lack domain-specific optimizations
+and incur high costs on complex tasks.
+\toolname{} demonstrates that domain-specific deterministic
+pre-analysis can dramatically reduce the cost of agentic approaches.
+
+\subsection{Software Engineering Benchmarks}
+
+SWE-bench~\cite{jimenez2024swebench} evaluates LLM agents on
+real-world GitHub issues, establishing a standard for automated
+software engineering evaluation.
+Our \textsc{LLVMUpgradeBench} follows a similar methodology
+(mining real commits) but targets a specific, recurring task
+(dependency upgrades) with well-defined success criteria
+(build + test pass).
+
+\subsection{Multi-Agent Systems for Software Engineering}
+
+Multi-agent architectures have been applied to software engineering
+tasks, including code review~\cite{todo-code-review},
+debugging~\cite{todo-debugging}, and
+planning~\cite{todo-planning}.
+\toolname{} contributes a specialized multi-agent design where
+deterministic agents handle the bulk of the work, with LLM agents
+reserved for creative tasks.
+
+\todo{Fill in all citation placeholders with actual references.}
+
+%% ============================================================
+%% Section 8: Conclusion
+%% ============================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We presented \toolname{}, a cost-efficient framework for automated
+LLVM dependency upgrades that combines deterministic analysis with
+LLM-powered code generation.
+Our Deterministic Filtering Funnel reduces the information an LLM
+must process by over 99\%, achieving a \todo{10--20}$\times$ cost
+reduction compared to general-purpose agentic tools while maintaining
+comparable pass rates.
+We also introduced \textsc{LLVMUpgradeBench}, the first standardized
+benchmark for this task, comprising \numinstances{} real-world
+instances across five major LLVM downstream projects.
+
+Our results demonstrate that for structured code migration tasks,
+the key to cost efficiency is not a better LLM, but better
+\emph{pre-processing}---letting deterministic analysis handle what
+it can, and reserving LLM capacity for genuinely creative work.
+We believe this principle generalizes beyond LLVM upgrades to a
+broad class of code migration and maintenance tasks.
+
+\todo{Add data availability statement and artifact link.}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

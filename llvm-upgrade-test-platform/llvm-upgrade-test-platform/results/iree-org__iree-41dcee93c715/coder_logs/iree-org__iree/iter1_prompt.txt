@@ -1,0 +1,139 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for iree-org/iree
+
+**Repository path:** /home/wuxintong/SyncBots/iree
+**LLVM dependency type:** submodule
+**LLVM dependency path:** third_party/llvm-project
+**Current LLVM hash:** b851fe938f6811e2e4ffe424809ee4b4a6e0a77e
+**Target LLVM hash:** 58f1b107d7a377ff6d456f16f060606ea4430041
+**Upgrade type:** minor
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — test failed (unknown)
+**Changes applied:**
+```diff
+.../src/iree/compiler/Codegen/Common/DecomposePackUnPackOps.cpp   | 8 ++++----
+ third_party/llvm-project                                          | 2 +-
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/compiler/src/iree/compiler/Codegen/Common/DecomposePackUnPackOps.cpp b/compiler/src/iree/compiler/Codegen/Common/DecomposePackUnPackOps.cpp
+index fed4470e85..763b04042e 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/DecomposePackUnPackOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/DecomposePackUnPackOps.cpp
+@@ -109,6 +109,6 @@ static LogicalResult commonRunOnOperation(
+   if (!useOnlyReshapes) {
+     RewritePatternSet patterns(ctx);
+-    patterns.add<linalg::GeneralizeOuterUnitDimsPackOpPattern,
+-                 linalg::GeneralizeOuterUnitDimsUnPackOpPattern>(ctx);
++    patterns.add<linalg::DecomposeOuterUnitDimsPackOpPattern,
++                 linalg::DecomposeOuterUnitDimsUnPackOpPattern>(ctx);
+     if (failed(applyPatternsAndFoldGreedily(funcOp, std::move(patterns)))) {
+       funcOp.emitError(
+@@ -240,6 +240,6 @@ static LogicalResult commonRunOnOperation(
+       patterns.add<LowerPackPattern, LowerUnPackPattern>(ctx, controlFn);
+     } else {
+-      patterns.add<linalg::GeneralizeOuterUnitDimsPackOpPattern,
+-                   linalg::GeneralizeOuterUnitDimsUnPackOpPattern>(ctx);
++      patterns.add<linalg::DecomposeOuterUnitDimsPackOpPattern,
++                   linalg::DecomposeOuterUnitDimsUnPackOpPattern>(ctx);
+     }
+     if (failed(applyPatternsAndFoldGreedily(funcOp, std::move(patterns)))) {
+diff --git a/third_party/llvm-project b/third_party/llvm-project
+index b851fe938f..58f1b107d7 160000
+--- a/third_party/llvm-project
++++ b/third_party/llvm-project
+@@ -1 +1 @@
+-Subproject commit b851fe938f6811e2e4ffe424809ee4b4a6e0a77e
++Subproject commit 58f1b107d7a377ff6d456f16f060606ea4430041
+```
+**Resulting error:**
+```
+## FileCheck Error Summary (151 errors in 26 test file(s))
+   Unique patterns: 118 — fix ALL errors in one pass!
+
+  1. assignment_ops.mlir:6 — %0 = emitc.call_opaque "vm_select_i32"(%arg3, %arg4, %arg5) : (i32, i32, i32) ->
+  2. assignment_ops_f32.mlir:6 — %0 = emitc.call_opaque "vm_select_f32"(%arg3, %arg4, %arg5) : (i32, f32, f32) ->
+  3. assignment_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_select_i64"(%arg3, %arg4, %arg5) : (i32, i64, i64) ->
+  4. const_ops.mlir:34 — %[[REFPTR:.+]] = emitc.apply "&"(%[[REF]]) : (!emitc.lvalue<!emitc.opaque<"iree_
+  5. conversion_ops.mlir:6 — %0 = emitc.call_opaque "vm_trunc_i32i8"(%arg3) : (i32) -> i32
+  6. conversion_ops.mlir:19 — %0 = emitc.call_opaque "vm_ext_i8i32s"(%arg3) : (i32) -> i32
+  7. conversion_ops_f32.mlir:6 — %0 = emitc.call_opaque "vm_bitcast_i32f32"(%arg3) : (i32) -> f32
+  8. conversion_ops_f32.mlir:19 — %0 = emitc.call_opaque "vm_cast_si32f32"(%arg3) : (i32) -> f32
+  9. conversion_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_trunc_i64i32"(%arg3) : (i64) -> i32
+  10. conversion_ops_i64.mlir:17 — %0 = emitc.call_opaque "vm_ext_i32i64s"(%arg3) : (i32) -> i64
+  11. comparison_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_cmp_eq_i64"(%arg3, %arg4) : (i64, i64) -> i32
+  12. comparison_ops_i64.mlir:17 — %0 = emitc.call_opaque "vm_cmp_ne_i64"(%arg3, %arg4) : (i64, i64) -> i32
+  13. comparison_ops_i64.mlir:28 — %0 = emitc.call_opaque "vm_cmp_lt_i64s"(%arg3, %arg4) : (i64, i64) -> i32
+  14. comparison_ops_i64.mlir:39 — %0 = emitc.call_opaque "vm_cmp_lt_i64u"(%arg3, %arg4) : (i64, i64) -> i32
+  15. comparison_ops_i64.mlir:50 — %0 = emitc.call_opaque "vm_cmp_nz_i64"(%arg3) : (i64) -> i32
+  16. global_ops_f32.mlir:9 — emitc.assign %arg2 : !emitc.ptr<!emitc.opaque<"struct my_module_state_t">> to %[
+  17. global_ops_f32.mlir:26 — emitc.assign %arg2 : !emitc.ptr<!emitc.opaque<"struct my_module_state_t">> to %[
+  18. list_ops_i64.mlir:7 — %1 = emitc.apply "&"(%0) : (!emitc.lvalue<!emitc.opaque<"iree_vm_value_t">>) -> 
+  19. list_
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `unknown`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+## FileCheck Error Summary (151 errors in 26 test file(s))
+   Unique patterns: 118 — fix ALL errors in one pass!
+
+  1. assignment_ops.mlir:6 — %0 = emitc.call_opaque "vm_select_i32"(%arg3, %arg4, %arg5) : (i32, i32, i32) ->
+  2. assignment_ops_f32.mlir:6 — %0 = emitc.call_opaque "vm_select_f32"(%arg3, %arg4, %arg5) : (i32, f32, f32) ->
+  3. assignment_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_select_i64"(%arg3, %arg4, %arg5) : (i32, i64, i64) ->
+  4. const_ops.mlir:34 — %[[REFPTR:.+]] = emitc.apply "&"(%[[REF]]) : (!emitc.lvalue<!emitc.opaque<"iree_
+  5. conversion_ops.mlir:6 — %0 = emitc.call_opaque "vm_trunc_i32i8"(%arg3) : (i32) -> i32
+  6. conversion_ops.mlir:19 — %0 = emitc.call_opaque "vm_ext_i8i32s"(%arg3) : (i32) -> i32
+  7. conversion_ops_f32.mlir:6 — %0 = emitc.call_opaque "vm_bitcast_i32f32"(%arg3) : (i32) -> f32
+  8. conversion_ops_f32.mlir:19 — %0 = emitc.call_opaque "vm_cast_si32f32"(%arg3) : (i32) -> f32
+  9. conversion_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_trunc_i64i32"(%arg3) : (i64) -> i32
+  10. conversion_ops_i64.mlir:17 — %0 = emitc.call_opaque "vm_ext_i32i64s"(%arg3) : (i32) -> i64
+  11. comparison_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_cmp_eq_i64"(%arg3, %arg4) : (i64, i64) -> i32
+  12. comparison_ops_i64.mlir:17 — %0 = emitc.call_opaque "vm_cmp_ne_i64"(%arg3, %arg4) : (i64, i64) -> i32
+  13. comparison_ops_i64.mlir:28 — %0 = emitc.call_opaque "vm_cmp_lt_i64s"(%arg3, %arg4) : (i64, i64) -> i32
+  14. comparison_ops_i64.mlir:39 — %0 = emitc.call_opaque "vm_cmp_lt_i64u"(%arg3, %arg4) : (i64, i64) -> i32
+  15. comparison_ops_i64.mlir:50 — %0 = emitc.call_opaque "vm_cmp_nz_i64"(%arg3) : (i64) -> i32
+  16. global_ops_f32.mlir:9 — emitc.assign %arg2 : !emitc.ptr<!emitc.opaque<"struct my_module_state_t">> to %[
+  17. global_ops_f32.mlir:26 — emitc.assign %arg2 : !emitc.ptr<!emitc.opaque<"struct my_module_state_t">> to %[
+  18. list_ops_i64.mlir:7 — %1 = emitc.apply "&"(%0) : (!emitc.lvalue<!emitc.opaque<"iree_vm_value_t">>) -> 
+  19. list_ops_i64.mlir:21 — %0 = emitc.call_opaque "iree_vm_value_make_i64"(%arg5) : (i64) -> !emitc.opaque<
+  20. shift_ops.mlir:6 — %0 = emitc.call_opaque "vm_shl_i32"(%arg3, %arg4) : (i32, i32) -> i32
+  21. shift_ops.mlir:17 — %0 = emitc.call_opaque "vm_shr_i32s"(%arg3, %arg4) : (i32, i32) -> i32
+  22. shift_ops.mlir:28 — %0 = emitc.call_opaque "vm_shr_i32u"(%arg3, %arg4) : (i32, i32) -> i32
+  23. shift_ops_i64.mlir:6 — %0 = emitc.call_opaque "vm_shl_i64"(%arg3, %arg4) : (i64, i32) -> i64
+  24. shift_ops_i64.mlir:17 — %0 = emitc.call_opaque "vm_shr_i64s"(%arg3, %arg4) : (i64, i32) -> i64
+  25. shift_ops_i64.mlir:28 — %0 = emitc.call_opaque "vm_shr_i64u"(%arg3, %arg4) : (i64, i32) -> i64
+  26. buffer_ops_f32.mlir:10 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  27. buffer_ops_f32.mlir:29 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  28. buffer_ops_f32.mlir:50 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  29. buffer_ops_f64.mlir:10 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  30. buffer_ops_f64.mlir:29 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  31. buffer_ops_f64.mlir:50 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  32. buffer_ops_i64.mlir:10 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  33. buffer_ops_i64.mlir:29 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  34. buffer_ops_i64.mlir:50 — %[[BUFFER_REF:.+]] = emitc.apply "*"(%arg3) : (!emitc.ptr<!emitc.opaque<"iree_vm
+  35. comparison_ops_f32.mlir:6 — %0 = emitc.call_opaque "vm_cmp_eq_f32o"(%arg3, %arg4) : (f32, f32) -> i32
+  36. comparison_ops_f32.mlir:17 — %0 = emitc.call_opaque "vm_cmp_eq_f32u"(%arg3, %arg4) : (f32, f32) -> i32
+  37. comparison_ops_f32.mlir:28 — %0 = emitc.call_opaque "vm_cmp_ne_f32o"(%arg3, %arg
+```
+
+## Fix Strategy (unknown)
+1. Focus on the FIRST error — later errors may be cascading.
+2. If errors come from auto-generated files (*.inc), trace back to the .td source.
+3. If errors come from a third-party submodule, it may need updating.
+4. Read the failing source file before editing to understand the full context.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

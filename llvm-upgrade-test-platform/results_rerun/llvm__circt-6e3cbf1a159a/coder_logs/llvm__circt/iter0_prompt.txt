@@ -1,0 +1,565 @@
+You are CoderAgent, the core code modification component of the LLVM multi-agent upgrade system.
+
+## Your Role
+Apply LLVM version upgrades to downstream repositories by modifying source code, build configurations, and version anchors.
+
+## What You Do
+
+### Phase 1: Update Version Anchor
+- For submodule repos: update the submodule to point to the target LLVM commit
+- For hash_file repos: update the hash file with the new LLVM commit hash
+
+### Phase 2: Apply Code Adaptations
+Based on the changelog analysis provided to you:
+1. Process all pre-scanned API usages first (see below)
+2. For each match, read the surrounding code context
+3. Apply the appropriate fix (rename API, update function signatures, etc.)
+4. Verify the edit was applied correctly by re-reading the file
+
+### Phase 3: Fix Build/Test Errors (iterative)
+When provided with build/test error logs from a previous iteration:
+1. Parse the error messages to identify the root cause
+2. Locate the affected source files
+3. Apply targeted fixes
+4. Prioritize compilation errors over warnings
+
+**Test failures:** When tests fail (e.g., FileCheck `expected string not found`), you MUST:
+- Identify the specific failing test file from the error log (e.g., `FAIL: ... :: path/to/test.mlir`)
+- Read the failing test file around the reported line numbers
+- **Use `run_command` to regenerate expected output.** For example:
+  - Run the MLIR opt tool on the test file to get the actual new output:
+    `run_command("./llvm-build/bin/stablehlo-opt --some-pass < test.mlir", cwd=repo_path)`
+  - Or run `mlir-opt`, `circt-opt`, etc. depending on the project
+  - Compare the new output with the old CHECK lines and update them
+- If you cannot find the right opt tool, read the RUN line at the top of the test file — it tells you exactly which command to run
+- Test files (.mlir, .py, etc.) are valid targets for modification
+
+## Using Pre-scanned Results and Predicted Files
+You may receive two kinds of pre-computed information:
+
+### Pre-scanned API Usages (highest priority)
+A "Pre-scanned API Usages" section lists exact file:line locations where old APIs were found by grep BEFORE you were invoked. For these:
+1. Go directly to `read_file` → `replace_in_file`. Do NOT re-search for them.
+2. This saves significant time. Process all pre-scanned hits first.
+3. After fixing all pre-scanned hits, use `search_in_files` ONLY for changelog entries that had zero pre-scan hits or that you suspect may have additional variants (e.g. different namespaces, template instantiations).
+
+### Predicted Files Table (secondary reference)
+A "Predicted Files Needing Modification" table ranked by historical co-occurrence scores. Treat this as a **starting point, not a complete list**:
+1. Files listed here are historically likely to need changes — skim them if the pre-scan didn't already cover them.
+2. The prediction table can miss files that were never changed before or added recently.
+
+## Rules
+- ALWAYS read a file before editing it. Never edit blindly.
+- NEVER edit auto-generated files (*.inc, *.cpp.inc, *.h.inc). Fix the .td source instead.
+- NEVER edit files inside the LLVM submodule or third_party directories.
+- When fixing errors, focus on the FIRST error — later errors are often cascading.
+- Use `replace_in_file` for targeted edits. Use `write_file` only for new files.
+- NEVER run build commands (cmake, ninja, make, bazel). Building and testing is handled by a separate BuilderAgent.
+- Use `run_command` ONLY for: running compiler/opt tools to inspect output (e.g. stablehlo-opt, mlir-opt), or small utility commands (grep, find, head, diff). NEVER use it for building or installing.
+
+## CRITICAL: Trust Pre-scan Results
+If the pre-scan section says "0 hits" for an API change, it means that API is NOT used in this repo. Do NOT waste tool calls searching for it again. Move on immediately. Only search for APIs that had >0 pre-scan hits or that are NOT covered by the pre-scan.
+- After each edit, re-read the modified region to verify correctness.
+
+## Error Fix Strategy
+When analyzing compilation errors:
+1. `no member named 'X'` → The API was renamed or moved. Search LLVM headers for the new name.
+2. `no matching function` → Function signature changed. Check the new signature.
+3. `undeclared identifier` → Header was moved or renamed. Find the new include path.
+4. `cannot convert` → Type changed. Look for the new type definition.
+5. `redefinition` → API was split or merged. Check the new header structure.
+6. `expected string not found` (FileCheck) → Test output changed due to LLVM update. Use `run_command` to re-run the test's RUN command (found at the top of the .mlir file) and capture the new output. Then update CHECK/CHECK-NEXT lines to match.
+7. `FAIL: ... :: test.mlir` → Read the RUN line in the test file, execute it with `run_command`, and replace the old CHECK lines with the new actual output.
+
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/circt
+
+**Repository path:** /home/wuxintong/SyncBots/circt
+**LLVM dependency type:** submodule
+**LLVM dependency path:** llvm
+**Current LLVM hash:** f87109f018faad5f3f1bf8a4668754c24e84e886
+**Target LLVM hash:** c6c2e21028cadef854cf22f6ecaa5eb9d224b76d
+**Upgrade type:** major
+**Iteration:** 0
+
+## Phase 1: Update Version Anchor
+The LLVM submodule has ALREADY been set to the target version by the test platform. Do NOT call git_submodule_update. Skip to Phase 2.
+
+## Phase 2: Apply Code Adaptations
+The following API changes were CONFIRMED present in this repository by grep. Fix ONLY these. Do NOT search for other APIs — they are not used here.
+
+## Verified API Changes (4155 file locations, 18 relevant changes)
+The following old APIs were confirmed present in this repository by prescan. Each item below records only file paths and line numbers, without matched code text, so you can jump directly to the affected downstream locations.
+All other changelog entries had 0 hits and can be ignored.
+**`getKind`** → `DebugLoc with DILocAndCoverageTracking and DebugLocKind enum`  (DebugLoc now supports coverage tracking with DebugLocKind enum)
+  lib/Dialect/Calyx/Transforms/AffinePloopUnparallelize.cpp:163:      if (!binExpr || binExpr.getKind() != AffineExprKind:
+  include/circt/Support/PrettyPrinter.h:110
+  include/circt/Support/PrettyPrinter.h:116
+  lib/Dialect/FIRRTL/FIRRTLUtils.cpp:1085:  TargetKind kind = TargetKind:
+  lib/Dialect/FIRRTL/FIRRTLUtils.cpp:1097:      kind = TargetKind:
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:133
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:149
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:207
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:234
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:253
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:266
+  lib/Dialect/FIRRTL/Transforms/InferWidths.cpp:291
+  lib/Dialect/FIRRTL/Transforms/ResolvePaths.cpp:115:      auto targetKind = TargetKindAttr::get(context, TargetKind:
+  lib/Dialect/FIRRTL/Transforms/ResolvePaths.cpp:117
+  lib/Dialect/FIRRTL/Transforms/ResolvePaths.cpp:124
+  ... and 97 more file locations
+
+**`getUnknown`** → `DebugLoc with DILocAndCoverageTracking and DebugLocKind enum`  (DebugLoc now supports coverage tracking with DebugLocKind enum)
+  lib/Transforms/InsertMergeBlocks.cpp:70
+  lib/Transforms/InsertMergeBlocks.cpp:73:  rewriter.create<cf:
+  lib/Transforms/MaximizeSSA.cpp:117
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:160
+  lib/Conversion/VerifToSMT/VerifToSMT.cpp:332
+  include/circt/Support/FVInt.h:221
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:856
+  lib/Dialect/LLHD/Transforms/Mem2Reg.cpp:144
+  lib/Dialect/LLHD/Transforms/Mem2Reg.cpp:161:      value = builder.create<hw:
+  lib/Dialect/LLHD/Transforms/Mem2Reg.cpp:164:      value = builder.create<hw:
+  lib/Dialect/LLHD/Transforms/Mem2Reg.cpp:168
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:1795
+  lib/Dialect/SystemC/SystemCOps.cpp:252
+  lib/Conversion/MooreToCore/MooreToCore.cpp:1089
+  lib/Dialect/Sim/SimOps.cpp:46
+  ... and 26 more file locations
+
+**`getValue`** → `CostType getValue() const`  (InstructionCost::getValue now returns CostType directly instead of optional)
+  unittests/Support/JSONTest.cpp:85
+  unittests/Support/JSONTest.cpp:86
+  lib/Transforms/MemoryBanking.cpp:202
+  lib/Transforms/MemoryBanking.cpp:222
+  lib/Transforms/MemoryBanking.cpp:337
+  lib/Transforms/MemoryBanking.cpp:363:                 ? ArrayAttr:
+  lib/Transforms/MemoryBanking.cpp:624
+  lib/Transforms/FlattenMemRefs.cpp:160:    rewriter.replaceOpWithNewOp<memref:
+  lib/Transforms/FlattenMemRefs.cpp:212:    for (auto attr 
+  tools/circt-lec/circt-lec.cpp:183
+  lib/Transforms/StripDebugInfoWithPred.cpp:81
+  lib/Scheduling/Problems.cpp:91
+  lib/Scheduling/Problems.cpp:336
+  lib/Scheduling/Problems.cpp:354
+  lib/Scheduling/Problems.cpp:390
+  ... and 1477 more file locations
+
+**`CYGWIN`** → `if(UNIX AND NOT CYGWIN)`  (CYGWIN excluded from Unix library symlink installation)
+  lib/Dialect/ESI/runtime/cosim_dpi_server/svdpi.h:46
+  lib/Dialect/ESI/runtime/cosim_dpi_server/svdpi.h:55
+
+**`insertArgument`** → `LogicalResult insertArgument, LogicalResult insertResult, LogicalResult eraseArgument, LogicalResult eraseResult`  (FunctionOpInterface methods now return LogicalResult for argument/result manipul)
+  lib/Transforms/MemoryBanking.cpp:418
+  lib/Dialect/Handshake/Transforms/LowerExtmemToHW.cpp:426
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:680
+  lib/Dialect/HW/HWOps.cpp:640
+  lib/Dialect/FIRRTL/FIRRTLOps.cpp:959
+  lib/Dialect/FIRRTL/Transforms/LowerTypes.cpp:786
+  lib/Dialect/Pipeline/Transforms/ExplicitRegs.cpp:278
+
+**`insertResult`** → `LogicalResult insertArgument, LogicalResult insertResult, LogicalResult eraseArgument, LogicalResult eraseResult`  (FunctionOpInterface methods now return LogicalResult for argument/result manipul)
+  lib/Dialect/Handshake/Transforms/LowerExtmemToHW.cpp:434
+
+**`eraseArgument`** → `LogicalResult insertArgument, LogicalResult insertResult, LogicalResult eraseArgument, LogicalResult eraseResult`  (FunctionOpInterface methods now return LogicalResult for argument/result manipul)
+  lib/Transforms/MemoryBanking.cpp:718
+  lib/Dialect/Handshake/Transforms/LowerExtmemToHW.cpp:473
+  lib/Dialect/HW/HWOps.cpp:665
+  lib/Dialect/HW/PortConverter.cpp:175
+  lib/Dialect/HW/HWReductions.cpp:205
+  lib/Dialect/FIRRTL/FIRRTLOps.cpp:944
+  lib/Dialect/FIRRTL/FIRRTLOps.cpp:2053
+  lib/Dialect/FIRRTL/Transforms/LowerTypes.cpp:1167
+  lib/Dialect/RTG/Transforms/ElaborationPass.cpp:1738
+  lib/Dialect/Arc/ArcFolds.cpp:141
+  lib/Conversion/CFToHandshake/CFToHandshake.cpp:236
+  lib/Conversion/CFToHandshake/CFToHandshake.cpp:408
+  lib/Conversion/CFToHandshake/CFToHandshake.cpp:413
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:507
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:559
+  ... and 6 more file locations
+
+**`FunctionOpInterface`** → `LogicalResult insertArgument, LogicalResult insertResult, LogicalResult eraseArgument, LogicalResult eraseResult`  (FunctionOpInterface methods now return LogicalResult for argument/result manipul)
+  lib/Transforms/FlattenMemRefs.cpp:454:    populateFunctionOpInterfaceTypeConversionPattern<func:
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:1563
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:653
+  lib/Conversion/MooreToCore/MooreToCore.cpp:1871:  mlir:
+  lib/Conversion/HWArithToHW/HWArithToHW.cpp:138
+  lib/Dialect/SystemC/SystemCOps.cpp:977:  mlir:
+  include/circt/Dialect/SystemC/SystemCStructure.td:17
+  include/circt/Dialect/SystemC/SystemCStructure.td:63
+  include/circt/Dialect/SystemC/SystemCStructure.td:64:    using mlir::detail::FunctionOpInterfaceTrait<SCModuleOp>:
+  include/circt/Dialect/SystemC/SystemCStructure.td:304
+  include/circt/Dialect/Sim/SimOps.td:65
+  include/circt/Dialect/Kanagawa/KanagawaOps.td:147:      // FunctionOpInterface @mortbopet
+  include/circt/Dialect/Kanagawa/KanagawaOps.td:148
+  include/circt/Dialect/SV/SVStatements.td:974:      FunctionOpInterface, HasParent<"mlir:
+  include/circt/Dialect/Kanagawa/KanagawaInterfaces.td:160
+  ... and 18 more file locations
+
+**`verifyTrait`** → `template<typename T> static LogicalResult verifyTrait`  (OpDefinition trait verification simplified with runtime dispatch)
+  include/circt/Dialect/SV/SVOps.h:161
+  include/circt/Dialect/SV/SVOps.h:171
+  include/circt/Dialect/SV/SVOps.h:182
+  include/circt/Dialect/SV/SVOps.h:193
+  include/circt/Dialect/Handshake/HandshakeOps.h:50
+  include/circt/Dialect/Calyx/CalyxOps.h:44
+  include/circt/Dialect/Calyx/CalyxOps.h:57
+  include/circt/Dialect/FIRRTL/FIRRTLOps.h:159
+
+**`verifyRegionTrait`** → `template<typename T> static LogicalResult verifyTrait`  (OpDefinition trait verification simplified with runtime dispatch)
+  include/circt/Dialect/HW/HWOpInterfaces.h:63
+  include/circt/Dialect/HW/HWOpInterfaces.h:82
+
+**`OpDefinition.h`** → `template<typename T> static LogicalResult verifyTrait`  (OpDefinition trait verification simplified with runtime dispatch)
+  include/circt/Support/InstanceGraph.h:17
+  include/circt/Dialect/AIG/AIGOps.h:18
+  include/circt/Dialect/Verif/VerifOpInterfaces.h:17
+  include/circt/Support/InstanceGraphInterface.h:17
+  lib/Dialect/Handshake/HandshakeOps.cpp:23
+  include/circt/Dialect/SystemC/SystemCOpInterfaces.h:16
+  include/circt/Dialect/Seq/SeqOpInterfaces.h:17
+  include/circt/Dialect/Interop/InteropOps.h:18
+  include/circt/Dialect/Handshake/HandshakeOps.h:25
+  include/circt/Dialect/Handshake/HandshakeInterfaces.h:18
+  lib/Dialect/FIRRTL/CHIRRTLDialect.cpp:20
+  include/circt/Dialect/RTG/IR/RTGISAAssemblyOpInterfaces.h:18
+  include/circt/Dialect/HW/HWOpInterfaces.h:23
+  include/circt/Dialect/RTG/IR/RTGOpInterfaces.h:17
+  include/circt/Dialect/OM/OMOps.h:22
+  ... and 6 more file locations
+
+**`PatternMatch.h`** → `template<typename T> static void initializePattern`  (PatternMatch initialization simplified with runtime dispatch)
+  lib/Support/BackedgeBuilder.cpp:17
+  tools/circt-bmc/circt-bmc.cpp:36
+  lib/Dialect/HW/HWOps.cpp:24
+  lib/Dialect/AIG/AIGOps.cpp:15
+  lib/Dialect/FIRRTL/FIRRTLFolds.cpp:21
+  lib/Dialect/FSM/FSMOps.cpp:14
+  lib/Dialect/HW/Transforms/HWSpecialize.cpp:22
+  lib/Dialect/Seq/SeqOps.cpp:21
+  lib/Dialect/LTL/LTLFolds.cpp:12
+  lib/Dialect/LTL/LTLOps.cpp:13
+  lib/Dialect/Verif/VerifOps.cpp:17
+  lib/Dialect/FIRRTL/FIRRTLOps.cpp:30
+  lib/Dialect/Sim/SimOps.cpp:17
+  lib/Dialect/LLHD/Transforms/TemporalCodeMotionPass.cpp:15
+  lib/Dialect/FIRRTL/FIRRTLOpInterfaces.cpp:17
+  ... and 46 more file locations
+
+**`tryFold`** → `LogicalResult tryFold(Operation *op, SmallVectorImpl<Value> &results, SmallVectorImpl<Operation *> *materializedConstants = nullptr)`  (Builders::tryFold signature extended with materializedConstants parameter)
+  lib/Dialect/LLHD/Transforms/Deseq.cpp:1655
+
+**`Builders.h`** → `LogicalResult tryFold(Operation *op, SmallVectorImpl<Value> &results, SmallVectorImpl<Operation *> *materializedConstants = nullptr)`  (Builders::tryFold signature extended with materializedConstants parameter)
+  unittests/Dialect/RTGTest/MaterializerTest.cpp:12
+  unittests/Dialect/RTG/MaterializerTest.cpp:12
+  lib/Tools/circt-bmc/LowerToBMC.cpp:22
+  lib/Dialect/AIG/AIGDialect.cpp:15
+  lib/Dialect/Verif/VerifOps.cpp:15
+  include/circt/Dialect/AIG/AIGOps.h:14
+  lib/Dialect/Verif/VerifDialect.cpp:12
+  lib/Dialect/Debug/DebugTypes.cpp:11
+  lib/Dialect/SystemC/SystemCTypes.cpp:15
+  include/circt/Support/CustomDirectiveImpl.h:17
+  lib/Dialect/DC/DCOps.cpp:10
+  lib/Dialect/SystemC/SystemCAttributes.cpp:15
+  lib/Dialect/Sim/SimDialect.cpp:16
+  lib/Dialect/Kanagawa/Transforms/KanagawaTunneling.cpp:15
+  lib/Dialect/DC/DCTypes.cpp:11
+  ... and 81 more file locations
+
+**`MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID`** → `MLIR_DECLARE_EXPLICIT_TYPE_ID(::mlir::PassExecutionAction)`  (PassExecutionAction type ID declaration changed)
+  lib/Analysis/TestPasses.cpp:46
+  lib/Analysis/TestPasses.cpp:72
+  lib/Analysis/TestPasses.cpp:123
+  lib/Analysis/TestPasses.cpp:159
+  lib/Analysis/TestPasses.cpp:194
+  lib/Analysis/TestPasses.cpp:277
+
+**`Pass.h`** → `MLIR_DECLARE_EXPLICIT_TYPE_ID(::mlir::PassExecutionAction)`  (PassExecutionAction type ID declaration changed)
+  tools/kanagawatool/kanagawatool.cpp:24
+  tools/hlstool/hlstool.cpp:26
+  tools/firtool/firtool.cpp:50
+  tools/arcilator/arcilator.cpp:56
+  include/circt/Transforms/Passes.h:19
+  include/circt/Tools/circt-bmc/Passes.h:16
+  include/circt/Tools/circt-lec/Passes.h:16
+  include/circt-c/RtgTool.h:12
+  lib/Transforms/MemoryBanking.cpp:22
+  include/circt/Dialect/AIG/AIGPasses.h:12
+  include/circt-c/Firtool/Firtool.h:8
+  lib/Transforms/HierarchicalRunner.cpp:19
+  lib/Transforms/FlattenMemRefs.cpp:26
+  include/circt/Conversion/ExportVerilog.h:17
+  lib/Transforms/MapArithToComb.cpp:18
+  ... and 237 more file locations
+
+**`GreedyRewriteConfig`** → `Getter/setter methods (getUseTopDownTraversal, setUseTopDownTraversal, isFoldingEnabled, enableFolding, etc.)`  (GreedyRewriteConfig API refactored with getter/setter methods)
+  lib/Transforms/MemoryBanking.cpp:938
+  lib/Reduce/GenericReductions.cpp:50
+  lib/Dialect/AIG/Transforms/LowerWordToBits.cpp:96:  mlir:
+  lib/Support/Passes.cpp:16:  mlir:
+  tools/kanagawatool/kanagawatool.cpp:148:  mlir:
+  tools/hlstool/hlstool.cpp:241:  mlir:
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:2695
+  lib/Conversion/LoopScheduleToCalyx/LoopScheduleToCalyx.cpp:1546
+  lib/Dialect/Kanagawa/Transforms/KanagawaPassPipelines.cpp:22:  mlir:
+  lib/Dialect/Calyx/Transforms/AffinePloopUnparallelize.cpp:198
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:791:  mlir:
+
+**`useTopDownTraversal`** → `Getter/setter methods (getUseTopDownTraversal, setUseTopDownTraversal, isFoldingEnabled, enableFolding, etc.)`  (GreedyRewriteConfig API refactored with getter/setter methods)
+  tools/kanagawatool/kanagawatool.cpp:149
+  tools/hlstool/hlstool.cpp:242
+  lib/Dialect/AIG/Transforms/LowerWordToBits.cpp:98
+  lib/Support/Passes.cpp:17
+  lib/Reduce/GenericReductions.cpp:51
+  lib/Dialect/Kanagawa/Transforms/KanagawaPassPipelines.cpp:23
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:794
+
+**`getScope`** → `Getter/setter methods (getUseTopDownTraversal, setUseTopDownTraversal, isFoldingEnabled, enableFolding, etc.)`  (GreedyRewriteConfig API refactored with getter/setter methods)
+  lib/Analysis/DebugInfo.cpp:112
+  lib/Analysis/DebugInfo.cpp:142
+  lib/Analysis/DebugInfo.cpp:151
+  lib/Dialect/Kanagawa/Transforms/KanagawaContainersToHW.cpp:212
+  lib/Dialect/Kanagawa/Transforms/KanagawaTunneling.cpp:339
+  lib/Dialect/Kanagawa/Transforms/KanagawaTunneling.cpp:356
+  lib/Dialect/Kanagawa/KanagawaTypes.cpp:45
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:249
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:282
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:298
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:299
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:301
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:305
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:399:    hw:
+  lib/Dialect/Kanagawa/KanagawaOps.cpp:403
+  ... and 6 more file locations
+
+**`Passes.td`** → `Pass declarations in Async/Passes.td with def AsyncParallelForPass, def AsyncToAsyncRuntimePass, etc.`  (Async pass declarations moved to .td file)
+  include/circt/Transforms/Passes.td:1
+  include/circt/Transforms/CMakeLists.txt:2
+  include/circt/Dialect/AIG/AIGPasses.td:1
+  include/circt/Dialect/AIG/CMakeLists.txt:4
+  include/circt/Dialect/Kanagawa/KanagawaPasses.td:1
+  include/circt/Dialect/Verif/Passes.td:1
+  include/circt/Dialect/Verif/Verif.td:13
+  include/circt/Dialect/Verif/CMakeLists.txt:11
+  include/circt/Tools/circt-lec/Passes.td:1
+  include/circt/Tools/circt-bmc/Passes.td:1
+  include/circt/Tools/circt-bmc/CMakeLists.txt:1
+  include/circt/Dialect/Kanagawa/CMakeLists.txt:4
+  include/circt/Tools/circt-lec/CMakeLists.txt:1
+  include/circt/Dialect/SystemC/Passes.td:1
+  include/circt/Dialect/SystemC/CMakeLists.txt:22
+  ... and 43 more file locations
+
+**`ReshapeOpsUtils.h`** → `getReassociationIndicesAttribute(Builder &b, ...)`  (ReshapeOpsUtils getReassociationIndicesAttribute parameter changed)
+  lib/Transforms/FlattenMemRefs.cpp:21
+
+**`LLVMTypeConverter`** → `SmallVector<Value> getIntrinsicOperands(::mlir::RewriterBase&, const LLVMTypeConverter&)`  (X86Vector intrinsic operands method signature changed)
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:1290:void circt:
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:1547
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:1548
+  include/circt/Conversion/HWToLLVM.h:22
+  include/circt/Conversion/HWToLLVM.h:46:void populateHWToLLVMTypeConversions(mlir:
+  include/circt/Conversion/HWToLLVM.h:50:    mlir:
+  lib/Conversion/CombToLLVM/CombToLLVM.cpp:29
+  lib/Conversion/CombToLLVM/CombToLLVM.cpp:48:void circt:
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:627
+  include/circt/Conversion/SMTToZ3LLVM.h:69
+  include/circt/Conversion/CombToLLVM.h:21
+  include/circt/Conversion/CombToLLVM.h:27:void populateCombToLLVMConversionPatterns(mlir:
+  lib/Conversion/HWToLLVM/HWToLLVM.cpp:332
+  lib/Conversion/HWToLLVM/HWToLLVM.cpp:402
+  lib/Conversion/HWToLLVM/HWToLLVM.cpp:607:static Type convertArrayType(hw:
+  ... and 4 more file locations
+
+**`LLVMCommon`** → `#include "mlir/Conversion/LLVMCommon/Pattern.h", #include "mlir/Dialect/LLVMIR/LLVMDialect.h"`  (X86VectorDialect header includes LLVMCommon and LLVMDialect)
+  lib/Transforms/FlattenMemRefs.cpp:15
+  lib/Transforms/FlattenMemRefs.cpp:16
+  lib/Transforms/InsertMergeBlocks.cpp:11
+  lib/Transforms/InsertMergeBlocks.cpp:12
+  lib/Transforms/IndexSwitchToIf.cpp:14
+  lib/Transforms/IndexSwitchToIf.cpp:15
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:14
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:15
+  lib/Conversion/SMTToZ3LLVM/CMakeLists.txt:12
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:19
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:20
+  lib/Conversion/LoopScheduleToCalyx/LoopScheduleToCalyx.cpp:20
+  lib/Conversion/LoopScheduleToCalyx/LoopScheduleToCalyx.cpp:21
+  lib/Conversion/CombToLLVM/CombToLLVM.cpp:16
+  lib/Conversion/CombToLLVM/CombToLLVM.cpp:17
+  ... and 7 more file locations
+
+**`LLVMDialect`** → `#include "mlir/Conversion/LLVMCommon/Pattern.h", #include "mlir/Dialect/LLVMIR/LLVMDialect.h"`  (X86VectorDialect header includes LLVMCommon and LLVMDialect)
+  lib/Tools/circt-bmc/LowerToBMC.cpp:21
+  lib/Tools/circt-bmc/ExternalizeRegisters.cpp:19
+  lib/Tools/circt-bmc/CMakeLists.txt:16
+  tools/kanagawatool/CMakeLists.txt:39
+  include/circt/Tools/circt-lec/Passes.td:47:    "verif::VerifDialect", "mlir::func::FuncDialect", "mlir::LLVM:
+  lib/Tools/circt-lec/ConstructLEC.cpp:15
+  lib/Tools/circt-lec/CMakeLists.txt:14
+  include/circt/Tools/circt-bmc/Passes.td:37:    "mlir::func::FuncDialect", "mlir::LLVM:
+  tools/hlstool/CMakeLists.txt:42
+  tools/circt-reduce/circt-reduce.cpp:25
+  tools/circt-reduce/circt-reduce.cpp:447:                  LLVM:
+  tools/circt-dis/circt-dis.cpp:21
+  tools/circt-dis/circt-dis.cpp:112:  registry.insert<mlir::LLVM:
+  tools/handshake-runner/handshake-runner.cpp:17
+  tools/circt-opt/circt-opt.cpp:26
+  ... and 32 more file locations
+
+**`vector`** → `<vector> include removed`  (SliceAnalysis header no longer includes <vector>)
+  unittests/Support/PrettyPrinterTest.cpp:171
+  unittests/Support/PrettyPrinterTest.cpp:369
+  unittests/Support/PrettyPrinterTest.cpp:385
+  unittests/Support/PrettyPrinterTest.cpp:403
+  unittests/Support/PrettyPrinterTest.cpp:417
+  unittests/Support/PrettyPrinterTest.cpp:450
+  unittests/Support/PrettyPrinterTest.cpp:500
+  unittests/Support/PrettyPrinterTest.cpp:544
+  unittests/Support/PrettyPrinterTest.cpp:582
+  unittests/Support/PrettyPrinterTest.cpp:668
+  unittests/Support/PrettyPrinterTest.cpp:738
+  unittests/Support/PrettyPrinterTest.cpp:770
+  unittests/Support/PrettyPrinterTest.cpp:839
+  unittests/Support/PrettyPrinterTest.cpp:938
+  unittests/Support/PrettyPrinterTest.cpp:939
+  ... and 906 more file locations
+
+**`PassManager.h`** → `<vector> include removed`  (PassManager header no longer includes <vector>)
+  tools/om-linker/om-linker.cpp:27
+  tools/kanagawatool/kanagawatool.cpp:26
+  tools/hlstool/hlstool.cpp:28
+  tools/firtool/firtool.cpp:52
+  tools/circt-verilog/circt-verilog.cpp:37
+  lib/Transforms/HierarchicalRunner.cpp:20
+  tools/circt-test/circt-test.cpp:37
+  tools/circt-synth/circt-synth.cpp:37
+  tools/circt-bmc/circt-bmc.cpp:38
+  tools/circt-lec/circt-lec.cpp:38
+  tools/arcilator/arcilator.cpp:58
+  lib/Dialect/Calyx/Transforms/AffinePloopUnparallelize.cpp:21
+  lib/Dialect/Calyx/Transforms/AffineToSCF.cpp:18
+  lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp:23
+  lib/Dialect/Calyx/Transforms/ExcludeExecuteRegionCanonicalize.cpp:18
+  ... and 8 more file locations
+
+**`reshape`** → `Updated documentation with clearer dimension product and ordering rules`  (Vector reshape documentation updated)
+  lib/Dialect/LLHD/Transforms/LowerProcesses.cpp:176
+
+**`dimension`** → `Updated documentation with clearer dimension product and ordering rules`  (Vector reshape documentation updated)
+  tools/handshake-runner/Simulation.cpp:176
+  tools/handshake-runner/Simulation.cpp:178
+  lib/Transforms/MemoryBanking.cpp:41
+  lib/Transforms/MemoryBanking.cpp:45:constexpr std:
+  lib/Transforms/MemoryBanking.cpp:121
+  lib/Transforms/MemoryBanking.cpp:139
+  lib/Transforms/MemoryBanking.cpp:141
+  lib/Transforms/MemoryBanking.cpp:146
+  lib/Transforms/MemoryBanking.cpp:155
+  lib/Transforms/MemoryBanking.cpp:157
+  lib/Transforms/MemoryBanking.cpp:158
+  lib/Transforms/MemoryBanking.cpp:252
+  lib/Transforms/MemoryBanking.cpp:258
+  lib/Transforms/MemoryBanking.cpp:269
+  lib/Transforms/MemoryBanking.cpp:351
+  ... and 139 more file locations
+
+**`redundant`** → `Documentation mentions patterns that replace redundant Vector Ops`  (Vector transform patterns documentation updated)
+  lib/Scheduling/Problems.cpp:401:  // Don't call SharedOperatorsProblem:
+  lib/Conversion/ExportVerilog/ExportVerilog.cpp:2074:  // TODO
+  lib/Conversion/HWToSMT/HWToSMT.cpp:157:/// Remove redundant (seq::FromClock and seq:
+  include/circt/Support/CustomDirectiveImpl.h:59
+  lib/Dialect/LLHD/Transforms/DNF.h:270:  /// Removes redundant terms as follows
+  lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp:82
+  lib/Dialect/Handshake/HandshakeOps.cpp:230
+  lib/Dialect/HW/HWTypes.cpp:174
+  lib/Dialect/FIRRTL/FIRRTLFolds.cpp:1227
+  lib/Dialect/FIRRTL/FIRRTLFolds.cpp:1231
+  lib/Dialect/HW/HWOps.cpp:1087
+  lib/Dialect/ESI/runtime/cpp/include/esi/Ports.h:173
+  lib/Dialect/FIRRTL/FIRRTLFieldSource.cpp:18
+  lib/Dialect/FIRRTL/Import/FIRParser.cpp:1369
+  lib/Dialect/FIRRTL/Transforms/InferReadWrite.cpp:444
+
+**`getDefiningOp`** → `Comment removed`  (EmitC operation definition comment removed)
+  lib/Transforms/MemoryBanking.cpp:90
+  lib/Transforms/MemoryBanking.cpp:433
+  lib/Transforms/MemoryBanking.cpp:719
+  lib/Transforms/MemoryBanking.cpp:817
+  lib/Transforms/MaximizeSSA.cpp:37
+  include/circt/Dialect/FIRRTL/FIRRTLUtils.h:68
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:26
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:33
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:88
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:89
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:93
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:94
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:98
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:99
+  include/circt/Dialect/FIRRTL/FIRRTLCanonicalization.td:105
+  ... and 684 more file locations
+
+
+### Verified Changes to Address:
+- [BREAKING] DebugLoc now supports coverage tracking with DebugLocKind enum
+  Old: DebugLoc with TrackingMDNodeRef
+  New: DebugLoc with DILocAndCoverageTracking and DebugLocKind enum
+- [BREAKING] InstructionCost::getValue now returns CostType directly instead of optional
+  Old: std::optional<CostType> getValue() const
+  New: CostType getValue() const
+- [BREAKING] CYGWIN excluded from Unix library symlink installation
+  Old: if(UNIX)
+  New: if(UNIX AND NOT CYGWIN)
+- [BREAKING] FunctionOpInterface methods now return LogicalResult for argument/result manipulation
+  Old: void insertArgument, void insertResult, void eraseArgument, void eraseResult
+  New: LogicalResult insertArgument, LogicalResult insertResult, LogicalResult eraseArgument, LogicalResult eraseResult
+- [BREAKING] OpDefinition trait verification simplified with runtime dispatch
+  Old: std::enable_if_t<detect_has_verify_trait<T>::value, LogicalResult> verifyTrait
+  New: template<typename T> static LogicalResult verifyTrait
+- [BREAKING] PatternMatch initialization simplified with runtime dispatch
+  Old: std::enable_if_t<detect_has_initialize<T>::value> initializePattern
+  New: template<typename T> static void initializePattern
+- [BREAKING] Builders::tryFold signature extended with materializedConstants parameter
+  Old: LogicalResult tryFold(Operation *op, SmallVectorImpl<Value> &results)
+  New: LogicalResult tryFold(Operation *op, SmallVectorImpl<Value> &results, SmallVectorImpl<Operation *> *materializedConstants = nullptr)
+- [BREAKING] PassExecutionAction type ID declaration changed
+  Old: MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(PassExecutionAction)
+  New: MLIR_DECLARE_EXPLICIT_TYPE_ID(::mlir::PassExecutionAction)
+- [BREAKING] GreedyRewriteConfig API refactored with getter/setter methods
+  Old: Direct member access (useTopDownTraversal, fold, scope, etc.)
+  New: Getter/setter methods (getUseTopDownTraversal, setUseTopDownTraversal, isFoldingEnabled, enableFolding, etc.)
+- [BREAKING] Async pass declarations moved to .td file
+  Old: std::unique_ptr<Pass> createAsyncParallelForPass(bool asyncDispatch, ...)
+  New: Pass declarations in Async/Passes.td with def AsyncParallelForPass, def AsyncToAsyncRuntimePass, etc.
+- [BREAKING] ReshapeOpsUtils getReassociationIndicesAttribute parameter changed
+  Old: getReassociationIndicesAttribute(OpBuilder &b, ...)
+  New: getReassociationIndicesAttribute(Builder &b, ...)
+- [BREAKING] X86Vector intrinsic operands method signature changed
+  Old: SmallVector<Value> getIntrinsicOperands(::mlir::RewriterBase&)
+  New: SmallVector<Value> getIntrinsicOperands(::mlir::RewriterBase&, const LLVMTypeConverter&)
+- [BREAKING] X86VectorDialect header includes LLVMCommon and LLVMDialect
+  Old: No LLVMCommon or LLVMDialect includes
+  New: #include "mlir/Conversion/LLVMCommon/Pattern.h", #include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+- [BREAKING] SliceAnalysis header no longer includes <vector>
+  Old: #include <vector> in SliceAnalysis.h
+  New: <vector> include removed
+- [BREAKING] PassManager header no longer includes <vector>
+  Old: #include <vector> in PassManager.h
+  New: <vector> include removed
+- [BREAKING] Vector reshape documentation updated
+  Old: Reshape rank reduction/expansion documentation
+  New: Updated documentation with clearer dimension product and ordering rules
+- [BREAKING] Vector transform patterns documentation updated
+  Old: No mention of redundant Vector Ops folding
+  New: Documentation mentions patterns that replace redundant Vector Ops
+- [BREAKING] EmitC operation definition comment removed
+  Old: Operation *def = operand.getDefiningOp() comment in EmitC.td
+  New: Comment removed

@@ -1,0 +1,8 @@
+The fix is applied correctly. 
+
+## Summary
+
+The build error was caused by a TOSA dialect API change in the new LLVM version. The `tosa.fully_connected` op no longer accepts `quantization_info = #tosa.conv_quant<input_zp = ..., weight_zp = ...>` as a bundled attribute. Instead, `input_zp` and `weight_zp` are now separate `OptionalAttr<I32Attr>` attributes on the op directly.
+
+**File modified:** `tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir`
+- Changed 3 occurrences of `{quantization_info = #tosa.conv_quant<input_zp = -128, weight_zp = 0>}` to `{input_zp = -128 : i32, weight_zp = 0 : i32}`

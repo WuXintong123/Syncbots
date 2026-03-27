@@ -1,0 +1,115 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for iree-org/iree
+
+**Repository path:** /home/wuxintong/SyncBots/iree
+**LLVM dependency type:** submodule
+**LLVM dependency path:** third_party/llvm-project
+**Current LLVM hash:** 04082f21dde6f5722520d253d0d99f55b4834b7c
+**Target LLVM hash:** 3833fdcdb01b69c2815db08388e0e092a79cbc58
+**Upgrade type:** minor
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (compile_error)
+**Changes applied:**
+```diff
+compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td        |  4 ++--
+ compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td         |  2 +-
+ compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td          |  4 ++--
+ .../compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp    |  2 +-
+ compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td    | 12 ++++++------
+ .../include/iree-dialects/Dialect/Input/InputOps.td          |  4 ++--
+ third_party/llvm-project                                     |  2 +-
+ 7 files changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td b/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
+index 69d8cc4193..2992de96fc 100644
+--- a/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
++++ b/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
+@@ -1270,5 +1270,5 @@ def FLOW_TensorLoadOp : FLOW_PureOp<"tensor.load", [
+   );
+   let results = (outs
+-    AnyTypeOf<[FLOW_PrimitiveType, AnyVector]>:$result
++    AnyTypeOf<[FLOW_PrimitiveType, AnyVectorOfNonZeroRank]>:$result
+   );
+ 
+@@ -1316,5 +1316,5 @@ def FLOW_TensorStoreOp : FLOW_PureOp<"tensor.store", [
+ 
+   let arguments = (ins
+-    AnyTypeOf<[FLOW_PrimitiveType, AnyVector]>:$value,
++    AnyTypeOf<[FLOW_PrimitiveType, AnyVectorOfNonZeroRank]>:$value,
+     FLOW_Tensor:$target,
+     FLOW_ShapeDynamicDims:$target_dims,
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td b/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
+index 3f1e8110b8..8b60ef5a10 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
+@@ -172,5 +172,5 @@ def HAL_FillPatternType : AnyTypeOf<[I8, I16, I32]>;
+ 
+ def HAL_GlobalRefAttr : Util_AliasedSymbolRefAttr;
+-def HAL_GlobalType : AnyTypeOf<[HAL_PrimitiveType, AnyVector, HAL_ObjectType]>;
++def HAL_GlobalType : AnyTypeOf<[HAL_PrimitiveType, AnyVectorOfNonZeroRank, HAL_ObjectType]>;
+ def HAL_GlobalPtr : Util_PtrOf<HAL_GlobalType>;
+ 
+dif
+```
+**Resulting error:**
+```
+cd /home/wuxintong/SyncBots/iree/build && /home/wuxintong/SyncBots/iree/build/llvm-project/bin/mlir-tblgen --gen-attrdef-defs -I/home/wuxintong/SyncBots/iree/third_party/llvm-project/mlir/include -I/home/wuxintong/SyncBots/iree/build/llvm-project/tools/mlir/include -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/build/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -I /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -no-warn-on-unused-template-args /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td --write-if-changed -o compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp.inc -d compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp.inc.d
+Included from /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td:11:
+/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.td:44:11: error: Variable not defined: 'IsVectorTypePred'
+      Or<[IsVectorTypePred, And<[IsTensorTypePred, HasRankPred]>]>,
+          ^
+[5085/7592] Copying clang's arm_vector_types.h...
+[5086/7592] Copying clang's arm_fp16.h...
+...
+cd /home/wuxintong/SyncBots/iree/build && /home/wuxintong/SyncBots/iree/build/llvm-project/bin/mlir-tblgen --gen-attrdef-decls -I/home/wuxintong/SyncBots/iree/third_party/llvm-project/mlir/include -I/home/wuxintong/SyncBots/iree/build/llvm-project/tools/mlir/include -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/build/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -I /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -no-warn-on-unused-template-args /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/I
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `compile_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+cd /home/wuxintong/SyncBots/iree/build && /home/wuxintong/SyncBots/iree/build/llvm-project/bin/mlir-tblgen --gen-attrdef-defs -I/home/wuxintong/SyncBots/iree/third_party/llvm-project/mlir/include -I/home/wuxintong/SyncBots/iree/build/llvm-project/tools/mlir/include -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/build/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -I /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -no-warn-on-unused-template-args /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td --write-if-changed -o compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp.inc -d compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp.inc.d
+Included from /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td:11:
+/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.td:44:11: error: Variable not defined: 'IsVectorTypePred'
+      Or<[IsVectorTypePred, And<[IsTensorTypePred, HasRankPred]>]>,
+          ^
+[5085/7592] Copying clang's arm_vector_types.h...
+[5086/7592] Copying clang's arm_fp16.h...
+...
+cd /home/wuxintong/SyncBots/iree/build && /home/wuxintong/SyncBots/iree/build/llvm-project/bin/mlir-tblgen --gen-attrdef-decls -I/home/wuxintong/SyncBots/iree/third_party/llvm-project/mlir/include -I/home/wuxintong/SyncBots/iree/build/llvm-project/tools/mlir/include -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/build/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -I /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -no-warn-on-unused-template-args /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td --write-if-changed -o compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.h.inc -d compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.h.inc.d
+Included from /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.td:11:
+/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.td:44:11: error: Variable not defined: 'IsVectorTypePred'
+      Or<[IsVectorTypePred, And<[IsTensorTypePred, HasRankPred]>]>,
+          ^
+[5088/7592] Copying clang's arm_bf16.h...
+[5089/7592] Copying clang's arm_cde.h...
+...
+FAILED: [code=1] compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.cpp.inc /home/wuxintong/SyncBots/iree/build/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.cpp.inc 
+cd /home/wuxintong/SyncBots/iree/build && /home/wuxintong/SyncBots/iree/build/llvm-project/bin/mlir-tblgen --gen-dialect-defs -I/home/wuxintong/SyncBots/iree/third_party/llvm-project/mlir/include -I/home/wuxintong/SyncBots/iree/build/llvm-project/tools/mlir/include -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/build/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src -I/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -I /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR -no-warn-on-unused-template-args /home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.td --write-if-changed -o compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.cpp.inc -d compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.cpp.inc.d
+/home/wuxintong/SyncBots/iree/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUDialect.td:44:11: error: Variable not defined: 'IsVectorTypePred'
+      Or<[IsVectorTypePred, And<[IsTensorTypePred, HasRankPred]>]>,
+          ^
+[5091/7592] Copying clang's arm_sme.h...
+[5092/7592] Copying clang's riscv_ve
+```
+
+## Fix Strategy (compile_error)
+1. Focus on the FIRST compiler error — later errors are usually cascading.
+2. Read the failing source file to understand the full context before editing.
+3. Check if the error is a renamed type/function — search the LLVM headers for the new name.
+4. If the error mentions a missing member, the class API may have changed — look for the new method signature.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

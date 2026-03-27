@@ -1,0 +1,18 @@
+No changes to `cp.async.mbarrier`. Good.
+
+Based on my thorough analysis of the diff between `ebf5d9ef7de2` and `a992f29451b9`, I found **no breaking API changes that affect the triton codebase**. The changes are:
+
+1. **New ops and features added** to NVVM (PermuteOp, FenceSyncRestrictOp, FenceProxySyncRestrictOp, MBarrierTryWaitOp, MBarrierArriveDropExpectTxOp, MemOrderKind enum)
+2. **Internal implementation changes** (FenceProxyOp moved from PTXBuilder to llvmBuilder, similar for FenceMbarrierInitOp)
+3. **New CMake dependencies** (ControlFlow→UBDialect, SCF→TransformUtils, Transforms→UBDialect) - handled automatically by CMake
+4. **API additions** (not removals): new `replaceUsesWithIf` override in ConversionPatternRewriter, `isUnsupportedFloatingPointType` helper, new `createIntrinsicCall` overload
+5. **Minor signature changes** to ops triton doesn't use (ConvertF32x2To*, MBarrierArriveExpectTxOp constructor, convertMMAToLLVMType return type, getSupportedMetadata return type)
+
+The triton codebase primarily uses:
+- `NVVM::FenceProxyOp` - args unchanged, construction API unchanged
+- PTX inline assembly for mbarrier ops - not affected
+- Standard NVVM ops (ShflOp, VoteSyncOp, BlockIdXOp, etc.) - unchanged
+- `NVVM::WgmmaFenceAlignedOp`, `NVVM::WgmmaGroupSyncAlignedOp` - unchanged
+- `NVVM::LdMatrixOp`, `NVVM::StMatrixOp` - unchanged
+
+**No code changes are needed in the triton repository for this LLVM upgrade.** The hash file has already been updated, and the downstream code should compile cleanly against the new LLVM version.

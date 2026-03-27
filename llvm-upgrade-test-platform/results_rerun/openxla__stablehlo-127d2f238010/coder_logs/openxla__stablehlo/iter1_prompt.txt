@@ -1,0 +1,176 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for openxla/stablehlo
+
+**Repository path:** /home/wuxintong/SyncBots/stablehlo
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** build_tools/llvm_version.txt
+**Current LLVM hash:** 8f264586d7521b0e305ca7bb78825aa3382ffef7
+**Target LLVM hash:** 125948a058dcd89b7fe377872a5fc1a7f9d34e70
+**Upgrade type:** unknown
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — test failed (test_failure)
+**Changes applied:**
+```diff
+build_tools/llvm_version.txt                   | 2 +-
+ stablehlo/integrations/python/CMakeLists.txt   | 8 ++++----
+ stablehlo/transforms/StablehloRefineShapes.cpp | 2 +-
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 1716d6d0..5bf6c083 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-8f264586d7521b0e305ca7bb78825aa3382ffef7
++125948a058dcd89b7fe377872a5fc1a7f9d34e70
+diff --git a/stablehlo/integrations/python/CMakeLists.txt b/stablehlo/integrations/python/CMakeLists.txt
+index 0574b972..27bbd028 100644
+--- a/stablehlo/integrations/python/CMakeLists.txt
++++ b/stablehlo/integrations/python/CMakeLists.txt
+@@ -100,5 +100,5 @@ declare_mlir_python_extension(CheckPythonExtensions.Main
+   MODULE_NAME _check
+   ADD_TO_PARENT CheckPythonExtensions
+-  PYTHON_BINDINGS_LIBRARY nanobind
++
+   SOURCES
+   CheckModule.cpp
+@@ -113,5 +113,5 @@ declare_mlir_python_extension(ChloPythonExtensions.Main
+   MODULE_NAME _chlo
+   ADD_TO_PARENT ChloPythonExtensions
+-  PYTHON_BINDINGS_LIBRARY nanobind
++
+   SOURCES
+     ChloModule.cpp
+@@ -126,5 +126,5 @@ declare_mlir_python_extension(StablehloPythonExtensions.Main
+   MODULE_NAME _stablehlo
+   ADD_TO_PARENT StablehloPythonExtensions
+-  PYTHON_BINDINGS_LIBRARY nanobind
++
+   SOURCES
+     StablehloApi.cpp
+@@ -141,5 +141,5 @@ declare_mlir_python_extension(VhloPythonExtensions.Main
+   MODULE_NAME _vhlo
+   ADD_TO_PARENT VhloPythonExtensions
+-  PYTHON_BINDINGS_LIBRARY nanobind
++
+   SOURCES
+     VhloModule.cpp
+diff --git a/stablehlo/transforms/StablehloRefineShapes.cpp b/stablehlo/transforms/StablehloRefineShapes.cpp
+index 1d8d2cf8..a0eb5190 100644
+--- a/stablehlo/transforms/StablehloRefineShapes.cpp
++++ b/stablehlo/transforms/StablehloRefineShapes.cpp
+@@ -434,5 +434,5 @@ class RefineShapeState {
+     // when it goes out of scope. This can only use values that will have the
+     // same lifetime as cleanup fn. In this case, `this` and `
+```
+**Resulting error:**
+```
+## FileCheck Error Summary (7 errors in 1 test file(s))
+   Unique patterns: 6 — fix ALL errors in one pass!
+
+  1. chlo_legalize_to_stablehlo.mlir:2416 — %[[SUBTRACT_0:.*]] = stablehlo.subtract %[[CONVERT_0]], %[[CONSTANT_2]] : tensor
+  2. chlo_legalize_to_stablehlo.mlir:2694 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f3
+  3. chlo_legalize_to_stablehlo.mlir:3084 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f6
+  4. chlo_legalize_to_stablehlo.mlir:3476 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f3
+  5. chlo_legalize_to_stablehlo.mlir:4636 — %[[SQRT_0:.*]] = stablehlo.sqrt %[[NEGATE_1]] : tensor<16x16xf32>
+  6. chlo_legalize_to_stablehlo.mlir:4713 — %[[CONSTANT_4:.*]] = stablehlo.constant dense<5.000000e+00> : tensor<16x16xf64>
+  7. chlo_legalize_to_stablehlo.mlir:4895 — %[[SQRT_0:.*]] = stablehlo.sqrt %[[NEGATE_1]] : tensor<?x16xf32, #stablehlo.boun
+
+$ /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/llvm-lit -sv /home/wuxintong/SyncBots/stablehlo/build/stablehlo/tests
+-- Testing: 250 tests, 192 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+FAIL: STABLEHLO_TESTS_SUITE :: chlo/chlo_legalize_to_stablehlo.mlir (249 of 250)
+******************** TEST 'STABLEHLO_TESTS_SUITE :: chlo/chlo_legalize_to_stablehlo.mlir' FAILED ********************
+Exit Code: 1
+
+Command Output (stderr):
+--
+/home/wuxintong/SyncBots/stablehlo/build/bin/stablehlo-opt --chlo-legalize-to-stablehlo --split-input-file /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir | /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/FileCheck /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir # RUN: at line 1
++ /home/wuxintong/SyncBots/stablehlo/build/bin/stablehlo-opt --chlo-legalize-to-stablehlo --split-input-file /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir
++ /home/wuxi
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `test_failure`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+## FileCheck Error Summary (7 errors in 1 test file(s))
+   Unique patterns: 6 — fix ALL errors in one pass!
+
+  1. chlo_legalize_to_stablehlo.mlir:2416 — %[[SUBTRACT_0:.*]] = stablehlo.subtract %[[CONVERT_0]], %[[CONSTANT_2]] : tensor
+  2. chlo_legalize_to_stablehlo.mlir:2694 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f3
+  3. chlo_legalize_to_stablehlo.mlir:3084 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f6
+  4. chlo_legalize_to_stablehlo.mlir:3476 — %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f3
+  5. chlo_legalize_to_stablehlo.mlir:4636 — %[[SQRT_0:.*]] = stablehlo.sqrt %[[NEGATE_1]] : tensor<16x16xf32>
+  6. chlo_legalize_to_stablehlo.mlir:4713 — %[[CONSTANT_4:.*]] = stablehlo.constant dense<5.000000e+00> : tensor<16x16xf64>
+  7. chlo_legalize_to_stablehlo.mlir:4895 — %[[SQRT_0:.*]] = stablehlo.sqrt %[[NEGATE_1]] : tensor<?x16xf32, #stablehlo.boun
+
+$ /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/llvm-lit -sv /home/wuxintong/SyncBots/stablehlo/build/stablehlo/tests
+-- Testing: 250 tests, 192 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..
+FAIL: STABLEHLO_TESTS_SUITE :: chlo/chlo_legalize_to_stablehlo.mlir (249 of 250)
+******************** TEST 'STABLEHLO_TESTS_SUITE :: chlo/chlo_legalize_to_stablehlo.mlir' FAILED ********************
+Exit Code: 1
+
+Command Output (stderr):
+--
+/home/wuxintong/SyncBots/stablehlo/build/bin/stablehlo-opt --chlo-legalize-to-stablehlo --split-input-file /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir | /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/FileCheck /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir # RUN: at line 1
++ /home/wuxintong/SyncBots/stablehlo/build/bin/stablehlo-opt --chlo-legalize-to-stablehlo --split-input-file /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir
++ /home/wuxintong/SyncBots/stablehlo/llvm-build/bin/FileCheck /home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir
+/home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir:2416:11: error: CHECK: expected string not found in input
+// CHECK: %[[SUBTRACT_0:.*]] = stablehlo.subtract %[[CONVERT_0]], %[[CONSTANT_2]] : tensor<f32>
+          ^
+<stdin>:2262:49: note: scanning from here
+ %34 = stablehlo.multiply %32, %31 : tensor<f32>
+                                                ^
+<stdin>:2262:49: note: with "CONVERT_0" equal to "0"
+ %34 = stablehlo.multiply %32, %31 : tensor<f32>
+                                                ^
+<stdin>:2262:49: note: with "CONSTANT_2" equal to "cst_1"
+ %34 = stablehlo.multiply %32, %31 : tensor<f32>
+                                                ^
+<stdin>:2264:2: note: possible intended match here
+ %36 = stablehlo.multiply %31, %31 : tensor<f32>
+ ^
+/home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir:2694:11: error: CHECK: expected string not found in input
+// CHECK: %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f32>
+          ^
+<stdin>:2535:49: note: scanning from here
+ %94 = stablehlo.multiply %92, %91 : tensor<f32>
+                                                ^
+<stdin>:2535:49: note: with "ADD_0" equal to "3"
+ %94 = stablehlo.multiply %92, %91 : tensor<f32>
+                                                ^
+<stdin>:2535:49: note: with "CONSTANT_30" equal to "cst_29"
+ %94 = stablehlo.multiply %92, %91 : tensor<f32>
+                                                ^
+<stdin>:2537:2: note: possible intended match here
+ %96 = stablehlo.multiply %91, %91 : tensor<f32>
+ ^
+/home/wuxintong/SyncBots/stablehlo/stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir:3084:11: error: CHECK: expected string not found in input
+// CHECK: %[[SUBTRACT_7:.*]] = stablehlo.subtract %[[ADD_0]], %[[CONSTANT_30]] : tensor<f64>
+          ^
+<s
+```
+
+## Fix Strategy (test_failure)
+1. Test failures often mean the expected output changed, not a code bug.
+2. Read the failing test file to understand what it checks.
+3. If CHECK lines fail, update the expected patterns to match the new output.
+4. If a test is in xfail_sets.py, consider adding/removing entries.
+5. Do NOT blindly delete failing tests — update them to match new behavior.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

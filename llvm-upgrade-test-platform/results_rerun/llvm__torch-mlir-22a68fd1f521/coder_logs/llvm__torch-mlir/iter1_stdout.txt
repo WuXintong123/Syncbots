@@ -1,0 +1,12 @@
+Here's a summary of the changes made:
+
+**Root cause:** The new LLVM/TOSA version added a stricter verifier for `tosa.scatter` that requires the `input` (data to scatter) dimension 1 to equal `W` (number of indices). Previously, only `K >= W` was checked. In the `scatter.src` test case, `src` has shape `[3,4,3]` (36 elements) while `index` has shape `[2,4,3]` (24 elements), so flattened `src` had dim 1 = 36, violating the new constraint.
+
+**Fix (2 files modified):**
+
+1. **`lib/Conversion/TorchToTosa/TorchToTosa.cpp`** (lines ~4843-4862): Added a `tosa.slice` operation in the `AtenScatterSrcOp` lowering to slice `src` to match `index`'s shape before passing it to `convertScatterNdOp`. This is semantically correct because PyTorch `scatter.src` only uses `src[i][j][k]` for indices within the `index` tensor's shape.
+
+2. **`test/Conversion/TorchToTosa/basic.mlir`** (lines ~2386-2403): Updated the CHECK lines for `@torch.aten.scatter.src$basic` to expect:
+   - Three new ops: two `tosa.const_shape` (slice start/size) and one `tosa.slice`
+   - The reshape of src now operates on sliced `tensor<2x4x3xf32>` → `tensor<1x24x1xf32>` (was `tensor<3x4x3xf32>` → `tensor<1x36x1xf32>`)
+   - The `tosa.scatter` input now has shape `tensor<1x24x1xf32>` (was `tensor<1x36x1xf32>`)

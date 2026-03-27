@@ -1,0 +1,5 @@
+Both fixes applied:
+
+1. **`RangeAnalysis.cpp:605`**: Replaced `mlir::dataflow::maybeReplaceWithConstant()` (removed from LLVM) with an inline replacement that creates an `arith::ConstantIntOp` with value `1` (true) and replaces the comparison op. This is functionally equivalent since the code only calls it when the comparison is statically proven true.
+
+2. **`TargetInfo.cpp:131`**: Replaced `NVVM::VoteSyncOp` with `NVVM::VoteBallotOp` — the generic `VoteSyncOp` with a `VoteSyncKind` enum was split into separate ops per vote kind. The `VoteBallotOp` takes just `(type, mask, pred)` without the kind parameter.

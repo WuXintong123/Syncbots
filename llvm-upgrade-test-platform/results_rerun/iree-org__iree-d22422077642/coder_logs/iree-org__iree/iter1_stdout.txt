@@ -1,0 +1,9 @@
+## Summary
+
+Both test failures are caused by LLVM now emitting `overflow<nsw>` flags on `llvm.mul` operations and `{no_signed_wrap}` attributes on `spirv.IMul` operations. This is a consequence of the LLVM upgrade adding integer overflow flags to more operations.
+
+### Fixes applied:
+
+1. **`nvvm_extract_address_computation.mlir:47`** — Added `{{( overflow<nsw>)?}}` to the `llvm.mul` CHECK-DAG pattern to optionally match the new `overflow<nsw>` flag.
+
+2. **`pipeline_matvec.mlir:202,204,206`** — Added `{{( \{no_signed_wrap\})?}}` to all three `spirv.IMul` CHECK patterns to optionally match the new `{no_signed_wrap}` attribute.

@@ -1,0 +1,7 @@
+Updated the vendored `stablehlo` sources to match the new MLIR APIs from `21473462f762`.
+
+- In [StablehloToLinalgConvolution.cpp](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp#L582), the `linalg::Conv2DOp::regionBuilder` call now passes the new fourth `emitError` argument.
+- In [StablehloToLinalgDotProduct.cpp](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp#L302), the `linalg::MatmulOp::regionBuilder` call was updated the same way.
+- In [MapStablehloToScalarOp.h](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h#L502), `arith::ConstantIntOp` creation was rewritten to the new `(type, value)` API, using the `APInt` overload where appropriate.
+
+I did not run any build or test commands.

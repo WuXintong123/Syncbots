@@ -1,0 +1,6 @@
+All 8 call sites in `third_party/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp` have been updated. The TOSA `SliceOp` API changed from taking `DenseI64ArrayAttr` for `start` and `size` parameters to taking `mlir::Value` operands. The fix creates TOSA constant tensors using `tosa::getConstTensor<int64_t>()` to wrap the `SmallVector<int64_t>` values into `Value` operands.
+
+Summary of changes:
+- **File**: `third_party/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp`
+- **8 call sites** updated: replaced `rewriter.getDenseI64ArrayAttr(startSlice)` / `rewriter.getDenseI64ArrayAttr(sizeSlice)` with `tosa::getConstTensor<int64_t>(rewriter, op, startSlice, {rank}).value()` / `tosa::getConstTensor<int64_t>(rewriter, op, sizeSlice, {rank}).value()`
+- Lines affected: ~3987, ~7118, ~7645, ~7677, ~7924, ~7949, ~7984, ~8012

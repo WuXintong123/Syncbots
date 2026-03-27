@@ -1,0 +1,18 @@
+Here's a summary of all changes made:
+
+### 1. `arith::ConstantIntOp` argument order swap (Type, value) — 4 files
+
+The `build(builder, state, int64_t value, Type type)` overload was changed to `build(builder, state, Type type, int64_t value)`. Swapped arguments in:
+
+- **`lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp:137`** — `(0, getI64Type())` → `(getI64Type(), 0)`
+- **`lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp:168`** — same swap
+- **`lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp:69,73`** — `(0, getResult().getType())` → `(getResult().getType(), 0)` and `(1, ...)` → `(..., 1)`
+- **`python/src/ir.cc:792-833,862,870`** — All 11 calls using `getI*Type()` or `intTy` had their arguments swapped
+
+### 2. `NVVM::StMatrixOp` build signature — 1 file
+
+- **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp:353-357`** — Changed `LdStMatrixEltTypeAttr::get(ctx, LdStMatrixEltType::B16)` to just `LdStMatrixEltType::B16` to match the build overload that takes `(Value, ValueRange, MMALayout, LdStMatrixShapeAttr, LdStMatrixEltType)`
+
+### 3. Missing `llvm::Function` include — 1 file
+
+- **`third_party/amd/include/TritonAMDGPUToLLVM/Passes.h`** — Added `#include "llvm/IR/Function.h"` since the transitive include through `LLVMDialect.h` was removed upstream

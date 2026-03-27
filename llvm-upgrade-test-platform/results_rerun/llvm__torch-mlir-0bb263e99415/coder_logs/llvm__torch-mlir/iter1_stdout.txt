@@ -1,0 +1,13 @@
+## Summary of Changes
+
+### Fix 1: `tosa::ClampOp` signature change (3 locations in `TorchToTosa.cpp`)
+The `ClampOp` build method changed from taking 4 separate attributes (`IntegerAttr min_int, IntegerAttr max_int, FloatAttr min_fp, FloatAttr max_fp`) to 2 generic attributes (`Attribute min_val, Attribute max_val`) which should be either `IntegerAttr` or `FloatAttr` depending on element type.
+
+- **Line 888** (AtenReluOp): Floating-point only path - removed `IntegerAttr` args, kept `FloatAttr` args as `min_val`/`max_val`
+- **Line 5167** (AtenClampOp): Handles both int and float types - added element type check to select appropriate attribute type
+- **Line 8487** (AtenLogitOp): Floating-point only path - removed `IntegerAttr` args, kept `FloatAttr` args
+
+### Fix 2: `tosa::ResizeOp` signature change (1 location in `TorchToTosa.cpp`)
+The `ResizeOp` build method changed from taking `DenseI64ArrayAttr` for scale/offset/border to taking `Value` (tosa::ConstShapeOp) operands.
+
+- **Line ~6793**: Replaced `rewriter.getDenseI64ArrayAttr(...)` with `mlir::tosa::getTosaConstShape(rewriter, op->getLoc(), ...)` for scale, offset, and border parameters.

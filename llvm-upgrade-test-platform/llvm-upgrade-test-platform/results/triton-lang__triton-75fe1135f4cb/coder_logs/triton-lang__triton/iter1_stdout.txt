@@ -1,0 +1,11 @@
+Good. Now this matches the LLVM header's documented usage pattern exactly: `it->isLeader()` and `member_begin(it)`.
+
+## Summary of fixes applied
+
+1. **`cmake/llvm-hash.txt`** — Updated hash to target `e12cbd8339b89563059c2bb2a312579b652560d0` (done in iteration 0).
+
+2. **`lib/Dialect/Triton/Transforms/LoopAwareCSE.cpp`** — Fixed `EquivalenceClasses` API usage:
+   - `(*it)->isLeader()` → `it->isLeader()` (iterator now dereferences to value, not pointer)
+   - `equivalentArgs.member_begin(**it)` → `equivalentArgs.member_begin(it)` (`member_begin` now takes an iterator, not a dereferenced value)
+
+3. **Missing `amd/include/Dialect/TritonAMDGPU/IR/Dialect.h.inc`** — This is a **build configuration issue**, not a source code problem. The build was invoked without `TRITON_CODEGEN_BACKENDS=amd`, so the AMD third-party subdirectory was never processed by CMake and tablegen never generated the `.h.inc` files. The builder needs to configure with `-DTRITON_CODEGEN_BACKENDS=amd` (or the build system should be configured to handle this dependency).

@@ -1,0 +1,7 @@
+Adjusted the downstream code for the MLIR API changes in this LLVM bump.
+
+- TOSA lowering now uses typed enum attrs instead of raw string attrs for NaN propagation, resize mode, and rescale rounding, and the local rescale helper signature matches the new API in [TosaLegalizeUtils.h](/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h#L13), [TosaLegalizeUtils.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp#L36), [TosaLegalizeCommon.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp#L10), and [TorchToTosa.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp#L139).
+- Torch region-branch implementations were updated to the newer `RegionSuccessor` / `RegionBranchPoint` interface expectations in [TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp#L376).
+- The ref backend switched from the removed `populateExpandTanhPattern` helper to `math::populateExpansionPatterns(..., {"tanh"})` in [RefBackend.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp#L364).
+
+I did not run any build or test commands. The LLVM submodule pointer itself was left as-is.

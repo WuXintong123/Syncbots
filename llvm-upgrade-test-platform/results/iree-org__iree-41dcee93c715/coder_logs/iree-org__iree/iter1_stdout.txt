@@ -1,0 +1,24 @@
+## Summary of Changes
+
+### Root Cause
+LLVM commit `68a3908148c6` ("emitc: func: Set default dialect to 'emitc'") made `emitc.func` implement `OpAsmOpInterface` with a default dialect of `"emitc"`. This means EmitC ops inside `emitc.func` bodies now print **without** the `emitc.` prefix in their custom format (e.g., `call_opaque` instead of `emitc.call_opaque`).
+
+### Files Modified
+**26 test files** in `compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/`:
+
+Updated CHECK/CHECK-NEXT/CHECK-SAME lines to drop `emitc.` prefix from custom-format ops inside `emitc.func` bodies:
+- `emitc.call_opaque` → `call_opaque`
+- `emitc.apply` → `apply`
+- `emitc.assign` → `assign`
+- `emitc.cast` → `cast`
+- `emitc.return` → `return`
+- `emitc.load` → `load`
+- etc.
+
+**Not changed** (correctly preserved):
+- Type names (`!emitc.opaque`, `!emitc.ptr`, `!emitc.lvalue`)
+- Attribute names (`#emitc.opaque`)
+- Generic-form ops in quotes (`"emitc.variable"`, `"emitc.constant"`, `"emitc.member"`, `"emitc.member_of_ptr"`)
+- Module-level ops (`emitc.func`, `emitc.verbatim`, `emitc.declare_func`)
+
+All 29 test files verified passing with FileCheck.

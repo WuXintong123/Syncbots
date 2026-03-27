@@ -1,0 +1,3 @@
+No other files use `%T`. The fix is:
+
+**`stablehlo/tests/interpret/probe.mlir:1`** — Changed `%T` to `%t` (with a `mkdir -p %t` prefix since `%t` is a file path, not a directory, so we need to create it as a directory first). The LLVM lit test runner removed support for the `%T` substitution (shared temp directory) and now requires using `%t`-based paths instead.

@@ -1,0 +1,19 @@
+Here's a summary of all fixes applied in this iteration:
+
+## Fixes Applied
+
+### 1. `getTosaConstShape` helper (new function)
+- **`TosaLegalizeUtils.cpp`**: Implemented `getTosaConstShape()` that creates a `tosa::ConstShapeOp` to produce a `!tosa.shape<N>` value from a vector of int64_t. This is needed because `TileOp::multiples` changed from `DenseI64ArrayAttr` to a `Value` of `tosa::shapeType`.
+
+### 2. TileOp call sites (7 locations)
+All `rewriter.getDenseI64ArrayAttr(shape)` arguments to TileOp were replaced with `tosa::getTosaConstShape(rewriter, loc, shape)`:
+- **`TosaLegalizeCommon.cpp:569`** - `CreateOpAndInfer<TileOp>` call
+- **`TorchToTosa.cpp:3912`** - expand op TileOp
+- **`TorchToTosa.cpp:4107`** - expanded indices TileOp  
+- **`TorchToTosa.cpp:4456`** - scatter index tiling
+- **`TorchToTosa.cpp:6026`** - fill value tiling (was passing raw `SmallVector<int64_t>` - now wrapped)
+- **`TorchToTosa.cpp:7839`** - selfTiled outer product
+- **`TorchToTosa.cpp:7850`** - vec2Tiled outer product
+
+### 3. `BufferizeTypeConverter` removal
+- **`Bufferize.cpp`**: Replaced the removed `bufferization::BufferizeTypeConverter` with an inline lambda that checks if all operand/result types are non-tensor. Also updated `addDynamicallyLegalDialect` callback to return `std::optional<bool>`. Removed `typeConverter` from `patterns.add<>` call since `OpInterfaceConversionPattern` can take just a context.

@@ -1,0 +1,11 @@
+No other usages of the old APIs found. The fix is complete.
+
+## Summary
+
+The LLVM upgrade from `064f02dac0c8` to `f6ded0be897e` had one breaking change affecting triton:
+
+**`NVVM::NVVMMemorySpace` enum restructured** — The enum was converted from a plain C++ enum with `k`-prefixed names to an MLIR-generated `enum class` with shorter names.
+
+### Files modified:
+1. **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp:222`** — Changed `NVVM::NVVMMemorySpace::kSharedMemorySpace` → `NVVM::NVVMMemorySpace::Shared`
+2. **`third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp:257`** — Same change

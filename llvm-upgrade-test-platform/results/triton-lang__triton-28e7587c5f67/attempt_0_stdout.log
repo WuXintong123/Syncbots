@@ -1,0 +1,23 @@
+Good. The llvm-project is embedded as a directory (likely a submodule). The hash is already updated. The triton codebase uses the LLVM/MLIR APIs from this embedded copy.
+
+Based on my thorough analysis, I've checked all the API changes between the two LLVM versions and searched for their usage in triton's downstream code. Here's my summary:
+
+**Changes analyzed:**
+1. `oneToOneRewrite` / `vectorOneToOneRewrite` signature changes (overflow flags → properties attr) - **Not used in triton code** (only in embedded llvm-project)
+2. `getOverflowFlags()` → `getPropAttr()` - **Not used in triton code**
+3. `AttrConvertPassThrough`, `AttrConvertOverflowToLLVM`, `AttrConvertFastMathToLLVM` changes - **Not used in triton code**
+4. `MBarrierArriveOp` signature change (new params: count, scope, relaxed; result now Optional) - **Not directly used in triton** (triton uses inline PTX for mbarrier ops)
+5. `LLVM_MemoryEffectsAttr` new parameters - **Not used in triton code**
+6. `tensor::ExtractSliceOp::inferResultType` signature change - **Not used in triton code**
+7. `arith::DivUIOp`, `DivSIOp`, `ShRUIOp`, `ShRSIOp` new `isExact` UnitAttr - **Used in triton but backward compatible** (UnitAttr is optional, existing `create` calls work fine)
+8. `LLVM_ArithmeticOpBase` Pure → NoMemoryEffect change - **No API breakage**
+9. `Pass::canScheduleOn(Operation*)` new virtual method - **Not overridden in triton**
+10. New NVVM ops (tcgen05.mma, mbarrier.expect_tx, etc.) - **Additions only, no breakage**
+11. `SymbolInterfaces.td` new validation - **Not affected** (triton's FuncOp has no results)
+
+**Conclusion:** No downstream code changes are needed in the triton repository. All the API changes between `49d5bb0ad0cb` and `ebf5d9ef7de2` are either:
+- Internal to the embedded llvm-project (which will be updated by the hash change)
+- Additive (new ops, new methods, new parameters with defaults)
+- Not used by triton's downstream code
+
+The LLVM hash update in `cmake/llvm-hash.txt` is sufficient — no triton source files need modification.

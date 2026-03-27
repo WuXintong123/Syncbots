@@ -1,0 +1,15 @@
+All results are within the `mlir/` subdirectory (part of the LLVM submodule), not in IREE's own code. No IREE `.mlir` test files use these ops.
+
+Based on my thorough analysis of the API changes between `dfbfc0594887` and `be81df25178f`, **no downstream IREE code changes are needed**. Here's the summary:
+
+**Changes in this LLVM bump:**
+1. **BitmaskEnum** (llvm/ADT): Additive - new shift operators for bitmask enums
+2. **SpillPlacement** (llvm/CodeGen): New header file, no existing API changes
+3. **Vector ODS type constraints**: `from_elements`, `expandload`, `compressstore` now reject scalable vectors - IREE doesn't use these vector ops
+4. **`gpu.func` gets `AffineScope` trait**: Additive trait, won't break existing code
+5. **AffineOps fold improvements**: Internal fold logic, no API change
+6. **DialectConversion bug fix**: Internal implementation change to `buildUnresolvedMaterialization` (private method), no public API change
+7. **LowerVectorTransfer revert**: Net zero diff (reverted within the range)
+8. **Linalg vectorization**: Net zero diff (changes cancelled out)
+
+All changes are either additive, internal to MLIR, or affect ops that IREE doesn't directly use. The IREE codebase should compile cleanly against the new LLVM version without any modifications.

@@ -1,0 +1,15 @@
+## Summary of Changes
+
+The build error was caused by `tosa.fully_connected` being removed from the TOSA dialect in LLVM commit `4ec199035efb` ([mlir][tosa] Remove FullyConnectedOp from TOSA Dialect #126152), as part of the TOSA v1.0 alignment effort.
+
+### Changes Applied:
+
+1. **Deleted test files** that used the removed `tosa.fully_connected` op:
+   - `tests/e2e/tosa_ops/fully_connected.mlir`
+   - `tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir`
+
+2. **Removed references from build files**:
+   - `tests/e2e/tosa_ops/CMakeLists.txt` — removed `"fully_connected.mlir"` from all 10 test suites
+   - `tests/e2e/tosa_ops/BUILD.bazel` — removed `"fully_connected.mlir"` from both `ALL_SRCS` and `ROCM_AND_CUDA_SRCS` enforce_glob lists
+   - `tests/e2e/regression/CMakeLists.txt` — removed `"dynamic_tosa_quantized_fully_connected_issue_10859.mlir"` from `check_regression_compilation_only_vmvx_ukernels` test suite
+   - `tests/e2e/regression/BUILD.bazel` — removed `"dynamic_tosa_quantized_fully_connected_issue_10859.mlir"` from the same test suite

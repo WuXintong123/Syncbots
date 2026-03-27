@@ -1,0 +1,11 @@
+The analysis shows **no breaking API changes** between the two LLVM commits that affect stablehlo.
+
+Here's the summary of what was checked:
+
+- **21 commits** touched `mlir/include/` in this range, primarily adding new ops/features in SPIRV, AMDGPU, AMX, OpenACC, Transform, and XeGPU dialects — none of which break stablehlo's usage.
+- **`ReshapeOpsUtils.h`** — internal refactoring but public API signatures are unchanged.
+- **`InitAllExtensions.h`** — additive change (new AMX extension registration), not breaking.
+- **`LLVMCommon/Pattern.h`** — purely additive (new template class).
+- All other changes are in dialects stablehlo doesn't use.
+
+The version bump in `build_tools/llvm_version.txt` is already done, and **no source code changes are needed** in stablehlo for this integration. It should build cleanly as-is.

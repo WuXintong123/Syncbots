@@ -1,0 +1,9 @@
+Good - `using namespace mlir;` is present, so `Value()` resolves to `mlir::Value()`.
+
+The fix is complete. Here's a summary of what was changed:
+
+**Problem:** The TOSA `MulOp` signature changed. The `shift` parameter changed from `I8Attr` (an integer attribute) to `Optional<TosaTensorRankOf<[Tosa_Int8], [1]>>` (an optional tensor Value). This means `MulOp::build` now requires 4 value arguments: `(Type, Value, Value, Value)` instead of 3: `(Type, Value, Value)`.
+
+**Fix:** Added `/*shift=*/Value()` as the 4th argument to all 41 `rewriter.create<tosa::MulOp>(...)` and `rewriter.replaceOpWithNewOp<tosa::MulOp>(...)` calls in `lib/Conversion/TorchToTosa/TorchToTosa.cpp`. A default-constructed `Value()` is null/empty, which correctly represents the "no shift" case for the `Optional` parameter.
+
+The `TosaLegalizeCommon.cpp` file already handled this correctly — its `createMulOpAndCast` helper and `CreateOpAndInfer<tosa::MulOp>` calls already pass a `Value()` for the shift parameter.

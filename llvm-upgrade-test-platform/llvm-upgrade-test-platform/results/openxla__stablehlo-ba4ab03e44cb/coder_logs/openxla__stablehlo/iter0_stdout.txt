@@ -1,0 +1,25 @@
+After thorough analysis of all 12 verified API changes against the actual stablehlo codebase, here is the summary:
+
+## Phase 1: Complete
+- Updated `build_tools/llvm_version.txt` from `741fef3a445339523500f614e0f752b9a74517a6` to `2b8bff6f66fd90ac658d0ae0d7f9a83ffadfd77f`.
+
+## Phase 2: Analysis Results — No Code Changes Required
+
+All 12 pre-scanned API changes were analyzed and **none require source code modifications** in the stablehlo repository:
+
+| API Change | Reason No Change Needed |
+|---|---|
+| **LLVM_ABI on fltSemantics/CommandLine** | Export annotation only — downstream callers unaffected |
+| **StructLayout private TrailingObjects** | `StructLayout` not used in stablehlo |
+| **getBackwardSlice → LogicalResult** | `getBackwardSlice` not called in stablehlo (0 grep hits) |
+| **getStridedElementPtr signature** | `getStridedElementPtr` not called in stablehlo (0 grep hits) |
+| **foldToMemrefToTensorPair rename** | Not called in stablehlo (0 grep hits) |
+| **GEN_PASS_DECL macro (Func dialect)** | Stablehlo uses its own `Passes.h.inc`, not Func dialect's |
+| **Polynomial dialect removed** | Pre-scan matched local `materializePolynomialApproximation` functions, not the MLIR Polynomial dialect |
+| **Vector getDpsInitsMutable** | `getDpsInitsMutable`/`getSourceMutable`/`getBaseMutable` not used (0 grep hits) |
+| **Operation getTrailingObjects** | `getTrailingObjects` not called in stablehlo (0 grep hits) |
+| **FunctionInterfaces eraseResult** | `eraseResult` not called in stablehlo (0 grep hits) |
+| **PDLL AST getArguments** | Pre-scan matched standard MLIR `getArguments()` (Block/FuncOp), not PDLL AST Nodes |
+| **DataLayout** | Pre-scan matched `DataLayout` usage, but stablehlo doesn't access `StructLayout` internals |
+
+The pre-scan results were all false positives — substring matches on common identifiers (`LogicalResult`, `Vector`, `Operation`, `Polynomial`, `getArguments`, etc.) that don't correspond to actual usage of the changed APIs. The only actual change needed was the version hash update.

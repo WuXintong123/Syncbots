@@ -1,0 +1,169 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5413da9d..ab15a1f8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   message(STATUS "Using LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING in: ${LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING}")
+   set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING "DISABLED")
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+diff --git a/include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt b/include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt
+index b212973d..8c90e0e9 100644
+--- a/include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt
++++ b/include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls)
+-mlir_tablegen(Passes.capi.h.inc -gen-pass-capi-header)
+-mlir_tablegen(Passes.capi.cpp.inc -gen-pass-capi-impl)
++mlir_tablegen(Passes.capi.h.inc -gen-pass-capi-header --prefix TMTensor)
++mlir_tablegen(Passes.capi.cpp.inc -gen-pass-capi-impl --prefix TMTensor)
+ add_public_tablegen_target(TorchMLIRTMTensorTransformsPassesIncGen)
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc7179..20fb70b2 100644
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,7 @@ def Torch_PrimCallMethodOp : Torch_Op<"prim.CallMethod", []> {
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +559,7 @@ def Torch_PrimLoopConditionOp : Torch_Op<"prim.Loop.condition", [
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -1183,7 +1183,7 @@ def Torch_RuntimeAssertOp: Torch_Op<"runtime.assert", [
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1263,7 +1263,7 @@ def Torch_ShapeCalculateYieldShapesOp : Torch_Op<"shape.calculate.yield.shapes",
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+diff --git a/include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt b/include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt
+index 017facf4..20d020db 100644
+--- a/include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt
++++ b/include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt
+@@ -1,7 +1,7 @@
+ set(LLVM_TARGET_DEFINITIONS Passes.td)
+ mlir_tablegen(Passes.h.inc -gen-pass-decls)
+-mlir_tablegen(Transforms.capi.h.inc -gen-pass-capi-header)
+-mlir_tablegen(Transforms.capi.cpp.inc -gen-pass-capi-impl)
++mlir_tablegen(Transforms.capi.h.inc -gen-pass-capi-header --prefix Torch)
++mlir_tablegen(Transforms.capi.cpp.inc -gen-pass-capi-impl --prefix Torch)
+ add_public_tablegen_target(TorchMLIRTorchPassIncGen)
+ 
+ add_mlir_doc(Passes TorchMLIRTorchTransforms ./ -gen-pass-doc)
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd..cc841c28 100644
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -423,12 +423,19 @@ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
++}
++
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  if (successor.isParent())
++    return getResults();
++  // The region's block arguments after the trip count are iter args.
++  return getRegion().getArguments().slice(1);
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -494,7 +501,7 @@ void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +519,10 @@ void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5387,7 @@ getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5389,6 +5400,10 @@ void ShapeCalculateOp::getSuccessorRegions(
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5413,10 @@ void DtypeCalculateOp::getSuccessorRegions(
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

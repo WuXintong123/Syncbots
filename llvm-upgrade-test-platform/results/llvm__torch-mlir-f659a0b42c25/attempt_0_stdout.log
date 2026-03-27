@@ -1,0 +1,25 @@
+All changes are complete. Here's a summary of what was fixed:
+
+## Changes Made
+
+### 1. GreedyRewriteConfig fields → getter/setter API (6 files)
+The `GreedyRewriteConfig` struct made all fields private with getter/setter methods:
+- `config.useTopDownTraversal = true` → `config.setUseTopDownTraversal(true)`
+- `config.maxIterations = ...` → `config.setMaxIterations(...)`
+- `config.strictMode = ...` → `config.setStrictness(...)`
+
+**Files changed:**
+- `lib/Dialect/Torch/Transforms/RestructureNonConstantAxes.cpp`
+- `lib/Dialect/Torch/Transforms/RecomposeComplexOps.cpp`
+- `lib/Dialect/Torch/Transforms/SimplifyShapeCalculations.cpp`
+- `lib/Dialect/Torch/Transforms/SimplifyDtypeCalculations.cpp`
+- `lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp`
+- `lib/Dialect/Torch/Transforms/ScalarizeShapes.cpp`
+
+### 2. `TypeConverter::addArgumentMaterialization()` removed (3 files)
+This method was removed from the dialect conversion framework. Calls to it were simply deleted since source materializations cover the same use case.
+
+**Files changed:**
+- `lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp` (5 calls removed)
+- `lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp` (1 call removed)
+- `lib/Dialect/TMTensor/Transforms/Bufferize.cpp` (1 call removed)

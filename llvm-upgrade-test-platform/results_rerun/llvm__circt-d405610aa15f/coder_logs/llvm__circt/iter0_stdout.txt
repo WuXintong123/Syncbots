@@ -1,0 +1,28 @@
+## Summary of Changes
+
+### Files Modified (11 files total):
+
+**Header include and namespace migration (LSP: `mlir/Tools/lsp-server-support` → `llvm/Support/LSP`, `mlir::lsp` → `llvm::lsp`):**
+
+1. **`tools/circt-verilog-lsp-server/circt-verilog-lsp-server.cpp`** - Updated includes, namespace, and `JSONTransport` construction to use new `JSONTransportInputOverFile` API
+2. **`lib/Tools/circt-verilog-lsp-server/LSPServer.cpp`** - Updated includes and namespace
+3. **`lib/Tools/circt-verilog-lsp-server/LSPServer.h`** - Updated forward declarations from `mlir::lsp` to `llvm::lsp`
+4. **`lib/Tools/circt-verilog-lsp-server/CirctVerilogLspServerMain.cpp`** - Updated include and namespace
+5. **`lib/Tools/circt-verilog-lsp-server/VerilogServerImpl/VerilogServer.cpp`** - Updated includes and all `mlir::lsp::` → `llvm::lsp::` references
+6. **`lib/Tools/circt-verilog-lsp-server/VerilogServerImpl/VerilogServer.h`** - Updated forward declarations and type aliases
+7. **`lib/Tools/circt-verilog-lsp-server/Utils/LSPUtils.cpp`** - Updated include and `mlir::lsp::Logger` → `llvm::lsp::Logger`
+8. **`include/circt/Tools/circt-verilog-lsp-server/CirctVerilogLspServerMain.h`** - Updated forward declarations
+
+**CMakeLists updates (library dependency: `MLIRLspServerSupportLib` → `LINK_COMPONENTS SupportLSP`):**
+
+9. **`lib/Tools/circt-verilog-lsp-server/CMakeLists.txt`**
+10. **`lib/Tools/circt-verilog-lsp-server/Utils/CMakeLists.txt`**
+11. **`lib/Tools/circt-verilog-lsp-server/VerilogServerImpl/CMakeLists.txt`**
+
+### Changes NOT needed (verified):
+- **`replaceAllUsesWith`** (304 hits) - Upstream signature change (made virtual), no downstream impact
+- **`FieldParser`** (ESITypes.cpp) - Downstream specialization compatible with new template
+- **`PointerLikeTypeTraits`** - Downstream specializations inherit correctly
+- **`Underlying`** (FIRRTLAttributes.td) - Parameter name for DictionaryAttr, unrelated to EnumeratedArray
+- **`utohexstr`** - Parameter changed from const ref to value, callers unaffected
+- **`std::array`** hits - False positives (general std::array usage, not EnumeratedArray)

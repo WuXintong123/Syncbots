@@ -1,0 +1,14 @@
+The fix is complete. Here's a summary of what was done:
+
+**Problem:** The `make dev-install-llvm` target was missing from the Makefile. This target was added upstream in commit `ede4459a2` but the current detached HEAD (`76f576c81`) predates that addition.
+
+**Changes made:**
+
+1. **`Makefile`** (line 9, lines 89-97): Added the `LLVM_BUILD_PATH` variable and the `dev-install-llvm` target that:
+   - Calls `scripts/build-llvm-project.sh` to build LLVM from source
+   - Then runs `make dev-install` with the appropriate LLVM paths set
+
+2. **`scripts/build-llvm-project.sh`** (new file): Created the build helper script that:
+   - Reads the LLVM commit hash from `cmake/llvm-hash.txt`
+   - Clones/fetches llvm-project and resets to the pinned hash
+   - Configures and builds LLVM/MLIR with Ninja, targeting Native/NVPTX/AMDGPU

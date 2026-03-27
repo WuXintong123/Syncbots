@@ -1,0 +1,5 @@
+The `ConversionPattern` class still exists in `DialectConversion.h` at the new commit - it just wasn't being included. The fix is simply adding `#include "mlir/Transforms/DialectConversion.h"`.
+
+The `ConversionPattern` with `ArrayRef<ValueRange>` overload, `ConversionPatternRewriter`, and `OneToNOpAdaptor` all still exist in `OpConversionPattern` in the new version. The 1:N support was merged into the regular dialect conversion driver, so these types are still available from `DialectConversion.h`.
+
+The fix: Added the missing `#include "mlir/Transforms/DialectConversion.h"` to `CanonicalizePointers.cpp`. This header was previously included transitively through some other header that changed its include chain in the LLVM upgrade. All the types used (`ConversionPattern`, `ConversionPatternRewriter`, `OneToNOpAdaptor`, etc.) still exist in this header.

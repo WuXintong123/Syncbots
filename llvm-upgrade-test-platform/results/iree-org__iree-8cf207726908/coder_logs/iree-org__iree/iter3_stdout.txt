@@ -1,0 +1,21 @@
+## Summary of fixes applied
+
+### Input IR syntax updates (8 files, 11 occurrences):
+All `bufferization.to_memref` and `bufferization.to_tensor` operations updated to new syntax:
+- `bufferization.to_memref %x : memref<T>` → `bufferization.to_memref %x : tensor<T_base> to memref<T>`
+- `bufferization.to_tensor %x : memref<T>` → `bufferization.to_tensor %x : memref<T> to tensor<T_base>`
+
+Files modified:
+1. `fold_tensor_extract_op.mlir` — 1 `to_tensor` fix
+2. `tile_and_distribute_to_workgroups.mlir` — 2 `to_memref` fixes
+3. `iree_comprehensive_bufferize.mlir` — 1 `to_memref` fix (with affine_map)
+4. `select_x86_64_lowering_strategy.mlir` — 2 `to_memref` fixes
+5. `gpu_set_num_workgroups.mlir` — 2 `to_memref` fixes
+6. `config_default_linalg_ext_ops.mlir` — 2 `to_memref` fixes
+7. `tile_and_promote_cooperative_matrix.mlir` — 1 `to_memref` fix
+
+### CHECK line updates (2 files):
+1. `bufferize_copy_only_dispatches.mlir:91` — updated CHECK to expect `tensor<2x3xi32> to memref<2x3xi32`
+2. `iree_comprehensive_bufferize.mlir:1405` — updated CHECK to expect `tensor<5xi32> to memref<5xi32>`
+
+The remaining 5 CHECK failures (lowering_config patterns, `hal.executable`, `func.func`) were cascading from the parse errors and should now pass.

@@ -1,0 +1,19 @@
+After a thorough analysis, **no downstream code changes are needed in IREE** for this LLVM upgrade from `51a24f5c6c69` to `8c7674b8b3d7`.
+
+Here's a summary of the breaking changes I identified in LLVM/MLIR and their impact on IREE:
+
+| Breaking Change | IREE Impact |
+|---|---|
+| **TOSA**: `quantization_info` attr removed from 5 ops, replaced with individual `*_zp` attrs | **None** - IREE doesn't use these TOSA quantization attributes directly |
+| **Affine**: `LoopNestStateCollector::hasNonAffineRegionOp` removed | **None** - IREE doesn't use this field |
+| **Affine**: `MemRefDependenceGraph::addToNode()` signature changed | **None** - IREE doesn't call this function |
+| **LLVMIR**: `ModuleTranslation::convertGlobals()` renamed to `convertGlobalsAndAliases()` (private) | **None** - IREE doesn't use this private method |
+| **NVGPU**: New global constants (`kMaxTotalBlockdim`, etc.) added | **None** - no naming conflicts with IREE's `kWarpSize` (different namespace) |
+| **NVVM**: New `kTensorMemorySpace = 6` enum value | **None** - IREE doesn't have exhaustive switches on this enum |
+| **Tensor**: New `TensorRelayoutOpInterface` and CMake target | **None** - internal to LLVM's build, IREE links against `MLIRTensorDialect` |
+| **VectorToLLVM**: New `registerConvertVectorToLLVMInterface` function | **None** - additive only, IREE doesn't use `registerAllExtensions` |
+
+The changes between these two LLVM commits are relatively small and mostly consist of:
+- Additive new operations (LLVM aliases, SPIRV ImageWrite, NVVM tcgen05 ops, ROCDL scale convert ops)
+- Internal refactoring within MLIR's own code (TOSA quantization, Affine analysis)
+- NFC changes (descriptions, code cleanup)

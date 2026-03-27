@@ -1,0 +1,17 @@
+## Summary of Changes (Iteration 1)
+
+The build error was in `third_party/torch-mlir/` — the `mlir::Type` convenience methods `isFloat8E5M2()`, `isFloat8E4M3FN()`, `isFloat8E5M2FNUZ()`, `isFloat8E4M3FNUZ()`, `isFloat8E4M3()`, and `isFloat8E5M2()` were removed from the `mlir::Type` class in the new LLVM version.
+
+### Files Fixed:
+
+1. **`third_party/torch-mlir/lib/Dialect/Torch/Utils/Utils.cpp`** (lines 654-661):
+   - `inputType.isFloat8E5M2()` → `isa<Float8E5M2Type>(inputType)`
+   - `inputType.isFloat8E4M3FN()` → `isa<Float8E4M3FNType>(inputType)`
+   - `inputType.isFloat8E5M2FNUZ()` → `isa<Float8E5M2FNUZType>(inputType)`
+   - `inputType.isFloat8E4M3FNUZ()` → `isa<Float8E4M3FNUZType>(inputType)`
+
+2. **`third_party/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp`** (lines 304-328):
+   - All `dest.isFloat8E4M3()` → `isa<Float8E4M3Type>(dest)`
+   - All `dest.isFloat8E5M2()` → `isa<Float8E5M2Type>(dest)`
+   - All `src.isFloat8E4M3()` → `isa<Float8E4M3Type>(src)`
+   - All `src.isFloat8E5M2()` → `isa<Float8E5M2Type>(src)`

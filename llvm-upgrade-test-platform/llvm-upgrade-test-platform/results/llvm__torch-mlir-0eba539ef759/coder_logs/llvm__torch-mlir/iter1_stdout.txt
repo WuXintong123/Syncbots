@@ -1,0 +1,7 @@
+The fix:
+
+1. Changed `auto el` (signed `char`) to `uint8_t el` — ensures unsigned arithmetic throughout
+2. Changed `char mask` to `uint8_t mask` — avoids sign extension issues  
+3. Simplified the bit extraction to `(el >> (unpackedBitWidth * b)) & mask` — shift first, then mask. This is cleaner and avoids the old pattern of shifting the mask left each iteration, which caused sign extension when `el & mask` had the high bit of `char` set
+
+The root cause: LLVM's `APInt` constructor became stricter, asserting that the `uint64_t val` actually fits in `BitWidth` bits. The old code's signed `char` arithmetic produced sign-extended negative values that, when implicitly converted to `uint64_t`, were huge numbers that didn't fit in 4 bits.

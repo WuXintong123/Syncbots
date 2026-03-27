@@ -1,0 +1,17 @@
+After a thorough analysis of the LLVM/MLIR API changes between `af65cb68f553` and `7a3356951053`, **no downstream code changes are needed in stablehlo**.
+
+Here's a summary of what I checked:
+
+**Changes in this LLVM bump:**
+- `std::nullopt` → `{}` for `ArrayRef`/`TypeRange`/`ValueRange` default parameters (NFC, backward compatible)
+- Conversion patterns (`populateFuncToLLVM*`, `populateAssertToLLVM*`, `populateFinalizeMemRefToLLVM*`) got optional `SymbolTableCollection*` parameters — stablehlo doesn't use these
+- Affine functions got optional `bool composeAffineMin` parameters — backward compatible
+- Bufferization: `getMemRefType` and `getBufferType` signatures changed, `ToTensorOp` operand renamed from `memref` to `buffer` — stablehlo doesn't use these APIs
+- `BaseMemRefType` now inherits from `PtrLikeTypeInterface::Trait` — stablehlo doesn't use `BaseMemRefType`
+- `replaceUsesOfBlockArgument` now takes `ValueRange` instead of `Value` — stablehlo doesn't use this
+- New interfaces added: `PtrLikeTypeInterface`, `IndexingMapOpInterface`, `WeightedBranchOpInterface`
+- Linalg `getMatchingIndexingMap`/`getIndexingMaps` moved to `IndexingMapOpInterface` — stablehlo has its own local methods with the same name
+- `arith.trunci` got overflow flags and was refactored — stablehlo doesn't customize it
+- EmitC `CExpression` trait changes, GPU print functions signature changes — stablehlo doesn't use these
+
+The version file (`build_tools/llvm_version.txt`) is already updated. The codebase should build cleanly with the new LLVM version.

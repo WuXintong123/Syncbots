@@ -1,0 +1,11 @@
+## Summary of Changes (Iteration 2)
+
+Restored the `emitc.` prefix for 4 EmitC ops that print in **generic form** (quoted op names with `""`). The default dialect feature only strips the `emitc.` prefix from **pretty-printed** ops, not generic-form ops.
+
+**Fixed ops** (195 total restorations across 15 files):
+- `"constant"()` → `"emitc.constant"()` (60 instances)
+- `"variable"()` → `"emitc.variable"()` (58 instances)
+- `"member_of_ptr"()` → `"emitc.member_of_ptr"()` (28 instances)
+- `"member"()` → `"emitc.member"()` (48 instances)
+
+**Rule**: Ops with custom assembly format (pretty-printed) like `call_opaque`, `apply`, `assign`, `load`, `cast`, etc. → lose `emitc.` prefix inside `emitc.func`. Ops without custom assembly format (generic form with `""`) like `constant`, `variable`, `member`, `member_of_ptr` → keep `emitc.` prefix.

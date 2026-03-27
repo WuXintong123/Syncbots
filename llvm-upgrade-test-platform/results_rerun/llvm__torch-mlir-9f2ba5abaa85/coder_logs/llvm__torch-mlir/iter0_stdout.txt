@@ -1,0 +1,20 @@
+## Summary of Changes Applied
+
+All code adaptations for the LLVM upgrade have been applied. Here's what was changed:
+
+### 1. DenseSet/SmallDenseSet iterator-range constructors → `from_range_t`
+- **`lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp`** (lines 472-475, 716): Changed 4 `SmallDenseSet<char>(iter.begin(), iter.end())` → `SmallDenseSet<char>(llvm::from_range, container)`
+- **`lib/Conversion/TorchToLinalg/Uncategorized.cpp`** (line 1751): Changed `DenseSet<int64_t>(iter.begin(), iter.end())` → `DenseSet<int64_t>(llvm::from_range, container)`
+
+### 2. SetVector iterator-range constructor → `from_range_t`
+- **`lib/Dialect/Torch/Transforms/RefinePublicReturn.cpp`** (lines 73-74): Changed `SetVector<Operation*>(iter.begin(), iter.end())` → `SetVector<Operation*>(llvm::from_range, range)`
+
+### 3. Loop counter type mismatch with `getNumElements()` (now returns `uint64_t`)
+- **`lib/Dialect/Torch/IR/TorchOps.cpp`** (lines 1716, 1740): Changed `int i = 0, s = ...` → `int64_t i = 0, s = ...`
+- **`lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp`** (lines 750, 968): Changed `int i = 0` → `int64_t i = 0`
+
+### Changes NOT needed (false positives from pre-scan):
+- **`operator==`**, **`upper_bound`**, **`STLExtras`**, **`PatternMatch`** hits: All were `#include` directives or unrelated code, not affected by the API changes
+- **`EquivalenceClasses::insert()`**: The `insert()` calls in this repo are on `std::vector`, `std::set`, `std::map`, etc. — not on `EquivalenceClasses`
+- **`StringSet` constructor**: The repo uses `.insert(begin, end)` method (not the constructor), which is unaffected
+- **`getHashValue`**, **`ValueInfo`**, **`Members`**, **`remark`**, **`decltype`**: All unrelated to the actual LLVM API changes

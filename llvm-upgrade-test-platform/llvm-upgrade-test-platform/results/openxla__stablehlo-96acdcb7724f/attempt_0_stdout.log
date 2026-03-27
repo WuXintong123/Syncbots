@@ -1,0 +1,14 @@
+Just adding `LLVM_ABI` annotations, no API changes.
+
+Based on my thorough analysis of the diff between LLVM commits `42a8ff877d47` and `2bc22ea02edd`, there are **no breaking API changes** that affect the stablehlo codebase. The changes between these two versions are:
+
+1. **NFC typedef→using modernization** - Replacing `typedef` with `using` declarations (no API breakage)
+2. **Removing redundant `typename`** - NFC cleanup
+3. **StringSet internal type change** - `std::nullopt_t` → `EmptyStringSetTag` (stablehlo doesn't reference this internal type)
+4. **APInt constructor deprecation** - Adding `[[deprecated]]` to a constructor stablehlo doesn't use
+5. **StringSwitch::Cases deprecation** - Variadic `Cases` now deprecated, but stablehlo doesn't use it
+6. **`LLVM_ABI` annotations** - Adding DLL export annotations (no API change)
+7. **New features** - XeGPU, NVVM, OpenACC additions (not used by stablehlo)
+8. **Dense analysis hooks** - New `visitBlockTransfer` virtual methods (additive, not breaking)
+
+No source code changes are needed in the stablehlo repository for this LLVM version bump. The version file update should be sufficient.

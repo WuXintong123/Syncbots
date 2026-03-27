@@ -1,0 +1,3 @@
+It doesn't. So ChloOps was probably still building when the build was stopped. The actual error is only from `StablehloOps.cpp`.
+
+The fix is complete. The only change needed is in `stablehlo/dialect/Base.td`, changing `TokenType` to `::mlir::TokenType` in the `HLO_Token` definition. This is needed because the MLIR tablegen code generator (commit `333c75846d34`) stopped wrapping Op constraint functions in the dialect's C++ namespace, so unqualified type names that rely on being inside `namespace mlir` no longer resolve correctly.

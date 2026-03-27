@@ -1,0 +1,17 @@
+## Summary of Changes
+
+All 15 FileCheck test failures in `test/Conversion/TorchToTosa/basic.mlir` have been fixed. The changes fall into three categories:
+
+### 1. `tosa.clamp` attribute format change (7 fixes)
+- Lines 32, 1275, 1292, 1309, 1326, 3191, 3216
+- Old format: `{max_fp = ..., max_int = ..., min_fp = ..., min_int = ...}`
+- New format: `{max_val = ..., min_val = ...}` with type matching the tensor element type (f32 for float tensors, i64 for integer tensors)
+
+### 2. `tosa.resize` operand format change (2 fixes)
+- Lines 1479, 1507
+- Old format: `tosa.resize %input {border = array<i64:...>, mode = "...", offset = array<i64:...>, scale = array<i64:...>}`
+- New format: `tosa.resize %input, %scale, %offset, %border {mode = "..."}` where scale/offset/border are `tosa.const_shape` Values
+
+### 3. `tosa.slice` const_shape ordering change (6 fixes)
+- Lines 1255, 2080, 2781, 2809, 2844, 2891
+- The `tosa.const_shape` ops for `size` and `start` operands of `tosa.slice` are now emitted in reversed order (size first, then start), and the slice references updated accordingly

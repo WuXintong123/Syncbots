@@ -1,0 +1,7 @@
+This is CIRCT's own `NameCollisionResolver` class with a `StringRef` parameter - it has nothing to do with ELF attributes. This is a false positive from the grep matching `StringRef Name` pattern.
+
+Both changes are false positives:
+- The `dyn_cast<` hits are standard MLIR/LLVM `dyn_cast` usage, not PDLL AST member function calls
+- The `StringRef Name` hit is CIRCT's own code, unrelated to ELF attributes
+
+**No code changes are needed for this upgrade.** The LLVM submodule has already been updated to the target commit. The repository should be ready for a build/test cycle to confirm everything compiles correctly.

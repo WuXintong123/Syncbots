@@ -1,0 +1,17 @@
+Here's a summary of all changes made to fix the LLVM upgrade:
+
+**Root cause:** LLVM commit `3494ee95902c` changed `APInt` constructor's `implicitTrunc` default from `true` to `false`, causing assertion failures when values don't fit in the specified bit width.
+
+**Files modified:**
+
+1. **`lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp`** (the failing test) — Changed `char`/`auto` types to `uint8_t` and rewrote bit extraction to properly mask values before passing to `APInt()`. This was the direct cause of the `unpack-quant-tensor.mlir` test crash.
+
+2. **`lib/Conversion/TorchToTosa/TorchToTosa.cpp`** — Added `/*isSigned=*/true` to `APInt(bitWidth, v.getSExtValue())` call, since sign-extended values can have upper bits set.
+
+3. **`lib/Conversion/TorchToStablehlo/Basic.cpp`** — Same fix: added `/*isSigned=*/true` to `APInt(bitWidth, v.getSExtValue())`.
+
+4. **`lib/Conversion/Utils/Utils.cpp`** — Added `/*isSigned=*/true` to `APInt(elemType.getWidth(), val)` where `val` is `int64_t` that could be negative.
+
+5. **`lib/Conversion/TorchOnnxToTorch/DefaultDomainAtoF.cpp`** — Added `/*isSigned=*/true` to `APInt(dtype.getIntOrFloatBitWidth(), intVal)` where `intVal` is `int64_t`.
+
+6. **`lib/Dialect/Torch/IR/TorchOps.cpp`** — Added `/*isSigned=*/!unsign` to `APInt(bits, res)` in the integer division fold lambda.

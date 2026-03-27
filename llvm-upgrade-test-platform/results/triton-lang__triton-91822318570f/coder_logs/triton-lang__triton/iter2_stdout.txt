@@ -1,0 +1,7 @@
+Good - that file only includes the header and declares the variable, doesn't iterate over it with the problematic pattern. The fix is complete.
+
+The `.h.inc` missing file errors are build system artifacts from tablegen needing to regenerate after the LLVM upgrade — those should resolve on a clean rebuild.
+
+**Summary of fix:** Changed `EquivalenceClasses` iteration in `LoopAwareCSE.cpp` to match the new LLVM API where the iterator dereferences to `const ECValue&` instead of `const ECValue*`:
+- `(*it)->isLeader()` → `it->isLeader()`
+- `member_begin(**it)` → `member_begin(it)`

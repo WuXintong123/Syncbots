@@ -1,0 +1,278 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/torch-mlir
+
+**Repository path:** /home/wuxintong/SyncBots/torch-mlir
+**LLVM dependency type:** submodule
+**LLVM dependency path:** externals/llvm-project
+**Current LLVM hash:** 03f616eb3acf1ae5a219ea247d9efe3cbfd41b59
+**Target LLVM hash:** 1506ba95d7c3dca1abff0190550945f6cc263a99
+**Upgrade type:** major
+**Iteration:** 2
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (test_failure)
+**Changes applied:**
+```diff
+CMakeLists.txt         | 2 +-
+ externals/llvm-project | 2 +-
+ test/CMakeLists.txt    | 1 -
+ 3 files changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 358199db..76eca2ef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -253,5 +253,5 @@ endif()
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+diff --git a/externals/llvm-project b/externals/llvm-project
+index 03f616eb..1506ba95 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit 03f616eb3acf1ae5a219ea247d9efe3cbfd41b59
++Subproject commit 1506ba95d7c3dca1abff0190550945f6cc263a99
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -14,5 +14,4 @@ configure_lit_site_cfg(
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+```
+**Resulting error:**
+```
+-- backtrace facility detected in default set of libraries
+-- Found Backtrace: /usr/include
+-- Performing Test C_SUPPORTS_WERROR_UNGUARDED_AVAILABILITY_NEW
+-- Performing Test C_SUPPORTS_WERROR_UNGUARDED_AVAILABILITY_NEW - Failed
+-- Looking for __register_frame
+-- Looking for __register_frame - found
+-- Looking for __deregister_frame
+-- Looking for __deregister_frame - found
+-- Looking for __unw_add_dynamic_fde
+-- Looking for __unw_add_dynamic_fde - not found
+-- Looking for _Unwind_Backtrace
+-- Looking for _Unwind_Backtrace - found
+...
+-- Looking for setenv
+-- Looking for setenv - found
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIMESPEC_TV_NSEC - Failed
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC
+-- Performing Test HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC - Success
+-- Looking for pthread_getname_np
+-- Looking for pthread_getname_np - found
+-- Looking for pthread_setname_np
+-- Looking for pthread_setname_np - found
+-- Looking for pthread_get_name_np
+-- Looking for pthread_get_name_np - not found
+...
+-- Performing Test SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG
+-- Performing Test SUPPORTS_FVISIBILITY_INLINES_HIDDEN_FLAG - Success
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_SUGGEST_OVERRIDE_FLAG
+-- Performing Test CXX_SUPPORTS_SUGGEST_OVERRIDE_FLAG - Success
+-- Performing Test CXX_WSUGGEST_OVERRIDE_ALLOWS_ONLY_FINAL
+-- Performing Test CXX_WSUGGEST_OVERRIDE_ALLOWS_ONLY_FINAL - Success
+-- Performing Test C_WCOMMENT_ALLOWS_LINE_WRAP
+-- Performing Test C_WCOMMENT_ALLOWS_LINE_WRAP - Failed
+...
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- Performing Test C_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG - Failed
+-- Performing Test CXX_SUPPORTS_CXX98_COMPAT_EXTRA_SEMI_FLAG
+-- 
+```
+
+### Iteration 1 — build failed (cmake_error)
+**Changes applied:**
+```diff
+CMakeLists.txt         | 2 +-
+ externals/llvm-project | 2 +-
+ test/CMakeLists.txt    | 1 -
+ 3 files changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 358199db..76eca2ef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -253,5 +253,5 @@ endif()
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+diff --git a/externals/llvm-project b/externals/llvm-project
+index 03f616eb..1506ba95 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit 03f616eb3acf1ae5a219ea247d9efe3cbfd41b59
++Subproject commit 1506ba95d7c3dca1abff0190550945f6cc263a99
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -14,5 +14,4 @@ configure_lit_site_cfg(
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+```
+**Resulting error:**
+```
+$ sed -i '/TorchMLIRPythonModules/d' test/CMakeLists.txt
+
+
+--- exit 0 (0.0s) ---
+
+$ sed -i 's/set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)/set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)/' CMakeLists.txt
+
+
+--- exit 0 (0.0s) ---
+
+$ cmake -G Ninja -B build -S externals/llvm-project/llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=mlir -DLLVM_EXTERNAL_PROJECTS='torch-mlir' -DLLVM_EXTERNAL_TORCH_MLIR_SOURCE_DIR=/home/wuxintong/SyncBots/torch-mlir -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=host -DMLIR_ENABLE_BINDINGS_PYTHON=OFF -DTORCH_MLIR_ENABLE_PYTORCH_EXTENSIONS=OFF
+-- bolt project is disabled
+-- clang project is disabled
+-- clang-tools-extra project is disabled
+-- compiler-rt project is disabled
+-- cross-project-tests project is disabled
+-- libclc project is disabled
+-- lld project is disabled
+-- lldb project is disabled
+-- mlir project is enabled
+-- openmp project is disabled
+-- polly project is disabled
+-- pstl project is disabled
+-- flang project is disabled
+-- libc project is disabled
+-- torch-mlir project is enabled
+-- LLVM host triple: x86_64-unknown-linux-gnu
+-- Native target architecture is X86
+-- Threads enabled.
+-- Doxygen disabled.
+-- Ninja version: 1.13.0.git.kitware.jobserver-pipe-1
+-- Could NOT find OCaml (missing: OCAMLFIND OCAML_VERSION OCAML_STDLIB_PATH) 
+-- Could NOT find OCaml (missing: OCAMLFIND OCAML_VERSION OCAML_STDLIB_PATH) 
+-- OCaml bindings disabled.
+-- LLVM default target triple: x86_64-unknown-linux-gnu
+-- Building with -fPIC
+-- Targeting X86
+-- Torch-MLIR in-tree build.
+-- Building torch-mlir project at /home/wuxintong/SyncBots/torch-mlir (into /home/wuxintong/SyncBots/torch-mlir/build/tools/torch-mlir)
+-- Building StableHLO embedded in another project
+-- Configuring incomplete, errors occurred!
+
+CMake Deprecation Warning at /home/wuxintong/SyncBots/torch-mlir/CMakeLists.txt:21 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD
+```
+
+## Current Error to Fix (iteration 2)
+**Error type:** `cmake_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+$ sed -i '/TorchMLIRPythonModules/d' test/CMakeLists.txt
+
+
+--- exit 0 (0.0s) ---
+
+$ sed -i 's/set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)/set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)/' CMakeLists.txt
+
+
+--- exit 0 (0.0s) ---
+
+$ cmake -G Ninja -B build -S externals/llvm-project/llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=mlir -DLLVM_EXTERNAL_PROJECTS='torch-mlir' -DLLVM_EXTERNAL_TORCH_MLIR_SOURCE_DIR=/home/wuxintong/SyncBots/torch-mlir -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=host -DMLIR_ENABLE_BINDINGS_PYTHON=OFF -DTORCH_MLIR_ENABLE_PYTORCH_EXTENSIONS=OFF
+-- bolt project is disabled
+-- clang project is disabled
+-- clang-tools-extra project is disabled
+-- compiler-rt project is disabled
+-- cross-project-tests project is disabled
+-- libclc project is disabled
+-- lld project is disabled
+-- lldb project is disabled
+-- mlir project is enabled
+-- openmp project is disabled
+-- polly project is disabled
+-- pstl project is disabled
+-- flang project is disabled
+-- libc project is disabled
+-- torch-mlir project is enabled
+-- LLVM host triple: x86_64-unknown-linux-gnu
+-- Native target architecture is X86
+-- Threads enabled.
+-- Doxygen disabled.
+-- Ninja version: 1.13.0.git.kitware.jobserver-pipe-1
+-- Could NOT find OCaml (missing: OCAMLFIND OCAML_VERSION OCAML_STDLIB_PATH) 
+-- Could NOT find OCaml (missing: OCAMLFIND OCAML_VERSION OCAML_STDLIB_PATH) 
+-- OCaml bindings disabled.
+-- LLVM default target triple: x86_64-unknown-linux-gnu
+-- Building with -fPIC
+-- Targeting X86
+-- Torch-MLIR in-tree build.
+-- Building torch-mlir project at /home/wuxintong/SyncBots/torch-mlir (into /home/wuxintong/SyncBots/torch-mlir/build/tools/torch-mlir)
+-- Building StableHLO embedded in another project
+-- Configuring incomplete, errors occurred!
+
+CMake Deprecation Warning at /home/wuxintong/SyncBots/torch-mlir/CMakeLists.txt:21 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Deprecation Warning at /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/CMakeLists.txt:34 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+CMake Error at cmake/modules/HandleLLVMOptions.cmake:210 (message):
+  Unknown value for LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING: "0"!
+Call Stack (most recent call first):
+  /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/CMakeLists.txt:117 (include)
+
+
+
+--- exit 1 (3.7s) ---
+```
+
+## Fix Strategy (cmake_error)
+1. Check CMakeLists.txt for renamed CMake modules or variables.
+2. Common: MLIR CMake function renames (e.g. add_mlir_dialect_library).
+3. Check if new required dependencies were added upstream.
+4. Look for find_package() calls that may need updating.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

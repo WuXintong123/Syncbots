@@ -1,0 +1,4 @@
+The fix is simple: the NVVM op `CpAsyncMBarrierArriveSharedOp` was renamed to `CpAsyncMBarrierArriveOp` in the new LLVM, which changed the MLIR assembly name from `nvvm.cp.async.mbarrier.arrive.shared` to `nvvm.cp.async.mbarrier.arrive`. The code in `LoadStoreOpToLLVM.cpp` was already updated in the previous attempt, but the corresponding FileCheck patterns in the test file weren't updated to match.
+
+**Changed file:**
+- `test/Conversion/tritonnvidiagpu_to_llvm.mlir:218,220` — Updated two CHECK lines from `nvvm.cp.async.mbarrier.arrive.shared` to `nvvm.cp.async.mbarrier.arrive`

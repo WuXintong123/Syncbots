@@ -1,0 +1,226 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for triton-lang/triton
+
+**Repository path:** /home/wuxintong/SyncBots/triton
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** cmake/llvm-hash.txt
+**Current LLVM hash:** 0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
+**Target LLVM hash:** 2eb709b95d8f521aa15401e159fac0729d56a677
+**Upgrade type:** unknown
+**Iteration:** 2
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (cmake_error)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                     |  2 +-
+ include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td     |  6 ++++--
+ lib/Analysis/AxisInfo.cpp                               |  3 ++-
+ lib/Dialect/TritonGPU/IR/Ops.cpp                        | 17 +++++++++++++++--
+ .../WarpSpecialization/OptimizePartitionWarps.cpp       |  2 +-
+ 5 files changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab..8b1460806 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a..b6c77ef93 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -542,5 +542,6 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++    ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+@@ -618,5 +619,6 @@ def TTG_WarpSpecializePartitionsOp
+               HasParent<"WarpSpecializeOp">,
+               DeclareOpInterfaceMethods<
+-                  RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++                  RegionBranchOpInterface,
++                  ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "container op for `ttg.warp_specialize`";
+   let description = [{
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 5a64233ef..0a1e63382 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -147,4 +147,5 @@ private:
+   void visitNonControlFlowArguments(
+       Operation *op,
+```
+**Resulting error:**
+```
+FAILED: [code=1] test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o
+  /usr/bin/clang++ -DGPUInstrumentationTestLib_EXPORTS -DTRITON_BACKENDS_TUPLE="(nvidia,amd,proton)" -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/mlir/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/tools/mlir/include -I/home/wuxintong/SyncBots/triton/llvm-project/llvm/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/include -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -I/home/wuxintong/SyncBots/triton/python/src -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -fvisibility=default -MD -MT test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -MF test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o.d -o test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -c /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp
+  /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp:6:10: fatal error: 'llvm/Passes/PassPlugin.h' file not found
+      6 | #include "llvm/Passes/PassPlugin.h"
+        |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  1 error generated.
+  [183/503] Building CXX object third_party/proton/csrc/lib/Profiler/CMakeFiles/ProtonProfiler.dir/Cupti/CuptiProfiler.cpp.o
+...
+  In file included from /home/wuxintong/SyncBots/triton/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h:4:
+  In file included from /home/wuxintong/SyncBots/triton/llvm-pro
+```
+
+### Iteration 1 — test failed (test_failure)
+**Changes applied:**
+```diff
+CMakeLists.txt                                          |  1 +
+ cmake/llvm-hash.txt                                     |  2 +-
+ include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td     |  6 ++++--
+ lib/Analysis/AxisInfo.cpp                               |  3 ++-
+ lib/Dialect/TritonGPU/IR/Ops.cpp                        | 17 +++++++++++++++--
+ .../WarpSpecialization/OptimizePartitionWarps.cpp       |  2 +-
+ python/src/llvm.cc                                      |  2 +-
+ test/lib/Instrumentation/GPUHello.cpp                   |  2 +-
+ third_party/amd/lib/Analysis/RangeAnalysis.cpp          |  8 ++++----
+ .../Transforms/WarpSpecialization/TaskIdPropagation.h   |  4 ++++
+ 10 files changed, 34 insertions(+), 13 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ac153df13..fd27fe0e0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -242,4 +242,5 @@ if(TRITON_BUILD_PYTHON_MODULE)
+     # LLVM
+     LLVMPasses
++    LLVMPlugins
+     LLVMNVPTXCodeGen
+     # LLVMNVPTXAsmPrinter
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab..8b1460806 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a..b6c77ef93 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -542,5 +542,6 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++    ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+@@ -618,5 +619,6 @@ def TTG_WarpSpecializePartitionsOp
+               HasParen
+```
+**Resulting error:**
+```
+$ make test-lit test-cpp
+ninja -C /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11 check-triton-lit-tests
+ninja: Entering directory `/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11'
+[0/1] Running the triton regression tests
+-- Testing: 227 tests, 192 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80
+FAIL: TRITON :: TritonGPU/amd/amd-range-analysis.mlir (196 of 227)
+******************** TEST 'TRITON :: TritonGPU/amd/amd-range-analysis.mlir' FAILED ********************
+Exit Code: 1
+
+Command Output (stderr):
+--
+RUN: at line 1: /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected | FileCheck /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir
++ /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected
++ FileCheck /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir
+/home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir:1441:10: error: expected remark "unsigned : [0, 0] signed : [0, 0]" was not produced
+      // expected-remark@+2 {{unsigned : [0, 0] signed : [0, 0]}}
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir:1442:10: error: expected remark "non-neg" was not produced
+      // expected-remark@+1 {{non-neg}}
+         ^~~~~~~
+
+--
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TRITON :: TritonGPU/amd/amd-range-analysis.mlir
+
+
+Testing Time: 2.99s
+
+Total Discovered Tests: 227
+  Un
+```
+
+## Current Error to Fix (iteration 2)
+**Error type:** `test_failure`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+$ make test-lit test-cpp
+ninja -C /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11 check-triton-lit-tests
+ninja: Entering directory `/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11'
+[0/1] Running the triton regression tests
+-- Testing: 227 tests, 192 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80
+FAIL: TRITON :: TritonGPU/amd/amd-range-analysis.mlir (196 of 227)
+******************** TEST 'TRITON :: TritonGPU/amd/amd-range-analysis.mlir' FAILED ********************
+Exit Code: 1
+
+Command Output (stderr):
+--
+RUN: at line 1: /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected | FileCheck /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir
++ /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected
++ FileCheck /home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir
+/home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir:1441:10: error: expected remark "unsigned : [0, 0] signed : [0, 0]" was not produced
+      // expected-remark@+2 {{unsigned : [0, 0] signed : [0, 0]}}
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/wuxintong/SyncBots/triton/test/TritonGPU/amd/amd-range-analysis.mlir:1442:10: error: expected remark "non-neg" was not produced
+      // expected-remark@+1 {{non-neg}}
+         ^~~~~~~
+
+--
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TRITON :: TritonGPU/amd/amd-range-analysis.mlir
+
+
+Testing Time: 2.99s
+
+Total Discovered Tests: 227
+  Unsupported:   2 (0.88%)
+  Passed     : 224 (98.68%)
+  Failed     :   1 (0.44%)
+FAILED: [code=1] test/CMakeFiles/check-triton-lit-tests /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests 
+cd /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test && /home/wuxintong/miniconda3/envs/torch2.8/bin/python /home/wuxintong/miniconda3/envs/torch2.8/bin/lit -Dfilecheck=/home/wuxintong/SyncBots/triton/.llvm-project/build/./lib/../bin/FileCheck -sv /home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test
+ninja: build stopped: subcommand failed.
+
+make: *** [Makefile:26: test-lit] Error 1
+
+--- exit 2 (3.2s) ---
+```
+
+## Fix Strategy (test_failure)
+1. Test failures often mean the expected output changed, not a code bug.
+2. Read the failing test file to understand what it checks.
+3. If CHECK lines fail, update the expected patterns to match the new output.
+4. If a test is in xfail_sets.py, consider adding/removing entries.
+5. Do NOT blindly delete failing tests — update them to match new behavior.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

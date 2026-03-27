@@ -1,0 +1,12 @@
+## Summary of Changes (Iteration 2)
+
+### Test files updated:
+
+1. **`test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir`**:
+   - Replaced `{value = dense` with `{values = dense` in all 6 `tosa.const` CHECK patterns (TOSA ConstOp attribute renamed from `value` to `values`)
+
+2. **`test/Conversion/TorchToTosa/basic.mlir`**:
+   - Replaced `{value = dense` with `{values = dense` in all 418 `tosa.const` and `tosa.const_shape` CHECK patterns
+   - Updated 3 `tosa.avg_pool2d` CHECK patterns to include two new pad constant tensor operands:
+     - Added `"tosa.const"() <{values = dense<0.000000e+00> : tensor<1xf32>}>` operands before each `avg_pool2d`
+     - Updated `avg_pool2d` signature from single input to `%input, %pad1, %pad2` with updated type signature `(tensor<...>, tensor<1xf32>, tensor<1xf32>)`

@@ -1,0 +1,27 @@
+No direct calls to linalg pad utilities. The remaining entries are all just includes, type usages, or additive changes that don't require code modifications.
+
+- **`SideEffectInterfaces`** - Just includes, no change.
+- **`cast<ShapedType>`** - Existing usage of cast, no change needed.
+- **`allReduceOp`** - Just a variable name match, not API change.
+- **`getIndexingMaps`/`indexingMaps`** - Local variable names, not breaking API.
+- **`TensorType`** - Just type usage, stablehlo uses `RankedTensorType` etc., not the bufferization-specific accessor.
+- **`mlir_tablegen`** - Just existing CMake calls, no change needed.
+- **`nanobind`** - Just existing python bindings, no change needed.
+
+## Summary
+
+Phase 1 and Phase 2 are complete. Here's what was done:
+
+### Phase 1: Version Anchor Updated
+- `build_tools/llvm_version.txt`: Updated from `af65cb68f553` to `7a33569510535f0b`
+
+### Phase 2: Code Adaptations (2 fixes)
+1. **`stablehlo/dialect/StablehloOps.cpp:2175,2181`**: Changed `llvm::ArrayRef<int64_t>(std::nullopt)` → `llvm::ArrayRef<int64_t>({})` — explicit ArrayRef construction from `std::nullopt` no longer compiles since ArrayRef's constructor no longer accepts `std::nullopt`.
+
+2. **`stablehlo/dialect/TypeInference.cpp:1150`**: Changed `/*windowReversal=*/std::nullopt` → `/*windowReversal=*/{}` — the `windowReversal` parameter is `ArrayRef<bool>`, which no longer implicitly converts from `std::nullopt`.
+
+All other pre-scanned hits were analyzed and confirmed to be either:
+- Passing `std::nullopt` to `std::optional` parameters (still valid)
+- Returning `std::nullopt` from `std::optional` functions (still valid)
+- Coincidental string matches on common identifiers (ArrayRef, TypeRange, etc.)
+- Additive API changes with default parameters that don't break existing code

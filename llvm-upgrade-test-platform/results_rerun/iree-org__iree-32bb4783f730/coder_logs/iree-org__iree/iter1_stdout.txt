@@ -1,0 +1,23 @@
+All 4 failing test files have been fixed and verified. Here's a summary of the changes:
+
+## Changes Made
+
+### Root Causes (2 LLVM upstream commits)
+1. **`1f5335c1db5d`** - Changed index computations from `divui`/`remui` to `divsi`/`remsi` in `Arith/Utils/Utils.cpp` and `Linalg/Transforms/ElementwiseOpFusion.cpp`
+2. **`092372da15e5`** - Reworked `tensor.expand_shape` reification to use `getMixedOutputShape()` directly instead of recomputing from input shape with `affine.apply(floorDiv)`
+
+### Files Modified
+
+1. **`compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir`**: Changed 2 `arith.divui` → `arith.divsi` in CHECK lines (lines 69, 73)
+
+2. **`compiler/src/iree/compiler/Codegen/Common/test/propagate_reshapes_by_expansion.mlir`**: Changed 2 `arith.divui` → `arith.divsi` in CHECK lines (lines 60, 84)
+
+3. **`compiler/src/iree/compiler/DispatchCreation/test/attention_fuse_by_expansion.mlir`**: 
+   - Changed 7 `arith.divui` → `arith.divsi` in CHECK lines
+   - Removed 2 `affine.apply` CHECK-DAG lines (no longer emitted — expand_shape reification now uses output_shape directly)
+   - Updated `tensor.empty` CHECK to use `%[[SPLIT0]]` instead of `%[[VAL]]` (the removed affine.apply result)
+
+4. **`compiler/src/iree/compiler/GlobalOptimization/test/linalg_quantized_conv_to_conv.mlir`**: 
+   - Removed redundant `tensor.dim %arg0, %[[I0]]` CHECK-DAG (CSE'd with earlier definition due to expand_shape reification change)
+   - Updated `tensor.empty` CHECK to use `%{{.+}}` wildcard for the first arg
+   - Fixed `linalg.fill` CHECK to use `%[[EMPTY]]` instead of hardcoded `%9`

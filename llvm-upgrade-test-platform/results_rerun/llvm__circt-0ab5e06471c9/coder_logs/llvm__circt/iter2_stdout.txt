@@ -1,0 +1,5 @@
+## Summary of fixes in this iteration:
+
+1. **`lib/Dialect/FIRRTL/FIRRTLReductions.cpp:53`** — `SymbolTableCollection` is no longer copyable (it now stores `DenseMap<Operation *, std::unique_ptr<SymbolTable>>`). Fixed by using placement new to reset the object in-place: `tables.~SymbolTableCollection(); new (&tables) SymbolTableCollection();`
+
+2. **`lib/Conversion/MooreToCore/MooreToCore.cpp:1224`** — Same `CondBranchOp` builder signature change as fixed in FlattenMemRefs.cpp previously. Reordered arguments from `(condition, trueOperands, falseOperands, trueDest, falseDest)` to `(condition, trueDest, trueOperands, falseDest, falseOperands)`.

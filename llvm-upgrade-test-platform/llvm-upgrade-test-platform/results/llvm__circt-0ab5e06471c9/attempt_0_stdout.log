@@ -1,0 +1,31 @@
+## Summary
+
+I identified and fixed **2 breaking changes** in the LLVM/MLIR upgrade from `4425b513f3f6` to `945ce1aa3d29`:
+
+### Changes Made
+
+**1. `lib/Transforms/FlattenMemRefs.cpp:304-307`** — Fixed `cf::CondBranchOp` builder call
+
+**2. `lib/Conversion/MooreToCore/MooreToCore.cpp:1224-1227`** — Fixed `cf::CondBranchOp` builder call
+
+### Root Cause
+
+The `cf::CondBranchOp` in the ControlFlow dialect gained a new `branch_weights` attribute (commit `70343c8d4427` — `[mlir][flang] Added Weighted[Region]BranchOpInterface's`). This added a `branch_weights` parameter to the ODS-generated default builder, changing its signature from:
+```
+(condition, trueDestOperands, falseDestOperands, trueDest, falseDest)
+```
+to:
+```
+(condition, trueDestOperands, falseDestOperands, branch_weights, trueDest, falseDest)
+```
+
+Both circt files were using the old default builder pattern. The fix switches them to use the custom builder that takes `(condition, trueDest, trueOperands, falseDest, falseOperands)`, which has a backward-compatible optional `branchWeights` parameter.
+
+### Other Changes Reviewed (no circt impact)
+
+- **EmitC**: `CExpression` trait → `CExpressionInterface` — circt doesn't use this
+- **`BranchWeightOpInterface`** removed from LLVM dialect → `WeightedBranchOpInterface` — circt doesn't reference this
+- **`ArrayRef(std::nullopt)` migration** — default arg changes only, backward compatible
+- **Bufferization API changes** (`getMemRefType`, `getBufferType`, `DeallocationState`) — not used in circt
+- **`NVVM_TargettAttr`** typo fix → `NVVM_TargetAttr` — not used in circt
+- Various additive changes (new ops, new interfaces, new functions) — no breakage

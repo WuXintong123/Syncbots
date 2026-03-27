@@ -1,0 +1,19 @@
+Based on my thorough analysis, **no downstream code changes are needed** in the triton repository for this LLVM upgrade from `a992f29451b9` to `0729a74e66ae`.
+
+Here's a summary of my investigation:
+
+### API changes identified in LLVM/MLIR between the two hashes:
+
+| Changed API | Impact on Triton |
+|---|---|
+| `translateToISA` → `translateModuleToISA` | Not used outside `llvm-project/` |
+| `assembleIsa` moved to free function | Not used outside `llvm-project/` |
+| `populateAMDGPUMemorySpaceAttributeConversions` renamed | Not used outside `llvm-project/` |
+| `DialectInlinerInterface` moved to TableGen-generated `.h.inc` | **Used** in 2 files, but `InliningUtils.h` still includes the generated header — same virtual method signatures — **no change needed** |
+| `ConvertOpToLLVMPattern` gains `bool FailOnUnsupportedFP = false` template param | **Used** in 44+ files, but default `false` preserves existing behavior — **no change needed** |
+| `isUnsupportedFloatingPointType` moved from `VectorPattern.h` to `Pattern.h` | Not used outside `llvm-project/` |
+| Vector ops `getVector()` → `getSource()` | Not used outside `llvm-project/` |
+| `isSourceOfDivergence`/`isAlwaysUniform` removed | Not used outside `llvm-project/` |
+| Various other LLVM IR, CodeGen, and intrinsic changes | Not used outside `llvm-project/` |
+
+The LLVM hash file is already updated. You should be able to proceed directly to building and testing.

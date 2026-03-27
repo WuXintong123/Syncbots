@@ -1,0 +1,13 @@
+Good, only one file uses the ROCDL Cvt ops. The fix is complete.
+
+Let me summarize the changes:
+
+## Summary of fixes
+
+### 1. `test/Triton/reproducer.mlir`
+Changed `CHECK-NEXT` to `CHECK` for the `convert-triton-gpu-to-llvm` check line. This is needed because LLVM commit `b1b84a629d5a` ("Pretty print on -dump-pass-pipeline") now outputs pass pipelines with indentation, so `convert-triton-gpu-to-llvm` is no longer on the immediately next line after `Pass Manager with`.
+
+### 2. `third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp`
+LLVM commit `6c813e8a3c0f` refactored ROCDL fp8 conversion ops:
+- **Selector arguments became attributes**: `I1:$wordSel` → `I1Attr:$wordSel` (or `$srcLoHiSel`/`$dstLoHiSel`), `I32:$byteSel` → `I32Attr:$byteSel` (or `$dstSelIndex`). The previous attempt already changed from `b.false_val()` (Value) to `false` (bool), which is correct.
+- **Scaled ops now have fixed result types**: The scaled upcast/downcast ops (`CvtScaleF32Pk*`) now define explicit result types via `let results = (outs ...)` instead of using the caller-specified generic `LLVM_Type:$res`. The fix removes the result type parameter from `create<>()` calls for these ops, letting the builder infer the correct type (e.g., `vector<2xf32>`, `vector<2xf16>`, `vector<2xbf16>`, or `vector<2xi16>`).

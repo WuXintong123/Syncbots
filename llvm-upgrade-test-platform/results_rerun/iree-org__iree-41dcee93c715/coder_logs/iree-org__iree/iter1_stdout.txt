@@ -1,0 +1,26 @@
+## Summary of Changes (Iteration 1)
+
+Updated all 28 `.mlir` test files in `compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/` to account for LLVM commit `68a3908148c6` ("emitc: func: Set default dialect to 'emitc'").
+
+**Root cause:** `emitc.func` now implements `OpAsmOpInterface::getDefaultDialect()` returning `"emitc"`, so ops inside `emitc.func` bodies are printed without the `emitc.` prefix.
+
+**Changes:** 680 replacements across 28 files:
+- `emitc.call_opaque` → `call_opaque`
+- `emitc.apply` → `apply`  
+- `emitc.assign` → `assign`
+- `emitc.load` → `load`
+- `emitc.literal` → `literal`
+- `emitc.subscript` → `subscript`
+- `emitc.cast` → `cast`
+- `emitc.add` → `add`
+- `emitc.member` → `member`
+- `emitc.member_of_ptr` → `member_of_ptr`
+- `emitc.call` → `call`
+- `emitc.constant` / `"emitc.constant"` → `constant` / `"constant"`
+- `emitc.variable` / `"emitc.variable"` → `variable` / `"variable"`
+- `emitc.verbatim` → `verbatim`
+- `emitc.cmp` → `cmp`
+- `emitc.logical_not/or/and` → `logical_not/or/and`
+- `emitc.return` → `return`
+
+Type references (`!emitc.opaque`, `!emitc.ptr`, `!emitc.lvalue`), attribute references (`#emitc.opaque`), and `emitc.func` (at module level) were correctly preserved.

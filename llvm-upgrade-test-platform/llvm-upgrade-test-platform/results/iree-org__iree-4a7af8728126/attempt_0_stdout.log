@@ -1,0 +1,29 @@
+All changes look correct. Let me summarize:
+
+## Summary of Changes
+
+The LLVM upgrade from `072c320ee174` to `0bdbc1cb2d2b` includes a major change: **`FloatType` was converted from a concrete class to a type interface** (`FloatTypeInterface`). This removed all static factory methods like `FloatType::getF32()`, `FloatType::getF16()`, etc. The replacement is to use the concrete type's `::get()` method directly.
+
+### Files modified (4 files, 8 lines changed):
+
+1. **`compiler/src/iree/compiler/Codegen/LLVMCPU/VectorContractCustomKernels.cpp`** (line 687)
+   - `FloatType::getF32(context)` → `Float32Type::get(context)`
+
+2. **`compiler/src/iree/compiler/Dialect/VM/IR/VMOps.cpp`** (lines 614-618)
+   - `FloatType::getF16(context)` → `Float16Type::get(context)`
+   - `FloatType::getF32(context)` → `Float32Type::get(context)`
+   - `FloatType::getF64(context)` → `Float64Type::get(context)`
+
+3. **`compiler/src/iree/compiler/Dialect/VM/IR/VMOpFolders.cpp`** (lines 1534, 1600)
+   - `FloatType::getF32(getContext())` → `Float32Type::get(getContext())`
+   - `FloatType::getF64(getContext())` → `Float64Type::get(getContext())`
+
+4. **`compiler/src/iree/compiler/Dialect/VM/Conversion/TypeConverter.cpp`** (lines 69, 89)
+   - `FloatType::getF32(floatType.getContext())` → `Float32Type::get(floatType.getContext())` (2 occurrences)
+
+### No changes needed for:
+- `isa<FloatType>`, `cast<FloatType>`, `dyn_cast<FloatType>` — still work with the interface
+- `FloatType` as parameter/return type — still valid
+- `FloatType` methods like `getWidth()`, `getFloatSemantics()` — available on the interface
+- Builder methods `getF16Type()`, `getF32Type()`, `getF64Type()`, `getBF16Type()` — still exist
+- `isF16()`, `isF32()`, `isF64()`, `isBF16()` on `Type` — still exist (removal was reverted)

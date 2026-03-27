@@ -1,0 +1,15 @@
+## Summary of Changes
+
+Fixed `tosa.clamp` op attribute syntax across 7 files to match the new TOSA dialect format. The old attributes (`max_fp`, `max_int`, `min_fp`, `min_int`) were replaced with unified `min_val`/`max_val` attributes:
+
+| File | Change |
+|------|--------|
+| `tests/e2e/regression/dynamic_tosa_clamp.mlir` | `{max_fp, max_int, min_fp, min_int}` → `{max_val = 127 : i8, min_val = -128 : i8}` |
+| `tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir` | Same (2 clamp ops) |
+| `tests/e2e/tosa_ops/clamp.mlir` | Float: `{min_val = 1.0 : f32, max_val = 4.0 : f32}`, Int: `{min_val = 1 : i32, max_val = 4 : i32}` |
+| `samples/custom_dispatch/cpu/mlp_plugin/mlp_tosa.mlir` | `{min_val = 0.0 : f32, max_val = 3.4028235e+38 : f32}` |
+| `compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir` | Same as mlp_tosa.mlir |
+| `compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir` | Updated PDL pattern to match `min_val`/`max_val` |
+| `samples/custom_dispatch/cpu/mlp_plugin/mlp_tosa_spec.pdl.mlir` | Updated PDL pattern to match `min_val`/`max_val` |
+
+Note: `third_party/torch-mlir/test/Conversion/TorchToTosa/basic.mlir` also uses old `tosa.clamp` syntax but is in third_party and should not be edited.

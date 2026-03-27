@@ -1,0 +1,21 @@
+## Summary of Changes Applied
+
+### `getStridesAndOffset` — Free function → Member function (6 files fixed)
+
+The free function `getStridesAndOffset(memrefType, ...)` was moved to a member function `memrefType.getStridesAndOffset(...)` on `MemRefType`. Applied fixes:
+
+1. **`Patterns.cpp:61`** — `getStridesAndOffset(memrefType, strides, offset)` → `memrefType.getStridesAndOffset(strides, offset)`
+2. **`VMVXLowerLinalgMicrokernels.cpp:97`** — `mlir::getStridesAndOffset(type, strides, offset)` → `type.getStridesAndOffset(strides, offset)`
+3. **`ConvertToLLVM.cpp:395`** — `getStridesAndOffset(memrefType)` → `memrefType.getStridesAndOffset()`
+4. **`DispatchABI.cpp:784`** — `getStridesAndOffset(memRefType)` → `memRefType.getStridesAndOffset()`
+5. **`FlattenMemRefSubspanPass.cpp:99`** — `getStridesAndOffset(type, strides, offset)` → `type.getStridesAndOffset(strides, offset)`
+6. **`FlattenMemRefSubspanPass.cpp:357`** — `getStridesAndOffset(sourceType, strides, offset)` → `sourceType.getStridesAndOffset(strides, offset)`
+
+### Changes Confirmed Not Needed (false positives from broad pre-scan patterns)
+
+- **PointerType::get** — All existing call sites already use correct signatures (`llvm::PointerType::get(Type*, unsigned)` still exists; MLIR `LLVMPointerType::get` already uses context).
+- **SignlessIntegerLike** — Both `SignlessIntegerLike` and `SignlessIntegerOrIndexLike` exist; IREE's own ops don't need to change.
+- **TOSA PadOp padding** — Pre-scan matched unrelated uses of "padding" keyword.
+- **remove_cv_t** — Pre-scan matched IREE's own `std::remove_cv_t` usage, not LLVM's internal PassManager change.
+- **error()/override** — Pre-scan matched generic C++ keywords, not YAMLTraits.
+- **add_custom_command PRE_BUILD** — Only found inside `third_party/llvm-project/` (not modified).

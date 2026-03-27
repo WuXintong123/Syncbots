@@ -1,0 +1,26 @@
+## Summary
+
+After thorough analysis of the LLVM/MLIR API changes between `2619c2ed584c` and `0ea4fb92648b`, I found **one file** in triton's own code that needed updating:
+
+### Changes made
+
+**`third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp`** — Updated 14 ROCDL op references to match renamed ops in the ROCDL dialect:
+
+| Old Name | New Name |
+|----------|----------|
+| `ROCDL::CvtScale32PkF32Fp8` | `ROCDL::CvtScaleF32PkF32Fp8Op` |
+| `ROCDL::CvtScale32PkF32Bf8` | `ROCDL::CvtScaleF32PkF32Bf8Op` |
+| `ROCDL::CvtScaleF32PkFp8F32` | `ROCDL::CvtScaleF32PkFp8F32Op` |
+| `ROCDL::CvtScaleF32PkBf8F32` | `ROCDL::CvtScaleF32PkBf8F32Op` |
+| `ROCDL::CvtScaleF32PkBf8F16` | `ROCDL::CvtScaleF32PkBf8F16Op` |
+| `ROCDL::CvtScaleF32PkFp8F16` | `ROCDL::CvtScaleF32PkFp8F16Op` |
+| `ROCDL::CvtScaleF32PkF16Fp8` | `ROCDL::CvtScaleF32PkF16Fp8Op` |
+| `ROCDL::CvtScaleF32PkF16Bf8` | `ROCDL::CvtScaleF32PkF16Bf8Op` |
+| `ROCDL::CvtScaleF32PkBf8Bf16` | `ROCDL::CvtScaleF32PkBf8Bf16Op` |
+| `ROCDL::CvtScaleF32PkFp8Bf16` | `ROCDL::CvtScaleF32PkFp8Bf16Op` |
+
+The renames involved two changes: (1) adding the `Op` suffix to all ROCDL conversion ops, and (2) fixing the naming convention for `CvtScale32Pk` → `CvtScaleF32Pk`.
+
+### Other breaking changes verified as not impacting triton
+
+I checked all other breaking changes (removed `enforceAliasingInvariants`, `VectorTransformsOptions` split, `DialectConversion::remapInput` signature change, `DataLayoutTypeInterface::areCompatible` signature change, `ExpandLargeFpConvert` rename, EH frame registration removals, etc.) and confirmed none are used in triton's downstream code.

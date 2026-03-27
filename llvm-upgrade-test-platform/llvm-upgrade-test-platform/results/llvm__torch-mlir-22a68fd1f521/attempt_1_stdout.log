@@ -1,0 +1,14 @@
+The changes look correct. Let me also verify we're not missing the `convertScatterNdOp`'s reshape of fillValues — in that function, the fillValues (now sliced src) gets reshaped. Since `fillK` is computed from `fillValuesType.getShape()`, and the fillValues now have shape `[2,4,3]` after slicing, `fillK = 2*4*3 = 24`. Then `tosaFillValuesShape = {1, 24, 1}`, and the reshape from `[2,4,3]` to `[1,24,1]` is correct.
+
+Let me also check that `convertScatterNdOp` gets the right shape for fillValues by checking what happens when it's passed the sliced value. The function reads `fillValuesType` from `fillValues.getType()`, so if we pass the sliced src (type `tensor<2x4x3xf32>`), it will compute fillK correctly as 24.
+
+Wait, I need to double-check something. In `convertScatterNdOp`, there's a code path for when `fillValuesType.getRank() == 0` (scalar case). Our case has rank 3, so it won't enter that branch. Good.
+
+The fix looks correct. Here's a summary of the changes:
+
+**Root Cause:** LLVM commit `c14078318c1f` added verifier checks to `tosa.scatter` that enforce `input.shape[1]` must equal `indices.shape[1]` (W), and `values_in.shape[1]` (K) must be >= W. In the existing `AtenScatterSrcOp` lowering, when `src.shape` is larger than `index.shape` in some dimensions, the fill values (src) would be reshaped to a larger W than the indices, violating the new verifier.
+
+**Fix:** 
+1. **`lib/Conversion/TorchToTosa/TorchToTosa.cpp`**: Added a `tosa.slice` operation to trim `src` to match `index` shape before passing it to `convertScatterNdOp`. Per PyTorch semantics, scatter only uses `index.size(d)` elements from src along each dimension, so this is semantically correct.
+
+2. **`test/Conversion/TorchToTosa/basic.mlir`**: Updated the CHECK lines for `torch.aten.scatter.src$basic` to account for the new slice operation and the resulting change from `[1, 36, 1]` to `[1, 24, 1]` fill values shape.

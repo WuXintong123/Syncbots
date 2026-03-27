@@ -1,0 +1,3 @@
+No other occurrences. The fix is complete.
+
+**Summary:** The LLVM/MLIR API removed `addArgumentMaterialization` from `TypeConverter`. In the stablehlo `TypeConversion.cpp`, I removed the two calls to `addArgumentMaterialization` (lines 103 and 109). The functionality was already covered by the existing `addSourceMaterialization` and `addTargetMaterialization` calls on adjacent lines.

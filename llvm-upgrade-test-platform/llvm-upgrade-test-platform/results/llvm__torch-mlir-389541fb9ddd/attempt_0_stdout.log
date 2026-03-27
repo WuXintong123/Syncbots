@@ -1,0 +1,5 @@
+I audited the LLVM/MLIR API delta from `8404b29b4151` to `d78ff5f6a9c1` against downstream `torch-mlir` and vendored `stablehlo` sources and did not find any confirmed downstream references to removed or signature-changed APIs that require edits. I therefore made no source changes.
+
+The main source-breaking candidates I checked were the vector transfer accessor rename (`getSource`/`getSourceMutable` to `getBase`/`getBaseMutable`), `NVVM_CvtToF6x2Op` rename, `PrimitiveType` forward-decl removal, `AssumeBundleQueries` signature changes, `MemoryLocation`/`IntrinsicInst` churn, and other LLVM utility/header signature updates. None of those showed real downstream call sites in this tree outside `externals/llvm-project`.
+
+I did not run builds or tests, per your constraint. `git status` still shows only the existing `externals/llvm-project` submodule change. If your build hits a concrete compiler error, send that error and I can patch the exact downstream use quickly.

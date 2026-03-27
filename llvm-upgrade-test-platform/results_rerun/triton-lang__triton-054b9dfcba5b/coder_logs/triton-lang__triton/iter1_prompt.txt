@@ -1,0 +1,113 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for triton-lang/triton
+
+**Repository path:** /home/wuxintong/SyncBots/triton
+**LLVM dependency type:** hash_file
+**LLVM dependency path:** cmake/llvm-hash.txt
+**Current LLVM hash:** 0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
+**Target LLVM hash:** 2eb709b95d8f521aa15401e159fac0729d56a677
+**Upgrade type:** unknown
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (cmake_error)
+**Changes applied:**
+```diff
+cmake/llvm-hash.txt                                     |  2 +-
+ include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td     |  6 ++++--
+ lib/Analysis/AxisInfo.cpp                               |  3 ++-
+ lib/Dialect/TritonGPU/IR/Ops.cpp                        | 17 +++++++++++++++--
+ .../WarpSpecialization/OptimizePartitionWarps.cpp       |  2 +-
+ 5 files changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab..8b1460806 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a..b6c77ef93 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -542,5 +542,6 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface,
++    ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+@@ -618,5 +619,6 @@ def TTG_WarpSpecializePartitionsOp
+               HasParent<"WarpSpecializeOp">,
+               DeclareOpInterfaceMethods<
+-                  RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++                  RegionBranchOpInterface,
++                  ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "container op for `ttg.warp_specialize`";
+   let description = [{
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 5a64233ef..0a1e63382 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -147,4 +147,5 @@ private:
+   void visitNonControlFlowArguments(
+       Operation *op,
+```
+**Resulting error:**
+```
+FAILED: [code=1] test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o
+  /usr/bin/clang++ -DGPUInstrumentationTestLib_EXPORTS -DTRITON_BACKENDS_TUPLE="(nvidia,amd,proton)" -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/mlir/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/tools/mlir/include -I/home/wuxintong/SyncBots/triton/llvm-project/llvm/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/include -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -I/home/wuxintong/SyncBots/triton/python/src -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -fvisibility=default -MD -MT test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -MF test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o.d -o test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -c /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp
+  /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp:6:10: fatal error: 'llvm/Passes/PassPlugin.h' file not found
+      6 | #include "llvm/Passes/PassPlugin.h"
+        |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  1 error generated.
+  [183/503] Building CXX object third_party/proton/csrc/lib/Profiler/CMakeFiles/ProtonProfiler.dir/Cupti/CuptiProfiler.cpp.o
+...
+  In file included from /home/wuxintong/SyncBots/triton/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h:4:
+  In file included from /home/wuxintong/SyncBots/triton/llvm-pro
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `cmake_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+FAILED: [code=1] test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o
+  /usr/bin/clang++ -DGPUInstrumentationTestLib_EXPORTS -DTRITON_BACKENDS_TUPLE="(nvidia,amd,proton)" -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/test/lib/Instrumentation -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/mlir/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/tools/mlir/include -I/home/wuxintong/SyncBots/triton/llvm-project/llvm/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/include -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -I/home/wuxintong/SyncBots/triton/python/src -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -fvisibility=default -MD -MT test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -MF test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o.d -o test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o -c /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp
+  /home/wuxintong/SyncBots/triton/test/lib/Instrumentation/GPUHello.cpp:6:10: fatal error: 'llvm/Passes/PassPlugin.h' file not found
+      6 | #include "llvm/Passes/PassPlugin.h"
+        |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  1 error generated.
+  [183/503] Building CXX object third_party/proton/csrc/lib/Profiler/CMakeFiles/ProtonProfiler.dir/Cupti/CuptiProfiler.cpp.o
+...
+  In file included from /home/wuxintong/SyncBots/triton/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h:4:
+  In file included from /home/wuxintong/SyncBots/triton/llvm-project/mlir/include/mlir/Analysis/DataFlow/SparseAnalysis.h:18:
+  /home/wuxintong/SyncBots/triton/llvm-project/mlir/include/mlir/Analysis/DataFlowFramework.h:714:34: error: allocating an object of abstract class type 'mlir::triton::gpu::TaskIdBackwardPropagation'
+    714 |   childAnalyses.emplace_back(new AnalysisT(*this, std::forward<Args>(args)...));
+        |                                  ^
+  /home/wuxintong/SyncBots/triton/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSTaskIdPropagate.cpp:33:10: note: in instantiation of function template specialization 'mlir::DataFlowSolver::load<mlir::triton::gpu::TaskIdBackwardPropagation, mlir::SymbolTableCollection &>' requested here
+     33 |   solver.load<ttg::TaskIdBackwardPropagation>(symbolTable);
+...
+  FAILED: [code=1] CMakeFiles/triton.dir/python/src/llvm.cc.o
+  /usr/bin/clang++ -DTRITON_BACKENDS_TUPLE="(nvidia,amd,proton)" -Dtriton_EXPORTS -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11 -I/home/wuxintong/SyncBots/triton -I/home/wuxintong/SyncBots/triton/include -I/home/wuxintong/SyncBots/triton/. -I/home/wuxintong/SyncBots/triton/llvm-project/mlir/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/tools/mlir/include -I/home/wuxintong/SyncBots/triton/llvm-project/llvm/include -I/home/wuxintong/SyncBots/triton/.llvm-project/build/include -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/include -I/home/wuxintong/SyncBots/triton/third_party -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -I/home/wuxintong/SyncBots/triton/python/src -I/home/wuxintong/SyncBots/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -I/home/wuxintong/SyncBots/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem /home/wuxintong/miniconda3/envs/torch2.8/include/python3.11 -isystem /home/wuxintong/miniconda3/envs/torch2.8/lib/python3.11/site-packages/pybind11/include -D
+```
+
+## Fix Strategy (cmake_error)
+1. Check CMakeLists.txt for renamed CMake modules or variables.
+2. Common: MLIR CMake function renames (e.g. add_mlir_dialect_library).
+3. Check if new required dependencies were added upstream.
+4. Look for find_package() calls that may need updating.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

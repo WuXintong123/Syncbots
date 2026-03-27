@@ -1,0 +1,3 @@
+All the CMake target names are correct. The fix is just the `test/CAPI/smtlib.c` file - reverting the incorrectly renamed function calls back to the original names while keeping the updated `#include` paths.
+
+To summarize the fix: The previous upgrade attempt correctly identified that the SMT dialect moved upstream to MLIR and updated the `#include` paths and CMake targets accordingly. However, it incorrectly renamed all the C API function calls (e.g., `smtTypeGetBool` → `mlirSMTTypeGetBool`, `mlirExportSMTLIB` → `mlirTranslateModuleToSMTLIB`). The upstream MLIR CAPI kept the same function names as the original circt versions, so these renames were wrong. I've restored the original function names while keeping the correct `#include` path changes.

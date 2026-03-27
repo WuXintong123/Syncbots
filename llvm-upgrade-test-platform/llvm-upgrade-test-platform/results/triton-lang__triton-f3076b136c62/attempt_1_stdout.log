@@ -1,0 +1,5 @@
+Both fixes applied:
+
+1. **`BuiltinFuncToLLVM.cpp:207`** — `config.enableRegionSimplification = ...` changed to `config.setRegionSimplificationLevel(...)`. The `GreedyRewriteConfig` was refactored to use a fluent API with private fields and getter/setter methods.
+
+2. **`CanonicalizePointers.cpp:16`** — Removed the `#include "mlir/Transforms/OneToNTypeConversion.h"` include. This header was deleted upstream (1:N conversion support was merged into the standard dialect conversion driver). The file only used a local `OneToNOpAdaptor` typedef via `GenericAdaptor<ArrayRef<ValueRange>>`, so no symbols from the removed header were actually needed.

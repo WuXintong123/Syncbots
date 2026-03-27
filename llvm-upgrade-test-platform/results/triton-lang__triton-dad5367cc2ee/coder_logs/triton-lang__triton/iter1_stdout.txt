@@ -1,0 +1,8 @@
+Good, both AMD and NVIDIA third_party directories have proper CMakeLists.txt files.
+
+## Summary
+
+The build error is caused by missing auto-generated `.h.inc` files for the AMD (and NVIDIA) backends. The `bin/` targets unconditionally include `RegisterTritonDialects.h` which requires these backends, but the backends' `add_subdirectory` calls were only executed when `TRITON_CODEGEN_BACKENDS` was populated or `TRITON_BUILD_PYTHON_MODULE` was ON. Since the current build has both off/empty, the tablegen targets were never created.
+
+**Fix applied:**
+- `CMakeLists.txt`: Added unconditional `add_subdirectory` calls for `third_party/amd` and `third_party/nvidia` in the non-Python path, with guards to avoid duplicate inclusion if they're already in `TRITON_CODEGEN_BACKENDS`.

@@ -1,0 +1,49 @@
+# LLVM 升级测试平台 ── 仓库配置
+#
+# 构建/测试命令由 llvm-upgrader (SyncBots/llvm_upgrader/config.py) 提供，
+# 本文件仅定义各仓库的本地路径、LLVM 依赖信息及清理命令。
+#
+# syncbots_path: llvm_upgrader 所在目录（用于设置 PYTHONPATH）
+
+syncbots_path: "/home/wuxintong/SyncBots"
+llvm_project_path: "/home/wuxintong/SyncBots/llvm-project"
+
+repos:
+  openxla/stablehlo:
+    local_path: "/home/wuxintong/SyncBots/stablehlo"
+    llvm_dep_type: hash_file
+    llvm_dep_path: build_tools/llvm_version.txt
+    clean_commands:
+      - "rm -rf build"
+      - "rm -rf llvm-build"
+
+  llvm/torch-mlir:
+    local_path: "/home/wuxintong/SyncBots/torch-mlir"
+    llvm_dep_type: submodule
+    llvm_dep_path: externals/llvm-project
+    clean_commands:
+      - "rm -rf build"
+
+  triton-lang/triton:
+    local_path: "/home/wuxintong/SyncBots/triton"
+    llvm_dep_type: hash_file
+    llvm_dep_path: cmake/llvm-hash.txt
+    clean_commands:
+      - "rm -rf build"
+      - "find .llvm-project/build -mindepth 1 -delete 2>/dev/null; rm -rf .llvm-project/build"
+      - "rm -rf python/triton.egg-info"
+      - "rm -rf /tmp/pip-ephem-wheel-cache-* /tmp/pip-modern-metadata-*"
+
+  iree-org/iree:
+    local_path: "/home/wuxintong/SyncBots/iree"
+    llvm_dep_type: submodule
+    llvm_dep_path: third_party/llvm-project
+    clean_commands:
+      - "rm -rf build"
+
+  llvm/circt:
+    local_path: "/home/wuxintong/SyncBots/circt"
+    llvm_dep_type: submodule
+    llvm_dep_path: llvm
+    clean_commands:
+      - "rm -rf build"

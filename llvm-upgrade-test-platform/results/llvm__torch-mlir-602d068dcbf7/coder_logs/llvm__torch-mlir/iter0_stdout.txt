@@ -1,0 +1,11 @@
+## Summary
+
+After thorough analysis of all 23 pre-scanned file locations across both API changes, **no code modifications are needed** for this LLVM upgrade:
+
+### Change 1: TOSA conv ops zero point operands → getter methods
+All 14 `input_zp` hits in `TosaLegalizeUtils.cpp`, `TosaLegalizeCommon.cpp`, and `TosaLegalizeUtils.h` are **local `int64_t` variables** used in rescale/reduce helper functions — they are NOT TOSA conv op operands. The actual conv op creation sites (`TorchToTosa.cpp:2484-2501`) already use the builder pattern that takes `(outputType, input, weight, bias, pad, stride, dilation, acc_type)` without explicit zero point operands. The builder internally handles zero point creation. No changes needed.
+
+### Change 2: XeGPU `getValueType()` returns `VectorType` instead of `Type`
+All 9 `getValueType()` hits are torch-mlir's **own** methods on its own types (`Torch::DictType`, `TMTensor::AttentionOp`, `Torch::PrimDictConstructOp`) — completely unrelated to XeGPU's `getValueType()`. There are zero XeGPU references in torch-mlir's source code. No changes needed.
+
+The repository should be ready for building against the new LLVM target commit without any source code modifications for these two API changes.

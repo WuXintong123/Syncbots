@@ -1,0 +1,661 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /home/wuxintong/SyncBots/torch-mlir
+model: gpt-5.4
+provider: etochat
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 019cf0d4-d2ad-7401-ab1f-7e427062dffa
+--------
+user
+You are upgrading the LLVM dependency in the llvm/torch-mlir repository.
+
+Repository path: /home/wuxintong/SyncBots/torch-mlir
+LLVM dependency: submodule at externals/llvm-project
+LLVM version changed: 8404b29b4151 → d78ff5f6a9c1
+
+## LLVM/MLIR Source Reference
+A full clone of llvm-project is available at: /home/wuxintong/SyncBots/llvm-project
+You can inspect the API changes between the two versions by running:
+  cd /home/wuxintong/SyncBots/llvm-project && git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/
+This lets you see exactly which headers, classes, methods, or function signatures were renamed, removed, or changed.
+You can also use `git log --oneline 8404b29b4151..d78ff5f6a9c1 -- <path>` to find relevant commits.
+
+The LLVM version anchor (externals/llvm-project) has already been updated to the new hash. Your job is to fix any downstream code that breaks due to LLVM/MLIR API changes between these two versions.
+
+## Recommended workflow
+1. Use `git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/` in /home/wuxintong/SyncBots/llvm-project to identify changed APIs.
+2. Search /home/wuxintong/SyncBots/torch-mlir for usages of the changed APIs.
+3. Update the downstream code to match the new API signatures.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). I will handle building and testing after you finish editing.
+- Do NOT run any test commands.
+- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.
+- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) to adapt to the new LLVM/MLIR API.
+
+mcp startup: no servers
+codex
+I’m checking the LLVM/MLIR API delta between `8404b29b4151` and `d78ff5f6a9c1`, then I’ll trace those changes into downstream `torch-mlir` usages and patch only the affected source files.
+Plan update
+  → Inspect LLVM/MLIR header API changes between the two hashes
+  • Map changed APIs to downstream torch-mlir usages
+  • Patch downstream sources to match new APIs
+  • Review edited files for consistency without building
+exec
+/bin/bash -lc 'git diff --stat 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+ llvm/include/llvm/ADT/APInt.h                      |   7 +-
+ llvm/include/llvm/ADT/ArrayRef.h                   |   2 +-
+ llvm/include/llvm/ADT/DenseMap.h                   |  45 ++
+ llvm/include/llvm/ADT/MapVector.h                  |   3 +
+ llvm/include/llvm/ADT/STLExtras.h                  |   5 +
+ llvm/include/llvm/ADT/bit.h                        |   2 +-
+ llvm/include/llvm/Analysis/AliasAnalysis.h         |  12 +
+ llvm/include/llvm/Analysis/AssumeBundleQueries.h   |  13 +-
+ llvm/include/llvm/Analysis/DXILResource.h          | 148 ++++++-
+ llvm/include/llvm/Analysis/MemoryLocation.h        |   4 -
+ llvm/include/llvm/Analysis/MemoryProfileInfo.h     |  39 +-
+ .../llvm/Analysis/ScalarEvolutionPatternMatch.h    |  63 ++-
+ llvm/include/llvm/Analysis/TargetLibraryInfo.h     |   2 +-
+ llvm/include/llvm/Analysis/TargetTransformInfo.h   |   2 +-
+ .../llvm/Analysis/TargetTransformInfoImpl.h        |   5 +-
+ llvm/include/llvm/Analysis/VecFuncs.def            |   2 +-
+ llvm/include/llvm/BinaryFormat/DXContainer.h       |  31 ++
+ .../llvm/BinaryFormat/DXContainerConstants.def     |  15 +
+ llvm/include/llvm/Bitcode/LLVMBitCodes.h           |  11 +-
+ llvm/include/llvm/CodeGen/AsmPrinter.h             |  14 +-
+exec
+/bin/bash -lc 'git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/llvm/include/llvm/ADT/APInt.h b/llvm/include/llvm/ADT/APInt.h
+index 02d58d8c3d31..7fbf09b44e6c 100644
+--- a/llvm/include/llvm/ADT/APInt.h
++++ b/llvm/include/llvm/ADT/APInt.h
+@@ -1366,11 +1366,10 @@ public:
+   /// This function handles case when \p loBit <= \p hiBit.
+   void setBits(unsigned loBit, unsigned hiBit) {
+     assert(hiBit <= BitWidth && "hiBit out of range");
+-    assert(loBit <= BitWidth && "loBit out of range");
+     assert(loBit <= hiBit && "loBit greater than hiBit");
+     if (loBit == hiBit)
+       return;
+-    if (loBit < APINT_BITS_PER_WORD && hiBit <= APINT_BITS_PER_WORD) {
++    if (hiBit <= APINT_BITS_PER_WORD) {
+       uint64_t mask = WORDTYPE_MAX >> (APINT_BITS_PER_WORD - (hiBit - loBit));
+       mask <<= loBit;
+       if (isSingleWord())
+@@ -2234,12 +2233,12 @@ inline const APInt &umax(const APInt &A, const APInt &B) {
+ }
+ 
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlir succeeded in 264ms:
+ M externals/llvm-project
+codex
+I have the upstream header delta. Next I’m narrowing it to actual `torch-mlir` call sites so I only touch APIs that this tree still uses against the new LLVM/MLIR surface.
+exec
+/bin/bash -lc "rg -n \"getSourceMutable\\(|getSource\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "rg -n \"PrimitiveType\\b|wrapMaterialization\\(|MaterializationCallbackFn\\b|addSourceMaterialization\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "rg -n \"getForSource\\(|getForDest\\(|beginAfterSharedPrefix\\(|getKnowledgeForValue\\(|getKnowledgeValidInContext\\(|CreateNdDescOp|VectorTransferOpInterface|TransferReadOp|TransferWriteOp\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 1.16s:
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/InstructionView.h:52:  llvm::ArrayRef<llvm::MCInst> getSource() const { return Source; }
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/InstructionView.cpp:35:  for (const auto &MCI : getSource()) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/ResourcePressureView.cpp:40:  ResourceUsage.resize(getSource().size());
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/ResourcePressureView.cpp:63:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/ResourcePressureView.cpp:155:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/ResourcePressureView.cpp:183:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/ResourcePressureView.cpp:213:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/InstructionInfoView.cpp:52:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/InstructionInfoView.cpp:192:  for (const auto I : zip(getSource(), IIVD)) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/InstructionInfoView.cpp:268:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/BottleneckAnalysis.cpp:310:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/BottleneckAnalysis.cpp:456:  unsigned SourceSize = getSource().size();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/BottleneckAnalysis.cpp:468:  unsigned SourceSize = getSource().size();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/BottleneckAnalysis.cpp:480:  unsigned SourceSize = getSource().size();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/BottleneckAnalysis.cpp:503:  ArrayRef<llvm::MCInst> Source = getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/TimelineView.cpp:26:  unsigned NumInstructions = getSource().size();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/TimelineView.cpp:43:  if (IR.getSourceIndex() >= getSource().size())
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/TimelineView.cpp:73:    WaitTimeEntry &WTEntry = WaitTime[Index % getSource().size()];
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/TimelineView.cpp:138:  bool PrintingTotals = SourceIndex == getSource().size();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/llvm/tools/llvm-mca/Views/TimelineView.cpp:189:  unsigned Executions = Timeline.size() / getSource().size();
+ succeeded in 1.23s:
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:84:    if (auto readOp = dyn_cast<vector::TransferReadOp>(op)) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:97:    if (auto writeOp = dyn_cast<vector::TransferWriteOp>(op)) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:109:                       ContractionOp, TransferReadOp, TransferWriteOp>(op));
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:261:          return success(isa<vector::TransferReadOp, vector::TransferWriteOp,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:268:            if (auto readOp = dyn_cast<vector::TransferReadOp>(op))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:270:            else if (auto writeOp = dyn_cast<vector::TransferWriteOp>(op))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:601:  Option<bool> distributeTransferWriteOps{
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:655:    if (distributeTransferWriteOps && propagateDistribution) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:661:      populateDistributeTransferWriteOpPatterns(patterns, distributionFn, 2);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:663:    } else if (distributeTransferWriteOps) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/lib/Dialect/Vector/TestVectorTransforms.cpp:665:      populateDistributeTransferWriteOpPatterns(patterns, distributionFn,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/Dialect/Vector/canonicalize.mlir:1711:  // Don't swap if the TransferWriteOp takes a small vector.
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/test/Dialect/Linalg/vectorization-pad-patterns.mlir:153:// Negative test - TransferWriteOp result is not _directly_ consumed by an
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUSubgroupDistribute.cpp:362:      // No need to propagate the layout to operands in CreateNdDescOp because
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUSubgroupDistribute.cpp:364:      .Case<xegpu::CreateNdDescOp>([&](auto createNdDescOp) {})
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUSubgroupDistribute.cpp:1059:        getWarpResult(subgroupOp, llvm::IsaPred<xegpu::CreateNdDescOp>);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUSubgroupDistribute.cpp:1063:    auto descOp = operand->get().getDefiningOp<xegpu::CreateNdDescOp>();
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUSubgroupDistribute.cpp:1092:    auto newDescOp = rewriter.create<xegpu::CreateNdDescOp>(
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUFoldAliasOps.cpp:33:class XegpuCreateNdDescOpSubViewOpFolder final
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/XeGPU/Transforms/XeGPUFoldAliasOps.cpp:34:    : public OpRewritePattern<xegpu::CreateNdDescOp> {
+ succeeded in 1.25s:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/VhloTypes.cpp:335:  addSourceMaterialization(materializeIllegalCast);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/SPIRV/Transforms/SPIRVConversion.cpp:1464:  addSourceMaterialization(
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/SPIRV/Transforms/LowerABIAttributesPass.cpp:307:  typeConverter.addSourceMaterialization([](OpBuilder &builder,
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/TypeConversion.cpp:64:  addSourceMaterialization(scalarToTensor);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/Quant/Transforms/StripFuncQuantTypes.cpp:59:    addSourceMaterialization(materializeConversion);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/Quant/Utils/UniformSupport.cpp:16:static bool isQuantizablePrimitiveType(Type inputType) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/Quant/Utils/UniformSupport.cpp:24:    if (!isQuantizablePrimitiveType(elementType))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/Quant/Utils/UniformSupport.cpp:29:  if (isQuantizablePrimitiveType(inputType))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/Linalg/Transforms/Detensorize.cpp:156:    addSourceMaterialization(sourceMaterializationCallback);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Dialect/EmitC/Transforms/TypeConversions.cpp:34:  converter.addSourceMaterialization(materializeAsUnrealizedCast);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/utils/TableGen/MveEmitter.cpp:1081:  if (R->isSubClassOf("PrimitiveType"))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/utils/TableGen/MveEmitter.cpp:1474:  // First, look up all the instances of PrimitiveType. This gives us the list
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/clang/utils/TableGen/MveEmitter.cpp:1479:  for (const Record *R : Records.getAllDerivedDefinitions("PrimitiveType"))
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Conversion/MemRefToEmitC/MemRefToEmitC.cpp:220:  typeConverter.addSourceMaterialization(materializeAsUnrealizedCast);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Conversion/LLVMCommon/TypeConverter.cpp:226:  addSourceMaterialization([&](OpBuilder &builder, Type resultType,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Conversion/LLVMCommon/TypeConverter.cpp:240:  addSourceMaterialization([&](OpBuilder &builder,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Conversion/LLVMCommon/TypeConverter.cpp:246:  addSourceMaterialization([&](OpBuilder &builder, MemRefType resultType,
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/lib/Conversion/AsyncToLLVM/AsyncToLLVM.cpp:290:    addSourceMaterialization(addUnrealizedCast);
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/include/mlir/Transforms/DialectConversion.h:187:  void addSourceMaterialization(FnT &&callback) {
+/home/wuxintong/SyncBots/torch-mlir/externals/llvm-project/mlir/include/mlir/Transforms/DialectConversion.h:336:  using SourceMaterializationCallbackFn =
+codex
+The broad search was noisy because it included the vendored LLVM tree itself. I’m now restricting to actual downstream sources and inspecting the few public MLIR changes that look source-breaking, starting with vector transfer accessors and any signature changes in analysis/conversion headers.
+exec
+/bin/bash -lc 'git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/mlir/Analysis/DataFlowFramework.h mlir/include/mlir/Transforms/DialectConversion.h mlir/include/mlir/Dialect/Vector/IR/VectorOps.td mlir/include/mlir/Interfaces/VectorInterfaces.td mlir/include/mlir/IR/Builders.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Analysis/DataFlowFramework.h b/mlir/include/mlir/Analysis/DataFlowFramework.h
+index 4364907968f9..caf978a51fd8 100644
+--- a/mlir/include/mlir/Analysis/DataFlowFramework.h
++++ b/mlir/include/mlir/Analysis/DataFlowFramework.h
+@@ -707,7 +707,7 @@ template <typename AnalysisT, typename... Args>
+ AnalysisT *DataFlowSolver::load(Args &&...args) {
+   childAnalyses.emplace_back(new AnalysisT(*this, std::forward<Args>(args)...));
+ #if LLVM_ENABLE_ABI_BREAKING_CHECKS
+-  childAnalyses.back().get()->debugName = llvm::getTypeName<AnalysisT>();
++  childAnalyses.back()->debugName = llvm::getTypeName<AnalysisT>();
+ #endif // LLVM_ENABLE_ABI_BREAKING_CHECKS
+   return static_cast<AnalysisT *>(childAnalyses.back().get());
+ }
+diff --git a/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td b/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td
+index 4d49e52b2156..3aefcea8de99 100644
+--- a/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td
++++ b/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td
+@@ -1273,7 +1273,7 @@ def Vector_TransferReadOp :
+       AttrSizedOperandSegments,
+       DestinationStyleOpInterface
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"getSourceMutable\\(|\\.getSource\\(|VectorTransferOpInterface|Transfer(Read|Write)Op|PrimitiveType\\b|DataFlowFramework|addSourceMaterialization\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:417:        rewriter, copyOp.getLoc(), copyOp.getSource(), copyOp.getTarget());
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp:50:  typeConverter.addSourceMaterialization(sourceMaterialization);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp:75:  typeConverter.addSourceMaterialization(sourceMaterialization);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp:103:  typeConverter.addSourceMaterialization(sourceMaterialization);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp:125:  typeConverter.addSourceMaterialization(sourceMaterialization);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp:155:  typeConverter.addSourceMaterialization(sourceMaterialization);
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:383:    auto dim = rewriter.create<GetDimensionSizeOp>(op->getLoc(), op.getSource(),
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp:234:  typeConverter.addSourceMaterialization(materializeAsCopyTensorToType);
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/conversions/TypeConversion.cpp:80:  addSourceMaterialization(materializeCastToIllegal);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:4975:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:9947:    if (matchPattern(op.getSource(), m_TorchConstantInt(&srcDimInt))) {
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:28:#include "mlir/Analysis/DataFlowFramework.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/Transforms/Bufferize.cpp:157:    typeConverter.addSourceMaterialization(materializeToTensor);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1244:                                ? tensorCastOp.getSource()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/TypeConversion.cpp:64:  addSourceMaterialization(scalarToTensor);
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp:1972:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/Ops.cpp:997:      auto source = scope.findTensor(op.getSource());
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/VhloTypes.cpp:335:  addSourceMaterialization(materializeIllegalCast);
+codex
+The MLIR side looks mostly benign except for generated accessor renames in vector transfer ops. I’m checking LLVM-side utility headers that `torch-mlir` commonly touches next, especially anything with signature churn in cloning/value-mapping APIs.
+exec
+/bin/bash -lc 'git diff 8404b29b4151 d78ff5f6a9c1 -- llvm/include/llvm/Transforms/Utils/Cloning.h llvm/include/llvm/Transforms/Utils/ValueMapper.h llvm/include/llvm/IR/Value.h llvm/include/llvm/Support/ErrorHandling.h llvm/include/llvm/Support/Program.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/llvm/include/llvm/IR/Value.h b/llvm/include/llvm/IR/Value.h
+index bf1de7eef993..241b9e2860c4 100644
+--- a/llvm/include/llvm/IR/Value.h
++++ b/llvm/include/llvm/IR/Value.h
+@@ -116,7 +116,7 @@ protected:
+ 
+ private:
+   Type *VTy;
+-  Use *UseList;
++  Use *UseList = nullptr;
+ 
+   friend class ValueAsMetadata; // Allow access to IsUsedByMD.
+   friend class ValueHandleBase; // Allow access to HasValueHandle.
+@@ -339,20 +339,25 @@ public:
+ #endif
+   }
+ 
++  /// Check if this Value has a use-list.
++  bool hasUseList() const { return !isa<ConstantData>(this); }
++
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"CloneAndPruneFunctionInto|CloneFunctionInto|ValueToValueMapTy|RemapInstruction|MapValue\\(|llvm::sys::fs::TempFile|llvm::sys::ExecuteAndWait|llvm::report_fatal_error|llvm_unreachable|DenseMap<|MapVector<\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:140:  llvm::report_fatal_error(llvm::formatv(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:184:      llvm_unreachable("Unhandled case");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/PassUtils.cpp:46:    llvm::report_fatal_error("unhandled constant like element type");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp:86:    llvm::report_fatal_error("expected integer type");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp:254:    llvm::report_fatal_error("unsupported number of operands");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp:132:  llvm::report_fatal_error("unsupported type");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp:437:        llvm::report_fatal_error(
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp:454:  DenseMap<func::FuncOp, RefinementKey> refinementContexts;
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchOnnxToTorch/Patterns.h:470:  DenseMap<StringAttr, SmallVector<HandlerReg, 1>> namedHandlers;
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/PassUtils.h:43:  llvm_unreachable("unhandled element type");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/Passes.h:116:    llvm::DenseMap<mlir::TypeID, CompositeAttributeProvider>;
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.h:143:  llvm_unreachable("not a BaseTensorType!");
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.h:151:  llvm_unreachable("not a BaseTensorType!");
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchTypes.h:159:  llvm_unreachable("not a BaseTensorType!");
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:101:  llvm_unreachable(
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp:427:  llvm_unreachable("convertScalarToDtype should handle all the types");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:2196:    llvm::report_fatal_error("Failed to infer result type(s).");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:2250:    llvm::report_fatal_error("Failed to infer result type(s).");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:3345:  llvm::report_fatal_error("unsupported NonSpatialDim");
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:3366:            llvm::report_fatal_error("Invalid non-spatial dimension.");
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"getSourceMutable\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"\\.getSource\\(\\)\" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:417:        rewriter, copyOp.getLoc(), copyOp.getSource(), copyOp.getTarget());
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:383:    auto dim = rewriter.create<GetDimensionSizeOp>(op->getLoc(), op.getSource(),
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1244:                                ? tensorCastOp.getSource()
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:4975:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:9947:    if (matchPattern(op.getSource(), m_TorchConstantInt(&srcDimInt))) {
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp:1972:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/Ops.cpp:997:      auto source = scope.findTensor(op.getSource());
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"vector::Transfer(Read|Write)Op|VectorTransferOpInterface\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+The obvious vector accessor rename doesn’t appear to hit `torch-mlir` sources directly. I’m switching to a more systematic scan for removed or signature-changed symbols from the LLVM/MLIR header diff and matching those against downstream call sites.
+exec
+/bin/bash -lc 'git diff --unified=0 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/ | rg -n "''^[-+].*(get[A-Z]|set[A-Z]|add[A-Z]|begin[A-Z]|Clone|Remap|Materialization|PrimitiveType|Source|Dest|Base|Mutable|PassPass|Analysis|WrapperPass|Attr|Type|Op)"' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+32:+    return map_range(*this, [](const BucketT &P) { return P.getFirst(); });
+37:+    return map_range(*this, [](const BucketT &P) { return P.getSecond(); });
+41:+    return map_range(*this, [](const BucketT &P) { return P.getFirst(); });
+45:+    return map_range(*this, [](const BucketT &P) { return P.getSecond(); });
+55:+      return Bucket->getSecond();
+82:+  ArrayRef<value_type> getArrayRef() const { return Vector; }
+99:-    defined(__OpenBSD__) || defined(__DragonFly__)
+100:+    defined(__OpenBSD__) || defined(__DragonFly__) || defined(__managarm__)
+103:--- a/llvm/include/llvm/Analysis/AliasAnalysis.h
+104:+++ b/llvm/include/llvm/Analysis/AliasAnalysis.h
+120:--- a/llvm/include/llvm/Analysis/AssumeBundleQueries.h
+121:+++ b/llvm/include/llvm/Analysis/AssumeBundleQueries.h
+126:-                            const CallBase::BundleOpInfo *)>
+127:+                      const CallBase::BundleOpInfo *)>
+129:-RetainedKnowledge getKnowledgeValidInContext(
+130:-    const Value *V, ArrayRef<Attribute::AttrKind> AttrKinds,
+134:+getKnowledgeValidInContext(const Value *V,
+135:+                           ArrayRef<Attribute::AttrKind> AttrKinds,
+140:--- a/llvm/include/llvm/Analysis/DXILResource.h
+141:+++ b/llvm/include/llvm/Analysis/DXILResource.h
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"getDpsInitsMutable\\(|getBase\\(|getSource\\(|PrimitiveType\\b|CloneBasicBlock\\(|mapAtomInstance\\(|RemapSourceAtom\\(|RF_DoNotRemapAtoms\\b|getKnowledgeForValue\\(|getKnowledgeValidInContext\\(|MemoryLocation::getFor(Source|Dest)\\(|beginAfterSharedPrefix\\(|CreateNdDescOp|LayoutAttr::get\\(|dropLayouts\\(|dropSgLayoutAndData\\(|dropInstData\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:383:    auto dim = rewriter.create<GetDimensionSizeOp>(op->getLoc(), op.getSource(),
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/Ops.cpp:997:      auto source = scope.findTensor(op.getSource());
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloLegalizeToLinalg.cpp:1972:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:2849:  return hlo::verifySelectAndScatterOp(getLoc(), getOperand(), getSource(),
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:417:        rewriter, copyOp.getLoc(), copyOp.getSource(), copyOp.getTarget());
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1244:                                ? tensorCastOp.getSource()
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:4975:    Value source = op.getSource();
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:9947:    if (matchPattern(op.getSource(), m_TorchConstantInt(&srcDimInt))) {
+codex
+I’ve isolated the public API deltas. The remaining task is to find concrete downstream references to the removed names, especially renamed generated op classes/builders from MLIR ODS changes.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"CvtToF6x2Op|CvtF32x2ToF6x2Op|CvtF32x2ToF8x2Op|CvtF16x2ToF8x2Op|CvtBF16x2ToF8x2Op|DotAccumulate4WayOp|CVTFP8Type|DotAccumulate4WayType\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"LLVM::.*Attr|NVVM::.*Attr|mlir::LLVM::|mlir::NVVM::\" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"BatchReduceMatmulOp|batch_reduce_matmul|getDefaultIndexingMaps\\(|getRegionBuilder\\(|getLibraryCallName\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"AtomicMemIntrinsic|AtomicMemTransferInst|AtomicMemSetInst|MemSetPatternIntrinsic|MemSetPatternInst|AnyMemTransferInst|AnyMemIntrinsic\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"preferPredicatedReductionSelect|getAsmString\\(|getConstraintString\\(|getInlineTreeVec\\(|getCurrentEpilog\\(|createDXILResourceBindingWrapperPassPass|initializeDXILResourceBindingWrapperPassPass\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"CloneBasicBlock\\(|RemapInstruction\\(|CloneAndPruneFunctionInto|CloneFunctionInto|CloneFunction\\(\" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+I’m not finding many direct references to the obviously changed LLVM APIs, which is a good sign. The remaining likely breakage is in generated MLIR op accessors or parser helpers, so I’m searching that surface more aggressively now.
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"Transfer(Read|Write)Op|VectorTransferOpInterface|GetDimensionSizeOp|SelectAndScatterOp|BatchReduceMatmulOp|TensorCastOp|CopyOp|getSource\\(|getBase\\(|getSourceMutable\\(|getBaseMutable\\(\" /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:284:  b.create<memref::CopyOp>(globalStoreOp->getLoc(), copyValue, memref);
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:388:Operation *createLinalgCopyOp(OpBuilder &b, Location loc, Value from,
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:411:class MemrefCopyOpToLinalg : public OpRewritePattern<memref::CopyOp> {
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:412:  using OpRewritePattern<memref::CopyOp>::OpRewritePattern;
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:414:  LogicalResult matchAndRewrite(memref::CopyOp copyOp,
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:416:    Operation *linalgCopy = createLinalgCopyOp(
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:417:        rewriter, copyOp.getLoc(), copyOp.getSource(), copyOp.getTarget());
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:427:    patterns.insert<MemrefCopyOpToLinalg>(context);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/Transforms/Bufferize.cpp:35:  b.create<memref::CopyOp>(loc, memref, alloc);
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/LowerToBackendContract.cpp:496:  target.addIllegalOp<Aten_ToCopyOp>();
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/LowerToBackendContract.cpp:533:  target.addIllegalOp<AtenLiftFreshCopyOp>();
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:2745:def StableHLO_GetDimensionSizeOp: StableHLO_Op<"get_dimension_size",
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/StablehloOps.td:2952:def StableHLO_SelectAndScatterOp: StableHLO_Op<"select_and_scatter",
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:926:                             stablehlo::SelectAndScatterOp>::value) {
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:927:    // TODO(#1055): Change window_dimensions in SelectAndScatterOp
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1220:struct FoldTensorCastOp : public OpInterfaceRewritePattern<TMTensorOp> {
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1226:    bool hasTensorCastOperand =
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1233:    if (!hasTensorCastOperand)
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1244:                                ? tensorCastOp.getSource()
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp:1283:  results.add<FoldTensorCastOp>(getContext());
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"#include \\\"mlir/Analysis/DataFlowFramework.h\\\"|#include \\\"mlir/Transforms/DialectConversion.h\\\"|#include \\\"mlir/Dialect/Vector/IR/VectorOps.h\\\"|#include \\\"llvm/Transforms/Utils/Cloning.h\\\"|#include \\\"llvm/Analysis/AssumeBundleQueries.h\\\"|#include \\\"llvm/Analysis/MemoryLocation.h\\\"|#include \\\"llvm/IR/IntrinsicInst.h\\\"\" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp:29:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:17:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/Utils/Utils.h:15:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToArith/TorchToArith.cpp:18:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchToLinalg/Utils.h:10:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTensor/TorchToTensor.cpp:16:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/VhloToVersion.cpp:37:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchToTosa/TorchToTosa.h:15:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchOnnxToTorch/Patterns.h:15:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:36:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Conversion/TorchToStablehlo/StablehloLegalizeUtils.h:18:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/VerifyTosaBackendContract.cpp:16:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToStablehlo/PopulatePatterns.h:13:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeCompositeToCall.cpp:25:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/VerifyStablehloBackendContract.cpp:17:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/include/torch-mlir/Dialect/TorchConversion/Transforms/BackendTypeConversion.h:13:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:43:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/VerifyLinalgOnTensorsBackendContract.cpp:22:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToStablehlo/Utils.h:10:#include "mlir/Transforms/DialectConversion.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp:45:#include "mlir/Transforms/DialectConversion.h"
+codex
+I haven’t found a broad API fallout pattern, so I’m reading the small set of downstream files that actually touch the changed MLIR headers to catch generated-accessor and include-level breakages that grep alone won’t show.
+exec
+/bin/bash -lc "sed -n '1,260p' /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/Transforms/Bufferize.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===- Bufferize.cpp - Bufferization of tmtensor ops ------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+#include "mlir/Dialect/Bufferization/Transforms/Bufferize.h"
+#include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/Dialect/Arith/Utils/Utils.h"
+#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
+#include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "mlir/Dialect/Func/Transforms/Passes.h"
+#include "mlir/Dialect/Linalg/Utils/Utils.h"
+#include "mlir/Dialect/Math/IR/Math.h"
+#include "mlir/Dialect/MemRef/IR/MemRef.h"
+#include "mlir/Dialect/Tensor/IR/Tensor.h"
+#include "mlir/Dialect/Vector/IR/VectorOps.h"
+#include "mlir/IR/BuiltinDialect.h"
+exec
+/bin/bash -lc "sed -n '1,260p' /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===- InlineGlobalSlots.cpp -------------------------------------*- C++-*-===//
+//
+// This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Also available under a BSD-style license. See LICENSE.
+//
+//===----------------------------------------------------------------------===//
+//
+// This file implements an optimistic dataflow analysis that proves that values
+// used in global slot initializers are "safe" (see definition below). This
+// analysis allows us to inline global slot initializers.
+//
+// One thing to note is that this inlining (as with all inlining) can create
+// duplicate ops. That is usually not a problem, except for certain large
+// tensor literals. We rely on later CSE passes to deduplicate those literals.
+//
+// For debugging this pass an effort has been made for
+// `-debug-only=dataflow` and `-debug-only=torch-inline-global-slots` to give a
+// good experience. When debugging this pass, it is recommended to start with
+exec
+/bin/bash -lc "sed -n '1,260p' /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/IR/TMTensorOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===------------------------------------------------------------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// Also available under a BSD-style license. See LICENSE.
+//
+//===----------------------------------------------------------------------===//
+
+#include "torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.h"
+
+#include "mlir/Dialect/Affine/IR/AffineOps.h"
+#include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "mlir/Dialect/Linalg/IR/Linalg.h"
+#include "mlir/Dialect/Math/IR/Math.h"
+#include "mlir/Dialect/MemRef/IR/MemRef.h"
+#include "mlir/Dialect/SCF/IR/SCF.h"
+#include "mlir/Dialect/Tensor/IR/Tensor.h"
+#include "mlir/Dialect/Utils/StructuredOpsUtils.h"
+#include "mlir/IR/Attributes.h"
+exec
+/bin/bash -lc "git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/mlir/Dialect/LLVMIR/LLVMAttrDefs.td | sed -n '1,260p'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Dialect/LLVMIR/LLVMAttrDefs.td b/mlir/include/mlir/Dialect/LLVMIR/LLVMAttrDefs.td
+index ade2b64c108f..790d2e77ea87 100644
+--- a/mlir/include/mlir/Dialect/LLVMIR/LLVMAttrDefs.td
++++ b/mlir/include/mlir/Dialect/LLVMIR/LLVMAttrDefs.td
+@@ -79,6 +79,9 @@ def LoopVectorizeAttr : LLVM_Attr<"LoopVectorize", "loop_vectorize"> {
+   );
+ 
+   let assemblyFormat = "`<` struct(params) `>`";
++
++  // Generate mnemonic alias for the attribute.
++  let genMnemonicAlias = 1;
+ }
+ 
+ def LoopInterleaveAttr : LLVM_Attr<"LoopInterleave", "loop_interleave"> {
+@@ -92,6 +95,9 @@ def LoopInterleaveAttr : LLVM_Attr<"LoopInterleave", "loop_interleave"> {
+   );
+ 
+   let assemblyFormat = "`<` struct(params) `>`";
++
++  // Generate mnemonic alias for the attribute.
+exec
+/bin/bash -lc "git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/mlir/Dialect/Linalg/IR/LinalgStructuredOps.td | sed -n '1,320p'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Dialect/Linalg/IR/LinalgStructuredOps.td b/mlir/include/mlir/Dialect/Linalg/IR/LinalgStructuredOps.td
+index f3dbeb274ded..61783812920b 100644
+--- a/mlir/include/mlir/Dialect/Linalg/IR/LinalgStructuredOps.td
++++ b/mlir/include/mlir/Dialect/Linalg/IR/LinalgStructuredOps.td
+@@ -690,34 +690,32 @@ def MatmulOp : LinalgStructuredBase_Op<"matmul", [
+ 
+     Example Transpose:
+     ```mlir
+-    linalg.matmul indexing_maps = [
+-                   affine_map<(d0, d1, d2) -> (d2, d0)>, // transpose
+-                   affine_map<(d0, d1, d2) -> (d2, d1)>,
+-                   affine_map<(d0, d1, d2) -> (d0, d1)>
+-                   ]
+-                   ins(%arg0, %arg1 : memref<5x3xf32>,memref<5x7xf32>)
+-                   outs(%arg2: memref<3x7xf32>)
++    linalg.matmul
++        indexing_maps = [affine_map<(m, n, k) -> (k, m)>, // transpose
++                         affine_map<(m, n, k) -> (k, n)>,
++                         affine_map<(m, n, k) -> (m, n)>]
++        ins(%arg0, %arg1 : memref<5x3xf32>,memref<5x7xf32>)
+exec
+/bin/bash -lc "git diff 8404b29b4151 d78ff5f6a9c1 -- mlir/include/mlir/Dialect/LLVMIR/NVVMOps.td | sed -n '1,260p'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/mlir/include/mlir/Dialect/LLVMIR/NVVMOps.td b/mlir/include/mlir/Dialect/LLVMIR/NVVMOps.td
+index 27d54e7abeda..654aff71f25b 100644
+--- a/mlir/include/mlir/Dialect/LLVMIR/NVVMOps.td
++++ b/mlir/include/mlir/Dialect/LLVMIR/NVVMOps.td
+@@ -1079,7 +1079,7 @@ def CVTFP6TypeAttr : EnumAttr<NVVM_Dialect, CVTFP6Type, "cvt_fp6_type"> {
+   let assemblyFormat = "`<` $value `>`";
+ }
+ 
+-def NVVM_CvtToF6x2Op : NVVM_Op<"cvt.to.f6x2"> {
++def NVVM_CvtF32x2ToF6x2Op : NVVM_Op<"cvt.f32x2.to.f6x2"> {
+   let summary = "Convert a pair of float inputs to f6x2";
+   let description = [{
+     This Op converts each of the given float inputs to the specified fp6 type.
+@@ -1096,6 +1096,7 @@ def NVVM_CvtToF6x2Op : NVVM_Op<"cvt.to.f6x2"> {
+ 
+     [For more information, see PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cvt)
+   }];
++
+   let results = (outs AnyTypeOf<[I16, VectorOfLengthAndType<[2], [I8]>]>:$dst);
+   let arguments = (ins 
+exec
+/bin/bash -lc 'git diff 8404b29b4151 d78ff5f6a9c1 -- llvm/include/llvm/Linker/Linker.h llvm/include/llvm/IR/DIBuilder.h llvm/include/llvm/IR/InlineAsm.h llvm/include/llvm/TargetParser/Triple.h llvm/include/llvm/Support/FileUtilities.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/llvm/include/llvm/IR/DIBuilder.h b/llvm/include/llvm/IR/DIBuilder.h
+index 8e62b810ff14..d293c28f5b45 100644
+--- a/llvm/include/llvm/IR/DIBuilder.h
++++ b/llvm/include/llvm/IR/DIBuilder.h
+@@ -394,7 +394,9 @@ namespace llvm {
+     /// \param OffsetInBits Member offset.
+     /// \param Flags        Flags to encode member attribute, e.g. private
+     /// \param Discriminant The discriminant for this branch; null for
+-    ///                     the default branch
++    ///                     the default branch.  This may be a
++    ///                     ConstantDataArray if the variant applies
++    ///                     for multiple discriminants.
+     /// \param Ty           Parent type.
+     DIDerivedType *createVariantMemberType(DIScope *Scope, StringRef Name,
+ 					   DIFile *File, unsigned LineNo,
+diff --git a/llvm/include/llvm/IR/InlineAsm.h b/llvm/include/llvm/IR/InlineAsm.h
+index e5f506e5694d..3501c877a5c2 100644
+--- a/llvm/include/llvm/IR/InlineAsm.h
++++ b/llvm/include/llvm/IR/InlineAsm.h
+@@ -83,8 +83,8 @@ public:
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' '#include \"llvm/(Analysis/AssumeBundleQueries.h|Analysis/MemoryLocation.h|Analysis/MemoryProfileInfo.h|Analysis/TargetTransformInfo.h|IR/IntrinsicInst.h|IR/DebugLoc.h|IR/InlineAsm.h|IR/DIBuilder.h|Linker/Linker.h|MC/MCContext.h|Support/Program.h|Transforms/Utils/Cloning.h|Transforms/Utils/ValueMapper.h|TargetParser/Triple.h|Support/ErrorHandling.h|Support/FileUtilities.h|Support/Signals.h)\"' /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:23:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/PassUtils.cpp:17:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Utils/TorchUpstream.cpp:11:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/PassUtils.h:16:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp:28:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp:25:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/tools/StablehloTranslateMain.cpp:24:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/VhloLegalizeToStablehlo.cpp:26:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp:32:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp:22:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:29:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloRefineShapes.cpp:29:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.cpp:33:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Version.cpp:24:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/AssemblyFormat.cpp:30:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/VhloBytecode.cpp:28:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/NumPy.cpp:35:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/integrations/c/StablehloAttributes.cpp:22:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/reference/Scope.cpp:22:#include "llvm/Support/ErrorHandling.h"
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/integrations/c/ChloAttributes.cpp:19:#include "llvm/Support/ErrorHandling.h"
+exec
+/bin/bash -lc "rg -n --glob '"'!externals/llvm-project/**'"' \"isOSWindowsOrUEFI\\(|getAsmString\\(|getConstraintString\\(|FileRemover\\b|DiffFilesWithTolerance\\(|Linker::Flags|OverrideFromSrc|getIndirectlyCallableFunctions\\(\" /home/wuxintong/SyncBots/torch-mlir" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc 'git diff 8404b29b4151 d78ff5f6a9c1 -- llvm/include/llvm/Target/TargetMachine.h llvm/include/llvm/MC/MCContext.h llvm/include/llvm/IR/DebugInfoMetadata.h llvm/include/llvm/IR/DebugLoc.h' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+diff --git a/llvm/include/llvm/IR/DebugInfoMetadata.h b/llvm/include/llvm/IR/DebugInfoMetadata.h
+index 91cda271f498..d82c69aebb02 100644
+--- a/llvm/include/llvm/IR/DebugInfoMetadata.h
++++ b/llvm/include/llvm/IR/DebugInfoMetadata.h
+@@ -2237,7 +2237,7 @@ class DILocation : public MDNode {
+   friend class MDNode;
+ #ifdef EXPERIMENTAL_KEY_INSTRUCTIONS
+   uint64_t AtomGroup : 61;
+-  uint8_t AtomRank : 3;
++  uint64_t AtomRank : 3;
+ #endif
+ 
+   DILocation(LLVMContext &C, StorageType Storage, unsigned Line,
+@@ -2284,6 +2284,13 @@ public:
+ #endif
+   }
+ 
++  const DILocation *getWithoutAtom() const {
++    if (!getAtomGroup() && !getAtomRank())
++      return this;
+codex
+I’m doing one last mechanical pass over removed identifiers from the upstream headers and matching them against this tree. If that still comes back empty, I’ll avoid speculative edits and only patch the confirmed incompatibilities.
+exec
+/bin/bash -lc "bash -lc 'git diff -U0 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/ | awk '\\''/"'^-/ && $0 !~ /''^---/ {print}'"'\\'' | rg -o \"[A-Za-z_][A-Za-z0-9_:]*\\\\(\" | sed \"s/(//\" | sort -u | sed -n \"1,260p\"'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+AddSignalHandler
+AsmPrinter
+CallOneShotPipeSignalHandler
+ChangeStdinMode
+ChangeStdinToBinary
+ChangeStdoutMode
+ChangeStdoutToBinary
+CheckFn
+CleanupOnSignal
+DefaultOneShotPipeSignalHandler
+DeleteIt
+DiffFilesWithTolerance
+DisableSystemDialogsOnCrash
+DontRemoveFileOnSignal
+ExecuteAndWait
+ExecuteNoWait
+FilePermissionsApplier
+FileRemover
+ICmpInst::compare
+InputFilename
+exec
+/bin/bash -lc "bash -lc 'tmp="'$(mktemp); git diff -U0 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/ | awk '"'\\''/"'^-/ && $0 !~ /''^---/ {print}'"'\\'' | rg -o \"[A-Za-z_][A-Za-z0-9_:]*\\\\(\" | sed \"s/(//\" | sort -u > \""'$tmp"; rg -n --glob "!externals/llvm-project/**" -F -f "$tmp" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo; rm -f "$tmp"'"'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+fatal: bad revision '8404b29b4151'
+exec
+/bin/bash -lc "bash -lc 'git diff -U0 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/ | awk '\\''/"'^-/ && $0 !~ /''^---/ {print}'"'\\'' | rg -o \"\\b(class|struct|def)\\s+[A-Za-z_][A-Za-z0-9_]*\" | awk \"{print \\"'$2}" | sort -u | sed -n "1,260p"'"'" in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+AtomicMemCpyInst
+AtomicMemIntrinsic
+AtomicMemMoveInst
+AtomicMemSetInst
+AtomicMemTransferInst
+FilePermissionsApplier
+FileRemover
+Glue
+MemSetPatternInst
+MemSetPatternIntrinsic
+NVVM_CvtToF6x2Op
+PrimitiveType
+ProcessInfo
+ProcessStatistics
+ScopedFatalErrorHandler
+StringRef
+Twine
+aarch64mfp8
+amdgpuBufferFatPointer
+amdgpuBufferStridedPointer
+codex
+The broad removed-symbol sweep is mostly confirming what I already saw: very few matches in downstream code. I had one bad command because I ran the LLVM hash diff from the wrong repo; I’m rerunning that search against the `llvm-project` clone directly.
+exec
+/bin/bash -lc "bash -lc 'tmp="'$(mktemp); cd /home/wuxintong/SyncBots/llvm-project && git diff -U0 8404b29b4151 d78ff5f6a9c1 -- mlir/include/ llvm/include/ | awk '"'\\''/"'^-/ && $0 !~ /''^---/ {print}'"'\\'' | rg -o \"[A-Za-z_][A-Za-z0-9_:]*\\\\(\" | sed \"s/(//\" | sort -u > \""'$tmp"; rg -n --glob "!externals/llvm-project/**" -F -f "$tmp" /home/wuxintong/SyncBots/torch-mlir/lib /home/wuxintong/SyncBots/torch-mlir/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo; rm -f "$tmp"'"'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 35ms:
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_bfloat16_4_2_3_5_bfloat16_4_3.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_bfloat16_4_2_3_5_bfloat16_4_3.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<update_window_dims = [0, 1], inserted_window_dims = [1, 3], scatter_dims_to_operand_dims = [1, 3]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_bfloat16_4_2_3_5_bfloat16_4_3.mlir:13:      %3 = stablehlo.maximum %arg0, %arg1 : tensor<bf16>
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_bfloat16_4_2_3_5_bfloat16_4_3.mlir:16:    stablehlo.custom_call @check.expect_close(%2, %1) {has_side_effect = true} : (tensor<4x2x3x5xbf16>, tensor<4x2x3x5xbf16>) -> ()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float32_1_2_3_float32_1.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float32_1_2_3_float32_1.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<update_window_dims = [0], inserted_window_dims = [1, 2], scatter_dims_to_operand_dims = [1, 2]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float32_1_2_3_float32_1.mlir:15:    stablehlo.custom_call @check.expect_close(%2, %1) {has_side_effect = true} : (tensor<1x2x3xf32>, tensor<1x2x3xf32>) -> ()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_float32_1_float32.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_float32_1_float32.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<inserted_window_dims = [0], scatter_dims_to_operand_dims = [0]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_float32_1_float32.mlir:13:      %3 = stablehlo.maximum %arg0, %arg1 : tensor<f32>
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_max_float32_1_float32.mlir:16:    stablehlo.custom_call @check.expect_close(%2, %1) {has_side_effect = true} : (tensor<1xf32>, tensor<1xf32>) -> ()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int64_1_50_3_int64_1_3.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int64_1_50_3_int64_1_3.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<update_window_dims = [0, 1], inserted_window_dims = [1], scatter_dims_to_operand_dims = [1]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int64_1_50_3_int64_1_3.mlir:15:    stablehlo.custom_call @check.expect_eq(%2, %1) {has_side_effect = true} : (tensor<1x50x3xi64>, tensor<1x50x3xi64>) -> ()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float64_1_2_3_float64_1.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float64_1_2_3_float64_1.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<update_window_dims = [0], inserted_window_dims = [1, 2], scatter_dims_to_operand_dims = [1, 2]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_float64_1_2_3_float64_1.mlir:15:    stablehlo.custom_call @check.expect_close(%2, %1) {has_side_effect = true} : (tensor<1x2x3xf64>, tensor<1x2x3xf64>) -> ()
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int32_1_2_3_int32_1_3.mlir:2:// RUN: stablehlo-translate --serialize --target=current %s | stablehlo-translate --deserialize | stablehlo-opt > %t.0
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int32_1_2_3_int32_1_3.mlir:11:    %2 = "stablehlo.scatter"(%0#0, %c, %0#1) <{scatter_dimension_numbers = #stablehlo.scatter<update_window_dims = [0, 1], inserted_window_dims = [1], scatter_dims_to_operand_dims = [1]>, unique_indices = true}> ({
+/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/testdata/scatter_int32_1_2_3_int32_1_3.mlir:15:    stablehlo.custom_call @check.expect_eq(%2, %1) {has_side_effect = true} : (tensor<1x2x3xi32>, tensor<1x2x3xi32>) -> ()
+Plan update
+I completed a static audit of the LLVM/MLIR header delta against downstream torch-mlir and vendored stablehlo sources. I did not find any confirmed downstream references to removed or signature-changed APIs that require source edits, so there were no safe code changes to make without a concrete compile failure.
+  ✓ Inspect LLVM/MLIR header API changes between the two hashes
+  ✓ Map changed APIs to downstream torch-mlir usages
+  ✓ Patch downstream sources to match new APIs
+  ✓ Review edited files for consistency without building
+codex
+The audit is complete. I’m doing one final workspace check to confirm I didn’t modify anything while tracing the API delta.
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlir succeeded in 362ms:
+ M externals/llvm-project
+codex
+I audited the LLVM/MLIR API delta from `8404b29b4151` to `d78ff5f6a9c1` against downstream `torch-mlir` and vendored `stablehlo` sources and did not find any confirmed downstream references to removed or signature-changed APIs that require edits. I therefore made no source changes.
+
+The main source-breaking candidates I checked were the vector transfer accessor rename (`getSource`/`getSourceMutable` to `getBase`/`getBaseMutable`), `NVVM_CvtToF6x2Op` rename, `PrimitiveType` forward-decl removal, `AssumeBundleQueries` signature changes, `MemoryLocation`/`IntrinsicInst` churn, and other LLVM utility/header signature updates. None of those showed real downstream call sites in this tree outside `externals/llvm-project`.
+
+I did not run builds or tests, per your constraint. `git status` still shows only the existing `externals/llvm-project` submodule change. If your build hits a concrete compiler error, send that error and I can patch the exact downstream use quickly.
+tokens used
+141,377

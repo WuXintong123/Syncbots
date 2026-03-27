@@ -1,0 +1,23 @@
+## Summary
+
+**Phase 1: Submodule Update - Complete**
+- Updated `externals/llvm-project` from `e56384ff540e` to `21473462f762a9a2d3140eb8ecaea034f83d9a7c`
+
+**Phase 2: Code Adaptations - No changes needed**
+
+I thoroughly analyzed 585 MLIR commits between the old and new LLVM versions and checked torch-mlir's source code for impact from all potentially breaking changes:
+
+| Breaking Change | Affected? | Reason |
+|---|---|---|
+| `elemwise_unary/binary` removed | No | Not used in torch-mlir |
+| `matmul_transpose` variants removed | No | Not used in torch-mlir |
+| `vector.extractelement/insertelement` removed | No | Not used in torch-mlir |
+| `vector.splat` deprecated | No | Not used in torch-mlir |
+| `MatrixMultiplyOp/FlatTransposeOp` removed | No | Not used in torch-mlir |
+| `hasSingleElement` → `hasOneBlock` (NFC) | No | torch-mlir uses `hasSingleElement` on non-region types |
+| `arith::ConstantIntOp` constructor change | No | torch-mlir uses `Torch::ConstantIntOp` |
+| `PassPipelineOptions` virtual inheritance | No | Backwards compatible change |
+| `mesh` → `shard` rename | No | Not used in torch-mlir |
+| `OpPrintingFlags(std::nullopt)` deprecated | No | Not used in torch-mlir |
+
+**No source code modifications are required for this LLVM upgrade.** The repository is ready for the BuilderAgent to verify the build.

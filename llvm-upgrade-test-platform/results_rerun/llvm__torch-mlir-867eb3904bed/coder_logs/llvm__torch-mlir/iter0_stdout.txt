@@ -1,0 +1,29 @@
+## Summary of Analysis
+
+After carefully examining all 2131 flagged file locations across 11 API changes, I've determined that **no code modifications are required** for this LLVM upgrade. Here's why for each change:
+
+### Changes Verified as Not Applicable (False Positives):
+
+1. **`getDest`/`getSrc` (IntrinsicInst accessor change)**: All usages are MLIR operation accessors (e.g., `op.getSrc()`, `op.getDestination()`), not LLVM `IntrinsicInst` methods.
+
+2. **`BaseMemRefType` → `BufferLikeType`**: The change only affects `getBufferType()` return type. torch-mlir uses `BaseMemRefType::isValidElementType()` and `isa<BaseMemRefType>()`, which are unchanged — `BaseMemRefType` still exists.
+
+3. **`DenseI32ArrayAttr`**: Used for TOSA operations, not related to `cf.cond_br` branch weights.
+
+4. **`SymbolTableCollection`**: The new parameter is optional (has default `nullptr`). Existing code compiles without changes.
+
+5. **`getRes()` deprecation**: All flagged usages are `getResult()` or `getResults()` on generic MLIR `Operation*`, not the deprecated vector op `getRes()`.
+
+6. **`std::nullopt` / `TypeRange` / `ValueRange` / `RegionRange` / `ArrayRef`**: The change adds `{}` as default arguments. Existing code passing explicit values is unaffected.
+
+7. **`mergeBlocks`**: New default argument `ValueRange argValues = {}`. Existing 2-argument call already works.
+
+8. **`replaceUsesOfBlockArgument`**: Not called anywhere in torch-mlir's own code (only in LLVM externals).
+
+9. **`PatternBenefit`**: New optional parameter with default value. Existing calls unaffected.
+
+10. **`getMap`**: Used in unrelated `AffineMap::get()` context, not the ValueBoundsOpInterface method.
+
+11. **`add_lit_testsuites` BINARY_DIR**: `BINARY_DIR` is an optional `cmake_parse_arguments` parameter. Existing calls without it continue to work.
+
+**Phase 1 is already done** (submodule updated to target hash). **Phase 2 requires no code changes.** The codebase should compile against the new LLVM version without modifications. The build/test phase will confirm this.

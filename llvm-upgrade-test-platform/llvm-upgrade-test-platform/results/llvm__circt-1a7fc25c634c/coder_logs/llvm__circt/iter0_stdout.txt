@@ -1,0 +1,7 @@
+Both changes require **no code modifications** in circt:
+
+1. **Intrinsics.h change**: New functions were *added* to LLVM. The circt files just `#include` the header. No existing API was removed or renamed, so no adaptation needed.
+
+2. **Debug.h change**: `isCurrentDebugType` gained a new parameter with a default value (`int Level = 0`). Circt's `Debug.h` and `Debug.cpp` are circt's *own* debug utilities (debugHeader, debugFooter, debugPassHeader) — they don't declare or override `isCurrentDebugType`. The files that `#include "llvm/Support/Debug.h"` use macros like `DEBUG_TYPE` and `LLVM_DEBUG()` which are unaffected by this additive signature change.
+
+**Summary: No source code changes are needed for this LLVM upgrade.** Both API changes are backward-compatible (one adds new functions, the other adds a parameter with a default value), and circt does not have any custom wrappers or overrides that would conflict.

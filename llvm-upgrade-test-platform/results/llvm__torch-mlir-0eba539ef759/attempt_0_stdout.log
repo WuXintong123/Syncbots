@@ -1,0 +1,19 @@
+## Summary
+
+After thoroughly analyzing all API changes between LLVM commits `6c64c8a6f3f7` and `813f7c3820d0`, **no changes are needed in the torch-mlir source code**. Here's what I verified:
+
+### Breaking LLVM/MLIR API changes identified:
+1. **`OneToNTypeConverter` removed** - Not used in torch-mlir
+2. **`ValueDecomposer` removed** - Not used in torch-mlir
+3. **`populateDecomposeCallGraphTypesPatterns` signature changed** - Not used in torch-mlir
+4. **`TargetMaterializationCallbackFn` signature changed** (returns `SmallVector<Value>`, takes `TypeRange`) - The old 4-arg callback form `(OpBuilder&, Type, ValueRange, Location) -> Value` is still supported via a `wrapTargetMaterialization` overload, so `BackendTypeConversion.cpp` is compatible
+5. **`GeneralizePadOpPattern` lost `OptimizeCopyFn` parameter** - torch-mlir at `RefBackend.cpp:474` only passes `context`, which matches the new constructor `(MLIRContext*, PatternBenefit benefit = 1)`
+6. **`linalg::MatmulOp` moved from YAML to ODS** - The builders remain compatible; torch-mlir's `create<linalg::MatmulOp>(loc, type, ValueRange{lhs, rhs}, output)` and `setCast()` still work
+7. **`loopUnrollByFactor` return type changed** - Not used in torch-mlir
+8. **`createSCFBufferizePass` removed** - Not used in torch-mlir
+9. **`populateArithIntNarrowingPatterns` renamed** - Not used in torch-mlir
+10. **TOSA unary ops changed base class** - Additive trait change, same constructors
+11. **`PostDominanceInfo` methods now const** - Not used in torch-mlir
+12. **`RecursiveMemoryEffects` added to `LinalgStructuredBase_Op`** - Additive, non-breaking
+
+All torch-mlir code is already compatible with the new LLVM version. The submodule pointer update should be sufficient.

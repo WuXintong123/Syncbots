@@ -1,0 +1,10 @@
+The `StringSet` is forward-declared as `class StringSet;` and then re-exported as `using StringSet = llvm::StringSet<AllocatorTy>;`. This is a template using, so the underlying implementation change is transparent.
+
+After this thorough analysis, I've found that **no source code changes are needed in circt** for this LLVM version bump. The changes between `8041c1154801` and `e700f157026b` are:
+
+1. **Additive** (new methods, new hooks) - no breakage
+2. **NFC** (typedef → using, typename removal, code reformatting) - no breakage  
+3. **Internal behavioral** (entry block only conversion) - no compile errors; circt already has branch conversion patterns
+4. **Deprecation warnings** (APInt constructor, StringSwitch::Cases) - circt doesn't use the deprecated forms
+
+The diff is relatively small (about 50 commits) and doesn't contain any breaking API changes that would affect circt's downstream code. No edits are required.

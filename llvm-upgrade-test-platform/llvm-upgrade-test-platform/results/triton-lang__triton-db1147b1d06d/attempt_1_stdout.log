@@ -1,0 +1,12 @@
+The changes are complete. Here's what I did:
+
+1. **Added `LLVM_BUILD_PATH` variable** (line 9) — defaults to the absolute path of `.llvm-project/build` using `$(realpath ...)`.
+
+2. **Added `dev-install-llvm` target** (lines 89-97) — this target:
+   - Runs `scripts/build-llvm-project.sh` to clone and build LLVM from source
+   - Then invokes `make dev-install` with the appropriate `LLVM_INCLUDE_DIRS`, `LLVM_LIBRARY_DIR`, and `LLVM_SYSPATH` environment variables pointing to the built LLVM
+
+3. **Created `scripts/build-llvm-project.sh`** — a new executable script that:
+   - Reads the LLVM commit hash from `cmake/llvm-hash.txt`
+   - Clones llvm-project if needed and resets to the pinned commit
+   - Configures and builds LLVM/MLIR/LLD with CMake + Ninja

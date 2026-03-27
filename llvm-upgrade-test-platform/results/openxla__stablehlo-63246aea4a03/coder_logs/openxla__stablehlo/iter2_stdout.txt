@@ -1,0 +1,9 @@
+All three `addArgumentMaterialization` calls have been removed. The fix:
+
+1. **`stablehlo/transforms/conversions/TypeConversion.cpp:80`** — Removed `addArgumentMaterialization(materializeCastFromIllegal)`. The existing `addSourceMaterialization` and `addTargetMaterialization` already cover the needed materializations.
+
+2. **`stablehlo/conversions/linalg/transforms/TypeConversion.cpp:64`** — Removed `addArgumentMaterialization(scalarToTensor)`. The `addSourceMaterialization` and `addTargetMaterialization` calls remain.
+
+3. **`stablehlo/dialect/VhloTypes.cpp:336`** — Removed `addArgumentMaterialization(materializeIllegalCast)`. The `addTargetMaterialization` and `addSourceMaterialization` calls remain.
+
+In recent MLIR, argument materialization was merged into source materialization, so `addArgumentMaterialization` no longer exists as a separate method on `TypeConverter`.

@@ -1,0 +1,92 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/torch-mlir
+
+**Repository path:** /home/wuxintong/SyncBots/torch-mlir
+**LLVM dependency type:** submodule
+**LLVM dependency path:** externals/llvm-project
+**Current LLVM hash:** e2402615a5a76d46a433dfcc1de10b38a1263c9d
+**Target LLVM hash:** 5d6d982df61d16b6d498e6d59dd91c059679d3d8
+**Upgrade type:** major
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (unknown)
+**Changes applied:**
+```diff
+CMakeLists.txt                                   |  2 +-
+ externals/llvm-project                           |  2 +-
+ lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp | 28 ++++++++++++------------
+ lib/Dialect/Torch/Utils/Utils.cpp                |  8 +++----
+ test/CMakeLists.txt                              |  1 -
+ 5 files changed, 20 insertions(+), 21 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d65bf3d9..c2fdc946 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -243,5 +243,5 @@ endif()
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+diff --git a/externals/llvm-project b/externals/llvm-project
+index e2402615..5d6d982d 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit e2402615a5a76d46a433dfcc1de10b38a1263c9d
++Subproject commit 5d6d982df61d16b6d498e6d59dd91c059679d3d8
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+index 1ed360dd..f8d95a1b 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+@@ -302,6 +302,6 @@ std::optional<Value> getConstTensor<float>(PatternRewriter &rewriter,
+       (src.isF32() && dest.isBF16()) ||
+       (src.isF32() && dest.isF16()) ||
+-      (src.isF32() && dest.isFloat8E4M3()) ||
+-      (src.isF32() && dest.isFloat8E5M2()) ||
++      (src.isF32() && isa<Float8E4M3Type>(dest)) ||
++      (src.isF32() && isa<Float8E5M2Type>(dest)) ||
+       // f16 -> *
+       (src.isF16() && dest.isInteger(32)) ||
+@@ -310,6 +310,6 @@ std::optional<Value> getConstTensor<float>(PatternRewriter &rewriter,
+       (src.isF16() && dest.isBF16()) ||
+       (src.isF16() && dest.isF32()) ||
+-      (src.isF16() && dest.
+```
+**Resulting error:**
+```
+[5051/5053] Linking CXX executable bin/torch-mlir-capi-torch-test
+FAILED: [code=1] bin/torch-mlir-capi-torch-test 
+: && /usr/bin/c++ -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -Wl,-rpath-link,/home/wuxintong/SyncBots/torch-mlir/build/./lib  -Wl,--gc-sections  -Wl,--dependency-file=tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/link.d tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/torch.c.o -o bin/torch-mlir-capi-torch-test  -Wl,-rpath,"\$ORIGIN/../lib"  lib/libMLIRCAPIIR.a  lib/libTorchMLIRCAPI.a  lib/libTorchMLIRInitAll.a  lib/libMLIRFuncInlinerExtension.a  lib/libMLIRTensorInferTypeOpInterfaceImpl.a  lib/libTorchMLIRTMTensorPasses.a  lib/libTorchMLIRTorchConversionPasses.a  lib/libMLIRTosaTransforms.a  lib/libTorchMLIRConversionPasses.a  lib/libTorchMLIRTorchToArith.a  lib/libTorchMLIRTorchToLinalg.a  lib/libTorchMLIRTorchToSCF.a  lib/libTorchMLIRTorchConversionDialect.a  lib/libTorchMLIRTorchToTensor.a  lib/libTorchMLIRTorchToTosa.a  lib/libTorchMLIRTorchToTMTensor.a  lib/libTorchMLIRTMTensorDialect.a  lib/libTorchMLIRTorchConversionToMLProgram.a  lib/libMLIRMLProgramDialect.a  lib/libTorchMLIRTorchToStablehlo.a  lib/libTorchMLIRConversionUtils.a  lib/libTorchMLIRTorchOnnxToTorch.a  lib/libStablehloPasses.a  lib/libStablehloLinalgTransforms.a  lib/libStablehloOps.a  lib/libChloOps.a  lib/libMLIRReconcileUnrealizedCasts.a  lib/libStablehloBroadcastUtils.a  lib/libStablehloTypeInference.a  lib/libVhloOps.a  lib/libVhloTypes.a  lib/l
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `unknown`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+[5051/5053] Linking CXX executable bin/torch-mlir-capi-torch-test
+FAILED: [code=1] bin/torch-mlir-capi-torch-test 
+: && /usr/bin/c++ -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -Wl,-rpath-link,/home/wuxintong/SyncBots/torch-mlir/build/./lib  -Wl,--gc-sections  -Wl,--dependency-file=tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/link.d tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/torch.c.o -o bin/torch-mlir-capi-torch-test  -Wl,-rpath,"\$ORIGIN/../lib"  lib/libMLIRCAPIIR.a  lib/libTorchMLIRCAPI.a  lib/libTorchMLIRInitAll.a  lib/libMLIRFuncInlinerExtension.a  lib/libMLIRTensorInferTypeOpInterfaceImpl.a  lib/libTorchMLIRTMTensorPasses.a  lib/libTorchMLIRTorchConversionPasses.a  lib/libMLIRTosaTransforms.a  lib/libTorchMLIRConversionPasses.a  lib/libTorchMLIRTorchToArith.a  lib/libTorchMLIRTorchToLinalg.a  lib/libTorchMLIRTorchToSCF.a  lib/libTorchMLIRTorchConversionDialect.a  lib/libTorchMLIRTorchToTensor.a  lib/libTorchMLIRTorchToTosa.a  lib/libTorchMLIRTorchToTMTensor.a  lib/libTorchMLIRTMTensorDialect.a  lib/libTorchMLIRTorchConversionToMLProgram.a  lib/libMLIRMLProgramDialect.a  lib/libTorchMLIRTorchToStablehlo.a  lib/libTorchMLIRConversionUtils.a  lib/libTorchMLIRTorchOnnxToTorch.a  lib/libStablehloPasses.a  lib/libStablehloLinalgTransforms.a  lib/libStablehloOps.a  lib/libChloOps.a  lib/libMLIRReconcileUnrealizedCasts.a  lib/libStablehloBroadcastUtils.a  lib/libStablehloTypeInference.a  lib/libVhloOps.a  lib/libVhloTypes.a  lib/libStablehloAssemblyFormat.a  lib/libStablehloBase.a  lib/libMLIRShapeDialect.a  lib/libVersion.a  lib/libTorchMLIRRefBackend.a  lib/libMLIRLinalgTransforms.a  lib/libMLIRMemRefTransforms.a  lib/libMLIRNVGPUDialect.a  lib/libMLIRArithTransforms.a  lib/libMLIRFuncTransforms.a  lib/libMLIRIndexDialect.a  lib/libMLIRMeshTransforms.a  lib/libMLIRTosaShardingInterfaceImpl.a  lib/libMLIRTosaDialect.a  lib/libMLIRQuantUtils.a  lib/libMLIRQuantDialect.a  lib/libMLIRShardingInterface.a  lib/libMLIRMeshDialect.a  lib/libMLIRSCFTransforms.a  lib/libMLIRBufferizationTransforms.a  lib/libMLIRTensorTransforms.a  lib/libMLIRAffineTransforms.a  lib/libMLIRSCFUtils.a  lib/libMLIRTensorTilingInterfaceImpl.a  lib/libMLIRLinalgUtils.a  lib/libMLIRTensorUtils.a  lib/libMLIRTilingInterface.a  lib/libMLIRVectorToSCF.a  lib/libMLIRVectorTransforms.a  lib/libMLIRLinalgDialect.a  lib/libMLIRParser.a  lib/libMLIRBufferizationDialect.a  lib/libMLIRSparseTensorDialect.a  lib/libMLIRAffineUtils.a  lib/libMLIRVectorUtils.a  lib/libMLIRMemRefUtils.a  lib/libMLIRAffineAnalysis.a  lib/libMLIRGPUUtils.a  lib/libMLIRGPUDialect.a  lib/libMLIRDLTIDialect.a  lib/libMLIRMathTransforms.a  lib/libMLIRSCFDialect.a  lib/libMLIRControlFlowDialect.a  lib/libMLIRMathDialect.a  lib/libMLIRVectorDialect.a  lib/libMLIRTensorDialect.a  lib/libMLIRParallelCombiningOpInterface.a  lib/libMLIRAffineDialect.a  lib/libMLIRMemRefDialect.a  lib/libMLIRArithUtils.a  lib/libMLIRComplexDialect.a  lib/libMLIRArithDialect.a  lib/libMLIRDialect.a  lib/libMLIRCastInterfaces.a  lib/libMLIRInferIntRangeCommon.a  lib/libMLIRDialectUtils.a  lib/libMLIRShapedOpInterfaces.a  lib/libMLIRUBDialect.a  lib/libMLIRVectorInterfaces.a  lib/libMLIRMaskableOpInterface.a  lib/libMLIRMaskingOpInterface.a  lib/libMLIRX86VectorDialect.a  lib/libMLIRLLVMDialect.a  lib/libLLVMBitWriter.a  lib/libLLVMAnalysis.a  lib/libLLVMProfileData.a  lib/libLLVMSymbolize.a  lib/libLLVMDebugInfoPDB.a  lib/libLLVMDebugInfoCodeView.a  lib/libLLVMDebugInfoMSF.a  lib/lib
+```
+
+## Fix Strategy (unknown)
+1. Focus on the FIRST error — later errors may be cascading.
+2. If errors come from auto-generated files (*.inc), trace back to the .td source.
+3. If errors come from a third-party submodule, it may need updating.
+4. Read the failing source file before editing to understand the full context.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

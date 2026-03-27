@@ -1,0 +1,14 @@
+## Summary
+
+### Phase 1: Version Anchor Updated
+- Updated `cmake/llvm-hash.txt` from `2619c2ed584cdf3b38e6743ed3c785223f06e3f7` to `0ea4fb92648b2aa7cbab486bb493e122b4dcc062`.
+
+### Phase 2: Code Adaptations — No Changes Needed
+
+All 13 pre-scanned file locations were analyzed and determined to be **false positives**:
+
+1. **`useProperties`** (3 hits in `.td` files): The matches are `usePropertiesForAttributes = 1` — a standard MLIR TableGen dialect field, unrelated to the new `OperationSupport::useProperties()` method. No change needed.
+
+2. **`notifyMatchFailure`** (8 hits in `.cpp` files): The matches are calls to `rewriter.notifyMatchFailure(...)` on `ConversionPatternRewriter`/`PatternRewriter`, which is the existing MLIR pattern rewriting API. The changelog change adds `notifyMatchFailure` to **TransformInterfaces** (a different interface), not to `PatternRewriter`. No change needed.
+
+3. **`CMAKE_CXX_COMPILER_ID`** (2 hits in `cmake/FindLLVM.cmake`): These references are in Triton's own CMake file for stripping compiler-specific flags from LLVM's cxxflags output. The changelog change is about LLVM's internal `HandleLLVMOptions.cmake` adding an `LLVM_ENABLE_LTO` guard. Triton's code doesn't replicate that logic. No change needed.

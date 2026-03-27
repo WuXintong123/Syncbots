@@ -1,0 +1,190 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/torch-mlir
+
+**Repository path:** /home/wuxintong/SyncBots/torch-mlir
+**LLVM dependency type:** submodule
+**LLVM dependency path:** externals/llvm-project
+**Current LLVM hash:** 6c64c8a6f3f77c30745c751d4163ff6bf2fc323b
+**Target LLVM hash:** 813f7c3820d00349fe23bfc6ba26159764541540
+**Upgrade type:** major
+**Iteration:** 1
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — test failed (test_failure)
+**Changes applied:**
+```diff
+CMakeLists.txt         | 2 +-
+ externals/llvm-project | 2 +-
+ test/CMakeLists.txt    | 1 -
+ 3 files changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 822afa0a..4f87d88b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -235,5 +235,5 @@ endif()
+ if (TORCH_MLIR_ENABLE_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+diff --git a/externals/llvm-project b/externals/llvm-project
+index 6c64c8a6..813f7c38 160000
+--- a/externals/llvm-project
++++ b/externals/llvm-project
+@@ -1 +1 @@
+-Subproject commit 6c64c8a6f3f77c30745c751d4163ff6bf2fc323b
++Subproject commit 813f7c3820d00349fe23bfc6ba26159764541540
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -14,5 +14,4 @@ configure_lit_site_cfg(
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+```
+**Resulting error:**
+```
+Enabling Torch v2.3+ tests
+-- Testing: 92 of 109 tests, 92 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 
+FAIL: TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir (85 of 92)
+******************** TEST 'TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir' FAILED ********************
+Exit Code: 2
+
+Command Output (stderr):
+--
+...
+#33 0x000077766820528b call_init ./csu/../csu/libc-start.c:128:20
+#34 0x000077766820528b __libc_start_main ./csu/../csu/libc-start.c:347:5
+#35 0x000060b465de1ee5 _start (/home/wuxintong/SyncBots/torch-mlir/build/bin/torch-mlir-opt+0x1a1ee5)
+FileCheck error: '<stdin>' is empty.
+FileCheck command line:  FileCheck /home/wuxintong/SyncBots/torch-mlir/test/Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+--
+
+********************
+...
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+
+Testing Time: 5.08s
+
+
+--- Build output tail ---
+#32 0x00007776682051ca __libc_start_call_main ./csu/../sysdeps/nptl/libc_start_call_main.h:74:3
+#33 0x000077766820528b call_init ./csu/../csu/libc-start.c:128:20
+#34 0x000077766820528b __libc_start_main ./csu/../csu/libc-start.c:347:5
+#35 0x000060b465de1ee5 _start (/home/wuxintong/SyncBots/torch-mlir/build/bin/torch-mlir-opt+0x1a1ee5)
+FileCheck error: '<stdin>' is empty.
+FileCheck command line:  FileCheck /home/wuxintong/SyncBots/torch-mlir/test/Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+--
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+
+Testing Time: 5.08s
+
+Total Discovered Tests: 109
+  Excluded: 17 (15.60%)
+  Passed  : 91 (83.49%)
+  Failed  :  1 (0.92%)
+
+
+--- exit 1 (6.3s) ---
+```
+
+## Current Error to Fix (iteration 1)
+**Error type:** `test_failure`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+Enabling Torch v2.3+ tests
+-- Testing: 92 of 109 tests, 92 workers --
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 
+FAIL: TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir (85 of 92)
+******************** TEST 'TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir' FAILED ********************
+Exit Code: 2
+
+Command Output (stderr):
+--
+...
+#33 0x000077766820528b call_init ./csu/../csu/libc-start.c:128:20
+#34 0x000077766820528b __libc_start_main ./csu/../csu/libc-start.c:347:5
+#35 0x000060b465de1ee5 _start (/home/wuxintong/SyncBots/torch-mlir/build/bin/torch-mlir-opt+0x1a1ee5)
+FileCheck error: '<stdin>' is empty.
+FileCheck command line:  FileCheck /home/wuxintong/SyncBots/torch-mlir/test/Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+--
+
+********************
+...
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+
+Testing Time: 5.08s
+
+
+--- Build output tail ---
+#32 0x00007776682051ca __libc_start_call_main ./csu/../sysdeps/nptl/libc_start_call_main.h:74:3
+#33 0x000077766820528b call_init ./csu/../csu/libc-start.c:128:20
+#34 0x000077766820528b __libc_start_main ./csu/../csu/libc-start.c:347:5
+#35 0x000060b465de1ee5 _start (/home/wuxintong/SyncBots/torch-mlir/build/bin/torch-mlir-opt+0x1a1ee5)
+FileCheck error: '<stdin>' is empty.
+FileCheck command line:  FileCheck /home/wuxintong/SyncBots/torch-mlir/test/Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+--
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (1):
+  TORCH_MLIR :: Dialect/TorchConversion/unpack-quant-tensor.mlir
+
+
+Testing Time: 5.08s
+
+Total Discovered Tests: 109
+  Excluded: 17 (15.60%)
+  Passed  : 91 (83.49%)
+  Failed  :  1 (0.92%)
+
+
+--- exit 1 (6.3s) ---
+```
+
+## Fix Strategy (test_failure)
+1. Test failures often mean the expected output changed, not a code bug.
+2. Read the failing test file to understand what it checks.
+3. If CHECK lines fail, update the expected patterns to match the new output.
+4. If a test is in xfail_sets.py, consider adding/removing entries.
+5. Do NOT blindly delete failing tests — update them to match new behavior.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

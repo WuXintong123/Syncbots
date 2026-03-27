@@ -1,0 +1,11 @@
+The fix is complete. Here's a summary of the changes:
+
+**Root cause:** LLVM commit `db273c6c242f` ([MLIR][ODS] Add support for wrapping enums with std::optional in Type/Attr definitions) added auto-generation of `FieldParser<std::optional<EnumType>>` specializations in `mlir-tblgen/EnumsGen.cpp`. IREE had manually written identical specializations, causing redefinition errors.
+
+**Changes made in 3 files:**
+
+1. **`compiler/src/iree/compiler/Dialect/Stream/IR/StreamTypes.h`** — Removed the manual `FieldParser<std::optional<CollectiveReductionOp>>` specialization. Kept the `operator<<` for `std::optional<CollectiveReductionOp>` (still needed by generated printer code).
+
+2. **`compiler/src/iree/compiler/Dialect/HAL/IR/HALTypes.h`** — Removed manual `FieldParser<std::optional<...>>` specializations for `CollectiveReductionOp`, `PipelineLayoutFlags`, and `DescriptorFlags`. Kept all `operator<<` overloads.
+
+3. **`llvm-external-projects/iree-dialects/include/iree-dialects/Dialect/Input/InputDialect.h`** — Removed manual `FieldParser<std::optional<...>>` specializations for `PipelineLayoutFlags` and `DescriptorFlags`. Kept all `operator<<` overloads.

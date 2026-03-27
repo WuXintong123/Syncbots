@@ -1,0 +1,10 @@
+All results are in `third_party/llvm-project` (LLVM itself), not in IREE's own code. The fixes are complete.
+
+## Summary
+
+Two files were updated to adapt to the `MemRefDescriptor::undef` → `MemRefDescriptor::poison` rename in MLIR:
+
+1. **`compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp:795`** — `MemRefDescriptor::undef(` → `MemRefDescriptor::poison(`
+2. **`compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToLLVM.cpp:409`** — `MemRefDescriptor::undef(` → `MemRefDescriptor::poison(`
+
+All other API changes in this LLVM bump (ROCDL op renames, `linalg.batch_matmul` move from YAML to ODS, `populateVectorNarrowTypeEmulationPatterns` new parameter, etc.) are either backward-compatible or not used by IREE.

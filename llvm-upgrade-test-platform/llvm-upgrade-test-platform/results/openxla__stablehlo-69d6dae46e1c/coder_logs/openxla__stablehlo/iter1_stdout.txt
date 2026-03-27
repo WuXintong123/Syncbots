@@ -1,0 +1,7 @@
+Both edits are correct. The `arith::ConstantIntOp` calls now use the new signature `(Type type, int64_t value)` instead of the old `(int64_t value, Type type)`.
+
+## Summary of fix for iteration 1
+
+**`stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h`** — Swapped parameter order in 2 `arith::ConstantIntOp` create calls to match the new signature `build(OpBuilder&, OperationState&, Type type, int64_t value)`:
+- Line 502: `create<arith::ConstantIntOp>(v.getZExtValue(), intType)` → `create<arith::ConstantIntOp>(intType, v.getZExtValue())`
+- Line 522-523: `create<arith::ConstantIntOp>(srcMantissaBits - destMantissaBits, intType)` → `create<arith::ConstantIntOp>(intType, srcMantissaBits - destMantissaBits)`

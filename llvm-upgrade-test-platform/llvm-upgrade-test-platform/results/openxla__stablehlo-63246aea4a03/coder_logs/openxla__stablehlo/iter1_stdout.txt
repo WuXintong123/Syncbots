@@ -1,0 +1,7 @@
+The fix is applied. 
+
+## Summary
+
+The build error was caused by a new validation in `mlir-tblgen` that rejects raw `APInt` parameters without a custom comparator (since `APInt::operator==` asserts when comparing values with different bit widths). 
+
+**Fix:** In `stablehlo/dialect/VhloAttrs.td:105`, changed `"APInt":$value` to `APIntParameter<"">:$value`. The `APIntParameter` class (defined in MLIR's `AttrTypeBase.td`) provides a safe comparator that checks bit width equality before comparing values.

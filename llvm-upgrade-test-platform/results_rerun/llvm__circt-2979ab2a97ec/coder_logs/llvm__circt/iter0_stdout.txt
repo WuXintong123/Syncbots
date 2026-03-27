@@ -1,0 +1,11 @@
+That background task completed, but it's not relevant anymore — I've already finished the analysis. Let me reiterate the conclusion:
+
+## No code changes needed for this LLVM upgrade
+
+Both API changes were analyzed and confirmed to be backward-compatible with the existing circt code:
+
+1. **`splitAndProcessBuffer`**: The new `NoSourceChunkBufferHandler` overload accepts the exact same 2-arg callback signature already used by all 5 circt call sites.
+
+2. **`operator<<` for Operation**: The existing `operator<<(raw_ostream&, const Operation&)` is still present. `OpWithState`/`OpWithFlags` are additions, not replacements.
+
+The build/test phase can proceed to verify this analysis.

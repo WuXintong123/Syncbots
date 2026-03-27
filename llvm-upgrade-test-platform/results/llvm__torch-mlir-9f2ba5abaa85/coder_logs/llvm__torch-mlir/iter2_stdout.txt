@@ -1,0 +1,15 @@
+## Summary of Changes for Iteration 2
+
+Fixed 3 types of test failures across 3 files:
+
+### 1. `tosa.int_div` → `tosa.intdiv` (assembly name change)
+- **`test/Conversion/TorchToTosa/basic.mlir`** — Replaced all occurrences in CHECK lines (4 locations: `int_trunc`, `int_floor`, `int_basic` tests)
+- **`test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir`** — Replaced 1 occurrence in CHECK line
+
+### 2. `tosa.negate` now takes 3 operands (input, input_zp, output_zp)
+- **`test/Conversion/TorchToTosa/basic.mlir`** — Updated 2 CHECK patterns:
+  - `torch.aten.neg$basic` test: Added CHECK lines for zero-point const tensors
+  - `torch.aten.min.dim$basic` test: Added CHECK lines for zero-point const tensors
+
+### 3. `invalid.mlir` verifier change
+- **`test/Dialect/Torch/invalid.mlir`** — Added `expected-error` on both `torch.global_slot.module_initializer` ops (the verifier now reports the error on both, not just the second one)

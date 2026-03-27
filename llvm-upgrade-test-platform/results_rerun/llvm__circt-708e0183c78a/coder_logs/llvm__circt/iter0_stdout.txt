@@ -1,0 +1,17 @@
+## Summary
+
+After careful analysis of all 6 verified API changes, **no code modifications are needed** in the circt repository:
+
+1. **`getDeclaration`** - All hits are false positives. The matches are for circt's own `getDeclarationKind()` function, not LLVM's `Intrinsics::getDeclaration`.
+
+2. **`reserve`** - All hits are false positives. The matches are for `std::vector::reserve()`, `SmallVector::reserve()`, and unrelated enum values, not `SmallPtrSet::reserve`.
+
+3. **`GraphWriter` CRTP refactoring** - Backward compatible. `GraphWriter<T>` still exists as a class (now inheriting from `GraphWriterBase<T, GraphWriter<T>>`). All circt code that uses `GraphWriter<T>&` in `addCustomGraphFeatures` signatures and calls `emitEdge`, `emitSimpleNode`, `getOStream` on it will continue to compile since these methods are inherited from `GraphWriterBase`.
+
+4. **`emitEdge`** - Same as above; `emitEdge` is defined in `GraphWriterBase` and inherited by `GraphWriter`.
+
+5. **`constFoldBinaryOp`** - All hits are for circt's own local `constFoldBinaryOp` function (defined in `CombFolds.cpp:310`), not MLIR's `constFoldBinaryOp` from `CommonFolders.h`. The MLIR change only adds new template parameters with defaults, so it's backward compatible anyway.
+
+6. **`function` and `builtin`** - All hits are false positives matching common English words in comments, string literals (e.g., `"builtin.module"`), file names (`BuiltinEmissionPatterns`), and unrelated code. None relate to GPU ops' `kernelFunc`/`kernelModule` renaming or SPIRV `builtin` attribute renaming, as circt doesn't use those GPU/SPIRV APIs.
+
+**No files need to be modified for this LLVM upgrade.** The build should be attempted to confirm there are no other issues not captured by the pre-scan.

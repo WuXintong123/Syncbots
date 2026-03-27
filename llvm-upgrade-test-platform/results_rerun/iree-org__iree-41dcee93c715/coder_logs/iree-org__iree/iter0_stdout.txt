@@ -1,0 +1,17 @@
+## Summary
+
+Only **1 actual breaking change** required code modifications:
+
+### Applied Fix: Linalg pattern rename (`DecomposePackUnPackOps.cpp`)
+- `linalg::GeneralizeOuterUnitDimsPackOpPattern` → `linalg::DecomposeOuterUnitDimsPackOpPattern`
+- `linalg::GeneralizeOuterUnitDimsUnPackOpPattern` → `linalg::DecomposeOuterUnitDimsUnPackOpPattern`
+- **4 references** updated across 2 locations in the file (lines 111-112 and 242-243)
+
+### No Changes Needed:
+- **AffineDelinearizeIndexOp** (6 locations): New `hasOuterBound` parameter defaults to `true`, preserving old behavior of N basis → N results
+- **delinearizeIndex helper** (2 locations): Same — default `hasOuterBound = true` is backward compatible
+- **TilingInterface** (167+ locations): Only a `.td` change for fully qualified types in generated code; downstream C++ is unaffected
+- **XeGPU prefetch** (55+ locations): All hits are IREE's own hardware prefetch intrinsics, not XeGPU ops
+- **_GNU_SOURCE** (4 locations): IREE's own definitions, unrelated to LLVM's CMake change
+- **Attr.td** (14 locations): Standard MLIR `.td` includes, unrelated to LLVM's internal attribute changes
+- **eh-frame/BinaryEmitter** (15+ locations): IREE's own `BinaryEmitter` class and linker flag strings, not BOLT

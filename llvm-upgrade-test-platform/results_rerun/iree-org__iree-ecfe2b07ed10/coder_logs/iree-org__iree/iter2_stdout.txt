@@ -1,0 +1,19 @@
+## Summary of Changes
+
+Fixed `tosa.reshape` op syntax in 3 files to use the new 2-operand format. The old `{new_shape = array<i64: ...>}` attribute has been replaced with a separate `tosa.const_shape` operand:
+
+| File | Changes |
+|------|---------|
+| `tests/e2e/tosa_ops/reshape.mlir` | 3 reshape ops updated (downrank, uprank, crossrank) |
+| `compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir` | 3 reshape ops updated (lhs, rhs, output) |
+| `samples/custom_dispatch/cpu/mlp_plugin/mlp_tosa.mlir` | 3 reshape ops updated (lhs, rhs, output) |
+
+**Pattern applied:**
+```mlir
+// Old:
+%result = tosa.reshape %input {new_shape = array<i64: 1, 2, 4>} : (tensor<2x4xf32>) -> tensor<1x2x4xf32>
+
+// New:
+%shape = tosa.const_shape {value = dense<[1, 2, 4]> : tensor<3xindex>} : () -> !tosa.shape<3>
+%result = tosa.reshape %input, %shape : (tensor<2x4xf32>, !tosa.shape<3>) -> tensor<1x2x4xf32>
+```

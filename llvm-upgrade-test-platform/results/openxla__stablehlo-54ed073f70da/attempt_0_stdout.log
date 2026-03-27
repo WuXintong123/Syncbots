@@ -1,0 +1,7 @@
+Based on my analysis, the API changes between `6d4a0935c850` and `fc44a4fcd3c5` are all either:
+
+1. **Backward compatible** - The `constFoldBinaryOp`/`constFoldUnaryOp` template changes add new template parameters with defaults, so existing explicit instantiations with 3 template args (`<AttrElementT, ElementValueT, void>`) still work because the new `ResultAttrElementT` and `ResultElementValueT` params have defaults and `CalculationT` is deduced from the function argument.
+
+2. **Not used by stablehlo** - Changes to linalg matmul_transpose ops, vector load/store alignment, `Intrinsic::getDeclaration`, `eraseState`, `EquivalenceClasses`, `PassPipelineOptions` virtual inheritance, etc. are not referenced in the stablehlo codebase.
+
+**No downstream code changes are needed** for this LLVM version bump. The stablehlo codebase should compile cleanly against the new LLVM version `fc44a4fcd3c5` without any modifications.

@@ -1,0 +1,7 @@
+The fix is applied. Here's what changed:
+
+**File**: `externals/stablehlo/stablehlo/dialect/VhloAttrs.td:105`
+
+**Change**: Replaced `"APInt":$value` with `APIntParameter<"">:$value`
+
+**Why**: The new LLVM commit (`4bcc414af378`) added a tablegen check that rejects raw `APInt` parameters without a custom comparator, because `APInt::operator==` asserts when comparing values with different bit widths (which can happen during attribute deduplication). `APIntParameter<"">` is a built-in parameter type from `mlir/IR/AttrTypeBase.td` that includes a safe comparator: `$_lhs.getBitWidth() == $_rhs.getBitWidth() && $_lhs == $_rhs`.

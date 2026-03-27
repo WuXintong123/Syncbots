@@ -1,0 +1,838 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /home/wuxintong/SyncBots/torch-mlir
+model: gpt-5.4
+provider: etochat
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 019cf080-4208-7320-9055-3069a6d4bccd
+--------
+user
+The previous upgrade attempt (attempt 2) for llvm/torch-mlir failed.
+
+Repository path: /home/wuxintong/SyncBots/torch-mlir
+LLVM: bb1f220d534b → 3ca2a5fc0b84
+
+## LLVM/MLIR Source Reference
+A full clone of llvm-project is available at: /home/wuxintong/SyncBots/llvm-project
+You can inspect the API changes between the two versions by running:
+  cd /home/wuxintong/SyncBots/llvm-project && git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/
+This lets you see exactly which headers, classes, methods, or function signatures were renamed, removed, or changed.
+You can also use `git log --oneline bb1f220d534b..3ca2a5fc0b84 -- <path>` to find relevant commits.
+
+## Build/Test Error
+```
+[9/11] Linking CXX executable bin/torch-mlir-capi-torch-test
+FAILED: [code=1] bin/torch-mlir-capi-torch-test 
+: && /usr/bin/c++ -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-dangling-reference -Wno-redundant-move -Wno-pessimizing-move -Wno-array-bounds -Wno-stringop-overread -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -Wl,-rpath-link,/home/wuxintong/SyncBots/torch-mlir/build/./lib  -Wl,--gc-sections  -Wl,--dependency-file=tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/link.d tools/torch-mlir/test/CAPI/CMakeFiles/torch-mlir-capi-torch-test.dir/torch.c.o -o bin/torch-mlir-capi-torch-test  -Wl,-rpath,"\$ORIGIN/../lib"  lib/libMLIRCAPIIR.a  lib/libTorchMLIRCAPI.a  lib/libTorchMLIRInitAll.a  lib/libMLIRFuncInlinerExtension.a  lib/libMLIRTensorInferTypeOpInterfaceImpl.a  lib/libTorchMLIRTMTensorPasses.a  lib/libTorchMLIRTorchConversionPasses.a  lib/libMLIRControlFlowTransforms.a  lib/libMLIRTosaTransforms.a  lib/libMLIRFuncTransformOps.a  lib/libMLIRFuncToLLVM.a  lib/libMLIRArithToLLVM.a  lib/libMLIRArithAttrToLLVMConversion.a  lib/libMLIRControlFlowToLLVM.a  lib/libMLIRTransformDialect.a  lib/libMLIRTransformDialectInterfaces.a  lib/libMLIRTransformDialectUtils.a  lib/libMLIRFuncUtils.a  lib/libTorchMLIRConversionPasses.a  lib/libTorchMLIRTorchToArith.a  lib/libTorchMLIRTorchToLinalg.a  lib/libTorchMLIRTorchToSCF.a  lib/libTorchMLIRTorchConversionDialect.a  lib/libTorchMLIRTorchToTensor.a  lib/libTorchMLIRTorchToTMTensor.a  lib/libTorchMLIRTMTensorDialect.a  lib/libTorchMLIRTorchConversionToMLProgram.a  lib/libMLIRMLProgramDialect.a  lib/libTorchMLIRTorchToStablehlo.a  lib/libTorchMLIRTorchToTosa.a  lib/libTorchMLIRConversionUtils.a  lib/libTorchMLIRTorchOnnxToTorch.a  lib/libStablehloPasses.a  lib/libStablehloLinalgTransforms.a  lib/libStablehloTypeConversion.a  lib/libMLIRReconcileUnrealizedCasts.a  lib/libStablehloOptimizationPasses.a  lib/libVhloOps.a  lib/libVhloTypes.a  lib/libStablehloPassUtils.a  lib/libStablehloOps.a  lib/libVersion.a  lib/libChloOps.a  lib/libStablehloBroadcastUtils.a  lib/libStablehloTypeInference.a  lib/libStablehloAssemblyFormat.a  lib/libStablehloBase.a  lib/libMLIRShapeDialect.a  lib/libTorchMLIRRefBackend.a  lib/libMLIRLinalgTransforms.a  lib/libMLIRIndexDialect.a  lib/libMLIRShardTransforms.a  lib/libMLIRTosaShardingInterfaceImpl.a  lib/libMLIRTosaDialect.a  lib/libMLIRQuantUtils.a  lib/libMLIRQuantDialect.a  lib/libMLIRSCFTransforms.a  lib/libMLIRTensorTransforms.a  lib/libMLIRTensorTilingInterfaceImpl.a  lib/libMLIRLinalgUtils.a  lib/libMLIRTensorUtils.a  lib/libMLIRTilingInterface.a  lib/libMLIRVectorToSCF.a  lib/libMLIRVectorTransforms.a  lib/libMLIRLinalgDialect.a  lib/libMLIRParser.a  lib/libMLIRMemRefTransforms.a  lib/libMLIRArithTransforms.a  lib/libMLIRFuncTransforms.a  lib/libMLIRBufferizationTransforms.a  lib/libMLIRBufferizationDialect.a  lib/libMLIRSparseTensorDialect.a  lib/libMLIRShardingInterface.a  lib/libMLIRShardDialect.a  lib/libMLIRAffineTransforms.a  lib/libMLIRSCFUtils.a  lib/libMLIRNVGPUDialect.a  lib/libMLIRAffineUtils.a  lib/libMLIRVectorUtils.a  lib/libMLIRMemRefUtils.a  lib/libMLIRAffineAnalysis.a  lib/libMLIRGPUUtils.a  lib/libMLIRGPUDialect.a  lib/libMLIRDLTIDialect.a  lib/libMLIRMathTransforms.a  lib/libMLIRSCFDialect.a  lib/libMLIRControlFlowDialect.a  lib/libMLIRMathDialect.a  lib/libMLIRVectorDialect.a  lib/libMLIRTensorDialect.a  lib/libMLIRParallelCombiningOpInterface.a  lib/libMLIRAffineDialect.a  lib/libMLIRMemRefDialect.a  lib/libMLIRArithUtils.a  lib/libMLIRComplexDialect.a  lib/libMLIRArithDialect.a  lib/libMLIRDialect.a  lib/libMLIRInferIntRangeCommon.a  lib/libMLIRCastInterfaces.a  lib/libMLIRDialectUtils.a  lib/libMLIRShapedOpInterfaces.a  lib/libMLIRVectorInterfaces.a  lib/libMLIRIndexingMapOpInterface.a  lib/libMLIRMaskableOpInterface.a  lib/libMLIRMaskingOpInterface.a  lib/libMLIRX86VectorDialect.a  lib/libMLIRLLVMCommonConversion.a  lib/libMLIRLLVMDialect.a  lib/libMLIRPtrMemorySpaceInterfaces.a  lib/libLLVMCore.a  lib/libLLVMBinaryFormat.a  lib/libLLVMRemarks.a  lib/libLLVMBitstreamReader.a  lib/libLLVMTargetParser.a  lib/libTorchMLIRTorchPasses.a  lib/libTorchMLIRTorchDialect.a  lib/libMLIRBytecodeWriter.a  lib/libMLIRBytecodeOpInterface.a  lib/libMLIRBytecodeReader.a  lib/libMLIRAsmParser.a  lib/libMLIRFuncDialect.a  lib/libMLIRTransforms.a  lib/libMLIRMemOpInterfaces.a  lib/libMLIRMemorySlotInterfaces.a  lib/libMLIRUBDialect.a  lib/libMLIRTransformUtils.a  lib/libMLIRSubsetOpInterface.a  lib/libMLIRValueBoundsOpInterface.a  lib/libMLIRDestinationStyleOpInterface.a  lib/libMLIRRewrite.a  lib/libMLIRRewritePDL.a  lib/libMLIRPDLToPDLInterp.a  lib/libMLIRPass.a  lib/libMLIRAnalysis.a  lib/libMLIRControlFlowInterfaces.a  lib/libMLIRDataLayoutInterfaces.a  lib/libMLIRInferStridedMetadataInterface.a  lib/libMLIRInferIntRangeInterface.a  lib/libMLIRLoopLikeInterface.a  lib/libMLIRPresburger.a  lib/libMLIRViewLikeInterface.a  lib/libMLIRPDLInterpDialect.a  lib/libMLIRFunctionInterfaces.a  lib/libMLIRCallInterfaces.a  lib/libMLIRPDLDialect.a  lib/libMLIRInferTypeOpInterface.a  lib/libMLIRSideEffectInterfaces.a  lib/libMLIRRuntimeVerifiableOpInterface.a  lib/libMLIRIR.a  lib/libMLIRSupport.a  lib/libTorchMLIRTorchUtils.a  lib/libLLVMSupport.a  -lrt  -ldl  -lm  /usr/lib/x86_64-linux-gnu/libz.so  lib/libLLVMDemangle.a && :
+/usr/bin/ld: lib/libTorchMLIRTorchDialect.a(TorchOpsODSGenerated.cpp.o): in function `mlir::torch::Torch::DtypeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)':
+...
+[10/11] Linking CXX executable bin/torch-mlir-lsp-server
+FAILED: [code=1] bin/torch-mlir-lsp-server 
+: && /usr/b
+```
+
+Fix the errors above. Focus on the FIRST error — later errors may be cascading.
+You can check the LLVM API diff to understand how the API changed.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). I will handle building and testing after you finish editing.
+- Do NOT run any test commands.
+- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.
+- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) to adapt to the new LLVM/MLIR API.
+
+mcp startup: no servers
+codex
+I’m tracing the first linker failure back to the generated Torch dialect code and the relevant MLIR API changes, then I’ll patch the downstream sources only.
+exec
+/bin/bash -lc 'git status --short' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc 'rg -n "getMutableSuccessorOperands|RegionSuccessor|MutableOperandRange" -S lib include tools' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:543:                              ["getMutableSuccessorOperands"]>,
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:592:                              ["getMutableSuccessorOperands"]>,
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1225:                              ["getMutableSuccessorOperands"]>,
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1246:                              ["getMutableSuccessorOperands"]>,
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1308:                              ["getMutableSuccessorOperands"]>,
+include/torch-mlir/Dialect/Torch/IR/TorchOps.td:1329:                              ["getMutableSuccessorOperands"]>,
+lib/Dialect/Torch/IR/TorchOps.cpp:417:OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:422:ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:428:    RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+lib/Dialect/Torch/IR/TorchOps.cpp:436:  regions.emplace_back(RegionSuccessor::parent());
+lib/Dialect/Torch/IR/TorchOps.cpp:448:MutableOperandRange
+lib/Dialect/Torch/IR/TorchOps.cpp:449:PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:455:MutableOperandRange
+lib/Dialect/Torch/IR/TorchOps.cpp:456:PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:457:  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+lib/Dialect/Torch/IR/TorchOps.cpp:504:                                   SmallVectorImpl<RegionSuccessor> &regions) {
+lib/Dialect/Torch/IR/TorchOps.cpp:507:    regions.push_back(RegionSuccessor::parent());
+lib/Dialect/Torch/IR/TorchOps.cpp:515:    regions.push_back(RegionSuccessor(executedRegion));
+lib/Dialect/Torch/IR/TorchOps.cpp:520:  regions.push_back(RegionSuccessor(&getThenRegion()));
+lib/Dialect/Torch/IR/TorchOps.cpp:521:  regions.push_back(RegionSuccessor(&getElseRegion()));
+exec
+/bin/bash -lc 'git diff bb1f220d534b 3ca2a5fc0b84 -- mlir/include/ llvm/include/ | rg -n "MutableSuccessorOperands|getMutableSuccessorOperands|RegionSuccessor|MutableOperandRange" -C 4' in /home/wuxintong/SyncBots/llvm-project succeeded in 0ms:
+9641-+++ b/mlir/include/mlir/Analysis/DataFlow/IntegerRangeAnalysis.h
+9642-@@ -68,6 +68,7 @@ public:
+9643-   /// known bounds.
+9644-   void
+9645:   visitNonControlFlowArguments(Operation *op, const RegionSuccessor &successor,
+9646-+                               ValueRange successorInputs,
+9647-                                ArrayRef<IntegerValueRangeLattice *> argLattices,
+9648-                                unsigned firstIndex) override;
+9649- };
+--
+9653-+++ b/mlir/include/mlir/Analysis/DataFlow/SparseAnalysis.h
+9654-@@ -215,7 +215,8 @@ protected:
+9655-   /// of loops).
+9656-   virtual void visitNonControlFlowArgumentsImpl(
+9657:       Operation *op, const RegionSuccessor &successor,
+9658--      ArrayRef<AbstractSparseLattice *> argLattices, unsigned firstIndex) = 0;
+9659-+      ValueRange successorInputs, ArrayRef<AbstractSparseLattice *> argLattices,
+9660-+      unsigned firstIndex) = 0;
+9661- 
+--
+ succeeded in 261ms:
+ M CMakeLists.txt
+ M externals/llvm-project
+ M include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+ M lib/Dialect/Torch/IR/TorchOps.cpp
+ M test/CMakeLists.txt
+codex
+The API change is in MLIR region branching: `RegionSuccessor` no longer carries forwarded values, so downstream terminator ops usually need to provide `getSuccessorInputs` on the parent op side and `getSuccessorOperands` on the terminator side consistently. I’m reading the generated Torch op definitions and the interface header to line those up.
+exec
+/bin/bash -lc "sed -n '1,260p' /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===-- ControlFlowInterfaces.td - ControlFlow Interfaces --*- tablegen -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// This file contains a set of interfaces that can be used to define information
+// about control flow operations, e.g. branches.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef MLIR_INTERFACES_CONTROLFLOWINTERFACES
+#define MLIR_INTERFACES_CONTROLFLOWINTERFACES
+
+include "mlir/IR/OpBase.td"
+
+//===----------------------------------------------------------------------===//
+// BranchOpInterface
+exec
+/bin/bash -lc "sed -n '260,420p' /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+          }))
+          predecessors.push_back(RegionBranchPoint::parent());
+        for (Region &region : $_op->getRegions()) {
+          for (::mlir::Block &block : region) {
+            if (block.empty())
+              continue;
+            if (auto terminator =
+                    dyn_cast<RegionBranchTerminatorOpInterface>(block.back())) {
+              ::llvm::SmallVector<::mlir::RegionSuccessor> successors;
+              $_op.getSuccessorRegions(RegionBranchPoint(terminator),
+                                       successors);
+              if (llvm::any_of(successors, [&] (const RegionSuccessor & succ) {
+                  return succ.getSuccessor() == successor.getSuccessor() ||
+                    (succ.isParent() && successor.isParent());
+                }))
+                predecessors.push_back(terminator);
+            }
+          }
+        }
+      }]>,
+exec
+/bin/bash -lc "sed -n '1200,1365p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+    Conceptually, the `calculation` region executes first, then `body`
+    region. So the `calculation` region can also contain arbitrary
+    assertions or side-effecting code which guard the validity of the execution
+    of the body (typically by terminating the program with a
+    torch.prim.RaiseException op).
+
+    The program has undefined behavior if the values yielded by the `body`
+    region do not have the shapes yielded by the `calculation` region.
+  }];
+
+  let arguments = (ins);
+  let results = (outs Variadic<AnyTorchType>:$results);
+  let regions = (region
+    SizedRegion<1>:$body,
+    SizedRegion<1>:$calculation
+  );
+
+  let assemblyFormat = [{
+    $body `shapes` $calculation attr-dict `:` type($results)
+exec
+/bin/bash -lc "sed -n '500,720p' include/torch-mlir/Dialect/Torch/IR/TorchOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    Variadic<AnyTorchType>:$methodOperands
+  );
+  let results = (outs AnyTorchType:$result);
+
+  let assemblyFormat = [{
+    $receiver `[` $name `]` `(` $methodOperands `)` attr-dict `:` qualified(type($receiver)) `,` functional-type($methodOperands, $result)
+  }];
+}
+
+def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+  DeclareOpInterfaceMethods<RegionBranchOpInterface,
+                            ["getEntrySuccessorOperands",
+                             "getSuccessorInputs"]>]> {
+  let summary = "TorchScript prim::Loop op";
+  let description = [{
+    This op (together with prim.Loop.condition) define a looping construct
+    that combines `for` and `while` behavior.
+
+    See: https://github.com/pytorch/pytorch/blob/master/torch/csrc/jit/OVERVIEW.md#loops
+  }];
+codex
+I have the interface delta. Next I’m checking whether the generated ODS declarations in the current tree still match the out-of-line implementations in `TorchOps.cpp`, because a mismatch there is enough to produce a pure link failure without any compile error in the hand-written file.
+exec
+/bin/bash -lc 'rg -n "DtypeCalculateYieldOp::getMutableSuccessorOperands|ShapeCalculateYieldOp::getMutableSuccessorOperands|PrimIfYieldOp::getMutableSuccessorOperands|PrimLoopConditionOp::getMutableSuccessorOperands" build include lib -S' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+lib/Dialect/Torch/IR/TorchOps.cpp:449:PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:456:PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5430:ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+lib/Dialect/Torch/IR/TorchOps.cpp:5454:DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc:165193:::mlir::MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
+build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc:173380:::mlir::MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
+build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc:181757:::mlir::MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
+exec
+/bin/bash -lc "sed -n '430,470p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  if (!point.getTerminatorPredecessorOrNull()) {
+    regions.emplace_back(&region);
+    return;
+  }
+  assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+  regions.emplace_back(&region);
+  regions.emplace_back(RegionSuccessor::parent());
+}
+
+bool PrimLoopOp::isForLike() {
+  bool b;
+  return matchPattern(getInitialCondition(), m_TorchConstantBool(&b)) && b;
+}
+
+//===----------------------------------------------------------------------===//
+// PrimLoopConditionOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange
+PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+exec
+/bin/bash -lc "sed -n '6260,6276p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  return success();
+}
+
+//===----------------------------------------------------------------------===//
+// DtypeCalculateYieldDtypesOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands(
+    RegionSuccessor successor) {
+  // The dtype operands don't get forwarded to the body.
+  // MutableOperandRange always has an owning operation, even if empty, so
+  // create a 0-length range.
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/0);
+}
+
+LogicalResult DtypeCalculateYieldDtypesOp::verify() {
+  auto parent = cast<DtypeCalculateOp>(getOperation()->getParentOp());
+exec
+/bin/bash -lc "sed -n '5424,5462p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+ValueRange DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
+  return getSuccessorInputsForCalculateOp(*this, successor);
+}
+
+MutableOperandRange
+ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+}
+
+//===----------------------------------------------------------------------===//
+// ShapeCalculateYieldShapesOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange ShapeCalculateYieldShapesOp::getMutableSuccessorOperands(
+    RegionSuccessor successor) {
+  // The shape operands don't get forwarded to the body.
+  // MutableOperandRange always has an owning operation, even if empty, so
+  // create a 0-length range.
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/0);
+exec
+/bin/bash -lc 'nm -C build/lib/libTorchMLIRTorchDialect.a | rg "DtypeCalculateYieldOp::getMutableSuccessorOperands|ShapeCalculateYieldOp::getMutableSuccessorOperands|PrimIfYieldOp::getMutableSuccessorOperands|PrimLoopConditionOp::getMutableSuccessorOperands|RegionBranchTerminatorOpInterface" -n' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "sed -n '165185,165215p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    _odsPrinter << ' ';
+    _odsPrinter << getResults();
+    _odsPrinter << ' ' << ":";
+    _odsPrinter << ' ';
+    _odsPrinter << getResults().getTypes();
+  }
+}
+
+::mlir::MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
+  ::mlir::RegionSuccessor successor) {
+  return ::mlir::MutableOperandRange(*this);
+}
+
+
+} // namespace mlir::torch::Torch
+MLIR_DEFINE_EXPLICIT_TYPE_ID(::mlir::torch::Torch::DtypeCalculateYieldOp)
+
+namespace mlir::torch::Torch {
+
+
+exec
+/bin/bash -lc "sed -n '173372,173392p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    _odsPrinter << ' ';
+    _odsPrinter << getResults().getTypes();
+  }
+}
+
+void PrimIfYieldOp::getEffects(::llvm::SmallVectorImpl<::mlir::SideEffects::EffectInstance<::mlir::MemoryEffects::Effect>> &effects) {
+}
+
+::mlir::MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
+  ::mlir::RegionSuccessor successor) {
+  return ::mlir::MutableOperandRange(*this);
+}
+
+
+} // namespace mlir::torch::Torch
+MLIR_DEFINE_EXPLICIT_TYPE_ID(::mlir::torch::Torch::PrimIfYieldOp)
+
+namespace mlir::torch::Torch {
+
+
+exec
+/bin/bash -lc "sed -n '181750,181770p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    _odsPrinter << getResults();
+    _odsPrinter << ' ' << ":";
+    _odsPrinter << ' ';
+    _odsPrinter << getResults().getTypes();
+  }
+}
+
+::mlir::MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
+  ::mlir::RegionSuccessor successor) {
+  return ::mlir::MutableOperandRange(*this);
+}
+
+
+} // namespace mlir::torch::Torch
+MLIR_DEFINE_EXPLICIT_TYPE_ID(::mlir::torch::Torch::ShapeCalculateYieldOp)
+
+namespace mlir::torch::Torch {
+
+
+//===----------------------------------------------------------------------===//
+ succeeded in 239ms:
+2033:0000000000000000 u guard variable for mlir::detail::TypeIDResolver<mlir::RegionBranchTerminatorOpInterface::Trait<mlir::TypeID::get<mlir::RegionBranchTerminatorOpInterface::Trait>()::Empty>, void>::resolveTypeID()::id
+2034:0000000000000000 u guard variable for mlir::detail::TypeIDResolver<mlir::RegionBranchTerminatorOpInterface, void>::resolveTypeID()::id
+2256:0000000000000000 W decltype(auto) llvm::cast<mlir::RegionBranchTerminatorOpInterface, mlir::Operation>(mlir::Operation*)
+3375:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::PrimIfYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimIfOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike, mlir::ConditionallySpeculatable::Trait, mlir::OpTrait::AlwaysSpeculatableImplTrait, mlir::MemoryEffectOpInterface::Trait>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::PrimIfYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimIfOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike, mlir::ConditionallySpeculatable::Trait, mlir::OpTrait::AlwaysSpeculatableImplTrait, mlir::MemoryEffectOpInterface::Trait>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+3702:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::PrimLoopConditionOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::AtLeastNOperands<1u>::Impl, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimLoopOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::PrimLoopConditionOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::AtLeastNOperands<1u>::Impl, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimLoopOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+3765:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::DtypeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+3766:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::ShapeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::ShapeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+3862:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldDtypesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::DtypeCalculateYieldDtypesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+3863:0000000000000000 u llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallbacksHolder<mlir::Op<mlir::torch::Torch::ShapeCalculateYieldShapesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1}, mlir::Op<mlir::torch::Torch::ShapeCalculateYieldShapesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>::Callbacks
+4204:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::PrimIfYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimIfOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike, mlir::ConditionallySpeculatable::Trait, mlir::OpTrait::AlwaysSpeculatableImplTrait, mlir::MemoryEffectOpInterface::Trait>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+4531:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::PrimLoopConditionOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::AtLeastNOperands<1u>::Impl, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimLoopOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+4594:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+4595:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::ShapeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+4691:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldDtypesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+4692:0000000000000000 W llvm::LogicalResult llvm::detail::UniqueFunctionBase<llvm::LogicalResult, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&>::CallImpl<mlir::Op<mlir::torch::Torch::ShapeCalculateYieldShapesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getFoldHookFn()::{lambda(mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)#1} const>(void*, mlir::Operation*, llvm::ArrayRef<mlir::Attribute>, llvm::SmallVectorImpl<mlir::OpFoldResult>&)
+5037:0000000000000000 u llvm::detail::UniqueFunctionBase<bool, mlir::TypeID>::CallbacksHolder<mlir::Op<mlir::torch::Torch::PrimIfYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimIfOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike, mlir::ConditionallySpeculatable::Trait, mlir::OpTrait::AlwaysSpeculatableImplTrait, mlir::MemoryEffectOpInterface::Trait>::getHasTraitFn()::{lambda(mlir::TypeID)#1}, mlir::Op<mlir::torch::Torch::PrimIfYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimIfOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike, mlir::ConditionallySpeculatable::Trait, mlir::OpTrait::AlwaysSpeculatableImplTrait, mlir::MemoryEffectOpInterface::Trait>::getHasTraitFn()::{lambda(mlir::TypeID)#1} const>::Callbacks
+5364:0000000000000000 u llvm::detail::UniqueFunctionBase<bool, mlir::TypeID>::CallbacksHolder<mlir::Op<mlir::torch::Torch::PrimLoopConditionOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::AtLeastNOperands<1u>::Impl, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimLoopOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator>::getHasTraitFn()::{lambda(mlir::TypeID)#1}, mlir::Op<mlir::torch::Torch::PrimLoopConditionOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::AtLeastNOperands<1u>::Impl, mlir::OpTrait::HasParent<mlir::torch::Torch::PrimLoopOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator>::getHasTraitFn()::{lambda(mlir::TypeID)#1} const>::Callbacks
+5427:0000000000000000 u llvm::detail::UniqueFunctionBase<bool, mlir::TypeID>::CallbacksHolder<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getHasTraitFn()::{lambda(mlir::TypeID)#1}, mlir::Op<mlir::torch::Torch::DtypeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getHasTraitFn()::{lambda(mlir::TypeID)#1} const>::Callbacks
+5428:0000000000000000 u llvm::detail::UniqueFunctionBase<bool, mlir::TypeID>::CallbacksHolder<mlir::Op<mlir::torch::Torch::ShapeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getHasTraitFn()::{lambda(mlir::TypeID)#1}, mlir::Op<mlir::torch::Torch::ShapeCalculateYieldOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::ShapeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::OpTrait::ReturnLike>::getHasTraitFn()::{lambda(mlir::TypeID)#1} const>::Callbacks
+5524:0000000000000000 u llvm::detail::UniqueFunctionBase<bool, mlir::TypeID>::CallbacksHolder<mlir::Op<mlir::torch::Torch::DtypeCalculateYieldDtypesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getHasTraitFn()::{lambda(mlir::TypeID)#1}, mlir::Op<mlir::torch::Torch::DtypeCalculateYieldDtypesOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::ZeroResults, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::VariadicOperands, mlir::OpTrait::HasParent<mlir::torch::Torch::DtypeCalculateOp>::Impl, mlir::OpTrait::OpInvariants, mlir::RegionBranchTerminatorOpInterface::Trait, mlir::OpTrait::IsTerminator, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::getHasTraitFn()::{lambda(mlir::TypeID)#1} const>::Callbacks
+codex
+I found the likely root cause: newer TableGen now emits `getMutableSuccessorOperands(...)` bodies for these region terminators, and `TorchOps.cpp` still has hand-written out-of-line definitions for the same symbols. That produces a static-library multiple-definition failure at link time. I’m confirming the full set before I remove only the duplicates that are now generated.
+exec
+/bin/bash -lc "rg -n \"::mlir::MutableOperandRange .*getMutableSuccessorOperands\\(|getMutableSuccessorOperands\\(\" build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc -S" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+165193:::mlir::MutableOperandRange DtypeCalculateYieldOp::getMutableSuccessorOperands(
+173380:::mlir::MutableOperandRange PrimIfYieldOp::getMutableSuccessorOperands(
+181757:::mlir::MutableOperandRange ShapeCalculateYieldOp::getMutableSuccessorOperands(
+exec
+/bin/bash -lc 'ar t build/lib/libTorchMLIRTorchDialect.a | rg "TorchOps"' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+TorchOps.cpp.o
+TorchOpsODSGenerated.cpp.o
+exec
+/bin/bash -lc 'nm -C build/lib/libTorchMLIRTorchDialect.a | rg "multiple| DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands| ShapeCalculateYieldShapesOp::getMutableSuccessorOperands" -n' in /home/wuxintong/SyncBots/torch-mlir exited 1 in 238ms:
+
+exec
+/bin/bash -lc "rg -n \"getMutableSuccessorOperands\\(RegionSuccessor\" /home/wuxintong/SyncBots/llvm-project/mlir/lib /home/wuxintong/SyncBots/llvm-project/mlir/include -S | head -n 80" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp:408:ConditionOp::getMutableSuccessorOperands(RegionSuccessor point) {
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp:3439:ReduceOp::getMutableSuccessorOperands(RegionSuccessor point) {
+exec
+/bin/bash -lc 'rg -n "RegionBranchTerminatorOpInterface" /home/wuxintong/SyncBots/llvm-project/mlir/include /home/wuxintong/SyncBots/llvm-project/mlir/lib -S' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Transforms/RemoveDeadValues.cpp:447:        terminator ? cast<RegionBranchTerminatorOpInterface>(terminator)
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Transforms/RemoveDeadValues.cpp:478:                   cast<RegionBranchTerminatorOpInterface>(terminator)))) {
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Transforms/RemoveDeadValues.cpp:498:                      cast<RegionBranchTerminatorOpInterface>(terminator))
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Transforms/RemoveDeadValues.cpp:565:                   cast<RegionBranchTerminatorOpInterface>(terminator)))) {
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:236:    SmallVector<RegionBranchTerminatorOpInterface> regionReturnOps;
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:240:                dyn_cast<RegionBranchTerminatorOpInterface>(block.back()))
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:250:    for (RegionBranchTerminatorOpInterface regionReturnOp : regionReturnOps) {
+/home/wuxintong/SyncBots/llvm-project/mlir/lib/Interfaces/ControlFlowInterfaces.cpp:297:          dyn_cast<RegionBranchTerminatorOpInterface>(block.back());
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:26:class RegionBranchTerminatorOpInterface;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:235:/// * A RegionBranchTerminatorOpInterface inside a region within the parent
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:244:  inline RegionBranchPoint(RegionBranchTerminatorOpInterface predecessor);
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:374:    RegionBranchTerminatorOpInterface predecessor)
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:241:                  dyn_cast<RegionBranchTerminatorOpInterface>(block.back()))
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:267:                    dyn_cast<RegionBranchTerminatorOpInterface>(block.back())) {
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:297:          auto terminator = cast<RegionBranchTerminatorOpInterface>(predecessor.getTerminatorPredecessorOrNull());
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:357:// RegionBranchTerminatorOpInterface
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:360:def RegionBranchTerminatorOpInterface :
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:361:  OpInterface<"RegionBranchTerminatorOpInterface"> {
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:394:          .getSuccessorRegions(::llvm::cast<::mlir::RegionBranchTerminatorOpInterface>(op), regions);
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td:574:    DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
+exec
+/bin/bash -lc "sed -n '40,80p' /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    and then lowered to some final target like LLVM or SPIR-V.
+  }];
+
+  let dependentDialects = ["arith::ArithDialect"];
+}
+
+// Base class for SCF dialect ops.
+class SCF_Op<string mnemonic, list<Trait> traits = []> :
+    Op<SCF_Dialect, mnemonic, traits>;
+
+//===----------------------------------------------------------------------===//
+// ConditionOp
+//===----------------------------------------------------------------------===//
+
+def ConditionOp : SCF_Op<"condition", [
+  HasParent<"WhileOp">,
+  DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface,
+    ["getSuccessorRegions"]>,
+  Pure,
+  Terminator
+exec
+/bin/bash -lc "sed -n '396,420p' /home/wuxintong/SyncBots/llvm-project/mlir/lib/Dialect/SCF/IR/SCF.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    return;
+  }
+
+  // Otherwise, the region branches back to the parent operation.
+  regions.push_back(RegionSuccessor(getOperation(), getResults()));
+}
+
+//===----------------------------------------------------------------------===//
+// ConditionOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange
+ConditionOp::getMutableSuccessorOperands(RegionSuccessor point) {
+  assert(
+      (point.isParent() || point.getSuccessor() == &getParentOp().getAfter()) &&
+      "condition op can only exit the loop or branch to the after"
+      "region");
+  // Pass all operands except the condition to the successor region.
+  return getArgsMutable();
+}
+exec
+/bin/bash -lc "rg -n \"class DtypeCalculateYieldOp|getMutableSuccessorOperands\\(::mlir::RegionSuccessor\" build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.h.inc -S" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+4654:class DtypeCalculateYieldOp;
+152679:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+152697:class DtypeCalculateYieldOpGenericAdaptorBase {
+152725:class DtypeCalculateYieldOpGenericAdaptor : public detail::DtypeCalculateYieldOpGenericAdaptorBase {
+152762:class DtypeCalculateYieldOpAdaptor : public DtypeCalculateYieldOpGenericAdaptor<::mlir::ValueRange> {
+152769:class DtypeCalculateYieldOp : public ::mlir::Op<DtypeCalculateYieldOp, ::mlir::OpTrait::ZeroRegions, ::mlir::OpTrait::ZeroResults, ::mlir::OpTrait::ZeroSuccessors, ::mlir::OpTrait::VariadicOperands, ::mlir::OpTrait::HasParent<::mlir::torch::Torch::DtypeCalculateOp>::Impl, ::mlir::OpTrait::OpInvariants, ::mlir::RegionBranchTerminatorOpInterface::Trait, ::mlir::OpTrait::IsTerminator, ::mlir::OpTrait::ReturnLike> {
+152828:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+158424:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+159293:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+164805:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+164955:  ::mlir::MutableOperandRange getMutableSuccessorOperands(::mlir::RegionSuccessor point);
+exec
+/bin/bash -lc "sed -n '18140,18240p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.h.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+  std::pair<unsigned, unsigned> getODSOperandIndexAndLength(unsigned index) {
+    return {index, 1};
+  }
+
+  ::mlir::Operation::operand_range getODSOperands(unsigned index) {
+    auto valueRange = getODSOperandIndexAndLength(index);
+    return {std::next(getOperation()->operand_begin(), valueRange.first),
+             std::next(getOperation()->operand_begin(), valueRange.first + valueRange.second)};
+  }
+
+  ::mlir::TypedValue<::mlir::Type> getSelf() {
+    return ::llvm::cast<::mlir::TypedValue<::mlir::Type>>(*getODSOperands(0).begin());
+  }
+
+  ::mlir::TypedValue<::mlir::Type> getBatch1() {
+    return ::llvm::cast<::mlir::TypedValue<::mlir::Type>>(*getODSOperands(1).begin());
+  }
+
+  ::mlir::TypedValue<::mlir::Type> getBatch2() {
+exec
+/bin/bash -lc "sed -n '164780,164975p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.h.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+  ::mlir::Operation::result_range getODSResults(unsigned index) {
+    auto valueRange = getODSResultIndexAndLength(index);
+    return {std::next(getOperation()->result_begin(), valueRange.first),
+             std::next(getOperation()->result_begin(), valueRange.first + valueRange.second)};
+  }
+
+  static ::llvm::LogicalResult setPropertiesFromAttr(Properties &prop, ::mlir::Attribute attr, ::llvm::function_ref<::mlir::InFlightDiagnostic()> emitError);
+  static ::mlir::Attribute getPropertiesAsAttr(::mlir::MLIRContext *ctx, const Properties &prop);
+  static llvm::hash_code computePropertiesHash(const Properties &prop);
+  static std::optional<mlir::Attribute> getInherentAttr(::mlir::MLIRContext *ctx, const Properties &prop, llvm::StringRef name);
+  static void setInherentAttr(Properties &prop, llvm::StringRef name, mlir::Attribute value);
+  static void populateInherentAttrs(::mlir::MLIRContext *ctx, const Properties &prop, ::mlir::NamedAttrList &attrs);
+  static ::llvm::LogicalResult verifyInherentAttrs(::mlir::OperationName opName, ::mlir::NamedAttrList &attrs, llvm::function_ref<::mlir::InFlightDiagnostic()> emitError);
+  static void build(::mlir::OpBuilder &odsBuilder, ::mlir::OperationState &odsState, ::mlir::ValueRange results);
+  static ShapeCalculateYieldOp create(::mlir::OpBuilder &builder, ::mlir::Location location, ::mlir::ValueRange results);
+  static ShapeCalculateYieldOp create(::mlir::ImplicitLocOpBuilder &builder, ::mlir::ValueRange results);
+  static void build(::mlir::OpBuilder &, ::mlir::OperationState &odsState, ::mlir::TypeRange resultTypes, ::mlir::ValueRange operands, ::llvm::ArrayRef<::mlir::NamedAttribute> attributes = {});
+  static ShapeCalculateYieldOp create(::mlir::OpBuilder &builder, ::mlir::Location location, ::mlir::TypeRange resultTypes, ::mlir::ValueRange operands, ::llvm::ArrayRef<::mlir::NamedAttribute> attributes = {});
+  static ShapeCalculateYieldOp create(::mlir::ImplicitLocOpBuilder &builder, ::mlir::TypeRange resultTypes, ::mlir::ValueRange operands, ::llvm::ArrayRef<::mlir::NamedAttribute> attributes = {});
+exec
+/bin/bash -lc "sed -n '152760,152845p' build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.h.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  RangeT odsOperands;
+};
+class DtypeCalculateYieldOpAdaptor : public DtypeCalculateYieldOpGenericAdaptor<::mlir::ValueRange> {
+public:
+  using DtypeCalculateYieldOpGenericAdaptor::DtypeCalculateYieldOpGenericAdaptor;
+  DtypeCalculateYieldOpAdaptor(DtypeCalculateYieldOp op);
+
+  ::llvm::LogicalResult verify(::mlir::Location loc);
+};
+class DtypeCalculateYieldOp : public ::mlir::Op<DtypeCalculateYieldOp, ::mlir::OpTrait::ZeroRegions, ::mlir::OpTrait::ZeroResults, ::mlir::OpTrait::ZeroSuccessors, ::mlir::OpTrait::VariadicOperands, ::mlir::OpTrait::HasParent<::mlir::torch::Torch::DtypeCalculateOp>::Impl, ::mlir::OpTrait::OpInvariants, ::mlir::RegionBranchTerminatorOpInterface::Trait, ::mlir::OpTrait::IsTerminator, ::mlir::OpTrait::ReturnLike> {
+public:
+  using Op::Op;
+  using Op::print;
+  using Adaptor = DtypeCalculateYieldOpAdaptor;
+  template <typename RangeT>
+  using GenericAdaptor = DtypeCalculateYieldOpGenericAdaptor<RangeT>;
+  using FoldAdaptor = GenericAdaptor<::llvm::ArrayRef<::mlir::Attribute>>;
+  static constexpr int odsIndex_results = 0;
+  using Properties = FoldAdaptor::Properties;
+  using ::mlir::RegionBranchTerminatorOpInterface::Trait<DtypeCalculateYieldOp>::getSuccessorRegions;
+exec
+/bin/bash -lc 'rg -n "ShapeCalculateYieldShapesOp::getMutableSuccessorOperands|DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands|PrimLoopConditionOp::getMutableSuccessorOperands" build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc -S' in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+codex
+The duplicate set is narrower than I first expected. TableGen is auto-defining `getMutableSuccessorOperands` for `PrimIfYieldOp`, `ShapeCalculateYieldOp`, and `DtypeCalculateYieldOp`; `PrimLoopConditionOp` and the `...YieldShapes/Dtypes` ops still rely on the hand-written code. I’m patching only those three duplicate methods.
+exec
+/bin/bash -lc "sed -n '440,465p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  bool b;
+  return matchPattern(getInitialCondition(), m_TorchConstantBool(&b)) && b;
+}
+
+//===----------------------------------------------------------------------===//
+// PrimLoopConditionOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange
+PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+  // Pass all operands except the condition to the successor which is the
+  // parent loop op.
+  return getIterArgsMutable();
+}
+
+MutableOperandRange
+PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+}
+
+exec
+/bin/bash -lc 'nm -C --print-file-name build/lib/libTorchMLIRTorchDialect.a | rg "PrimIfYieldOp::getMutableSuccessorOperands|ShapeCalculateYieldOp::getMutableSuccessorOperands|DtypeCalculateYieldOp::getMutableSuccessorOperands" -n' in /home/wuxintong/SyncBots/torch-mlirexec
+/bin/bash -lc "sed -n '5428,5458p' lib/Dialect/Torch/IR/TorchOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+MutableOperandRange
+ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+}
+
+//===----------------------------------------------------------------------===//
+// ShapeCalculateYieldShapesOp
+//===----------------------------------------------------------------------===//
+
+MutableOperandRange ShapeCalculateYieldShapesOp::getMutableSuccessorOperands(
+    RegionSuccessor successor) {
+  // The shape operands don't get forwarded to the body.
+  // MutableOperandRange always has an owning operation, even if empty, so
+  // create a 0-length range.
+  return MutableOperandRange(*this, /*start=*/0, /*length=*/0);
+}
+
+LogicalResult ShapeCalculateYieldShapesOp::verify() {
+  auto parent = cast<ShapeCalculateOp>(getOperation()->getParentOp());
+ succeeded in 244ms:
+33126:build/lib/libTorchMLIRTorchDialect.a:TorchDialect.cpp.o:                 U mlir::torch::Torch::PrimIfYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+34625:build/lib/libTorchMLIRTorchDialect.a:TorchDialect.cpp.o:                 U mlir::torch::Torch::DtypeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+34629:build/lib/libTorchMLIRTorchDialect.a:TorchDialect.cpp.o:                 U mlir::torch::Torch::ShapeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+39413:build/lib/libTorchMLIRTorchDialect.a:TorchOps.cpp.o:0000000000000000 T mlir::torch::Torch::PrimIfYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+39635:build/lib/libTorchMLIRTorchDialect.a:TorchOps.cpp.o:0000000000000000 T mlir::torch::Torch::DtypeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+39636:build/lib/libTorchMLIRTorchDialect.a:TorchOps.cpp.o:0000000000000000 T mlir::torch::Torch::ShapeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+58945:build/lib/libTorchMLIRTorchDialect.a:TorchOpsODSGenerated.cpp.o:0000000000000000 T mlir::torch::Torch::PrimIfYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+72520:build/lib/libTorchMLIRTorchDialect.a:TorchOpsODSGenerated.cpp.o:0000000000000000 T mlir::torch::Torch::DtypeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+72551:build/lib/libTorchMLIRTorchDialect.a:TorchOpsODSGenerated.cpp.o:0000000000000000 T mlir::torch::Torch::ShapeCalculateYieldOp::getMutableSuccessorOperands(mlir::RegionSuccessor)
+codex
+I’m also checking for other existing Torch dialect duplicates of the same kind so I don’t leave the link in a half-fixed state. If there are no other collisions, the patch stays minimal.
+exec
+/bin/bash -lc "rg --files build | rg 'TorchOps(ODSGenerated)?\\.cpp\\.o"'$'"'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+build/tools/torch-mlir/lib/CAPI/CMakeFiles/obj.TorchMLIRCAPI.dir/TorchOps.cpp.o
+build/tools/torch-mlir/lib/Dialect/Torch/IR/CMakeFiles/obj.TorchMLIRTorchDialect.dir/TorchOpsODSGenerated.cpp.o
+build/tools/torch-mlir/lib/Dialect/Torch/IR/CMakeFiles/obj.TorchMLIRTorchDialect.dir/TorchOps.cpp.o
+exec
+/bin/bash -lc "comm -12 <(nm -C --defined-only build/tools/torch-mlir/lib/Dialect/Torch/IR/CMakeFiles/obj.TorchMLIRTorchDialect.dir/TorchOps.cpp.o | awk '"'$2 ~ /''^[TtW]$/ {sub(/''^[''^ ]+ [''^ ]+ /, ""); print}'"' | sort -u) <(nm -C --defined-only build/tools/torch-mlir/lib/Dialect/Torch/IR/CMakeFiles/obj.TorchMLIRTorchDialect.dir/TorchOpsODSGenerated.cpp.o | awk '"'$2 ~ /''^[TtW]$/ {sub(/''^[''^ ]+ [''^ ]+ /, ""); print}'"' | sort -u)" in /home/wuxintong/SyncBots/torch-mlir succeeded in 40ms:
+llvm::SmallVectorBase<unsigned int>::set_size(unsigned long) [clone .part.0]
+llvm::SmallVectorImpl<mlir::DiagnosticArgument>::operator=(llvm::SmallVectorImpl<mlir::DiagnosticArgument>&&) [clone .isra.0]
+llvm::SmallVectorTemplateBase<mlir::DiagnosticArgument, true>::push_back(mlir::DiagnosticArgument const&)
+llvm::Twine::Twine()
+llvm::Twine::Twine(char const*)
+llvm::Twine::Twine(char const*, llvm::StringRef) [clone .constprop.0]
+llvm::Twine::concat(llvm::Twine const&) const
+llvm::detail::UniqueFunctionBase<mlir::InFlightDiagnostic>::~UniqueFunctionBase()
+llvm::pointer_union_detail::PointerUnionMembers<llvm::PointerUnion<mlir::Value const*, mlir::OpOperand*, mlir::detail::OpResultImpl*>, llvm::PointerIntPair<void*, 2u, int, llvm::pointer_union_detail::PointerUnionUIntTraits<mlir::Value const*, mlir::OpOperand*, mlir::detail::OpResultImpl*>, llvm::PointerIntPairInfo<void*, 2u, llvm::pointer_union_detail::PointerUnionUIntTraits<mlir::Value const*, mlir::OpOperand*, mlir::detail::OpResultImpl*> > >, 0, mlir::Value const*, mlir::OpOperand*, mlir::detail::OpResultImpl*>::PointerUnionMembers(mlir::Value const*)
+mlir::Attribute::getTypeID() [clone .isra.0]
+mlir::AttributeInterface<mlir::ElementsAttr, mlir::detail::ElementsAttrInterfaceTraits>::getInterfaceFor(mlir::Attribute)
+mlir::Diagnostic::~Diagnostic()
+mlir::InFlightDiagnostic& mlir::InFlightDiagnostic::append<char const (&) [12]>(char const (&) [12]) &
+mlir::InFlightDiagnostic& mlir::InFlightDiagnostic::append<mlir::Type&>(mlir::Type&) &
+mlir::InFlightDiagnostic::~InFlightDiagnostic()
+mlir::Op<mlir::torch::Torch::AtenAddScalarOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::OneResult, mlir::OpTrait::OneTypedResult<mlir::Type>::Impl, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::NOperands<3u>::Impl, mlir::OpTrait::OpInvariants, mlir::torch::Torch::OpTrait::AllowsTypeRefinement, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::classof(mlir::Operation*) [clone .part.0]
+mlir::Op<mlir::torch::Torch::AtenAddTensorOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::OneResult, mlir::OpTrait::OneTypedResult<mlir::Type>::Impl, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::NOperands<3u>::Impl, mlir::OpTrait::OpInvariants, mlir::torch::Torch::OpTrait::AllowsTypeRefinement, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::classof(mlir::Operation*) [clone .part.0]
+mlir::Op<mlir::torch::Torch::AtenDivScalarModeOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::OneResult, mlir::OpTrait::OneTypedResult<mlir::Type>::Impl, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::NOperands<3u>::Impl, mlir::OpTrait::OpInvariants, mlir::torch::Torch::OpTrait::AllowsTypeRefinement, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::classof(mlir::Operation*) [clone .part.0]
+mlir::Op<mlir::torch::Torch::AtenDivTensorModeOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::OneResult, mlir::OpTrait::OneTypedResult<mlir::Type>::Impl, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::NOperands<3u>::Impl, mlir::OpTrait::OpInvariants, mlir::torch::Torch::OpTrait::AllowsTypeRefinement, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::classof(mlir::Operation*) [clone .part.0]
+mlir::Op<mlir::torch::Torch::AtenMulScalarOp, mlir::OpTrait::ZeroRegions, mlir::OpTrait::OneResult, mlir::OpTrait::OneTypedResult<mlir::Type>::Impl, mlir::OpTrait::ZeroSuccessors, mlir::OpTrait::NOperands<2u>::Impl, mlir::OpTrait::OpInvariants, mlir::torch::Torch::OpTrait::AllowsTypeRefinement, mlir::torch::Torch::OpTrait::HasValueSemantics, mlir::torch::Torch::OpTrait::ReadOnly>::classof(mlir::Operation*) [clone .part.0]
+codex
+I’m editing `TorchOps.cpp` now to drop only the three obsolete out-of-line `getMutableSuccessorOperands` definitions that MLIR now generates for us. That preserves the custom cases that still need hand-written logic.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -454,7 +454,2 @@
+ 
+-MutableOperandRange
+-PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+@@ -5428,7 +5423,2 @@
+ 
+-MutableOperandRange
+-ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+@@ -5450,7 +5440,2 @@
+   return success();
+-}
+-
+-MutableOperandRange
+-DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+ }
+apply_patch(auto_approved=true) exited 0 in 15ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp
+file update:
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 7f82eef2296ecdb1b4cbecd8200ea5d8879b1651..96b0630c13ee8a407ebe13a39c2455c5de9e6b60
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -452,11 +452,6 @@
+   return getIterArgsMutable();
+ }
+ 
+-MutableOperandRange
+-PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -5426,11 +5421,6 @@
+   return getSuccessorInputsForCalculateOp(*this, successor);
+ }
+ 
+-MutableOperandRange
+-ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5448,11 +5438,6 @@
+   if (parent.getNumResults() != getNumOperands())
+     return emitOpError("expected number of shapes to match number of results");
+   return success();
+-}
+-
+-MutableOperandRange
+-DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+ }
+ 
+ //===----------------------------------------------------------------------===//
+
+file update:
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 7f82eef2296ecdb1b4cbecd8200ea5d8879b1651..96b0630c13ee8a407ebe13a39c2455c5de9e6b60
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -452,11 +452,6 @@
+   return getIterArgsMutable();
+ }
+ 
+-MutableOperandRange
+-PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -5426,11 +5421,6 @@
+   return getSuccessorInputsForCalculateOp(*this, successor);
+ }
+ 
+-MutableOperandRange
+-ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5448,11 +5438,6 @@
+   if (parent.getNumResults() != getNumOperands())
+     return emitOpError("expected number of shapes to match number of results");
+   return success();
+-}
+-
+-MutableOperandRange
+-DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+ }
+ 
+ //===----------------------------------------------------------------------===//
+
+codex
+The source change is in place. I’m verifying that the remaining hand-written region-terminator methods are exactly the non-generated ones, so the patch doesn’t paper over a semantic case like `prim.Loop.condition`.
+exec
+/bin/bash -lc 'git diff -- lib/Dialect/Torch/IR/TorchOps.cpp' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd..96b0630c 100644
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,21 @@ OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getRegion().getArguments().slice(1));
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+exec
+/bin/bash -lc "rg -n \"getMutableSuccessorOperands\\(RegionSuccessor\" lib/Dialect/Torch/IR/TorchOps.cpp -n" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+449:PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+exec
+/bin/bash -lc 'comm -12 <(rg -o "[A-Za-z0-9_]+Op::getMutableSuccessorOperands" build/tools/torch-mlir/include/torch-mlir/Dialect/Torch/IR/TorchOps.cpp.inc | sort -u) <(rg -o "[A-Za-z0-9_]+Op::getMutableSuccessorOperands" lib/Dialect/Torch/IR/TorchOps.cpp | sort -u)' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+file update:
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 7f82eef2296ecdb1b4cbecd8200ea5d8879b1651..96b0630c13ee8a407ebe13a39c2455c5de9e6b60
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -452,11 +452,6 @@
+   return getIterArgsMutable();
+ }
+ 
+-MutableOperandRange
+-PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -5426,11 +5421,6 @@
+   return getSuccessorInputsForCalculateOp(*this, successor);
+ }
+ 
+-MutableOperandRange
+-ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5448,11 +5438,6 @@
+   if (parent.getNumResults() != getNumOperands())
+     return emitOpError("expected number of shapes to match number of results");
+   return success();
+-}
+-
+-MutableOperandRange
+-DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+ }
+ 
+ //===----------------------------------------------------------------------===//
+
+codex
+Removed the stale hand-written `getMutableSuccessorOperands(...)` definitions for `PrimIfYieldOp`, `ShapeCalculateYieldOp`, and `DtypeCalculateYieldOp` in [TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp). With the newer MLIR/ODS generation, those three methods are now emitted in `TorchOpsODSGenerated.cpp`, so the old out-of-line definitions in `TorchOps.cpp` were causing the first link failure as multiple definitions.
+
+I left the hand-written `PrimLoopConditionOp`, `ShapeCalculateYieldShapesOp`, and `DtypeCalculateYieldDtypesOp` implementations intact, since those still carry custom behavior and were not part of the generated overlap. I did not run any build or tests.
+file update:
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 7f82eef2296ecdb1b4cbecd8200ea5d8879b1651..96b0630c13ee8a407ebe13a39c2455c5de9e6b60
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -452,11 +452,6 @@
+   return getIterArgsMutable();
+ }
+ 
+-MutableOperandRange
+-PrimIfYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // PrimIfOp
+ //===----------------------------------------------------------------------===//
+@@ -5426,11 +5421,6 @@
+   return getSuccessorInputsForCalculateOp(*this, successor);
+ }
+ 
+-MutableOperandRange
+-ShapeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+-}
+-
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+@@ -5448,11 +5438,6 @@
+   if (parent.getNumResults() != getNumOperands())
+     return emitOpError("expected number of shapes to match number of results");
+   return success();
+-}
+-
+-MutableOperandRange
+-DtypeCalculateYieldOp::getMutableSuccessorOperands(RegionSuccessor) {
+-  return MutableOperandRange(*this, /*start=*/0, /*length=*/getNumOperands());
+ }
+ 
+ //===----------------------------------------------------------------------===//
+
+tokens used
+66,638

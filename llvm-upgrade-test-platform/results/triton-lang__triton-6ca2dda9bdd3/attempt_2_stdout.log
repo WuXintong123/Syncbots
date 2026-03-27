@@ -1,0 +1,10 @@
+All fixes are complete. Here's a summary of the three changes made:
+
+### Fix 1: `python/src/llvm.cc:323` — `TargetLibraryInfoImpl` default constructor deleted
+The default constructor `TargetLibraryInfoImpl()` was deleted upstream; a `Triple` is now required. Fixed by passing `llvm::Triple(mod->getTargetTriple())` to the constructor.
+
+### Fix 2: `python/src/ir.cc:838,859` — `arith::ConstantFloatOp` parameter order swapped
+Upstream commit `a45fda6aeba3` swapped the `build()` parameters from `(APFloat value, FloatType type)` to `(FloatType type, APFloat value)`. Fixed both call sites by swapping the argument order.
+
+### Fix 3: `third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp:409,412` — `MbcntLoOp`/`MbcntHiOp` build mismatch
+The `ROCDL_MbcntOp` class now uses `requiresArgAndResultAttrs=1`, adding optional `arg_attrs`/`res_attrs` parameters to `build()`. This causes template deduction to fail when `LLVM::TruncOp` (returned by `b.trunc()`) is passed directly — the compiler can't resolve the overload. Fixed by explicitly wrapping `b.trunc(...)` calls in `Value(...)` to ensure the correct `build` overload is selected.

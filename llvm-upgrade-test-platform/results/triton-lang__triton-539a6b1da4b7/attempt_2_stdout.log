@@ -1,0 +1,9 @@
+The fix is complete. Here's what was done:
+
+1. **Added `LLVM_BUILD_PATH` variable** to line 9 of `Makefile` — this variable is needed by the `dev-install-llvm` target to know where to build LLVM.
+
+2. **Added `dev-install-llvm` target** (lines 89-97 of `Makefile`) — this target was introduced in upstream commit `ede4459a2` but was missing from the current checkout. It builds LLVM from source using the script, then runs `make dev-install` with the appropriate LLVM paths.
+
+3. **Created `scripts/build-llvm-project.sh`** — the build script that clones/resets the LLVM repo to the correct commit hash (from `cmake/llvm-hash.txt`), configures with CMake, and builds with Ninja. Made it executable.
+
+The error `make: *** No rule to make target 'dev-install-llvm'. Stop.` was caused by the current checkout being at a point before this target was added to the repo. The target and its supporting script are now in place.

@@ -1,0 +1,8 @@
+Both usages are correctly updated. The changes are:
+
+1. **Line 502**: `arith::ConstantIntOp>(v.getZExtValue(), intType)` → `arith::ConstantIntOp>(intType, v.getZExtValue())` — swapped value and type arguments
+2. **Line 522-523**: `arith::ConstantIntOp>(srcMantissaBits - destMantissaBits, intType)` → `arith::ConstantIntOp>(intType, srcMantissaBits - destMantissaBits)` — same swap
+
+**Summary**: The only breaking API change between LLVM `7a3356951053` and `f8cb7987c64d` that affects stablehlo is the parameter order swap in `arith::ConstantIntOp::build` — the arguments changed from `(value, type)` to `(type, value)`. Both usages in `stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h` have been updated.
+
+Other notable LLVM changes (like `ArrayRef(std::nullopt_t)` deprecation) are backward-compatible and won't cause build failures.

@@ -1,0 +1,12 @@
+Applied the downstream API-adaptation patch set for the LLVM bump to `bb1f220d534b`, without touching the submodule pointer.
+
+Updated:
+- [lib/Dialect/Torch/IR/TorchOps.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/IR/TorchOps.cpp)
+- [python/TorchMLIRModule.cpp](/home/wuxintong/SyncBots/torch-mlir/python/TorchMLIRModule.cpp)
+- [python/CMakeLists.txt](/home/wuxintong/SyncBots/torch-mlir/python/CMakeLists.txt)
+- [projects/pt1/python/torch_mlir/csrc/jit_ir_importer/CMakeLists.txt](/home/wuxintong/SyncBots/torch-mlir/projects/pt1/python/torch_mlir/csrc/jit_ir_importer/CMakeLists.txt)
+- [projects/pt1/python/torch_mlir/csrc/reference_lazy_backend/CMakeLists.txt](/home/wuxintong/SyncBots/torch-mlir/projects/pt1/python/torch_mlir/csrc/reference_lazy_backend/CMakeLists.txt)
+
+The main LLVM/MLIR-facing fix was switching the Python extension from removed `PybindAdaptors.h` to upstream `NanobindAdaptors.h`, along with the corresponding `NB_MODULE`/`nanobind` updates and Python module CMake changes. I also applied the small `AtenUnflattenIntOp` canonicalization adjustment that was part of the exact historical integration for this LLVM hash.
+
+I did not run any build or test commands.

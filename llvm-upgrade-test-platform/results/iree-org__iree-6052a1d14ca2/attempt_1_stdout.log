@@ -1,0 +1,5 @@
+The fix adds the required `acc_type` parameter to both `tosa::Conv2DOp` and `tosa::DepthwiseConv2DOp` create calls. 
+
+The TOSA dialect's `Conv2DOp` and `DepthwiseConv2DOp` now require an `acc_type` attribute (`TypeAttr`) in their builder signature. I added:
+- An `accType` variable computed as `F32` for float inputs or `I32` for integer inputs (matching the existing convention used for `AvgPool2dOp` in the same file)
+- Passed `accType` as the last argument to both `.create<tosa::Conv2DOp>(...)` and `.create<tosa::DepthwiseConv2DOp>(...)`

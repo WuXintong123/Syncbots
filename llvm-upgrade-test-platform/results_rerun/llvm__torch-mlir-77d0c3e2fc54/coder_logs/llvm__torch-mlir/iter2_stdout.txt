@@ -1,0 +1,8 @@
+The fix updates the CHECK lines in `spectral.mlir` to match the actual output ordering from `torch-mlir-opt`. The key change is that `complex.create` now appears **after** `torch_c.to_builtin_tensor` and `tensor.empty()`, not before them as I had in the previous iteration. The actual output order is:
+
+1. `arith.constant` (f32 zero and dense tensor)
+2. `torch_c.to_builtin_tensor`
+3. `tensor.empty()`
+4. `complex.create` (from the two f32 zeros)
+5. `linalg.fill` (using the complex zero)
+6. `linalg.generic` (the FFT computation)

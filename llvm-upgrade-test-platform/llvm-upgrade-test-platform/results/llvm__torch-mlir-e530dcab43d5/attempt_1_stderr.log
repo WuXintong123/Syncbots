@@ -1,0 +1,2589 @@
+OpenAI Codex v0.114.0 (research preview)
+--------
+workdir: /home/wuxintong/SyncBots/torch-mlir
+model: gpt-5.4
+provider: etochat
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 019cf099-92b6-7040-ab13-126195a8fa34
+--------
+user
+The previous upgrade attempt (attempt 1) for llvm/torch-mlir failed.
+
+Repository path: /home/wuxintong/SyncBots/torch-mlir
+LLVM: 21473462f762 → 8007c56fa699
+
+## LLVM/MLIR Source Reference
+A full clone of llvm-project is available at: /home/wuxintong/SyncBots/llvm-project
+You can inspect the API changes between the two versions by running:
+  cd /home/wuxintong/SyncBots/llvm-project && git diff 21473462f762 8007c56fa699 -- mlir/include/ llvm/include/
+This lets you see exactly which headers, classes, methods, or function signatures were renamed, removed, or changed.
+You can also use `git log --oneline 21473462f762..8007c56fa699 -- <path>` to find relevant commits.
+
+## Build/Test Error
+```
+In file included from /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.cpp:747:
+/home/wuxintong/SyncBots/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/dialect/ChloOps.cpp.inc: In lambda function:
+/home/wuxintong/SyncBots/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/dialect/ChloOps.cpp.inc:96:1676: error: ‘isa’ was not declared in this scope
+   96 |   if (!((((::llvm::isa<::mlir::TensorType>(type))) && ((mlir::hlo::isValidQuantizedDimension(type)))) && ([](::mlir::Type elementType) { return (((::llvm::isa<::mlir::Float4E2M1FNType>(elementType))) || ((::llvm::isa<::mlir::Float6E2M3FNType>(elementType))) || ((::llvm::isa<::mlir::Float6E3M2FNType>(elementType))) || ((::llvm::isa<::mlir::Float8E3M4Type>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3Type>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3FNType>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3B11FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E5M2Type>(elementType))) || ((::llvm::isa<::mlir::Float8E5M2FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E8M0FNUType>(elementType))) || ((elementType.isF16())) || ((elementType.isF32())) || ((elementType.isF64())) || ((::llvm::isa<::mlir::BFloat16Type>(elementType)))) || ((elementType.isSignlessInteger(1))) || ((((elementType.isSignlessInteger(2))) || ((elementType.isSignlessInteger(4))) || ((elementType.isSignlessInteger(8))) || ((elementType.isSignlessInteger(16))) || ((elementType.isSignlessInteger(32))) || ((elementType.isSignlessInteger(64)))) || (((elementType.isUnsignedInteger(2))) || ((elementType.isUnsignedInteger(4))) || ((elementType.isUnsignedInteger(8))) || ((elementType.isUnsignedInteger(16))) || ((elementType.isUnsignedInteger(32))) || ((elementType.isUnsignedInteger(64))))) || (((::llvm::isa<::mlir::ComplexType>(elementType))) && (((::llvm::cast<::mlir::ComplexType>(elementType).getElementType().isF32())) || ((::llvm::cast<::mlir::ComplexType>(elementType).getElementType().isF64())))) || (((((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 2)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 4)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 8)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 16)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 32)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType))))) || ((((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 2)) && ((!cast<mlir::quant::UniformQuantizedType>(elementType).isSigned())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 4)) && ((!cast<mlir::quant::UniformQuantizedType>(elementType).isSigned())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 8)) && ((!cast<mlir::quant::UniformQuantizedType>(elementType).isSigned())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 16)) && ((!cast<mlir::quant::UniformQuantizedType>(elementType).isSigned())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 32)) && ((!cast<mlir::quant::UniformQuantizedType>(elementType).isSigned())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))))) || (((((isa<mlir::quant::UniformQuantizedPerAxisType>(elementType))) && ((cast<mlir::quant::UniformQuantizedPerAxisType>(elementType).getStorageTypeIntegralWidth() == 2)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedPerAxisType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedPerAxisType>(elementType))) && ((cast<mlir::quant::UniformQuantizedPerAxisType>(elementType).getStorageTypeIntegralWidth() == 4)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedPerAxisType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::Un
+```
+
+Fix the errors above. Focus on the FIRST error — later errors may be cascading.
+You can check the LLVM API diff to understand how the API changed.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). I will handle building and testing after you finish editing.
+- Do NOT run any test commands.
+- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.
+- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) to adapt to the new LLVM/MLIR API.
+
+mcp startup: no servers
+codex
+I’m checking the failing StableHLO/CHLO source around the generated include and the LLVM API diff to isolate the first real breakage before touching anything.
+exec
+/bin/bash -lc "sed -n '1,220p' externals/stablehlo/stablehlo/dialect/ChloOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/* Copyright 2020 The TensorFlow Authors. All Rights Reserved.
+   Copyright 2022 The StableHLO Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+#include "stablehlo/dialect/ChloOps.h"
+
+#include <algorithm>
+#include <cassert>
+exec
+/bin/bash -lc "rg -n \"ChloOps.cpp.inc|using ::llvm::isa|using llvm::isa|namespace llvm|Casting.h|BuiltinTypeInterfaces\" externals/stablehlo/stablehlo/dialect/ChloOps.cpp externals/stablehlo/stablehlo/dialect -g 'ChloOps.cpp' -g 'ChloOps.td' -g 'Base.td' -g '*.h'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:36:#include "mlir/IR/BuiltinTypeInterfaces.h"
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:747:#include "stablehlo/dialect/ChloOps.cpp.inc"
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:782:#include "stablehlo/dialect/ChloOps.cpp.inc"
+externals/stablehlo/stablehlo/dialect/AssemblyFormat.h:27:#include "mlir/IR/BuiltinTypeInterfaces.h"
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:36:#include "mlir/IR/BuiltinTypeInterfaces.h"
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:747:#include "stablehlo/dialect/ChloOps.cpp.inc"
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:782:#include "stablehlo/dialect/ChloOps.cpp.inc"
+externals/stablehlo/stablehlo/dialect/Base.h:30:#include "mlir/IR/BuiltinTypeInterfaces.h"
+exec
+/bin/bash -lc 'git diff 21473462f762 8007c56fa699 -- mlir/include/ llvm/include/ | rg -n "Casting.h|isa<|using llvm::isa|using ::llvm::isa|UniformQuantizedType|UniformQuantizedPerAxisType|TypeConstraints|TypeUtilities"' in /home/wuxintong/SyncBots/llvm-project exited 1 in 0ms:
+fatal: bad revision '8007c56fa699'
+codex
+The LLVM clone doesn’t recognize the target short hash as given, so I’m pivoting to the local source state and the headers that typically provided `isa`/`cast` into scope. The generated CHLO verifier is using both `::llvm::isa` and bare `isa`, which points to a lost `using` import rather than a semantic change in the predicate itself.
+exec
+/bin/bash -lc 'git rev-parse --verify 21473462f762''^{commit} && git rev-parse --verify 8007c56fa699''^{commit}' in /home/wuxintong/SyncBots/llvm-project exited 128 in 0ms:
+21473462f762a9a2d3140eb8ecaea034f83d9a7c
+fatal: Needed a single revision
+exec
+/bin/bash -lc "rg -n \"using (llvm|::llvm)::(isa|cast|dyn_cast)\" /home/wuxintong/SyncBots/llvm-project/mlir/include /home/wuxintong/SyncBots/llvm-project/llvm/include /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo -g '*.[hcpptd]'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:100:using llvm::cast;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:101:using llvm::cast_if_present;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:102:using llvm::cast_or_null;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:103:using llvm::dyn_cast;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:104:using llvm::dyn_cast_if_present;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:105:using llvm::dyn_cast_or_null;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:106:using llvm::isa;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:107:using llvm::isa_and_nonnull;
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h:108:using llvm::isa_and_present;
+exec
+/bin/bash -lc "sed -n '1,220p' /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/Support/LLVM.h" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+//===- LLVM.h - Import and forward declare core LLVM types ------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// This file forward declares and imports various common LLVM datatypes that
+// MLIR wants to use unqualified.
+//
+// Note that most of these are forward declared and then imported into the MLIR
+// namespace with using decls, rather than being #included.  This is because we
+// want clients to explicitly #include the files they need.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef MLIR_SUPPORT_LLVM_H
+#define MLIR_SUPPORT_LLVM_H
+
+exec
+/bin/bash -lc "sed -n '1,140p' build/tools/torch-mlir/stablehlo/stablehlo/dialect/ChloOps.cpp.inc" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/*===- TableGen'erated file -------------------------------------*- C++ -*-===*\
+|*                                                                            *|
+|* Op Definitions                                                             *|
+|*                                                                            *|
+|* Automatically generated file, do not edit!                                 *|
+|* From: ChloOps.td                                                           *|
+|*                                                                            *|
+\*===----------------------------------------------------------------------===*/
+
+#ifdef GET_OP_LIST
+#undef GET_OP_LIST
+
+::mlir::chlo::AcosOp,
+::mlir::chlo::AcoshOp,
+::mlir::chlo::AsinAcosKernelOp,
+::mlir::chlo::AsinOp,
+::mlir::chlo::AsinhOp,
+::mlir::chlo::AtanOp,
+::mlir::chlo::AtanhOp,
+::mlir::chlo::BesselI1eOp,
+🌐 Searching the web...
+🌐 Searched: site:github.com stablehlo ChloOps.cpp.inc isa was not declared in this scope UniformQuantizedType
+codex
+I found the concrete failure mode: the generated verifier in `ChloOps.cpp.inc` mixes `::llvm::isa` with bare `isa`/`cast` only for quantized-type constraints. Since that file is regenerated from TableGen, the right fix is in the `.td` constraint source, not the build artifact.
+exec
+/bin/bash -lc "rg -n \"UniformQuantized(Type|PerAxisType)|isValidStablehloQuantizedElementType|getStorageTypeIntegralWidth|isSigned\\(\" externals/stablehlo -g '*.td' -g '*.h' -g '*.cpp'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/transforms/PassUtils.cpp:78:    return quant::UniformQuantizedType::getChecked(
+externals/stablehlo/stablehlo/transforms/PassUtils.cpp:82:  return quant::UniformQuantizedPerAxisType::getChecked(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:59:  return isa<quant::UniformQuantizedType>(getElementTypeOrSelf(type));
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:63:  return isa<quant::UniformQuantizedPerAxisType>(getElementTypeOrSelf(type));
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:66:quant::UniformQuantizedType getPerTensorType(Type type) {
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:67:  return cast<quant::UniformQuantizedType>(getElementTypeOrSelf(type));
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:70:quant::UniformQuantizedPerAxisType getPerAxisType(Type type) {
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:71:  return cast<quant::UniformQuantizedPerAxisType>(getElementTypeOrSelf(type));
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:81:          dyn_cast<quant::UniformQuantizedType>(quantType)) {
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:165:    quant::UniformQuantizedType inputPerTensorType =
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:167:    quant::UniformQuantizedType outputPerTensorType =
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:303:    } else if (isa<quant::UniformQuantizedType,
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:304:                   quant::UniformQuantizedPerAxisType>(inputElementType)) {
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:519:      quant::UniformQuantizedPerAxisType quantType) const {
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:927:  auto rhsElementQuantType = dyn_cast<quant::UniformQuantizedType>(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:930:      dyn_cast<quant::UniformQuantizedPerAxisType>(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:932:  auto resElementQuantType = dyn_cast<quant::UniformQuantizedType>(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:935:      dyn_cast<quant::UniformQuantizedPerAxisType>(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:1009:  bool isLhsQuant = isa<quant::UniformQuantizedType>(
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeQuantToMath.cpp:1011:  bool isLhsQuantPerAxis = isa<quant::UniformQuantizedPerAxisType>(
+exec
+/bin/bash -lc "sed -n '260,520p' externals/stablehlo/stablehlo/dialect/Base.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+def HLO_PredIntFpOrQuantizedTensor : RankedTensorOf<[HLO_Pred, HLO_Int, HLO_Float, HLO_QuantizedInt]>;
+
+//===----------------------------------------------------------------------===//
+// HLO static shape type definitions.
+//===----------------------------------------------------------------------===//
+
+// Static representation of a shape vector as a tensor.
+def HLO_StaticDimensionTensor : RankedTensorOf<[HLO_DimensionValue], [HasStaticShapePred, HasAnyRankOfPred<[1]>], "statically shaped 1-dimensional tensor">;
+
+// Static representation of a 1D tensor of int.
+def HLO_Static1DIntTensor : RankedTensorOf<[HLO_Int], [HasStaticShapePred, HasAnyRankOfPred<[1]>], "statically shaped 1-dimensional integer tensor">;
+
+// Static representation of a 2D tensor of int.
+def HLO_Static2DIntTensor : RankedTensorOf<[HLO_Int], [HasStaticShapePred, HasAnyRankOfPred<[2]>], "statically shaped 2-dimensional integer tensor">;
+
+// In general, static shaped tensor constraints should be avoided unless
+// it is for a legacy op which is only correct with static shapes.
+def HLO_StaticShapeTensor : StaticShapeTensorOf<[
+      HLO_Float, HLO_Pred, HLO_Int, HLO_Complex, HLO_QuantizedInt]>;
+
+exec
+/bin/bash -lc "sed -n '1,260p' externals/stablehlo/stablehlo/dialect/Base.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/* Copyright 2019 The TensorFlow Authors. All Rights Reserved.
+   Copyright 2022 The StableHLO Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+#ifndef STABLEHLO_DIALECT_BASE
+#define STABLEHLO_DIALECT_BASE
+
+include "mlir/Interfaces/InferTypeOpInterface.td"
+exec
+/bin/bash -lc "sed -n '700,800p' externals/stablehlo/stablehlo/dialect/ChloOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+  auto resultType = cast<ShapedType>(getResult().getType());
+  if (failed(verifyCompatibleShape(inferredShape.getDims(),
+                                   resultType.getShape()))) {
+    return emitOptionalError(
+        location, "inferred shape '",
+        hlo::dimSizesToString(inferredShape.getDims()), "' ",
+        "is incompatible with return type of operation ", resultType, "");
+  }
+
+  return success();
+}
+
+//===----------------------------------------------------------------------===//
+// TopKOp
+//===----------------------------------------------------------------------===//
+
+LogicalResult TopKOp::inferReturnTypeComponents(
+    MLIRContext* context, std::optional<Location> location,
+    ValueShapeRange operands, DictionaryAttr attributes,
+exec
+/bin/bash -lc "nl -ba externals/stablehlo/stablehlo/dialect/Base.td | sed -n '68,120p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    68	//===----------------------------------------------------------------------===//
+    69	
+    70	def IsValidStablehloQuantizedElementType : CPred<"mlir::hlo::isValidStablehloQuantizedElementType($_self)">;
+    71	def IsValidQuantizedDimension : CPred<"mlir::hlo::isValidQuantizedDimension($_self)">;
+    72	
+    73	// TODO(b/230381284): Upstream width-specific uniform quantized element types.
+    74	class StableHLO_UniformQuantizedSignedInt<int width>
+    75	  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+    76	           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
+    77	                 ".getStorageTypeIntegralWidth() == " # width>,
+    78	           CPred<"cast<mlir::IntegerType>(" #
+    79	                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+    80	                 ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+    81	    "QI" # width # " type"> {
+    82	  string name = "UniformQuantizedSignedInt";
+    83	  int bitwidth = width;
+    84	}
+    85	
+    86	class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+    87	  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+exec
+/bin/bash -lc "rg -n \"#include \\\"mlir/Support/LLVM.h\\\"|using llvm::isa;|namespace mlir \\{\" /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/OpBase.td /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/OpDefinition.h /home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/Builders.h" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/Builders.h:16:namespace mlir {
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/OpDefinition.h:30:namespace mlir {
+/home/wuxintong/SyncBots/llvm-project/mlir/include/mlir/IR/OpDefinition.h:304:namespace mlir {
+codex
+The underlying reason is clearer now: `GET_OP_CLASSES` is included at global scope in `ChloOps.cpp`, so any bare `isa`/`cast` emitted from TableGen is invalid there. I’m widening the search to all StableHLO TableGen predicates so this doesn’t stop again on the next generated file.
+exec
+/bin/bash -lc "rg -n 'CPred<\"["'^"]*(''^|[''^:[:alnum:]_])(isa|cast|dyn_cast|dyn_cast_or_null|cast_or_null)<'"' externals/stablehlo/stablehlo/dialect -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/Base.td:102:           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:113:           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+exec
+/bin/bash -lc "rg -n '\"(isa|cast|dyn_cast|dyn_cast_or_null|cast_or_null)<' externals/stablehlo/stablehlo/dialect -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/Base.td:75:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:76:           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:78:           CPred<"cast<mlir::IntegerType>(" #
+externals/stablehlo/stablehlo/dialect/Base.td:79:                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+externals/stablehlo/stablehlo/dialect/Base.td:87:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:88:           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:90:           CPred<"cast<mlir::IntegerType>(" #
+externals/stablehlo/stablehlo/dialect/Base.td:91:                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+externals/stablehlo/stablehlo/dialect/Base.td:99:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:100:           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:110:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:111:           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:155:def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
+exec
+/bin/bash -lc "rg -n 'GET_OP_CLASSES' externals/stablehlo/stablehlo/dialect -g '*.cpp'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/dialect/ChloOps.cpp:746:#define GET_OP_CLASSES
+externals/stablehlo/stablehlo/dialect/VhloOps.cpp:227:#define GET_OP_CLASSES
+externals/stablehlo/stablehlo/dialect/StablehloOps.cpp:3033:#define GET_OP_CLASSES
+codex
+I only found a small set of unqualified TableGen predicates, all in `Base.td`. Since the same base constraints feed `ChloOps`, `StablehloOps`, and `VhloOps`, fixing them there should eliminate this class of generated-scope failures across the dialects.
+exec
+/bin/bash -lc "sed -n '210,245p' externals/stablehlo/stablehlo/dialect/VhloOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  llvm::printEscapedString(value, p.getStream());
+  p << "\"";
+}
+
+ParseResult parseEscapedString(AsmParser& parser, std::string& value) {
+  return parser.parseString(&value);
+}
+
+}  // namespace vhlo
+}  // namespace mlir
+
+// Include order matters
+#include "stablehlo/dialect/VhloAttrInterfaces.cpp.inc"
+#include "stablehlo/dialect/VhloEnums.cpp.inc"
+#define GET_ATTRDEF_CLASSES
+#include "stablehlo/dialect/VhloAttrs.cpp.inc"
+#include "stablehlo/dialect/VhloOpInterfaces.cpp.inc"
+#define GET_OP_CLASSES
+#include "stablehlo/dialect/VhloOps.cpp.inc"
+
+exec
+/bin/bash -lc "sed -n '3000,3060p' externals/stablehlo/stablehlo/dialect/StablehloOps.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+// UniformQuantizeOp
+//===----------------------------------------------------------------------===//
+
+LogicalResult UniformQuantizeOp::verify() {
+  return hlo::verifyUniformQuantizeOp(getLoc(), getOperand(), getResult());
+}
+
+}  // namespace stablehlo
+}  // namespace mlir
+
+using mlir::hlo::parseComplexOpType;
+using mlir::hlo::parseCustomCallTarget;
+using mlir::hlo::parseDotDimensionNumbers;
+using mlir::hlo::parseExponentMantissa;
+using mlir::hlo::parsePairwiseOpType;
+using mlir::hlo::parseSameOperandsAndResultType;
+using mlir::hlo::parseSelectOpType;
+using mlir::hlo::parseSliceRanges;
+using mlir::hlo::parseTupleOpType;
+using mlir::hlo::parseVariadicOperandWithAttribute;
+exec
+/bin/bash -lc "rg -n '\"(isa|cast|dyn_cast|dyn_cast_or_null|cast_or_null)<["'^'"\\\"]*' externals/stablehlo -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td:31:  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td:25:  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/dialect/Base.td:75:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:76:           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:78:           CPred<"cast<mlir::IntegerType>(" #
+externals/stablehlo/stablehlo/dialect/Base.td:79:                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+externals/stablehlo/stablehlo/dialect/Base.td:87:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:88:           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:90:           CPred<"cast<mlir::IntegerType>(" #
+externals/stablehlo/stablehlo/dialect/Base.td:91:                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+externals/stablehlo/stablehlo/dialect/Base.td:99:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:100:           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:110:  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:111:           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:155:def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:70:    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:103:    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:111:def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
+externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td:20:  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
+codex
+There are a few more unqualified TableGen snippets in rewrite-pattern `.td` files as well. They aren’t the current failure, but they are the same underlying bug pattern, so I’m patching the whole downstream StableHLO TableGen surface instead of stopping at the first generated file.
+exec
+/bin/bash -lc "sed -n '1,120p' externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/* Copyright 2024 The StableHLO Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+//
+// This file is generated using functional_algorithms tool (0.15.0).
+// See build_tools/math/README.md for more information.
+
+include "mlir/IR/OpBase.td"
+exec
+/bin/bash -lc "sed -n '1,120p' externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+// Copyright 2020 The IREE Authors
+//
+// Licensed under the Apache License, Version 2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+// This is the legalization pattern definition file for CHLO to StableHLO.
+// These are included in the populateDecompositionPatterns factory
+// and should only include canonical expansions which are not actually
+// ambiguous/different for various backends. Avoid patterns that are actually
+// lowering to non-canonical forms.
+
+include "mlir/IR/OpBase.td"
+include "stablehlo/dialect/ChloOps.td"
+include "stablehlo/dialect/StablehloOps.td"
+
+class StableHLO_ComparisonDirectionValue<string enumStr> :
+  ConstantAttr<StableHLO_ComparisonDirectionAttr,
+               "::mlir::stablehlo::ComparisonDirection::" # enumStr>;
+
+exec
+/bin/bash -lc "sed -n '1,160p' externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+/* Copyright 2022 The StableHLO Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+include "mlir/IR/OpBase.td"
+include "stablehlo/dialect/StablehloOps.td"
+
+def ComplexElementType : Type<
+  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
+exec
+/bin/bash -lc "sed -n '60,130p' externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+def AnyZero : AttrConstraint<
+    CPred<"::mlir::matchPattern($_self, m_AnyAttrOf(m_Zero(), m_AnyZeroFloat()))">,
+    "is int or float zero">;
+
+def DenseIntElementsAttr : AttrConstraint<
+    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
+    "is dense int elements attr">;
+
+def EmptyI64Array : AttrConstraint<
+    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
+    "is empty i64 array">;
+
+def AnyOne : AttrConstraint<
+    CPred<"::mlir::matchPattern($_self, m_AnyAttrOf(m_One(), m_OneFloat()))">,
+    "is integer one">;
+
+def IntOne : AttrConstraint<
+    CPred<"::mlir::matchPattern($_self, m_One())">,
+    "is integer one">;
+codex
+Plan:
+1. Patch StableHLO TableGen predicates in `Base.td` to use fully qualified `::llvm::isa`/`::llvm::cast` and qualified MLIR type names, since generated op classes are emitted at global scope.
+2. Patch the same issue in rewrite-pattern `.td` files so the next generated source doesn’t fail on the same namespace break.
+3. Review the diff for scope and consistency, without building or testing.
+codex
+I’ve narrowed the edit set to the TableGen sources that generate C++ at global scope. The changes are mechanical: fully qualify LLVM casting helpers and the MLIR type names they reference.
+exec
+/bin/bash -lc "rg -n \"isIotaRange\\(|getMergedBroadcastDimensions\\(|ConvertOpWithShape|GET_REWRITE_PATTERNS|populate.*Patterns|#include \\\".*Patterns.*inc\\\"\" externals/stablehlo/stablehlo -g '*.cpp' -g '*.h'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:1051:void populateStablehloToVhloPatterns(MLIRContext* context,
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:1082:    stablehlo::populateStablehloToVhloPatterns(context, &patterns_,
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:1103:void populateStablehloToVhloPatterns(MLIRContext* context,
+externals/stablehlo/stablehlo/transforms/StablehloLegalizeToVhlo.cpp:1106:  populateStablehloToVhloPatterns<
+externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:571:    populateShapeToStablehloPatterns(context, &patterns_);
+externals/stablehlo/stablehlo/transforms/ShapeLegalizeToStablehlo.cpp:589:void populateShapeToStablehloPatterns(MLIRContext* context,
+externals/stablehlo/stablehlo/transforms/Passes.h:48:void populateStablehloCanonicalizeDynamismPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:52:void populateStablehloRefineShapesPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:56:void populateStablehloToVhloPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:61:void populateVhloToStablehloPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:66:void populateVhloToVersionPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:72:void populateChloToStablehloPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:82:void populateStablehloLegalizeQuantizedOpToQDQPatterns(
+externals/stablehlo/stablehlo/transforms/Passes.h:88:void populateStablehloLegalizeQDQToQuantizedOpPatterns(
+externals/stablehlo/stablehlo/transforms/Passes.h:92:void populateStablehloLegalizeDeprecatedOpsPatterns(
+externals/stablehlo/stablehlo/transforms/Passes.h:96:void populateShapeToStablehloPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/Passes.h:101:void populateStablehloCompatibilityExpanderPatterns(
+externals/stablehlo/stablehlo/transforms/Passes.h:180:void populateStablehloComplexMathExpanderPatterns(MLIRContext *context,
+externals/stablehlo/stablehlo/transforms/StablehloRefineShapes.h:124:// populateShapeRefinementPatterns can be safely used, but if shape refinement
+externals/stablehlo/stablehlo/transforms/VhloLegalizeToStablehlo.cpp:1065:void populateVhloToStablehloPatterns(MLIRContext* context,
+exec
+/bin/bash -lc "sed -n '71,84p' externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpander.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  FrozenRewritePatternSet patterns;
+  GreedyRewriteConfig config;
+};
+
+#include "stablehlo/transforms/StablehloComplexMathExpanderPatterns.h.inc"
+
+}  // namespace
+
+void populateStablehloComplexMathExpanderPatterns(MLIRContext *context,
+                                                  RewritePatternSet *patterns) {
+  populateWithGenerated(*patterns);
+}
+
+}  // namespace stablehlo
+exec
+/bin/bash -lc "sed -n '2396,2415p' externals/stablehlo/stablehlo/transforms/ChloLegalizeToStablehlo.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    }
+  }
+
+ private:
+  std::shared_ptr<ConversionTarget> target;
+  FrozenRewritePatternSet patterns;
+};
+
+#include "stablehlo/transforms/ChloDecompositionPatterns.h.inc"
+}  // namespace
+
+namespace {
+static void populateChloBroadcastingPatterns(MLIRContext *context,
+                                             RewritePatternSet *patterns) {
+  // Instantiate conversion templates for conforming binary elementwise ops
+  // that do not have different dtypes between operands and results and do
+  // not have special attributes that need to be preserved.
+  populateForBroadcastingBinaryOp<ConvertTrivialNonBroadcastBinaryOp>(
+      context, patterns, 10);
+  populateForBroadcastingBinaryOp<ConvertRankedDynamicBroadcastBinaryOp>(
+exec
+/bin/bash -lc "sed -n '1590,1602p' externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  }
+
+ private:
+  GreedyRewriteConfig rewriteConfig;
+};
+
+#include "stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.h.inc"
+}  // namespace
+
+void populateStablehloCanonicalizationPatterns(
+    MLIRContext *context, RewritePatternSet *patterns,
+    const StablehloAggressiveSimplificationPassOptions &options,
+    PatternBenefit benefit) {
+exec
+/bin/bash -lc "sed -n '356,370p' externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpander.cpp" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+  FrozenRewritePatternSet patterns;
+  GreedyRewriteConfig config;
+};
+
+#include "stablehlo/transforms/StablehloCompatibilityExpanderPatterns.h.inc"
+
+}  // namespace
+
+void populateStablehloCompatibilityExpanderPatterns(
+    MLIRContext *context, RewritePatternSet *patterns,
+    vhlo::Version targetVersion) {
+  // StableHLO GatherOp/ScatterOp with batching dims is introduced in v1.1.0.
+  if (targetVersion < vhlo::Version(1, 1, 0))
+    patterns
+        ->add<GatherWithBatchingDimsExpander, ScatterWithBatchingDimsExpander>(
+codex
+I’m applying the namespace-qualification fix in the TableGen sources now. The build artifacts in `build/` stay untouched; the next regeneration should pick these changes up.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td
+@@ -74,7 +74,7 @@
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+@@ -86,7 +86,7 @@
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+@@ -98,6 +98,6 @@
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+@@ -109,6 +109,6 @@
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+@@ -154,3 +154,3 @@
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -24,3 +24,3 @@
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+@@ -28,3 +28,3 @@
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -19,3 +19,3 @@
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+@@ -23,3 +23,3 @@
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -65,3 +65,3 @@
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+@@ -69,3 +69,3 @@
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+@@ -94,3 +94,3 @@
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+@@ -98,3 +98,3 @@
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+@@ -102,3 +102,3 @@
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+@@ -110,3 +110,3 @@
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -30,3 +30,3 @@
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+apply_patch(auto_approved=true) exited 0 in 25ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..3403ce030bf8c8da5cd5af1ab7b1aee5f47db17f
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..3403ce030bf8c8da5cd5af1ab7b1aee5f47db17f
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+codex
+The edits are in. I’m doing a consistency pass now to make sure no unqualified `isa`/`cast` remains in the StableHLO TableGen sources that generate C++.
+exec
+/bin/bash -lc 'git diff -- externals/stablehlo/stablehlo/dialect/Base.td externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+exec
+/bin/bash -lc "rg -n 'CPred<\"["'^"]*'"\\bisa<|CPred<\"["'^"]*'"\\bcast<' externals/stablehlo -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td:31:  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td:25:  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td:29:  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:21:    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:25:    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:39:    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:43:    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:49:    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:66:    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:70:    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:95:    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:99:    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:103:    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td:20:  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td:24:  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+externals/stablehlo/stablehlo/dialect/Base.td:75:  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:76:           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+externals/stablehlo/stablehlo/dialect/Base.td:78:           CPred<"::llvm::cast<::mlir::IntegerType>(" #
+externals/stablehlo/stablehlo/dialect/Base.td:87:  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+externals/stablehlo/stablehlo/dialect/Base.td:88:           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+exec
+/bin/bash -lc "rg -n '\"(isa|cast|dyn_cast|dyn_cast_or_null|cast_or_null)<|\"llvm::isa<|\"llvm::cast<' externals/stablehlo -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:21:    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:39:    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:43:    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
+externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td:49:    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..3403ce030bf8c8da5cd5af1ab7b1aee5f47db17f
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+codex
+There are still a handful of partially qualified pattern predicates in the aggressive-simplification `.td` file. They’re not the same exact failure site, but they’re easy to normalize and remove another possible global-scope lookup trap.
+exec
+/bin/bash -lc "nl -ba externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td | sed -n '1,60p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+     1	// Copyright 2020 The IREE Authors
+     2	//
+     3	// Licensed under the Apache License, Version 2.0 with LLVM Exceptions.
+     4	// See https://llvm.org/LICENSE.txt for license information.
+     5	// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+     6	
+     7	// This is the legalization pattern definition file for CHLO to StableHLO.
+     8	// These are included in the populateDecompositionPatterns factory
+     9	// and should only include canonical expansions which are not actually
+    10	// ambiguous/different for various backends. Avoid patterns that are actually
+    11	// lowering to non-canonical forms.
+    12	
+    13	include "mlir/IR/OpBase.td"
+    14	include "stablehlo/dialect/StablehloOps.td"
+    15	include "mlir/Dialect/Shape/IR/ShapeOps.td"
+    16	
+    17	///////////
+    18	//// Op & Type Constraints
+    19	
+    20	class DimSizeEquals<int dimSize> : Constraint<
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..3403ce030bf8c8da5cd5af1ab7b1aee5f47db17f
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+codex
+I’m normalizing the remaining predicate strings in the aggressive-simplification patterns as well. That keeps the generated code independent of whatever namespace the include lands in.
+file update
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -20,3 +20,3 @@
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+@@ -24,3 +24,3 @@
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+@@ -28,3 +28,3 @@
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+@@ -32,3 +32,3 @@
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+@@ -38,3 +38,3 @@
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+@@ -42,3 +42,3 @@
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+@@ -48,3 +48,3 @@
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+apply_patch(auto_approved=true) exited 0 in 26ms:
+Success. Updated the following files:
+M /home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..878997781749e7d499d3096ea0ffa36fec4b4a9e
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -18,35 +18,35 @@
+ //// Op & Type Constraints
+ 
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+ 
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+ 
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+ 
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+ 
+ def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+ 
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+ 
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+ 
+ def OperandsEqual : Constraint<CPred<"$0 == $1">, "operands are equal">;
+ 
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+ 
+ def TensorDimsAllOne : Constraint<CPred<"tensorDimsAllOne($0, $1)">, "all tensor dims are 1">;
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..878997781749e7d499d3096ea0ffa36fec4b4a9e
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -18,35 +18,35 @@
+ //// Op & Type Constraints
+ 
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+ 
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+ 
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+ 
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+ 
+ def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+ 
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+ 
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+ 
+ def OperandsEqual : Constraint<CPred<"$0 == $1">, "operands are equal">;
+ 
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+ 
+ def TensorDimsAllOne : Constraint<CPred<"tensorDimsAllOne($0, $1)">, "all tensor dims are 1">;
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+exec
+/bin/bash -lc "rg -n '\"(isa|cast|dyn_cast|dyn_cast_or_null|cast_or_null)<|\"llvm::isa<|\"llvm::cast<' externals/stablehlo -g '*.td'" in /home/wuxintong/SyncBots/torch-mlir exited 1 in 0ms:
+
+exec
+/bin/bash -lc "git diff -- externals/stablehlo/stablehlo/dialect/Base.td externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td | sed -n '1,260p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..878997781749e7d499d3096ea0ffa36fec4b4a9e
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -18,35 +18,35 @@
+ //// Op & Type Constraints
+ 
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+ 
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+ 
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+ 
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+ 
+ def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+ 
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+ 
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+ 
+ def OperandsEqual : Constraint<CPred<"$0 == $1">, "operands are equal">;
+ 
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+ 
+ def TensorDimsAllOne : Constraint<CPred<"tensorDimsAllOne($0, $1)">, "all tensor dims are 1">;
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+codex
+The follow-up scan is clean: there are no remaining quoted unqualified `isa`/`cast` TableGen snippets under `externals/stablehlo`. I’m doing one last file-level check and then I’ll hand off the patch set.
+exec
+/bin/bash -lc 'git status --short -- externals/stablehlo/stablehlo/dialect/Base.td externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td' in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+
+exec
+/bin/bash -lc "nl -ba externals/stablehlo/stablehlo/dialect/Base.td | sed -n '73,116p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    73	// TODO(b/230381284): Upstream width-specific uniform quantized element types.
+    74	class StableHLO_UniformQuantizedSignedInt<int width>
+    75	  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
+    76	           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+    77	                 ".getStorageTypeIntegralWidth() == " # width>,
+    78	           CPred<"::llvm::cast<::mlir::IntegerType>(" #
+    79	                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+    80	                 ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+    81	    "QI" # width # " type"> {
+    82	  string name = "UniformQuantizedSignedInt";
+    83	  int bitwidth = width;
+    84	}
+    85	
+    86	class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+    87	  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+    88	           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+    89	                 ".getStorageTypeIntegralWidth() == " # width>,
+    90	           CPred<"::llvm::cast<::mlir::IntegerType>(" #
+    91	                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+    92	                 ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+exec
+/bin/bash -lc "nl -ba externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td | sed -n '20,110p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    20	class DimSizeEquals<int dimSize> : Constraint<
+    21	    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+    22	    "dim size is " # dimSize>;
+    23	
+    24	def AllDimsNonExpanding : Constraint<
+    25	    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+    26	    "all dims are non-expanding">;
+    27	
+    28	def AllZero : Constraint<
+    29	    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+    30	    "is all zero">;
+    31	
+    32	def CommutativeOp : Constraint<
+    33	    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+    34	    "op is commutative">;
+    35	
+    36	def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+    37	
+    38	def NotConstantOp : Constraint<
+    39	    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+exec
+/bin/bash -lc "nl -ba externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td | sed -n '20,32p'; nl -ba externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td | sed -n '18,27p'; nl -ba externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td | sed -n '28,33p'" in /home/wuxintong/SyncBots/torch-mlir succeeded in 0ms:
+    20	
+    21	class StableHLO_ConstantLike<string value> : NativeCodeCall<
+    22	    "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+    23	
+    24	def ComplexElementType : Type<
+    25	  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+    26	  "Complex element type">;
+    27	
+    28	def NonComplexElementType : Type<
+    29	  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+    30	  "Non-complex element type">;
+    31	
+    32	def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+    18	
+    19	def ComplexElementType : Type<
+    20	  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+    21	  "Complex element type">;
+    22	
+    23	def NonComplexElementType : Type<
+    24	  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..878997781749e7d499d3096ea0ffa36fec4b4a9e
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -18,35 +18,35 @@
+ //// Op & Type Constraints
+ 
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+ 
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+ 
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+ 
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+ 
+ def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+ 
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+ 
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+ 
+ def OperandsEqual : Constraint<CPred<"$0 == $1">, "operands are equal">;
+ 
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+ 
+ def TensorDimsAllOne : Constraint<CPred<"tensorDimsAllOne($0, $1)">, "all tensor dims are 1">;
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+codex
+I fixed the first real breakage by changing the StableHLO TableGen predicates that were generating bare `isa`/`cast` calls into C++ emitted at global scope. The main fix is in [Base.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td#L75), where the quantized-type constraints now use `::llvm::isa` / `::llvm::cast` with fully qualified MLIR type names; that is the source of the failing `ChloOps.cpp.inc` verifier code. I also qualified the token predicate in [Base.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/dialect/Base.td#L155).
+
+I normalized the same issue in related StableHLO pattern `.td` files so the next regenerated source does not fail on the same namespace lookup problem: [ChloDecompositionPatterns.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/ChloDecompositionPatterns.td#L24), [StablehloCompatibilityExpanderPatterns.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td#L19), [StablehloComplexMathExpanderPatterns.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td#L30), and [StablehloAggressiveSimplificationPatterns.td](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td#L20).
+
+I did not run any build or test commands.
+file update:
+diff --git a/stablehlo/dialect/Base.td b/stablehlo/dialect/Base.td
+index e9bf1a115de791af7ed62f4427ab020a83809237..d51ff1fe9b3ca288dd7dab5c4ceddcdbfba8651e
+--- a/stablehlo/dialect/Base.td
++++ b/stablehlo/dialect/Base.td
+@@ -72,11 +72,11 @@
+ 
+ // TODO(b/230381284): Upstream width-specific uniform quantized element types.
+ class StableHLO_UniformQuantizedSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedSignedInt";
+@@ -84,11 +84,11 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisSignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"cast<mlir::IntegerType>(" #
+-                   "cast<mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
++           CPred<"::llvm::cast<::mlir::IntegerType>(" #
++                   "::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self).getStorageType()" #
+                  ").isSignless()">, IsValidStablehloQuantizedElementType]>,
+     "QI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisSignedInt";
+@@ -96,10 +96,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedUnsignedInt";
+@@ -107,10 +107,10 @@
+ }
+ 
+ class StableHLO_UniformQuantizedPerAxisUnsignedInt<int width>
+-  : Type<And<[CPred<"isa<mlir::quant::UniformQuantizedPerAxisType>($_self)">,
+-           CPred<"cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++  : Type<And<[CPred<"::llvm::isa<::mlir::quant::UniformQuantizedPerAxisType>($_self)">,
++           CPred<"::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".getStorageTypeIntegralWidth() == " # width>,
+-           CPred<"!cast<mlir::quant::UniformQuantizedPerAxisType>($_self)" #
++           CPred<"!::llvm::cast<::mlir::quant::UniformQuantizedPerAxisType>($_self)" #
+                  ".isSigned()">, IsValidStablehloQuantizedElementType]>,
+     "QUI" # width # " type"> {
+   string name = "UniformQuantizedPerAxisUnsignedInt";
+@@ -152,7 +152,7 @@
+     AnyTypeOf<[HLO_PerAxisQuantizedSignedInt, HLO_PerAxisQuantizedUnsignedInt], "per-axis integer quantized">;
+ 
+ // Token type.
+-def HLO_Token : Type<CPred<"isa<TokenType>($_self)">, "token">;
++def HLO_Token : Type<CPred<"::llvm::isa<::mlir::TokenType>($_self)">, "token">;
+ 
+ // Any integer tensor types
+ def HLO_IntTensor : RankedTensorOf<[HLO_Int]>;
+diff --git a/stablehlo/transforms/ChloDecompositionPatterns.td b/stablehlo/transforms/ChloDecompositionPatterns.td
+index 8502697e990143ff1c25d27874479fa0f5c73e90..e36b20ee6341a56c3062661c9f82c3aee4bf3866
+--- a/stablehlo/transforms/ChloDecompositionPatterns.td
++++ b/stablehlo/transforms/ChloDecompositionPatterns.td
+@@ -22,11 +22,11 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+index 91ba2e1346f2ff26b4a54eccee7bd89ec62b8027..405f0e857d52ef53342cc8b348284f60abd8e974
+--- a/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloCompatibilityExpanderPatterns.td
+@@ -17,11 +17,11 @@
+ include "stablehlo/dialect/StablehloOps.td"
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def NonComplexElementType : Type<
+-  CPred<"!isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"!::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Non-complex element type">;
+ 
+ class StableHLO_ConstantLike<string value> : NativeCodeCall<
+diff --git a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+index dcc169bd0559cd769d8a570115a2a4088acf732e..835713da864989e1beca4443c33efb616acacf43
+--- a/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
++++ b/stablehlo/transforms/StablehloComplexMathExpanderPatterns.td
+@@ -28,7 +28,7 @@
+     "::mlir::stablehlo::getConstantLike($_builder, $_loc, " # value # ", $0)">;
+ 
+ def ComplexElementType : Type<
+-  CPred<"isa<ComplexType>(cast<ShapedType>($_self).getElementType())">,
++  CPred<"::llvm::isa<::mlir::ComplexType>(::llvm::cast<::mlir::ShapedType>($_self).getElementType())">,
+   "Complex element type">;
+ 
+ def StableHLO_ConstantLikeMaxFiniteValue : NativeCodeCall<
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 3a8edc61e334d8b159441f2dfdd773fe9439910e..878997781749e7d499d3096ea0ffa36fec4b4a9e
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -18,35 +18,35 @@
+ //// Op & Type Constraints
+ 
+ class DimSizeEquals<int dimSize> : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getDimSize($1.getInt()) == " # dimSize>,
+     "dim size is " # dimSize>;
+ 
+ def AllDimsNonExpanding : Constraint<
+-    CPred<"$0 && cast<DenseI64ArrayAttr>($0).size() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"$0 && ::llvm::cast<::mlir::DenseI64ArrayAttr>($0).size() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "all dims are non-expanding">;
+ 
+ def AllZero : Constraint<
+-    CPred<"llvm::all_of($0, [](Value operand) {return matchPattern(operand, m_Zero()); })">,
++    CPred<"::llvm::all_of($0, [](::mlir::Value operand) { return ::mlir::matchPattern(operand, ::mlir::m_Zero()); })">,
+     "is all zero">;
+ 
+ def CommutativeOp : Constraint<
+-    CPred<"$0.getDefiningOp()->hasTrait<hlo::OpTrait::IsCommutative>()">,
++    CPred<"$0.getDefiningOp()->hasTrait<::mlir::hlo::OpTrait::IsCommutative>()">,
+     "op is commutative">;
+ 
+ def HasOneUse : Constraint<CPred<"$0.hasOneUse()">>;
+ 
+ def NotConstantOp : Constraint<
+-    CPred<"llvm::isa<BlockArgument>($0) || !llvm::isa<stablehlo::ConstantOp>($0.getDefiningOp())">,
++    CPred<"::llvm::isa<::mlir::BlockArgument>($0) || !::llvm::isa<::mlir::stablehlo::ConstantOp>($0.getDefiningOp())">,
+     "is not a constant.">;
+ 
+ def NumberOfElementsEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getNumElements() == llvm::cast<ShapedType>($1.getType()).getNumElements()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getNumElements() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getNumElements()">,
+     "same number of elements">;
+ 
+ def OperandsEqual : Constraint<CPred<"$0 == $1">, "operands are equal">;
+ 
+ def RankEqual : Constraint<
+-    CPred<"llvm::cast<ShapedType>($0.getType()).getRank() == llvm::cast<ShapedType>($1.getType()).getRank()">,
++    CPred<"::llvm::cast<::mlir::ShapedType>($0.getType()).getRank() == ::llvm::cast<::mlir::ShapedType>($1.getType()).getRank()">,
+     "same rank">;
+ 
+ def TensorDimsAllOne : Constraint<CPred<"tensorDimsAllOne($0, $1)">, "all tensor dims are 1">;
+@@ -63,11 +63,11 @@
+     "is int or float zero">;
+ 
+ def DenseIntElementsAttr : AttrConstraint<
+-    CPred<"llvm::isa<DenseIntElementsAttr>($_self)">,
++    CPred<"::llvm::isa<::mlir::DenseIntElementsAttr>($_self)">,
+     "is dense int elements attr">;
+ 
+ def EmptyI64Array : AttrConstraint<
+-    CPred<"cast<DenseI64ArrayAttr>($_self).empty()">,
++    CPred<"::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).empty()">,
+     "is empty i64 array">;
+ 
+ def AnyOne : AttrConstraint<
+@@ -92,15 +92,15 @@
+     CPred<"::mlir::matchPattern($_self, m_Zero())">,"is integer zero">;
+ 
+ def IotaDims : AttrConstraint<
+-    CPred<"isIotaRange(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"isIotaRange(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is iota dimensions">;
+ 
+ def SortedDims : AttrConstraint<
+-    CPred<"llvm::is_sorted(cast<DenseI64ArrayAttr>($_self).asArrayRef())">,
++    CPred<"::llvm::is_sorted(::llvm::cast<::mlir::DenseI64ArrayAttr>($_self).asArrayRef())">,
+     "is sorted dimensions">;
+ 
+ def ZeroExtent : AttrConstraint<
+-    CPred<"cast<DenseElementsAttr>($_self).getNumElements() == 0">,
++    CPred<"::llvm::cast<::mlir::DenseElementsAttr>($_self).getNumElements() == 0">,
+     "is zero extent">;
+ 
+ def AnyStaticShapeIntTensor : StaticShapeTensorOf<[HLO_Int]>;
+@@ -108,7 +108,7 @@
+ ///////////
+ //// Native Code Call Utilities
+ 
+-def CastIntElementsAttr : NativeCodeCall<"cast<DenseIntElementsAttr>($0)">;
++def CastIntElementsAttr : NativeCodeCall<"::llvm::cast<::mlir::DenseIntElementsAttr>($0)">;
+ 
+ def ConvertToI64Array : NativeCodeCall<"convertToI64Array($_builder, $0)">;
+ 
+
+tokens used
+69,481

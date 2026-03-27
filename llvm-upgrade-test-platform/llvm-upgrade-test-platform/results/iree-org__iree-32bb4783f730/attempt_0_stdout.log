@@ -1,0 +1,18 @@
+All changes look correct. Here's a summary of what was changed:
+
+## Summary
+
+The LLVM upgrade from `95d993a83886` to `aa34a6ab2990` includes a change in MLIR that switches unsigned division/remainder (`arith.divui`/`arith.remui`) to signed division/remainder (`arith.divsi`/`arith.remsi`) in index computation for tensor reshape operations. Specifically:
+
+1. **`mlir/lib/Dialect/Arith/Utils/Utils.cpp`**: `inferExpandShapeOutputShape` changed `DivUIOp` → `DivSIOp` 
+2. **`mlir/lib/Dialect/Linalg/Transforms/ElementwiseOpFusion.cpp`**: `generateCollapsedIndexingRegion` changed `DivUIOp`/`RemUIOp` → `DivSIOp`/`RemSIOp`
+
+### Files modified (3 test files):
+
+1. **`compiler/src/iree/compiler/Codegen/Common/test/propagate_reshapes_by_expansion.mlir`** - Updated 2 CHECK lines: `arith.divui` → `arith.divsi` for expand_shape dynamic dim computation
+
+2. **`compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir`** - Updated 2 CHECK lines: `arith.divui` → `arith.divsi` for blocked dynamic dimension computation
+
+3. **`compiler/src/iree/compiler/DispatchCreation/test/attention_fuse_by_expansion.mlir`** - Updated 7 CHECK lines: `arith.divui` → `arith.divsi` for attention fusion with expand_shape
+
+No source code (.cpp/.h) changes were needed - only test expected-output patterns.

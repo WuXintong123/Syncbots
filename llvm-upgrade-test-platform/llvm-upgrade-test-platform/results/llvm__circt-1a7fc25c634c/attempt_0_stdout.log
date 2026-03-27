@@ -1,0 +1,17 @@
+After a thorough analysis of all API changes between LLVM commits `e76780b9da76` and `76bebb5be9da`, I found that **no changes are needed in CIRCT's downstream code**.
+
+Here's a summary of the breaking changes in this LLVM update and why they don't affect CIRCT:
+
+| Changed API | Impact on CIRCT |
+|---|---|
+| `vector::ExtractElementOp` / `vector::InsertElementOp` removed | Not used in CIRCT |
+| `OneShotModuleBufferize` APIs (`ModuleOp` → `Operation*`) | Not used in CIRCT |
+| `SymbolOpInterface` default impls use `$_op.` prefix | Internal TableGen change, transparent to downstream |
+| `LDBG` macro signature change (optional level arg) | Not used in CIRCT |
+| `isCurrentDebugType` added optional `Level` parameter | Backward compatible (has default value) |
+| `gpu::RotateOp` offset/width changed to attributes | Not used in CIRCT |
+| `MCSection`/`MCFragment` internal changes | Not used in CIRCT |
+| `PatternMatch.h` changes | Documentation only |
+| `TableGen Record.h` additions | Backward compatible |
+
+CIRCT should build cleanly against the new LLVM version without any source modifications.

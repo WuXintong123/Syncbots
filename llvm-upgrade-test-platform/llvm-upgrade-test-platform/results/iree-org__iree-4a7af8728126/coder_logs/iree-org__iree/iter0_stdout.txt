@@ -1,0 +1,19 @@
+## Summary of Changes Applied
+
+### FloatType Builder API (5 edits across 4 files)
+The `FloatType::getF16/getF32/getF64` static methods were removed from upstream MLIR. Replaced with concrete type constructors:
+
+| File | Change |
+|---|---|
+| `VMOps.cpp:614-618` | `FloatType::getF16/getF32/getF64(context)` → `Float16Type/Float32Type/Float64Type::get(context)` |
+| `VMOpFolders.cpp:1534` | `FloatType::getF32(getContext())` → `Float32Type::get(getContext())` |
+| `VMOpFolders.cpp:1600` | `FloatType::getF64(getContext())` → `Float64Type::get(getContext())` |
+| `TypeConverter.cpp:69,89` | `FloatType::getF32(floatType.getContext())` → `Float32Type::get(floatType.getContext())` (two occurrences) |
+| `VectorContractCustomKernels.cpp:687` | `FloatType::getF32(context)` → `Float32Type::get(context)` |
+
+### No Changes Needed for Other Items
+- **`scalableFlags` rename**: The downstream code already uses `scalableFlags` as variable names. The upstream rename was from `scalables` → `scalableFlags`, and grep confirmed `scalables` (old name) has 0 occurrences in this repo.
+- **`isEntry` const**: Adding `const` to methods is backward compatible — no caller changes needed.
+- **`FileSystem.h` / `sys/stat.h`**: None of the files that include `FileSystem.h` actually use `sys/stat.h` symbols.
+- **`path::filename` LLVM_LIFETIME_BOUND**: This is a compile-time annotation only, no API change.
+- **nanobind configuration**: The downstream runtime bindings already have `FREE_THREADED`. The `NB_DOMAIN` change is upstream MLIR-specific.

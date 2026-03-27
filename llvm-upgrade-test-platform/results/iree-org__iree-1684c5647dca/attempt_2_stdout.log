@@ -1,0 +1,5 @@
+The IREE source is clean — only the submodule pointer has changed (which is expected for the LLVM upgrade).
+
+**Summary:** The build errors were caused by the previous upgrade attempt (attempt 2) which incorrectly modified the IREE code to use a newer `RegionBranchOpInterface` API (`RegionBranchOpInterface::getSuccessorInputs(RegionSuccessor)` and `RegionSuccessor::parent()`) that doesn't exist in the target LLVM version `be81df25178f`. 
+
+I've reverted all those incorrect changes. The original IREE code at `fc1d40298f` uses `successor.getSuccessorInputs()` (calling the method on `RegionSuccessor`) which is the correct API for the target LLVM version. No IREE source modifications are needed for this LLVM upgrade — the two LLVM versions (`dfbfc0594887` → `be81df25178f`) have no changes to `RegionBranchOpInterface`.

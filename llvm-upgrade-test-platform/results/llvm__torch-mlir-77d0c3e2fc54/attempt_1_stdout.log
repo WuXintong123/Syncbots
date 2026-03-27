@@ -1,0 +1,21 @@
+Both failing tests are now fixed. Here's a summary of the changes:
+
+## Fix 1: `linalg.fill` type mismatch for complex tensors (`spectral.mlir`)
+
+**Root cause:** LLVM commit `0bd2f1275360` added strict type checking to `linalg.fill` — the fill value type must now exactly match the output element type. Previously, filling a `complex<f32>` tensor with an `f32` zero was silently accepted.
+
+**Files changed:**
+- **`lib/Conversion/Utils/Utils.cpp`**: In `createZeroInitTensor` and `createOneInitTensor`, when the element type is complex, create a `complex.create` value from float components instead of passing a bare float to `linalg.fill`.
+- **`test/Conversion/TorchToLinalg/spectral.mlir`**: Updated CHECK lines to expect `complex.create` + `linalg.fill` with `complex<f32>` instead of `linalg.fill` with `f32`.
+
+## Fix 2: `func.func` block argument conversion failure (`func-backend-type-conversion.mlir`)
+
+**Root cause:** LLVM commit `d4c41b7fa30b` changed `convertFuncOpTypes()` to only convert the entry block signature. Non-entry block arguments must now be converted by CF structural type conversion patterns (`cf.br`, `cf.cond_br`, etc.).
+
+**Files changed:**
+- **`lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp`**:
+  - Added `#include "mlir/Dialect/ControlFlow/Transforms/StructuralTypeConversions.h"`
+  - Replaced `populateBranchOpInterfaceTypeConversionPattern` with `cf::populateCFStructuralTypeConversionsAndLegality`
+  - Removed `typeConverter.isLegal(&op.getBody())` from `func::FuncOp` legality check (only signature check needed now)
+  - Added `cf::ControlFlowDialect` to dependent dialects for both passes
+- **`lib/Dialect/TorchConversion/Transforms/CMakeLists.txt`**: Added `MLIRControlFlowTransforms` dependency.

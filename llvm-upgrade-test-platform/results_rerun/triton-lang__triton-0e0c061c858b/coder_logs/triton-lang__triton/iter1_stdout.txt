@@ -1,0 +1,13 @@
+## Summary of Changes
+
+The build failure was caused by missing `.h.inc` tablegen-generated files at compile time. The LLVM upgrade changed how `add_public_tablegen_target` propagates `LLVM_COMMON_DEPENDS`, meaning tablegen targets in `third_party/nvidia/` no longer automatically propagate to targets in `lib/`. 
+
+### Files Modified:
+
+1. **`cmake/llvm-hash.txt`** — Updated to target LLVM hash (from iteration 0)
+
+2. **`lib/Dialect/TritonGPU/Transforms/CMakeLists.txt`** — Added `NVWSTableGen`, `NVWSAttrDefsIncGen`, `NVWSTransformsIncGen` to DEPENDS. This target includes NVWS headers (via `triton/Dialect/TritonGPU/Transforms/Passes.h` → `nvidia/include/Dialect/NVWS/IR/Dialect.h`) and needs the tablegen-generated `.h.inc` files.
+
+3. **`lib/Dialect/TritonNvidiaGPU/Transforms/CMakeLists.txt`** — Added `NVWSTableGen`, `NVWSAttrDefsIncGen`, `NVWSTransformsIncGen` to DEPENDS. Same transitive dependency via `Passes.h`.
+
+4. **`lib/Conversion/TritonInstrumentToLLVM/CMakeLists.txt`** — Added `NVGPUTableGen`, `NVGPUAttrDefsIncGen` to DEPENDS. This target directly includes `third_party/nvidia/include/Dialect/NVGPU/IR/Dialect.h` which needs tablegen outputs.

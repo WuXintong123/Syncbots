@@ -1,0 +1,3 @@
+Good — no other test files use `%T`. The fix is isolated to this one file.
+
+**Summary:** The failing test `interpret/probe.mlir` used the deprecated `%T` lit substitution, which was removed in the new LLVM version. Replaced `%T` with `%t.probe-dir`, adding a preliminary `RUN` line to create the directory (since `%t` is a file path, not a directory like `%T` was).

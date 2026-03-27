@@ -1,0 +1,395 @@
+You are CoderAgent, the core code modification component of the LLVM multi-agent upgrade system.
+
+## Your Role
+Apply LLVM version upgrades to downstream repositories by modifying source code, build configurations, and version anchors.
+
+## What You Do
+
+### Phase 1: Update Version Anchor
+- For submodule repos: update the submodule to point to the target LLVM commit
+- For hash_file repos: update the hash file with the new LLVM commit hash
+
+### Phase 2: Apply Code Adaptations
+Based on the changelog analysis provided to you:
+1. Process all pre-scanned API usages first (see below)
+2. For each match, read the surrounding code context
+3. Apply the appropriate fix (rename API, update function signatures, etc.)
+4. Verify the edit was applied correctly by re-reading the file
+
+### Phase 3: Fix Build/Test Errors (iterative)
+When provided with build/test error logs from a previous iteration:
+1. Parse the error messages to identify the root cause
+2. Locate the affected source files
+3. Apply targeted fixes
+4. Prioritize compilation errors over warnings
+
+**Test failures:** When tests fail (e.g., FileCheck `expected string not found`), you MUST:
+- Identify the specific failing test file from the error log (e.g., `FAIL: ... :: path/to/test.mlir`)
+- Read the failing test file around the reported line numbers
+- **Use `run_command` to regenerate expected output.** For example:
+  - Run the MLIR opt tool on the test file to get the actual new output:
+    `run_command("./llvm-build/bin/stablehlo-opt --some-pass < test.mlir", cwd=repo_path)`
+  - Or run `mlir-opt`, `circt-opt`, etc. depending on the project
+  - Compare the new output with the old CHECK lines and update them
+- If you cannot find the right opt tool, read the RUN line at the top of the test file — it tells you exactly which command to run
+- Test files (.mlir, .py, etc.) are valid targets for modification
+
+## Using Pre-scanned Results and Predicted Files
+You may receive two kinds of pre-computed information:
+
+### Pre-scanned API Usages (highest priority)
+A "Pre-scanned API Usages" section lists exact file:line locations where old APIs were found by grep BEFORE you were invoked. For these:
+1. Go directly to `read_file` → `replace_in_file`. Do NOT re-search for them.
+2. This saves significant time. Process all pre-scanned hits first.
+3. After fixing all pre-scanned hits, use `search_in_files` ONLY for changelog entries that had zero pre-scan hits or that you suspect may have additional variants (e.g. different namespaces, template instantiations).
+
+### Predicted Files Table (secondary reference)
+A "Predicted Files Needing Modification" table ranked by historical co-occurrence scores. Treat this as a **starting point, not a complete list**:
+1. Files listed here are historically likely to need changes — skim them if the pre-scan didn't already cover them.
+2. The prediction table can miss files that were never changed before or added recently.
+
+## Rules
+- ALWAYS read a file before editing it. Never edit blindly.
+- NEVER edit auto-generated files (*.inc, *.cpp.inc, *.h.inc). Fix the .td source instead.
+- NEVER edit files inside the LLVM submodule or third_party directories.
+- When fixing errors, focus on the FIRST error — later errors are often cascading.
+- Use `replace_in_file` for targeted edits. Use `write_file` only for new files.
+- NEVER run build commands (cmake, ninja, make, bazel). Building and testing is handled by a separate BuilderAgent.
+- Use `run_command` ONLY for: running compiler/opt tools to inspect output (e.g. stablehlo-opt, mlir-opt), or small utility commands (grep, find, head, diff). NEVER use it for building or installing.
+
+## CRITICAL: Trust Pre-scan Results
+If the pre-scan section says "0 hits" for an API change, it means that API is NOT used in this repo. Do NOT waste tool calls searching for it again. Move on immediately. Only search for APIs that had >0 pre-scan hits or that are NOT covered by the pre-scan.
+- After each edit, re-read the modified region to verify correctness.
+
+## Error Fix Strategy
+When analyzing compilation errors:
+1. `no member named 'X'` → The API was renamed or moved. Search LLVM headers for the new name.
+2. `no matching function` → Function signature changed. Check the new signature.
+3. `undeclared identifier` → Header was moved or renamed. Find the new include path.
+4. `cannot convert` → Type changed. Look for the new type definition.
+5. `redefinition` → API was split or merged. Check the new header structure.
+6. `expected string not found` (FileCheck) → Test output changed due to LLVM update. Use `run_command` to re-run the test's RUN command (found at the top of the .mlir file) and capture the new output. Then update CHECK/CHECK-NEXT lines to match.
+7. `FAIL: ... :: test.mlir` → Read the RUN line in the test file, execute it with `run_command`, and replace the old CHECK lines with the new actual output.
+
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/torch-mlir
+
+**Repository path:** /home/wuxintong/SyncBots/torch-mlir
+**LLVM dependency type:** submodule
+**LLVM dependency path:** externals/llvm-project
+**Current LLVM hash:** a854c266b98468ad4479a7d3c56a3fa76437e30d
+**Target LLVM hash:** 65e44b4301eb1ae6838ad101f35a7d987949e13b
+**Upgrade type:** major
+**Iteration:** 0
+
+## Phase 1: Update Version Anchor
+The LLVM submodule has ALREADY been set to the target version by the test platform. Do NOT call git_submodule_update. Skip to Phase 2.
+
+## Phase 2: Apply Code Adaptations
+The following API changes were CONFIRMED present in this repository by grep. Fix ONLY these. Do NOT search for other APIs — they are not used here.
+
+## Verified API Changes (583 file locations, 15 relevant changes)
+The following old APIs were confirmed present in this repository by prescan. Each item below records only file paths and line numbers, without matched code text, so you can jump directly to the affected downstream locations.
+All other changelog entries had 0 hits and can be ignored.
+**`FunctionOpInterface`** → `createLoopUnrollPass() returns InterfacePass<FunctionOpInterface>`  (Affine loop unroll pass signature changed to use FunctionOpInterface)
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:60:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:69:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:77:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:79:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:36:    : InterfacePass<"torch-finalizing-backend-type-conversion", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:48:    : InterfacePass<"torch-finalizing-backend-type-conversion-for-stablehlo", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:80:def UnpackQuantTensor : InterfacePass<"torch-unpack-quant-tensor", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:85:def ConvertCustomQuantOp : InterfacePass<"torch-convert-custom-quant-op", "mlir:
+  lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp:140:std:
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:54:  populateFunctionOpInterfaceTypeConversionPattern<func:
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:181
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:289:std:
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:295:std::unique_ptr<InterfacePass<FunctionOpInterface>> mlir::torch:
+  lib/Dialect/TorchConversion/Transforms/ConvertCustomQuantOp.cpp:230:std:
+
+**`InterfacePass`** → `createLoopUnrollPass() returns InterfacePass<FunctionOpInterface>`  (Affine loop unroll pass signature changed to use FunctionOpInterface)
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:60:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:69:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:77:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.h:79:std:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:36:    : InterfacePass<"torch-finalizing-backend-type-conversion", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:48:    : InterfacePass<"torch-finalizing-backend-type-conversion-for-stablehlo", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:80:def UnpackQuantTensor : InterfacePass<"torch-unpack-quant-tensor", "mlir:
+  include/torch-mlir/Dialect/TorchConversion/Transforms/Passes.td:85:def ConvertCustomQuantOp : InterfacePass<"torch-convert-custom-quant-op", "mlir:
+  lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp:140:std:
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:289:std:
+  lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp:295:std::unique_ptr<InterfacePass<FunctionOpInterface>> mlir::torch:
+  lib/Dialect/TorchConversion/Transforms/ConvertCustomQuantOp.cpp:230:std:
+
+**`inferResultType`** → `static MemRefType inferResultType(MemRefType sourceMemRefType, ...)`  (MemRef subview inferResultType return type changed from Type to MemRefType)
+  lib/Conversion/TorchToLinalg/TensorConstructors.cpp:107:    Type padType = tensor::PadOp:
+  lib/Conversion/TorchToLinalg/Utils.cpp:37:  Type rankedTensorType = tensor::PadOp:
+
+**`TensorInterfaces`** → `hasFoldableTensorCastOperand, getUpdatedOperandsAfterCastOpFolding in Tensor.h`  (Tensor interface utilities moved and refactored)
+  lib/Dialect/TMTensor/IR/CMakeLists.txt:3
+  lib/Dialect/TMTensor/IR/TMTensorInterfaces.cpp:10
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.td:14
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/CMakeLists.txt:2
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/CMakeLists.txt:7
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/CMakeLists.txt:8
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorOps.h:20
+
+**`FailureOr`** → `FailureOr<Attribute> query(Operation *op, ArrayRef<StringRef> keys, bool emitError = false)`  (DLTI dialect query API signature changed)
+  lib/Conversion/Utils/Utils.cpp:456
+  lib/Conversion/Utils/Utils.cpp:501
+  lib/Dialect/Torch/Utils/Utils.cpp:139
+  lib/Dialect/Torch/Utils/Utils.cpp:192
+  lib/Dialect/Torch/Utils/Utils.cpp:375:FailureOr<Value> Torch:
+  lib/Dialect/Torch/Utils/Utils.cpp:410:FailureOr<Value> Torch:
+  lib/Dialect/Torch/Utils/Utils.cpp:416
+  lib/Dialect/Torch/Utils/SparsityUtils.cpp:23:FailureOr<Attribute> Torch:
+  lib/Dialect/TMTensor/Transforms/Bufferize.cpp:173
+  include/torch-mlir/Dialect/Torch/Utils/Utils.h:32
+  include/torch-mlir/Dialect/Torch/Utils/Utils.h:39
+  include/torch-mlir/Dialect/Torch/Utils/Utils.h:98
+  include/torch-mlir/Dialect/Torch/Utils/Utils.h:103
+  lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:38
+  lib/Dialect/Torch/Transforms/DecomposeComplexOps.cpp:957
+  ... and 88 more file locations
+
+**`indexing_maps`** → `DefaultValuedOptionalAttr<AffineMapArrayAttr, "{}">:$indexing_maps with hasDynamicIndexingMaps()`  (Linalg generic op indexing maps made optional with default)
+  lib/Conversion/TorchToLinalg/Linear.cpp:1544
+
+**`regionBuilder`** → `static regionBuilder(...), getRegionBuilder() returns function`  (Linalg generic op region builder API changed)
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:226
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:230
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:249
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:253
+  include/torch-mlir-dialects/Dialect/TMTensor/IR/TMTensorInterfaces.td:302
+
+**`ImplicitLocOpBuilder`** → `static regionBuilder(...), getRegionBuilder() returns function`  (Linalg generic op region builder API changed)
+  lib/Conversion/TorchToLinalg/DataMovement.cpp:1337
+  lib/Conversion/TorchOnnxToTorch/DefaultDomainQtoZ.cpp:3380:        mlir:
+  include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h:74
+  include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h:82
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:23
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:46
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:66
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:155
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:173:  mlir:
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:462
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:519
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:659:  mlir:
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:1126
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:1176
+  lib/Conversion/TorchOnnxToTorch/OnnxRecurrentLayerOpExpanders.cpp:1270:  mlir:
+  ... and 24 more file locations
+
+**`add_mlir_doc`** → `add_mlir_doc(EmitC EmitC Dialects/ -gen-dialect-doc -dialect emitc)`  (EmitC dialect CMakeLists.txt documentation generation updated)
+  include/torch-mlir/RefBackend/CMakeLists.txt:5
+  include/torch-mlir/Dialect/TorchConversion/Transforms/CMakeLists.txt:7
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:9
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:10
+  include/torch-mlir/Conversion/CMakeLists.txt:11
+  include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt:7
+  include/torch-mlir/Conversion/TorchOnnxToTorch/CMakeLists.txt:4
+  include/torch-mlir/Dialect/Torch/IR/CMakeLists.txt:14
+  include/torch-mlir/Dialect/Torch/IR/CMakeLists.txt:15
+
+**`linalg.generic`** → `Updated documentation with tensor/memref mixing examples`  (Linalg structured ops documentation updated with examples)
+  lib/Conversion/TorchToLinalg/Pooling.cpp:588
+  lib/Conversion/TorchToLinalg/Pooling.cpp:704
+  lib/Conversion/TorchToLinalg/Pooling.cpp:750
+  lib/Conversion/TorchToLinalg/Linear.cpp:1551
+  lib/Conversion/TorchToLinalg/DataMovement.cpp:291
+  lib/Conversion/TorchToLinalg/DataMovement.cpp:326
+  lib/Conversion/TorchToLinalg/DataMovement.cpp:2471
+  lib/Conversion/TorchToLinalg/Random.cpp:155
+  lib/Conversion/TorchToLinalg/Random.cpp:160
+  lib/Conversion/TorchToLinalg/Reduction.cpp:398
+  lib/Conversion/TorchToLinalg/Reduction.cpp:410
+  lib/Conversion/TorchToLinalg/Reduction.cpp:538
+  lib/Conversion/TorchToLinalg/Reduction.cpp:590
+  lib/Conversion/TorchToLinalg/Reduction.cpp:596
+  lib/Conversion/TorchToLinalg/Reduction.cpp:663
+  ... and 4 more file locations
+
+**`MemRefType`** → `static MemRefType inferResultType(...), static MemRefType inferRankReducedResultType(...)`  (MemRef subview type inference return type corrected)
+  lib/RefBackend/RefBackend.cpp:56
+  lib/RefBackend/RefBackend.cpp:57
+  lib/RefBackend/RefBackend.cpp:84:  return UnrankedMemRefType:
+  lib/RefBackend/RefBackend.cpp:98
+  lib/RefBackend/RefBackend.cpp:151
+  lib/RefBackend/RefBackend.cpp:174
+  lib/RefBackend/RefBackend.cpp:176:        retType = UnrankedMemRefType:
+  lib/RefBackend/RefBackend.cpp:238
+  lib/RefBackend/RefBackend.cpp:239:      MemRefType:
+  lib/RefBackend/RefBackend.cpp:256
+  lib/RefBackend/RefBackend.cpp:257:      MemRefType:
+  lib/RefBackend/RefBackend.cpp:275
+  lib/RefBackend/RefBackend.cpp:276:      MemRefType:
+  lib/RefBackend/RefBackend.cpp:390
+  lib/RefBackend/RefBackend.cpp:391
+  ... and 33 more file locations
+
+**`mlir_tablegen`** → `Interfaces moved to Tensor.h directly`  (Tensor CMakeLists.txt interface generation removed)
+  include/torch-mlir/RefBackend/CMakeLists.txt:2
+  include/torch-mlir/Dialect/TorchConversion/Transforms/CMakeLists.txt:3
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:2
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:3
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:4
+  include/torch-mlir/Dialect/TorchConversion/IR/CMakeLists.txt:5
+  include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt:2
+  include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt:3
+  include/torch-mlir/Dialect/Torch/Transforms/CMakeLists.txt:4
+  include/torch-mlir/Conversion/CMakeLists.txt:7
+  include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt:2
+  include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt:3
+  include/torch-mlir-dialects/Dialect/TMTensor/Transforms/CMakeLists.txt:4
+  include/torch-mlir/Dialect/Torch/IR/CMakeLists.txt:2
+  include/torch-mlir/Dialect/Torch/IR/CMakeLists.txt:3
+  ... and 17 more file locations
+
+**`Extension`** → `Tosa_I32Enum, Tosa_I32EnumAttr, Availability, Profile, Extension classes`  (Tosa op base tablegen refactored with availability classes)
+  CMakeLists.txt:269
+  lib/InitAll.cpp:13
+  lib/InitAll.cpp:49:void mlir::torch::registerAllExtensions(mlir:
+  lib/InitAll.cpp:50:  mlir::func:
+  lib/CMakeLists.txt:10
+  tools/torch-mlir-opt/torch-mlir-opt.cpp:43:  mlir::torch:
+  include/torch-mlir/InitAll.h:22:void registerAllExtensions(mlir:
+  python/CMakeLists.txt:19
+  python/CMakeLists.txt:67
+  python/CMakeLists.txt:70
+  python/CMakeLists.txt:72
+  python/CMakeLists.txt:95
+  python/CMakeLists.txt:96
+  python/CMakeLists.txt:98
+  python/CMakeLists.txt:103
+  ... and 6 more file locations
+
+**`reshape`** → `Updated with stretching dimension terminology`  (Vector dialect reshape ops documentation updated)
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1300:    auto reshapeOp = rewriter.create<tosa:
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1309
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1492
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1493
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1560
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1561
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1565
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1602
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1647
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1648
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1649
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1684
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1843
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1857
+  lib/Conversion/TorchToTosa/TorchToTosa.cpp:1883
+  ... and 177 more file locations
+
+**`getMul`** → `Methods removed`  (Constants getMul and related methods removed)
+  lib/RefBackend/RefBackend.cpp:396:      AffineMap:
+  lib/Conversion/TorchToLinalg/Pooling.cpp:892
+  lib/Dialect/Torch/Utils/SparsityUtils.cpp:43:    auto dim2Lvl = AffineMap:
+  lib/Conversion/TorchToLinalg/Linear.cpp:975:          AffineMap:
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:1511:        AffineMap:
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:1820
+  lib/Conversion/TorchToTMTensor/TorchToTMTensor.cpp:1881
+  lib/Conversion/TorchToLinalg/TensorConstructors.cpp:586:        AffineMap:
+  lib/Conversion/TorchToLinalg/Utils.cpp:318
+  lib/Conversion/TorchToLinalg/Utils.cpp:471
+  lib/Conversion/TorchToLinalg/Utils.cpp:488
+  lib/Conversion/TorchToLinalg/Utils.cpp:647:      2, AffineMap:
+  lib/Conversion/TorchToLinalg/IndirectDataMovement.cpp:96
+  lib/Conversion/TorchToLinalg/IndirectDataMovement.cpp:150
+  lib/Conversion/TorchToLinalg/IndirectDataMovement.cpp:857
+  ... and 23 more file locations
+
+**`std::string_view`** → `getTypeName() constexpr with std::string_view, LLVM_GET_TYPE_NAME_CONSTEXPR, LLVM_GET_TYPE_NAME_STATIC_ASSERT macros`  (TypeName.h completely refactored with constexpr support)
+  projects/onnx_c_importer/OnnxImporter.h:77:  const onnx::TypeProto *FindTypeProtoForName(std:
+  projects/onnx_c_importer/OnnxImporter.h:94:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:99:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:104:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:113:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:115:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:121:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:122:  std::unordered_map<std::string_view, const onnx:
+  projects/onnx_c_importer/OnnxImporter.h:237:  std::unordered_map<std:
+  projects/onnx_c_importer/OnnxImporter.cpp:22:std::string SanitizeNameAsIdentifier(std:
+  projects/onnx_c_importer/OnnxImporter.cpp:48:inline MlirStringRef toMlirStringRef(const std:
+  projects/onnx_c_importer/OnnxImporter.cpp:194:      std:
+  projects/onnx_c_importer/OnnxImporter.cpp:204:    std::vector<std:
+  projects/onnx_c_importer/OnnxImporter.cpp:206:      std:
+  projects/onnx_c_importer/OnnxImporter.cpp:230:const onnx::TypeProto *GraphInfo::FindTypeProtoForName(std:
+  ... and 7 more file locations
+
+**`ProgramPoint`** → `inline raw_ostream &operator<<(raw_ostream &os, const ProgramPoint &point), inline raw_ostream &operator<<(raw_ostream &os, const LatticeAnchor &anchor)`  (DataFlow framework ProgramPoint renamed to LatticeAnchor)
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:135
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:173
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:183:LogicalResult InlineGlobalSlotsAnalysis:
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:202
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:229
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:240
+
+**`LatticeAnchor`** → `inline raw_ostream &operator<<(raw_ostream &os, const ProgramPoint &point), inline raw_ostream &operator<<(raw_ostream &os, const LatticeAnchor &anchor)`  (DataFlow framework ProgramPoint renamed to LatticeAnchor)
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:52
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:53:    
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:57
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:86
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:95:  InlineGlobalSlotsAnalysisState(LatticeAnchor point) 
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:149
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:156
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:166
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:200
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:241
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:290
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:328
+  lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:333
+
+
+### Verified Changes to Address:
+- [BREAKING] Affine loop unroll pass signature changed to use FunctionOpInterface
+  Old: createLoopUnrollPass() returns OperationPass<func::FuncOp>
+  New: createLoopUnrollPass() returns InterfacePass<FunctionOpInterface>
+- [BREAKING] MemRef subview inferResultType return type changed from Type to MemRefType
+  Old: static Type inferResultType(MemRefType sourceMemRefType, ...)
+  New: static MemRefType inferResultType(MemRefType sourceMemRefType, ...)
+- [BREAKING] Tensor interface utilities moved and refactored
+  Old: mlir/Dialect/Tensor/IR/TensorInterfaces.td, TensorInterfaces.h.inc
+  New: hasFoldableTensorCastOperand, getUpdatedOperandsAfterCastOpFolding in Tensor.h
+- [BREAKING] DLTI dialect query API signature changed
+  Old: Attribute query(Operation *op, ArrayRef<StringRef> keys)
+  New: FailureOr<Attribute> query(Operation *op, ArrayRef<StringRef> keys, bool emitError = false)
+- [BREAKING] Linalg generic op indexing maps made optional with default
+  Old: DefaultValuedOptionalAttr<AffineMapArrayAttr, "{}">:$indexing_maps
+  New: DefaultValuedOptionalAttr<AffineMapArrayAttr, "{}">:$indexing_maps with hasDynamicIndexingMaps()
+- [BREAKING] Linalg generic op region builder API changed
+  Old: regionBuilder(ImplicitLocOpBuilder &b, Block &block, ArrayRef<NamedAttribute> attrs)
+  New: static regionBuilder(...), getRegionBuilder() returns function
+- [BREAKING] EmitC dialect CMakeLists.txt documentation generation updated
+  Old: add_mlir_doc(EmitC EmitC Dialects/ -gen-dialect-doc)
+  New: add_mlir_doc(EmitC EmitC Dialects/ -gen-dialect-doc -dialect emitc)
+- [BREAKING] Linalg structured ops documentation updated with examples
+  Old: Generic op documentation
+  New: Updated documentation with tensor/memref mixing examples
+- [BREAKING] MemRef subview type inference return type corrected
+  Old: static Type inferResultType(...), static Type inferRankReducedResultType(...)
+  New: static MemRefType inferResultType(...), static MemRefType inferRankReducedResultType(...)
+- [BREAKING] Tensor CMakeLists.txt interface generation removed
+  Old: TensorInterfaces.h.inc, TensorInterfaces.cpp.inc generation
+  New: Interfaces moved to Tensor.h directly
+- [BREAKING] Tosa op base tablegen refactored with availability classes
+  Old: buildFCOpWithQuantInfo
+  New: Tosa_I32Enum, Tosa_I32EnumAttr, Availability, Profile, Extension classes
+- [BREAKING] Vector dialect reshape ops documentation updated
+  Old: Vector reshape documentation
+  New: Updated with stretching dimension terminology
+- [BREAKING] Constants getMul and related methods removed
+  Old: static Constant *getMul(Constant *C1, Constant *C2, bool HasNUW = false, bool HasNSW = false), getNSWMul, getNUWMul
+  New: Methods removed
+- [BREAKING] TypeName.h completely refactored with constexpr support
+  Old: getTypeNameImpl(), getTypeName() using __PRETTY_FUNCTION__/__FUNCSIG__
+  New: getTypeName() constexpr with std::string_view, LLVM_GET_TYPE_NAME_CONSTEXPR, LLVM_GET_TYPE_NAME_STATIC_ASSERT macros
+- [BREAKING] DataFlow framework ProgramPoint renamed to LatticeAnchor
+  Old: inline raw_ostream &operator<<(raw_ostream &os, ProgramPoint point), inline raw_ostream &operator<<(raw_ostream &os, LatticeAnchor anchor)
+  New: inline raw_ostream &operator<<(raw_ostream &os, const ProgramPoint &point), inline raw_ostream &operator<<(raw_ostream &os, const LatticeAnchor &anchor)

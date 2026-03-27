@@ -1,0 +1,24 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index ab6a7595..df4519b4 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-741fef3a445339523500f614e0f752b9a74517a6
++2b8bff6f66fd90ac658d0ae0d7f9a83ffadfd77f
+diff --git a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+index de899723..9e8cd19d 100644
+--- a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
++++ b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+@@ -7,11 +7,7 @@ func.func @uint16_to_int16(%arg0: memref<*xui16>) -> memref<ui16> {
+   %1 = builtin.unrealized_conversion_cast %arg0 : memref<*xui16> to memref<*xi16>
+   %2 = memref.cast %1 : memref<*xi16> to memref<i16>
+   %3 = builtin.unrealized_conversion_cast %2 : memref<i16> to memref<ui16>
+-  %4 = bufferization.to_tensor %3 : memref<ui16> to tensor<ui16>
+-  %5 = builtin.unrealized_conversion_cast %4 : tensor<ui16> to tensor<i16>
+-  %6 = bufferization.to_memref %5 : tensor<i16> to memref<i16>
+-  %7 = builtin.unrealized_conversion_cast %6 : memref<i16> to memref<ui16>
+-  func.return %7 : memref<ui16>
++  func.return %3 : memref<ui16>
+ }
+ 
+ // -----

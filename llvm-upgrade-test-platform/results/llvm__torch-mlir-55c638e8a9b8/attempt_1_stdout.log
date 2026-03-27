@@ -1,0 +1,8 @@
+The fix adds a guard before stablehlo's `add_subdirectory` that resets `LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING` back to the string `"DISABLED"` when it has been set to `0` (falsy) by the first `HandleLLVMOptions.cmake` include.
+
+**What was happening:**
+1. Torch-mlir's CMakeLists.txt includes `HandleLLVMOptions.cmake` at line 129
+2. The new LLVM version changed this file to explicitly `set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING 0)` for the "DISABLED" case (previously it left it undefined)
+3. When stablehlo (built embedded) re-includes `HandleLLVMOptions.cmake`, it finds the value `"0"` which doesn't match any of the expected string values ("DISABLED", "COVERAGE", "COVERAGE_AND_ORIGIN"), causing the fatal error
+
+**The fix:** Before entering stablehlo's subdirectory, reset the variable from `0` back to `"DISABLED"` so the second include of `HandleLLVMOptions.cmake` processes it correctly.

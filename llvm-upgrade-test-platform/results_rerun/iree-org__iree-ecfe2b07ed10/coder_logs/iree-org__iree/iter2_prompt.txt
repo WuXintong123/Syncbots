@@ -1,0 +1,136 @@
+The build/test failed. Fix the errors below.
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for iree-org/iree
+
+**Repository path:** /home/wuxintong/SyncBots/iree
+**LLVM dependency type:** submodule
+**LLVM dependency path:** third_party/llvm-project
+**Current LLVM hash:** cd2ed4afc6a79653add416e920f1ef92bcc72aaf
+**Target LLVM hash:** 3e223e3a202c046b6553aac91d79b6abd089ee8d
+**Upgrade type:** minor
+**Iteration:** 2
+
+## Previous Fix Attempts (DO NOT repeat failed approaches)
+
+### Iteration 0 — build failed (compile_error)
+**Changes applied:**
+```diff
+third_party/llvm-project | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/third_party/llvm-project b/third_party/llvm-project
+index cd2ed4afc6..3e223e3a20 160000
+--- a/third_party/llvm-project
++++ b/third_party/llvm-project
+@@ -1 +1 @@
+-Subproject commit cd2ed4afc6a79653add416e920f1ef92bcc72aaf
++Subproject commit 3e223e3a202c046b6553aac91d79b6abd089ee8d
+```
+**Resulting error:**
+```
+FAILED: [code=1] tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_quantized_fully_connected_issue_10859.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_quantized_fully_connected_issue_10859.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/regression && /home/wuxintong/SyncBots/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=vmvx --iree-input-type=tosa --iree-vmvx-enable-microkernels /home/wuxintong/SyncBots/iree/tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir -o check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_quantized_fully_connected_issue_10859.mlir_module.vmfb --iree-hal-executable-object-search-path=\"/home/wuxintong/SyncBots/iree/build\"
+/home/wuxintong/SyncBots/iree/tests/e2e/regression/dynamic_tosa_quantized_fully_connected_issue_10859.mlir:6:8: error: 'tosa.clamp' op requires attribute 'max_val'
+  %2 = tosa.clamp %1 {max_fp = 0.000000e+00 : f32, max_int = 127 : i64, min_fp = 0.000000e+00 : f32, min_int = -128 : i64} : (tensor<?x32xi8>) -> tensor<?x32xi8>
+       ^
+[231/989] Generating check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_clamp.mlir_module.vmfb from dynamic_tosa_clamp.mlir
+FAILED: [code=1] tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_clamp.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_clamp.mlir_module.vmfb 
+...
+FAILED: [code=1] tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_clamp.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/regression/check_regression_compilation_only_vmvx_ukernels_dynamic_tosa_clamp.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/regression && /home/wuxintong/SyncBots/iree/bu
+```
+
+### Iteration 1 — build failed (compile_error)
+**Changes applied:**
+```diff
+.../input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir | 3 +--
+ compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir   | 9 +++------
+ samples/custom_dispatch/cpu/mlp_plugin/mlp_tosa.mlir             | 3 +--
+ samples/custom_dispatch/cpu/mlp_plugin/mlp_tosa_spec.pdl.mlir    | 9 +++------
+ tests/e2e/regression/dynamic_tosa_clamp.mlir                     | 2 +-
+ .../dynamic_tosa_quantized_fully_connected_issue_10859.mlir      | 4 ++--
+ tests/e2e/tosa_ops/clamp.mlir                                    | 4 ++--
+ third_party/llvm-project                                         | 2 +-
+ 8 files changed, 14 insertions(+), 22 deletions(-)
+
+diff --git a/compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir b/compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir
+index a3177cd35b..ad25b13ef6 100644
+--- a/compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir
++++ b/compiler/plugins/input/TOSA/InputConversion/test/apply_pdl_patterns_tosa.mlir
+@@ -46,6 +46,5 @@ func.func @mlp_invocation(%lhs: tensor<2x4xf32>, %rhs : tensor<4x8xf32>) -> tens
+   %0 = tosa.matmul %lhs_3D, %rhs_3D : (tensor<1x2x4xf32>, tensor<1x4x8xf32>) -> tensor<1x2x8xf32>
+   %1 = tosa.clamp %0 {
+-      min_int = 0 : i64, max_int = 9223372036854775807 : i64,
+-      min_fp = 0.0 : f32, max_fp = 3.4028235e+38 : f32}
++      min_val = 0.0 : f32, max_val = 3.4028235e+38 : f32}
+       : (tensor<1x2x8xf32>) -> tensor<1x2x8xf32>
+   %2 = tosa.negate %1 : (tensor<1x2x8xf32>) -> tensor<1x2x8xf32>
+diff --git a/compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir b/compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir
+index 0c5435cc63..b5e02490c6 100644
+--- a/compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir
++++ b/compiler/plugins/input/TOSA/InputConversion/test/tosa.pdl.mlir
+@@ -50,8 +50,6 @@ pdl.pattern @mlp : benefit(1) {
+   %rhs = pdl.operand : %rhs_type
+   %matmul_type = pdl.type
+-  %min_int = pdl.attribut
+```
+**Resulting error:**
+```
+FAILED: [code=1] tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops && /home/wuxintong/SyncBots/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-input-type=tosa --iree-llvmcpu-target-cpu=generic /home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir -o check_llvm-cpu_local-task_reshape.mlir_module.vmfb --iree-hal-executable-object-search-path=\"/home/wuxintong/SyncBots/iree/build\" --iree-llvmcpu-embedded-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\" --iree-llvmcpu-wasm-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\"
+/home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir:3:13: error: 'tosa.reshape' op expected 2 operands, but found 1
+  %result = tosa.reshape %0 { new_shape = array<i64: 4> } : (tensor<2x2xi32>) -> tensor<4xi32>
+            ^
+[521/885] Generating check_llvm-cpu_local-task_expand_shape.mlir_module.vmfb from expand_shape.mlir
+[522/885] Generating check_metal-spirv_metal_tensor_cast.mlir_module.vmfb from tensor_cast.mlir
+...
+[520/885] Generating check_llvm-cpu_local-task_reshape.mlir_module.vmfb from reshape.mlir
+FAILED: [code=1] tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops && /home/wuxintong/SyncBots/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-input-type=tosa --iree-llvmcpu-target-cpu=generic /home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir -o check_llvm-cpu_local-task_reshape.mlir_module.vmfb --iree-hal-executable-object-search-pa
+```
+
+## Current Error to Fix (iteration 2)
+**Error type:** `compile_error`
+The previous build/test attempt failed. Fix the errors below.
+
+### Error Log
+```
+FAILED: [code=1] tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops && /home/wuxintong/SyncBots/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-input-type=tosa --iree-llvmcpu-target-cpu=generic /home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir -o check_llvm-cpu_local-task_reshape.mlir_module.vmfb --iree-hal-executable-object-search-path=\"/home/wuxintong/SyncBots/iree/build\" --iree-llvmcpu-embedded-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\" --iree-llvmcpu-wasm-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\"
+/home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir:3:13: error: 'tosa.reshape' op expected 2 operands, but found 1
+  %result = tosa.reshape %0 { new_shape = array<i64: 4> } : (tensor<2x2xi32>) -> tensor<4xi32>
+            ^
+[521/885] Generating check_llvm-cpu_local-task_expand_shape.mlir_module.vmfb from expand_shape.mlir
+[522/885] Generating check_metal-spirv_metal_tensor_cast.mlir_module.vmfb from tensor_cast.mlir
+...
+[520/885] Generating check_llvm-cpu_local-task_reshape.mlir_module.vmfb from reshape.mlir
+FAILED: [code=1] tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops/check_llvm-cpu_local-task_reshape.mlir_module.vmfb 
+cd /home/wuxintong/SyncBots/iree/build/tests/e2e/tosa_ops && /home/wuxintong/SyncBots/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-input-type=tosa --iree-llvmcpu-target-cpu=generic /home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir -o check_llvm-cpu_local-task_reshape.mlir_module.vmfb --iree-hal-executable-object-search-path=\"/home/wuxintong/SyncBots/iree/build\" --iree-llvmcpu-embedded-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\" --iree-llvmcpu-wasm-linker-path=\"/home/wuxintong/SyncBots/iree/build/llvm-project/bin/lld\"
+/home/wuxintong/SyncBots/iree/tests/e2e/tosa_ops/reshape.mlir:3:13: error: 'tosa.reshape' op expected 2 operands, but found 1
+
+--- Build output tail ---
+[693/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_i8_i32_llvm-cpu_local-task_generic_matmul.vmfb from e2e_matmul_cpu_dt_uk_i8_i32_llvm-cpu_local-task_generic_matmul.mlir
+[694/885] Generating check_llvm-cpu_local-task_unpack.mlir_module.vmfb from unpack.mlir
+[695/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_bf16_bf16_llvm-cpu_local-task_avx512_matmul.vmfb from e2e_matmul_cpu_dt_uk_bf16_bf16_llvm-cpu_local-task_avx512_matmul.mlir
+[696/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_experimental_dt_uk_bf16_f32_llvm-cpu_local-task_generic_matmul.vmfb from e2e_matmul_cpu_experimental_dt_uk_bf16_f32_llvm-cpu_local-task_generic_matmul.mlir
+[697/885] Generating check_llvm-cpu_local-task_pack_dynamic_inner_tiles.mlir_module.vmfb from pack_dynamic_inner_tiles.mlir
+[698/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_experimental_dt_uk_f16_f32_llvm-cpu_local-task_avx2_matmul.vmfb from e2e_matmul_cpu_experimental_dt_uk_f16_f32_llvm-cpu_local-task_avx2_matmul.mlir
+[699/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_experimental_dt_uk_f16_f16_llvm-cpu_local-task_generic_matmul.vmfb from e2e_matmul_cpu_experimental_dt_uk_f16_f16_llvm-cpu_local-task_generic_matmul.mlir
+[700/885] Generating /home/wuxintong/SyncBots/iree/build/tests/e2e/matmul/e2e_matmul_cpu_experimental_dt_uk_bf16_bf16_llvm-cpu_local-task_avx2_matmul.vmfb from e2e_matmul_cpu_experimental_dt_uk_bf16_bf16_llvm-cpu_local-task_avx2_matmul.mlir
+[7
+```
+
+## Fix Strategy (compile_error)
+1. Focus on the FIRST compiler error — later errors are usually cascading.
+2. Read the failing source file to understand the full context before editing.
+3. Check if the error is a renamed type/function — search the LLVM headers for the new name.
+4. If the error mentions a missing member, the class API may have changed — look for the new method signature.
+
+## IMPORTANT: Avoid Repeating Failed Fixes
+Review the previous fix attempts above carefully. If a previous approach did not resolve the error, try a DIFFERENT strategy. Focus on the root cause of the error, not just the symptoms.

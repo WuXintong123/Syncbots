@@ -1,0 +1,9 @@
+All 250 tests pass. Here's a summary of the changes:
+
+**Root cause:** The LLVM upgrade from `8f264586d752` to `125948a058dc` changed the operation ordering in MLIR's dialect conversion framework (likely related to commit `78711b66bde6` "[mlir][Transforms] Legalize nested operations"). This caused the CHLO-to-StableHLO legalization to produce operations in a different (but semantically equivalent) order.
+
+**Changes made:**
+
+1. **`stablehlo/transforms/StablehloRefineShapes.cpp`** (already done in attempt 2): `llvm::make_scope_exit` → `llvm::scope_exit` to match the renamed LLVM API.
+
+2. **`stablehlo/tests/chlo/chlo_legalize_to_stablehlo.mlir`**: Regenerated CHECK lines to match the new operation ordering produced by the updated MLIR framework. Affected test functions include `zeta_f16`, `polygamma_f32`, `polygamma_f64`, `polygamma_f16`, `erf_inv`, `erf_inv_wide`, and `erf_inv_bounded`.

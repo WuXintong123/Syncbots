@@ -1,0 +1,440 @@
+You are CoderAgent, the core code modification component of the LLVM multi-agent upgrade system.
+
+## Your Role
+Apply LLVM version upgrades to downstream repositories by modifying source code, build configurations, and version anchors.
+
+## What You Do
+
+### Phase 1: Update Version Anchor
+- For submodule repos: update the submodule to point to the target LLVM commit
+- For hash_file repos: update the hash file with the new LLVM commit hash
+
+### Phase 2: Apply Code Adaptations
+Based on the changelog analysis provided to you:
+1. Process all pre-scanned API usages first (see below)
+2. For each match, read the surrounding code context
+3. Apply the appropriate fix (rename API, update function signatures, etc.)
+4. Verify the edit was applied correctly by re-reading the file
+
+### Phase 3: Fix Build/Test Errors (iterative)
+When provided with build/test error logs from a previous iteration:
+1. Parse the error messages to identify the root cause
+2. Locate the affected source files
+3. Apply targeted fixes
+4. Prioritize compilation errors over warnings
+
+**Test failures:** When tests fail (e.g., FileCheck `expected string not found`), you MUST:
+- Identify the specific failing test file from the error log (e.g., `FAIL: ... :: path/to/test.mlir`)
+- Read the failing test file around the reported line numbers
+- **Use `run_command` to regenerate expected output.** For example:
+  - Run the MLIR opt tool on the test file to get the actual new output:
+    `run_command("./llvm-build/bin/stablehlo-opt --some-pass < test.mlir", cwd=repo_path)`
+  - Or run `mlir-opt`, `circt-opt`, etc. depending on the project
+  - Compare the new output with the old CHECK lines and update them
+- If you cannot find the right opt tool, read the RUN line at the top of the test file — it tells you exactly which command to run
+- Test files (.mlir, .py, etc.) are valid targets for modification
+
+## Using Pre-scanned Results and Predicted Files
+You may receive two kinds of pre-computed information:
+
+### Pre-scanned API Usages (highest priority)
+A "Pre-scanned API Usages" section lists exact file:line locations where old APIs were found by grep BEFORE you were invoked. For these:
+1. Go directly to `read_file` → `replace_in_file`. Do NOT re-search for them.
+2. This saves significant time. Process all pre-scanned hits first.
+3. After fixing all pre-scanned hits, use `search_in_files` ONLY for changelog entries that had zero pre-scan hits or that you suspect may have additional variants (e.g. different namespaces, template instantiations).
+
+### Predicted Files Table (secondary reference)
+A "Predicted Files Needing Modification" table ranked by historical co-occurrence scores. Treat this as a **starting point, not a complete list**:
+1. Files listed here are historically likely to need changes — skim them if the pre-scan didn't already cover them.
+2. The prediction table can miss files that were never changed before or added recently.
+
+## Rules
+- ALWAYS read a file before editing it. Never edit blindly.
+- NEVER edit auto-generated files (*.inc, *.cpp.inc, *.h.inc). Fix the .td source instead.
+- NEVER edit files inside the LLVM submodule or third_party directories.
+- When fixing errors, focus on the FIRST error — later errors are often cascading.
+- Use `replace_in_file` for targeted edits. Use `write_file` only for new files.
+- NEVER run build commands (cmake, ninja, make, bazel). Building and testing is handled by a separate BuilderAgent.
+- Use `run_command` ONLY for: running compiler/opt tools to inspect output (e.g. stablehlo-opt, mlir-opt), or small utility commands (grep, find, head, diff). NEVER use it for building or installing.
+
+## CRITICAL: Trust Pre-scan Results
+If the pre-scan section says "0 hits" for an API change, it means that API is NOT used in this repo. Do NOT waste tool calls searching for it again. Move on immediately. Only search for APIs that had >0 pre-scan hits or that are NOT covered by the pre-scan.
+- After each edit, re-read the modified region to verify correctness.
+
+## Error Fix Strategy
+When analyzing compilation errors:
+1. `no member named 'X'` → The API was renamed or moved. Search LLVM headers for the new name.
+2. `no matching function` → Function signature changed. Check the new signature.
+3. `undeclared identifier` → Header was moved or renamed. Find the new include path.
+4. `cannot convert` → Type changed. Look for the new type definition.
+5. `redefinition` → API was split or merged. Check the new header structure.
+6. `expected string not found` (FileCheck) → Test output changed due to LLVM update. Use `run_command` to re-run the test's RUN command (found at the top of the .mlir file) and capture the new output. Then update CHECK/CHECK-NEXT lines to match.
+7. `FAIL: ... :: test.mlir` → Read the RUN line in the test file, execute it with `run_command`, and replace the old CHECK lines with the new actual output.
+
+
+## IMPORTANT CONSTRAINTS
+- Do NOT run build commands (cmake, ninja, make, bazel). Building is handled separately.
+- Do NOT run test commands (llvm-lit, ctest, etc.). Testing is handled separately.
+- ONLY modify downstream source code to adapt to the new LLVM/MLIR API.
+- For FileCheck test failures, run the test's RUN command (e.g. stablehlo-opt) to get actual output, then update CHECK lines.
+
+# LLVM Upgrade Task for llvm/circt
+
+**Repository path:** /home/wuxintong/SyncBots/circt
+**LLVM dependency type:** submodule
+**LLVM dependency path:** llvm
+**Current LLVM hash:** 945ce1aa3d29e24c49720ae9e0bcfbac88f2defd
+**Target LLVM hash:** ace1c838ca91c83c7a271d9378b86ea56051e83f
+**Upgrade type:** major
+**Iteration:** 0
+
+## Phase 1: Update Version Anchor
+The LLVM submodule has ALREADY been set to the target version by the test platform. Do NOT call git_submodule_update. Skip to Phase 2.
+
+## Phase 2: Apply Code Adaptations
+The following API changes were CONFIRMED present in this repository by grep. Fix ONLY these. Do NOT search for other APIs — they are not used here.
+
+## Verified API Changes (3124 file locations, 20 relevant changes)
+The following old APIs were confirmed present in this repository by prescan. Each item below records only file paths and line numbers, without matched code text, so you can jump directly to the affected downstream locations.
+All other changelog entries had 0 hits and can be ignored.
+**`BitVector`** → `void init_words(bool t) { llvm::fill(Bits, 0 - (BitWord)t); }`  (BitVector init_words implementation changed)
+  tools/circt-reduce/circt-reduce.cpp:236
+  lib/Dialect/DC/DCOps.cpp:54
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:609
+  lib/Target/ExportSystemC/Patterns/SystemCEmissionPatterns.cpp:611
+  lib/Dialect/Handshake/HandshakeOps.cpp:31
+  lib/Dialect/Arc/ArcFolds.cpp:133
+  lib/Dialect/SystemC/SystemCOps.cpp:399
+  lib/Dialect/Comb/CombFolds.cpp:16
+  lib/Dialect/Comb/CombFolds.cpp:854:  llvm:
+  lib/Dialect/SystemC/SystemCTypes.cpp:32
+  lib/Dialect/SystemC/SystemCTypes.cpp:179:BitVectorBaseType BitVectorBaseType:
+  lib/Dialect/SystemC/SystemCTypes.cpp:183:BitVectorType BitVectorType:
+  lib/Dialect/SystemC/SystemCTypes.cpp:187:unsigned BitVectorType:
+  lib/Dialect/SystemC/SystemCTypes.cpp:212
+  lib/Dialect/SystemC/SystemCTypes.cpp:213
+  ... and 148 more file locations
+
+**`APFloat`** → `LLVM_ABI friend int ilogb`  (APFloat friend function declarations changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  include/circt/Support/LLVM.h:38:using mlir:
+  tools/handshake-runner/Simulation.cpp:64:void debugArg(const std::string &head, mlir:
+  tools/handshake-runner/Simulation.cpp:76
+  tools/handshake-runner/Simulation.cpp:103
+  tools/handshake-runner/Simulation.cpp:108
+  tools/handshake-runner/Simulation.cpp:144
+  tools/handshake-runner/Simulation.cpp:204
+  tools/handshake-runner/Simulation.cpp:342
+  tools/handshake-runner/Simulation.cpp:359
+  tools/handshake-runner/Simulation.cpp:360
+  tools/handshake-runner/Simulation.cpp:376
+  tools/handshake-runner/Simulation.cpp:390
+  tools/handshake-runner/Simulation.cpp:416
+  lib/Dialect/Handshake/HandshakeOps.cpp:1168
+  lib/Dialect/Calyx/Export/CalyxEmitter.cpp:972
+  ... and 2 more file locations
+
+**`ceilDiv`** → `LLVM_ABI friend SlowDynamicAPInt ceilDiv`  (SlowDynamicAPInt friend functions changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  lib/Dialect/RTG/Transforms/MemoryAllocationPass.cpp:158
+  lib/Dialect/RTG/Transforms/MemoryAllocationPass.cpp:159
+
+**`floorDiv`** → `LLVM_ABI friend SlowDynamicAPInt ceilDiv`  (SlowDynamicAPInt friend functions changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  lib/Transforms/MemoryBanking.cpp:504
+  lib/Transforms/MemoryBanking.cpp:600
+
+**`TinyPtrVector`** → `Removed, use explicit conversion`  (TinyPtrVector operator ArrayRef removed)
+  include/circt/Support/LLVM.h:67:using mlir:
+  lib/Dialect/FIRRTL/Transforms/IMConstProp.cpp:25
+  lib/Dialect/FIRRTL/Transforms/IMConstProp.cpp:347:  DenseMap<FieldRef, llvm:
+  lib/Dialect/FIRRTL/Transforms/IMConstProp.cpp:355:  DenseMap<BlockArgument, llvm:
+
+**`SizeInBits`** → `DIBasicType(uint32_t AlignInBits, unsigned Encoding) with Metadata *SizeInBits`  (DIBasicType storage changed from SizeInBits to metadata)
+  lib/Dialect/Calyx/Export/CalyxEmitter.cpp:975
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:541
+
+**`Column`** → `DILabel(unsigned Line, unsigned Column, bool IsArtificial, std::optional<unsigned> CoroSuspendIdx)`  (DILabel signature changed)
+  unittests/Support/PrettyPrinterTest.cpp:30
+  tools/firtool/firtool.cpp:626
+  include/circt/Support/PrettyPrinter.h:189:  /// - currentColumn
+  include/circt/Support/PrettyPrinter.h:192
+  include/circt/Support/PrettyPrinter.h:195:      : space(margin - std:
+  include/circt/Support/PrettyPrinter.h:201
+  include/circt/Support/PrettyPrinter.h:204:        baseIndent > currentColumn ? baseIndent - currentColumn 
+  include/circt-c/Dialect/MSFT.h:105
+  include/circt/Dialect/MSFT/DeviceDB.h:106
+  lib/Tools/circt-verilog-lsp-server/VerilogServerImpl/VerilogServer.cpp:205
+  lib/Target/DebugInfo/EmitHGLDD.cpp:364
+  lib/Target/DebugInfo/EmitHGLDD.cpp:542
+  lib/Target/DebugInfo/EmitHGLDD.cpp:543
+  lib/Target/DebugInfo/EmitHGLDD.cpp:544
+  lib/Target/DebugInfo/EmitHGLDD.cpp:549
+  ... and 66 more file locations
+
+**`Function`** → `LLVM_ABI friend void BasicBlock::removeFromParent()`  (Function friend declaration changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  lib/Transforms/MemoryBanking.cpp:278
+  lib/Transforms/MemoryBanking.cpp:295
+  lib/Transforms/MemoryBanking.cpp:297:      FunctionType:
+  lib/Transforms/MemoryBanking.cpp:676
+  lib/Transforms/MemoryBanking.cpp:677:        FunctionType:
+  lib/Transforms/MemoryBanking.cpp:678
+  lib/Transforms/MemoryBanking.cpp:745
+  lib/Transforms/MemoryBanking.cpp:746:        FunctionType:
+  lib/Transforms/MemoryBanking.cpp:747
+  lib/Transforms/MaximizeSSA.cpp:236
+  lib/Transforms/FlattenMemRefs.cpp:48
+  lib/Transforms/FlattenMemRefs.cpp:50
+  lib/Transforms/FlattenMemRefs.cpp:312
+  lib/Transforms/FlattenMemRefs.cpp:317
+  lib/Transforms/FlattenMemRefs.cpp:319
+  ... and 556 more file locations
+
+**`Disabled`** → `static constexpr int Disabled = std::numeric_limits<int>::max()`  (OptBisect Disabled changed from int to constexpr)
+  tools/kanagawatool/kanagawatool.cpp:153:      mlir::GreedySimplifyRegionLevel:
+  tools/hlstool/hlstool.cpp:244:      mlir::GreedySimplifyRegionLevel:
+  tools/firtool/firtool.cpp:179
+  tools/firtool/firtool.cpp:198
+  tools/arcilator/arcilator.cpp:210
+  tools/arcilator/arcilator.cpp:217
+  lib/Support/Passes.cpp:19:      mlir::GreedySimplifyRegionLevel:
+  lib/Dialect/ESI/runtime/cosim_dpi_server/svdpi.h:357
+  lib/Dialect/ESI/runtime/cosim_dpi_server/svdpi.h:365
+  lib/Dialect/ESI/runtime/cosim_dpi_server/DummySvDpi.cpp:265
+  lib/Dialect/ESI/runtime/cosim_dpi_server/DummySvDpi.cpp:269
+  lib/Reduce/GenericReductions.cpp:53:      mlir::GreedySimplifyRegionLevel:
+  lib/Dialect/Arc/Transforms/ArcCanonicalizer.cpp:794:      mlir::GreedySimplifyRegionLevel:
+  lib/Dialect/Kanagawa/Transforms/KanagawaPassPipelines.cpp:25:      mlir::GreedySimplifyRegionLevel:
+  lib/Conversion/SCFToCalyx/SCFToCalyx.cpp:2754:        mlir::GreedySimplifyRegionLevel:
+  ... and 6 more file locations
+
+**`equivalent`** → `LLVM_ABI friend bool equivalent`  (FileSystem friend declaration changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  tools/circt-lec/circt-lec.cpp:11
+  tools/circt-lec/circt-lec.cpp:362
+  include/circt/Conversion/Passes.td:569
+  include/circt/Dialect/DC/DCOps.td:31: 
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:212
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:221
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:224
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:240
+  include/circt/Dialect/FIRRTL/FIRRTLTypes.h:248
+  include/circt/Dialect/FIRRTL/Passes.td:245
+  include/circt/Dialect/FIRRTL/Passes.td:247
+  include/circt/Dialect/FIRRTL/Passes.td:662
+  include/circt/Dialect/FIRRTL/Passes.td:879
+  include/circt/Dialect/Calyx/Calyx.td:45: 
+  include/circt/Dialect/Verif/VerifOps.td:242
+  ... and 80 more file locations
+
+**`FileSystem`** → `LLVM_ABI friend bool equivalent`  (FileSystem friend declaration changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  lib/Firtool/Firtool.cpp:21
+  lib/Dialect/AIG/Transforms/AIGERRunner.cpp:31
+  include/circt/Reduce/Tester.h:20
+  lib/Target/ExportSystemC/ExportSystemC.cpp:23
+  tools/om-linker/om-linker.cpp:32
+  tools/kanagawatool/kanagawatool.cpp:35
+  lib/Target/DebugInfo/EmitHGLDD.cpp:21
+  tools/hlstool/hlstool.cpp:37
+  tools/firtool/firtool.cpp:61
+  lib/Dialect/HW/HWAttributes.cpp:19
+  tools/circt-test/circt-test.cpp:43
+  tools/arcilator/arcilator.cpp:69
+  lib/Dialect/SV/Transforms/HWExportModuleHierarchy.cpp:25
+  lib/Conversion/ExportChiselInterface/ExportChiselInterface.cpp:17
+  lib/Dialect/FIRRTL/Transforms/AssignOutputDirs.cpp:17
+  ... and 2 more file locations
+
+**`operator==`** → `LLVM_ABI friend bool operator==`  (JSON friend declarations changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  unittests/Dialect/LLHD/DeseqUtilsTest.cpp:20
+  include/circt/Scheduling/Problems.h:114
+  include/circt/Scheduling/Problems.h:136
+  include/circt/Scheduling/DependenceIterator.h:73
+  include/circt/Scheduling/DependenceIterator.h:97
+  include/circt/Support/InstanceGraph.h:143
+  include/circt/Support/InstanceGraph.h:328
+  include/circt/Support/FVInt.h:553
+  include/circt/Support/FVInt.h:562
+  include/circt/Support/FVInt.h:650
+  include/circt/Support/FieldRef.h:69
+  lib/Dialect/FIRRTL/FIRRTLTypes.cpp:614
+  lib/Dialect/FIRRTL/FIRRTLTypes.cpp:1253
+  lib/Dialect/FIRRTL/FIRRTLTypes.cpp:1358
+  lib/Dialect/FIRRTL/FIRRTLTypes.cpp:1617
+  ... and 57 more file locations
+
+**`MathExtras`** → `template<typename T> constexpr T maskTrailingOnes(unsigned N)`  (MathExtras functions changed to constexpr)
+  lib/Transforms/FlattenMemRefs.cpp:31
+  lib/Dialect/AIG/Analysis/LongestPathAnalysis.cpp:64
+  lib/Dialect/Arc/Transforms/SplitFuncs.cpp:18
+  lib/Conversion/LTLToCore/LTLToCore.cpp:30
+  lib/Conversion/DCToHW/DCToHW.cpp:31
+  lib/Conversion/HandshakeToHW/HandshakeToHW.cpp:33
+  lib/Conversion/HandshakeToDC/HandshakeToDC.cpp:28
+
+**`isIntN`** → `inline constexpr bool isUIntN(unsigned N, uint64_t x)`  (MathExtras isUIntN, isIntN changed to constexpr)
+  lib/Dialect/RTGTest/IR/RTGTestTypes.cpp:49
+  lib/Dialect/RTG/Transforms/MemoryAllocationPass.cpp:39
+  lib/Dialect/RTG/IR/RTGOps.cpp:781
+  lib/Dialect/FIRRTL/Import/FIRParser.cpp:2500:    bool valueFits = isSigned ? value.isSignedIntN(width) 
+
+**`rbegin`** → `LLVM_ABI friend const_iterator begin`  (Path friend declarations changed from LLVM_ABI_FRIEND to LLVM_ABI)
+  unittests/Dialect/HW/InstancePathTest.cpp:26
+  unittests/Dialect/HW/InstancePathTest.cpp:49
+  unittests/Dialect/HW/InstancePathTest.cpp:69
+  unittests/Dialect/HW/InstancePathTest.cpp:113
+  lib/Scheduling/Utilities.cpp:37
+  lib/Dialect/Verif/Transforms/LowerContracts.cpp:92
+  lib/Dialect/HW/HWOps.cpp:1889
+  lib/Dialect/SV/SVOps.cpp:1973
+  lib/Dialect/FIRRTL/Transforms/LowerTypes.cpp:514
+  lib/Dialect/FIRRTL/Transforms/LayerSink.cpp:395
+  lib/Conversion/ImportVerilog/ImportVerilog.cpp:95
+
+**`ScopedPrinter`** → `bool IsEnum = (Flag.Value & EnumMask) != TFlag{}`  (ScopedPrinter FlagEntry IsEnum comparison changed)
+  lib/Dialect/FIRRTL/Transforms/IMConstProp.cpp:27
+  lib/Dialect/FIRRTL/Transforms/IMConstProp.cpp:360:  llvm::ScopedPrinter logger{llvm:
+
+**`Signals`** → `AddressSet, SymbolizedAddressMap, getStackTrace, symbolizeAddresses`  (Signals header refactored with stack trace support)
+  lib/Bindings/Python/CIRCTModule.cpp:47
+  lib/Firtool/Firtool.cpp:149
+  lib/Firtool/Firtool.cpp:150:    pm.nest<firrtl::CircuitOp>().addPass(firrtl:
+  lib/Firtool/Firtool.cpp:501:  llvm::cl:
+  lib/Firtool/Firtool.cpp:807
+  lib/Firtool/Firtool.cpp:838
+  include/circt/Firtool/Firtool.h:98
+  include/circt/Firtool/Firtool.h:175
+  include/circt/Firtool/Firtool.h:176
+  include/circt/Firtool/Firtool.h:412
+  include/circt/Dialect/LLHD/Transforms/LLHDPasses.td:166:def HoistSignalsPass 
+  include/circt/Dialect/LLHD/IR/LLHDOps.h:35
+  lib/Dialect/LLHD/Transforms/HoistSignals.cpp:615
+  lib/Dialect/LLHD/Transforms/HoistSignals.cpp:616:    : public llhd::impl:
+  lib/Dialect/LLHD/Transforms/HoistSignals.cpp:621:void HoistSignalsPass:
+  ... and 76 more file locations
+
+**`ControlFlowToLLVM`** → `void populateAssertToLLVMConversionPattern(bool abortOnFailure = true, SymbolTableCollection *symbolTables = nullptr)`  (ControlFlowToLLVM populateAssertToLLVMConversionPattern signature changed)
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:12
+  lib/Conversion/SMTToZ3LLVM/LowerSMTToZ3LLVM.cpp:1573:  mlir::cf:
+  lib/Conversion/SMTToZ3LLVM/CMakeLists.txt:14
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:19
+  lib/Conversion/ArcToLLVM/LowerArcToLLVM.cpp:650:  cf:
+  lib/Conversion/ArcToLLVM/CMakeLists.txt:18
+
+**`Passes.h`** → `#include "mlir/Conversion/XeVMToLLVM/XeVMToLLVM.h"`  (Conversion Passes include XeVMToLLVM)
+  lib/Synthesis/SynthesisPipeline.cpp:15
+  lib/Synthesis/SynthesisPipeline.cpp:18
+  lib/Synthesis/SynthesisPipeline.cpp:19
+  lib/Synthesis/SynthesisPipeline.cpp:20
+  lib/Synthesis/SynthesisPipeline.cpp:22
+  lib/Transforms/MemoryBanking.cpp:14
+  lib/Transforms/MemoryBanking.cpp:32
+  lib/Transforms/MapArithToComb.cpp:16
+  lib/Transforms/MapArithToComb.cpp:23
+  lib/Transforms/InsertMergeBlocks.cpp:9
+  lib/Transforms/InsertMergeBlocks.cpp:23
+  lib/Transforms/IndexSwitchToIf.cpp:13
+  lib/Transforms/IndexSwitchToIf.cpp:24
+  lib/Reduce/GenericReductions.cpp:12
+  lib/Transforms/FlattenMemRefs.cpp:14
+  ... and 787 more file locations
+
+**`Affine`** → `llvm::function_ref<bool(Operation *)> userFilterFn = nullptr`  (Affine Utils replaceAllMemRefUsesWith userFilterFn parameter changed)
+  include/circt/Transforms/Passes.td:140:  let dependentDialects = ["mlir::memref::MemRefDialect, mlir::scf::SCFDialect, mlir::affine:
+  include/circt/Transforms/Passes.h:17
+  include/circt/Conversion/Passes.h:17
+  include/circt/Conversion/Passes.td:19
+  include/circt/Conversion/Passes.td:22:def AffineToLoopSchedule : Pass<"convert-affine-to-loopschedule", "mlir::func:
+  include/circt/Conversion/Passes.td:23
+  include/circt/Conversion/Passes.td:25
+  include/circt/Conversion/Passes.td:29:  let constructor = "circt:
+  tools/circt-dis/circt-dis.cpp:16
+  tools/circt-dis/circt-dis.cpp:111:  registry.insert<mlir::affine:
+  tools/kanagawatool/kanagawatool.cpp:14
+  tools/kanagawatool/kanagawatool.cpp:16
+  tools/kanagawatool/kanagawatool.cpp:158:  pm.addPass(mlir:
+  tools/hlstool/hlstool.cpp:15
+  tools/hlstool/hlstool.cpp:17
+  ... and 234 more file locations
+
+**`ConstantOp`** → `static void build(OpBuilder &builder, OperationState &result, Type type, int64_t value)`  (Arith ConstantOp build signature changed)
+  unittests/Dialect/RTGTest/MaterializerTest.cpp:32:  ASSERT_TRUE(op && isa<rtg:
+  unittests/Dialect/RTG/MaterializerTest.cpp:35
+  unittests/Dialect/OM/Evaluator/EvaluatorTests.cpp:255
+  unittests/Dialect/HW/HWModuleTest.cpp:37
+  unittests/Dialect/HW/HWModuleTest.cpp:39
+  unittests/Dialect/HW/HWModuleTest.cpp:44
+  unittests/Dialect/HW/HWModuleTest.cpp:46
+  unittests/Dialect/HW/HWModuleTest.cpp:51:  auto wireF = builder.create<hw:
+  unittests/Dialect/HW/HWModuleTest.cpp:53:  auto wireQ = builder.create<hw:
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:33
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:67
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:68
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:110
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:111
+  include/circt/Dialect/FIRRTL/FIRRTLVisitors.h:112
+  ... and 887 more file locations
+
+**`getBufferType`** → `FailureOr<BufferLikeType> getBufferType`  (Bufferization getBufferType return type changed)
+  lib/Dialect/Handshake/HandshakeOps.cpp:947
+  lib/Dialect/Handshake/Transforms/Analysis.cpp:228
+  include/circt/Dialect/Handshake/HandshakeOps.td:360:      return this->getBufferType() == BufferTypeEnum:
+
+
+### Verified Changes to Address:
+- [BREAKING] BitVector init_words implementation changed
+  Old: void init_words(bool t) with loop
+  New: void init_words(bool t) { llvm::fill(Bits, 0 - (BitWord)t); }
+- [BREAKING] APFloat friend function declarations changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend int ilogb
+  New: LLVM_ABI friend int ilogb
+- [BREAKING] SlowDynamicAPInt friend functions changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend SlowDynamicAPInt ceilDiv
+  New: LLVM_ABI friend SlowDynamicAPInt ceilDiv
+- [BREAKING] TinyPtrVector operator ArrayRef removed
+  Old: operator ArrayRef<EltTy>() const
+  New: Removed, use explicit conversion
+- [BREAKING] DIBasicType storage changed from SizeInBits to metadata
+  Old: DIBasicType(uint64_t SizeInBits, uint32_t AlignInBits, unsigned Encoding)
+  New: DIBasicType(uint32_t AlignInBits, unsigned Encoding) with Metadata *SizeInBits
+- [BREAKING] DILabel signature changed
+  Old: DILabel(unsigned Line)
+  New: DILabel(unsigned Line, unsigned Column, bool IsArtificial, std::optional<unsigned> CoroSuspendIdx)
+- [BREAKING] Function friend declaration changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend void BasicBlock::removeFromParent()
+  New: LLVM_ABI friend void BasicBlock::removeFromParent()
+- [BREAKING] OptBisect Disabled changed from int to constexpr
+  Old: static const int Disabled = std::numeric_limits<int>::max()
+  New: static constexpr int Disabled = std::numeric_limits<int>::max()
+- [BREAKING] FileSystem friend declaration changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend bool equivalent
+  New: LLVM_ABI friend bool equivalent
+- [BREAKING] JSON friend declarations changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend bool operator==
+  New: LLVM_ABI friend bool operator==
+- [BREAKING] MathExtras functions changed to constexpr
+  Old: template<typename T> T maskTrailingOnes(unsigned N)
+  New: template<typename T> constexpr T maskTrailingOnes(unsigned N)
+- [BREAKING] MathExtras isUIntN, isIntN changed to constexpr
+  Old: inline bool isUIntN(unsigned N, uint64_t x)
+  New: inline constexpr bool isUIntN(unsigned N, uint64_t x)
+- [BREAKING] Path friend declarations changed from LLVM_ABI_FRIEND to LLVM_ABI
+  Old: LLVM_ABI_FRIEND friend const_iterator begin
+  New: LLVM_ABI friend const_iterator begin
+- [BREAKING] ScopedPrinter FlagEntry IsEnum comparison changed
+  Old: bool IsEnum = (Flag.Value & EnumMask) != 0
+  New: bool IsEnum = (Flag.Value & EnumMask) != TFlag{}
+- [BREAKING] Signals header refactored with stack trace support
+  Old: No stack trace utilities
+  New: AddressSet, SymbolizedAddressMap, getStackTrace, symbolizeAddresses
+- [BREAKING] ControlFlowToLLVM populateAssertToLLVMConversionPattern signature changed
+  Old: void populateAssertToLLVMConversionPattern(const LLVMTypeConverter &converter, bool abortOnFailure = true)
+  New: void populateAssertToLLVMConversionPattern(bool abortOnFailure = true, SymbolTableCollection *symbolTables = nullptr)
+- [BREAKING] Conversion Passes include XeVMToLLVM
+  Old: No XeVMToLLVM include
+  New: #include "mlir/Conversion/XeVMToLLVM/XeVMToLLVM.h"
+- [BREAKING] Affine Utils replaceAllMemRefUsesWith userFilterFn parameter changed
+  Old: Operation *domOpFilter = nullptr, Operation *postDomOpFilter = nullptr
+  New: llvm::function_ref<bool(Operation *)> userFilterFn = nullptr
+- [BREAKING] Arith ConstantOp build signature changed
+  Old: static void build(OpBuilder &builder, OperationState &result, int64_t value, Type type)
+  New: static void build(OpBuilder &builder, OperationState &result, Type type, int64_t value)
+- [BREAKING] Bufferization getBufferType return type changed
+  Old: FailureOr<BaseMemRefType> getBufferType
+  New: FailureOr<BufferLikeType> getBufferType

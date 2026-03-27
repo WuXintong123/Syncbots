@@ -1,0 +1,26 @@
+All changes have been applied. Here's a summary:
+
+## Changes Made
+
+### Phase 1: Version Anchor
+- **`cmake/llvm-hash.txt`**: Updated hash from `0ea4fb92648b2aa7cbab486bb493e122b4dcc062` to `71a977d0d611f3e9f6137a6b8a26b730b2886ce9`
+
+### Phase 2: Code Adaptations
+
+**1. `ensureTerminator` removal** (`lib/Dialect/TritonGPU/Transforms/Utility.cpp:768-769`)
+- Removed two `scf::IfOp::ensureTerminator(...)` calls. The `IfOp` created with `rewriter.create<scf::IfOp>(...)` already has implicit terminators via `SingleBlockImplicitTerminator`, so explicit `ensureTerminator` calls are unnecessary and the API was removed.
+
+**2. `replaceOpWithMultiple` API change** (`third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp`)
+- Changed 3 instances of `SmallVector<ValueRange>` to `SmallVector<SmallVector<Value>>` (for forOp, whileOp, ifOp patterns)
+- Changed `.push_back(mappedValue)` to `.push_back(llvm::to_vector(mappedValue))` to convert `ValueRange` → `SmallVector<Value>`
+- Changed `replaceOpWithMultiple(op, packedRets)` to `replaceOpWithMultiple(op, std::move(packedRets))` to match the new rvalue reference parameter
+- The 10 other call sites using `{{val1, val2}}` initializer list syntax are compatible with the new `SmallVector<SmallVector<Value>> &&` signature.
+
+**3. CMake MSVC compiler check** (`cmake/FindLLVM.cmake:163, 179`)
+- Changed `${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang"` → `CMAKE_CXX_COMPILER_ID STREQUAL "Clang"` (line 163)
+- Changed `${CMAKE_CXX_COMPILER_ID} MATCHES "Clang"` → `CMAKE_CXX_COMPILER_ID MATCHES "Clang"` (line 179)
+
+### Skipped (no changes needed)
+- **`getNumElements`**: All hits were false positives (MLIR type methods, not LLVM Constants)
+- **`LLVM_DUMP_METHOD`**: Macro usage unchanged, only internal definition changed
+- **`MLIRContext` TLS**: `disableThreadLocalStorage`/`enableThreadLocalStorage` not called in triton code

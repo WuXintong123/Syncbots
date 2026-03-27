@@ -1,0 +1,21 @@
+All fixes applied. Here's a summary of the changes made in this iteration:
+
+## Changes Summary
+
+### Fixed `bufferization.to_memref` syntax (old → new: `: memref<T>` → `: tensor<T> to memref<T>`)
+
+**Test input code (parse errors):**
+1. `compiler/src/iree/compiler/Codegen/Common/test/tile_and_distribute_to_workgroups.mlir:746-747`
+2. `compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir:275`
+3. `compiler/src/iree/compiler/Codegen/LLVMCPU/test/select_x86_64_lowering_strategy.mlir:369-370`
+4. `compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_set_num_workgroups.mlir:234-235`
+5. `compiler/src/iree/compiler/Codegen/SPIRV/test/config_default_linalg_ext_ops.mlir:102-103`
+6. `compiler/src/iree/compiler/Codegen/SPIRV/test/tile_and_promote_cooperative_matrix.mlir:619`
+
+**CHECK lines:**
+7. `compiler/src/iree/compiler/Codegen/Common/test/bufferize_copy_only_dispatches.mlir:91`
+8. `compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir:1405`
+
+### Fixed `bufferization.to_tensor` syntax (old → new: `: memref<T>` → `: memref<T> to tensor<T>`)
+
+9. `compiler/src/iree/compiler/Codegen/Common/test/fold_tensor_extract_op.mlir:7`

@@ -1,0 +1,7 @@
+Both verified API changes require **no modifications** to this repository:
+
+1. **`llvm_unreachable_internal` signature change**: All 48+ locations in torch-mlir use the `llvm_unreachable` **macro**, not the internal `llvm_unreachable_internal` function directly. The macro abstracts over the internal function, so the signature change is transparent to downstream users.
+
+2. **`ArrayRef<int32_t>` (XeGPU attrs)**: The pre-scan matched `ArrayRef<int32_t>` in torch-mlir files, but these are torch-mlir's own TOSA/StableHLO utility code using `ArrayRef<int32_t>` as a parameter type for their own functions (e.g., `getConstTensor<int32_t>`, `transposeTensor`, `buildRescaleMultiplier`). These have nothing to do with XeGPU attribute builders and require no changes.
+
+**Summary**: No code adaptations are needed for this LLVM upgrade. The submodule has already been updated to the target commit. The repository should be ready for a build/test cycle to confirm everything compiles cleanly.

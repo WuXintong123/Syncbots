@@ -1,0 +1,13 @@
+Based on my thorough analysis, the API changes between `bc773632355b` and `064f02dac0c8` are:
+
+1. **`packFunctionResults`** - Added optional parameters with defaults (backward compatible)
+2. **`convertCallingConventionType`** - Signature changed (triton doesn't use it)
+3. **`promoteBarePtrsToDescriptors`** - Removed (triton doesn't use it)
+4. **`addLocalFloorDiv`** - Return type changed from `void` to `unsigned` (triton doesn't use it)
+5. **`MCSymbol::SymContentsTargetCommon`** removed (triton doesn't use it)
+6. Various upstream patterns switched to `OneToNOpAdaptor` (triton's own patterns still use `OpAdaptor`, which remains valid)
+7. New functions/patterns added (additive, not breaking)
+
+**No downstream triton code changes are needed.** All the breaking API changes in this LLVM bump are to interfaces that triton does not use. The one API triton does use (`packFunctionResults`) only added new optional parameters with default values, which is backward compatible.
+
+The existing triton code should compile cleanly against the new LLVM version `064f02dac0c8` without any modifications.

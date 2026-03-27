@@ -1,0 +1,15 @@
+## Summary of Changes for Iteration 1
+
+The compilation error was caused by the `tosa::RescaleOp` signature changing in the new LLVM version:
+
+**Key changes in RescaleOp:**
+1. `input_zp` and `output_zp` changed from `IntegerAttr` to `Value` (scalar tensor of shape `[1]`)
+2. `double_round` (`BoolAttr`) replaced by `rounding_mode` (`StringAttr` — one of `"SINGLE_ROUND"`, `"INEXACT_ROUND"`, `"DOUBLE_ROUND"`)
+
+**Files modified:**
+- **`lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp`** — Fixed all 3 `CreateOpAndInfer<tosa::RescaleOp>` call sites:
+  1. `buildRescale()` (line 55): Created `input_zp_val` and `output_zp_val` as scalar tensors using `getConstTensor<int32_t>`, replaced `getBoolAttr(double_round)` with `getStringAttr("DOUBLE_ROUND"/"SINGLE_ROUND")`
+  2. `buildRescaleOpConvOutput()` per-tensor path (line 118): Same pattern — tensor ZPs and string rounding mode
+  3. `buildRescaleOpConvOutput()` per-channel path (line 162): Same pattern
+
+**No changes needed for other TOSA ops** (Conv2DOp, DepthwiseConv2DOp, MatMulOp, NegateOp, AvgPool2dOp) because they all use custom `QuantInfoBuilder` methods that auto-create zero point tensors internally, keeping their builder signatures backward-compatible.

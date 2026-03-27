@@ -1,0 +1,3 @@
+No other occurrences. The fix is:
+
+**`lib/Dialect/Calyx/Export/CalyxEmitter.cpp:976`**: Changed `constantOp.getName()` to `constantOp.instanceName()`, which is the correct accessor after `ConstantOp` was refactored to use `SymbolNameAttr:$sym_name` as part of the `CellInterface`. This is also consistent with how all other cell types in the emitter access their instance names.

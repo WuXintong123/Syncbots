@@ -1,0 +1,9 @@
+The fix replaces the pattern of:
+1. `replaceAllUsesWith` on each result individually + `eraseOp`
+
+With:
+1. Collect return values into a `SmallVector`
+2. Erase the return op first
+3. Use `replaceOp(op, retValues)` which atomically replaces all results and erases the op
+
+This avoids the new assertion in LLVM's `DialectConversion.cpp` that fires when `replaceOp` encounters values that were already replaced via `replaceAllUsesWith`. The new LLVM commit (`2929a2978cc3`) added tracking of replaced values, and the old pattern of calling `replaceAllUsesWith` followed by `eraseOp` on the same operation now triggers the "attempting to replace a value that was already replaced" assertion.
