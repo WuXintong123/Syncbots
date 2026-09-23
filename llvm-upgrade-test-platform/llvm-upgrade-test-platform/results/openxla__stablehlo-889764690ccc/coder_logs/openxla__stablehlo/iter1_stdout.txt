@@ -1,5 +1,0 @@
-The fix looks correct. Here's what happened:
-
-**Root cause:** The MLIR `matchPattern(Attribute, const Pattern&)` function (Matchers.h:514) takes the pattern by `const&`, so our `m_AnyAttrOf::match()` must be `const`. However, the sub-matchers (`constant_int_predicate_matcher`, `constant_float_predicate_matcher`) still have non-const `match()` methods in this LLVM version. When `m_AnyAttrOf::match()` is const, the members become const too, so calling their non-const `match()` fails.
-
-**Fix:** Added `mutable` to the `matcherA` and `matcherB` members in both `m_AnyOf` and `m_AnyAttrOf`. This allows the sub-matchers' non-const `match()` to be called even when accessed through a const method. This is the standard pattern for matcher composition when the sub-matchers don't yet have const-qualified `match()`.

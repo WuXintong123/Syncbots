@@ -1,0 +1,2207 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2022-07-27T16:41:37+03:00",
+    "until": "2023-01-20T15:24:33+03:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 1733,
+    "repository_components": [],
+    "candidate_cards": 10,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 0,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 10,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-babf74e9d2902820",
+      "title": "feat: storage identifier (#481)",
+      "component": "com.artipie.asto.Storage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T13:02:54+03:00",
+        "end": "2022-11-23T13:02:54+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.367,
+      "matched_symbols": [
+        "Storage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Storage"
+        ],
+        "contract_tokens": [
+          "Storage",
+          "SuppressWarnings",
+          "TooManyMethods"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.26,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/ArtipieHttpException.java",
+          "line": 16,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/auth/BasicIdentities.java",
+          "line": 43,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/group/GroupResults.java",
+          "line": 66,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: storage identifier (#481) (com.artipie.asto.Storage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public interface Storage` to `@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage`.",
+      "contract_evidence": [
+        {
+          "old_text": "public interface Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage",
+          "path": "asto-core/src/main/java/com/artipie/asto/Storage.java",
+          "symbols": [
+            "Storage",
+            "com.artipie.asto.Storage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public interface Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage",
+          "hunk_header": "old declaration line 24; new 24",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/Storage.java"
+          ],
+          "symbols": [
+            "Storage",
+            "com.artipie.asto.Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2c6efc21b06c0059",
+      "title": "feat: storage identifier (#481)",
+      "component": "com.artipie.asto.s3.S3Storage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T13:02:54+03:00",
+        "end": "2022-11-23T13:02:54+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.815,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Storage",
+          "SuppressWarnings",
+          "TooManyMethods",
+          "endpoint",
+          "multipart"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.47,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/ArtipieHttpException.java",
+          "line": 16,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/auth/BasicIdentities.java",
+          "line": 43,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/group/GroupResults.java",
+          "line": 66,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: storage identifier (#481) (com.artipie.asto.s3.S3Storage; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public S3Storage(final S3AsyncClient client, final String bucket)` to `public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        },
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart,\n        final String endpoint)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        },
+        {
+          "old_text": "public final class S3Storage implements Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic final class S3Storage implements Storage",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)",
+          "hunk_header": "old declaration line 79; new 86",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart,\n        final String endpoint)",
+          "hunk_header": "old declaration line 92; new 101",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public final class S3Storage implements Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic final class S3Storage implements Storage",
+          "hunk_header": "old declaration line 51; new 51",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5fd5943a1345b2b0",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.etcd.EtcdStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.etcd.EtcdStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorageFactory.java",
+          "symbols": [
+            "EtcdStorageFactory",
+            "com.artipie.asto.etcd.EtcdStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 22; new 22",
+          "paths": [
+            "asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorageFactory.java"
+          ],
+          "symbols": [
+            "EtcdStorageFactory",
+            "com.artipie.asto.etcd.EtcdStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-77975e1cf4c89a15",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.fs.FileStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.fs.FileStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-core/src/main/java/com/artipie/asto/fs/FileStorageFactory.java",
+          "symbols": [
+            "FileStorageFactory",
+            "com.artipie.asto.fs.FileStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 20; new 20",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/fs/FileStorageFactory.java"
+          ],
+          "symbols": [
+            "FileStorageFactory",
+            "com.artipie.asto.fs.FileStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a4f6e8ad17443c5a",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.s3.S3StorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.s3.S3StorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3StorageFactory.java",
+          "symbols": [
+            "S3StorageFactory",
+            "com.artipie.asto.s3.S3StorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 26; new 26",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3StorageFactory.java"
+          ],
+          "symbols": [
+            "S3StorageFactory",
+            "com.artipie.asto.s3.S3StorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c242d223dfd44b06",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.redis.RedisStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.redis.RedisStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-redis/src/main/java/com/artipie/asto/redis/RedisStorageFactory.java",
+          "symbols": [
+            "RedisStorageFactory",
+            "com.artipie.asto.redis.RedisStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 29; new 28",
+          "paths": [
+            "asto-redis/src/main/java/com/artipie/asto/redis/RedisStorageFactory.java"
+          ],
+          "symbols": [
+            "RedisStorageFactory",
+            "com.artipie.asto.redis.RedisStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fef80dd7778936de",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.fs.VertxFileStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.fs.VertxFileStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorageFactory.java",
+          "symbols": [
+            "VertxFileStorageFactory",
+            "com.artipie.asto.fs.VertxFileStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 21; new 21",
+          "paths": [
+            "asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorageFactory.java"
+          ],
+          "symbols": [
+            "VertxFileStorageFactory",
+            "com.artipie.asto.fs.VertxFileStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-79b988f323a67d89",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.factory.StorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.296,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.factory.StorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `Storage newStorage(StorageConfig cfg);` to `Storage newStorage(Config cfg);`.",
+      "contract_evidence": [
+        {
+          "old_text": "Storage newStorage(StorageConfig cfg);",
+          "new_text": "Storage newStorage(Config cfg);",
+          "path": "asto-core/src/main/java/com/artipie/asto/factory/StorageFactory.java",
+          "symbols": [
+            "StorageFactory",
+            "com.artipie.asto.factory.StorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "Storage newStorage(StorageConfig cfg);",
+          "new_text": "Storage newStorage(Config cfg);",
+          "hunk_header": "old declaration line 23; new 23",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/factory/StorageFactory.java"
+          ],
+          "symbols": [
+            "StorageFactory",
+            "com.artipie.asto.factory.StorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-babf74e9d2902820",
+      "title": "feat: storage identifier (#481)",
+      "component": "com.artipie.asto.Storage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T13:02:54+03:00",
+        "end": "2022-11-23T13:02:54+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.367,
+      "matched_symbols": [
+        "Storage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Storage"
+        ],
+        "contract_tokens": [
+          "Storage",
+          "SuppressWarnings",
+          "TooManyMethods"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.26,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/ArtipieHttpException.java",
+          "line": 16,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/auth/BasicIdentities.java",
+          "line": 43,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/group/GroupResults.java",
+          "line": 66,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: storage identifier (#481) (com.artipie.asto.Storage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public interface Storage` to `@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage`.",
+      "contract_evidence": [
+        {
+          "old_text": "public interface Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage",
+          "path": "asto-core/src/main/java/com/artipie/asto/Storage.java",
+          "symbols": [
+            "Storage",
+            "com.artipie.asto.Storage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public interface Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic interface Storage",
+          "hunk_header": "old declaration line 24; new 24",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/Storage.java"
+          ],
+          "symbols": [
+            "Storage",
+            "com.artipie.asto.Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2c6efc21b06c0059",
+      "title": "feat: storage identifier (#481)",
+      "component": "com.artipie.asto.s3.S3Storage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T13:02:54+03:00",
+        "end": "2022-11-23T13:02:54+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.815,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Storage",
+          "SuppressWarnings",
+          "TooManyMethods",
+          "endpoint",
+          "multipart"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.47,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/ArtipieHttpException.java",
+          "line": 16,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/auth/BasicIdentities.java",
+          "line": 43,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/group/GroupResults.java",
+          "line": 66,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: storage identifier (#481) (com.artipie.asto.s3.S3Storage; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public S3Storage(final S3AsyncClient client, final String bucket)` to `public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        },
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart,\n        final String endpoint)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        },
+        {
+          "old_text": "public final class S3Storage implements Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic final class S3Storage implements Storage",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java",
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)",
+          "hunk_header": "old declaration line 79; new 86",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart)",
+          "new_text": "public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart,\n        final String endpoint)",
+          "hunk_header": "old declaration line 92; new 101",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public final class S3Storage implements Storage",
+          "new_text": "@SuppressWarnings(\"PMD.TooManyMethods\")\npublic final class S3Storage implements Storage",
+          "hunk_header": "old declaration line 51; new 51",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java"
+          ],
+          "symbols": [
+            "S3Storage",
+            "com.artipie.asto.s3.S3Storage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5fd5943a1345b2b0",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.etcd.EtcdStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.etcd.EtcdStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorageFactory.java",
+          "symbols": [
+            "EtcdStorageFactory",
+            "com.artipie.asto.etcd.EtcdStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 22; new 22",
+          "paths": [
+            "asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorageFactory.java"
+          ],
+          "symbols": [
+            "EtcdStorageFactory",
+            "com.artipie.asto.etcd.EtcdStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-77975e1cf4c89a15",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.fs.FileStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.fs.FileStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-core/src/main/java/com/artipie/asto/fs/FileStorageFactory.java",
+          "symbols": [
+            "FileStorageFactory",
+            "com.artipie.asto.fs.FileStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 20; new 20",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/fs/FileStorageFactory.java"
+          ],
+          "symbols": [
+            "FileStorageFactory",
+            "com.artipie.asto.fs.FileStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a4f6e8ad17443c5a",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.s3.S3StorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.s3.S3StorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-s3/src/main/java/com/artipie/asto/s3/S3StorageFactory.java",
+          "symbols": [
+            "S3StorageFactory",
+            "com.artipie.asto.s3.S3StorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 26; new 26",
+          "paths": [
+            "asto-s3/src/main/java/com/artipie/asto/s3/S3StorageFactory.java"
+          ],
+          "symbols": [
+            "S3StorageFactory",
+            "com.artipie.asto.s3.S3StorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c242d223dfd44b06",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.redis.RedisStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.redis.RedisStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-redis/src/main/java/com/artipie/asto/redis/RedisStorageFactory.java",
+          "symbols": [
+            "RedisStorageFactory",
+            "com.artipie.asto.redis.RedisStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 29; new 28",
+          "paths": [
+            "asto-redis/src/main/java/com/artipie/asto/redis/RedisStorageFactory.java"
+          ],
+          "symbols": [
+            "RedisStorageFactory",
+            "com.artipie.asto.redis.RedisStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fef80dd7778936de",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.fs.VertxFileStorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.596,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 133,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 138,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/Headers.java",
+          "line": 143,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.fs.VertxFileStorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Storage newStorage(final StorageConfig cfg)` to `@Override\n    public Storage newStorage(final Config cfg)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "path": "asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorageFactory.java",
+          "symbols": [
+            "VertxFileStorageFactory",
+            "com.artipie.asto.fs.VertxFileStorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Storage newStorage(final StorageConfig cfg)",
+          "new_text": "@Override\n    public Storage newStorage(final Config cfg)",
+          "hunk_header": "old declaration line 21; new 21",
+          "paths": [
+            "asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorageFactory.java"
+          ],
+          "symbols": [
+            "VertxFileStorageFactory",
+            "com.artipie.asto.fs.VertxFileStorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-79b988f323a67d89",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.factory.StorageFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.296,
+      "matched_symbols": [
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "Storage",
+          "newStorage"
+        ],
+        "strong_symbol_matches": [
+          "newStorage"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 9,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 43,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/slice/HeadSlice.java",
+          "line": 45,
+          "symbol": "Storage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.factory.StorageFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `Storage newStorage(StorageConfig cfg);` to `Storage newStorage(Config cfg);`.",
+      "contract_evidence": [
+        {
+          "old_text": "Storage newStorage(StorageConfig cfg);",
+          "new_text": "Storage newStorage(Config cfg);",
+          "path": "asto-core/src/main/java/com/artipie/asto/factory/StorageFactory.java",
+          "symbols": [
+            "StorageFactory",
+            "com.artipie.asto.factory.StorageFactory",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "Storage newStorage(StorageConfig cfg);",
+          "new_text": "Storage newStorage(Config cfg);",
+          "hunk_header": "old declaration line 23; new 23",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/factory/StorageFactory.java"
+          ],
+          "symbols": [
+            "StorageFactory",
+            "com.artipie.asto.factory.StorageFactory",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-33bc110b90464254",
+      "title": "fix `VertxFileStorage` verification tests for case root sub storage (#473)",
+      "component": "com.artipie.asto.Key.From",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-09-09T14:14:57+00:00",
+        "end": "2022-09-09T14:14:57+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 5.402,
+      "matched_symbols": [
+        "hashCode",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "hashCode",
+          "toString"
+        ],
+        "contract_tokens": [
+          "Override",
+          "another",
+          "hashCode",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "hashCode",
+          "toString"
+        ],
+        "evidence_quality": 0.425,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/http/auth/Authentication.java",
+          "line": 101,
+          "symbol": "hashCode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/headers/Header.java",
+          "line": 79,
+          "symbol": "hashCode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/headers/Header.java",
+          "line": 147,
+          "symbol": "hashCode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/async/AsyncResponse.java",
+          "line": 46,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/async/AsyncResponse.java",
+          "line": 50,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/http/auth/Authentication.java",
+          "line": 106,
+          "symbol": "toString",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "fix `VertxFileStorage` verification tests for case root sub storage (#473) (com.artipie.asto.Key.From; removed_contract; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n        public String toString()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n        public String toString()",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/Key.java",
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "toString"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public boolean equals(final Object another)",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/Key.java",
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "equals"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public int hashCode()",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/Key.java",
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "hashCode"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n        public String toString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 224; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/Key.java"
+          ],
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public boolean equals(final Object another)",
+          "new_text": "",
+          "hunk_header": "old declaration line 207; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/Key.java"
+          ],
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "equals"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public int hashCode()",
+          "new_text": "",
+          "hunk_header": "old declaration line 219; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/Key.java"
+          ],
+          "symbols": [
+            "From",
+            "com.artipie.asto.Key.From",
+            "hashCode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a5cb06e130de6575",
+      "title": "feat: abstract class to load factories (#488)",
+      "component": "com.artipie.asto.factory.Storages",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-01-20T12:39:14+03:00",
+        "end": "2023-01-20T12:39:14+03:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.655,
+      "matched_symbols": [
+        "SCAN_PACK",
+        "Storages",
+        "newStorage"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "SCAN_PACK",
+          "Storages",
+          "newStorage"
+        ],
+        "contract_tokens": [
+          "SCAN_PACK",
+          "Storage",
+          "Storages",
+          "YamlMapping",
+          "artipie",
+          "factory",
+          "newStorage",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "SCAN_PACK",
+          "newStorage"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/artipie/security/perms/PermissionsLoader.java",
+          "line": 30,
+          "symbol": "SCAN_PACK",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/security/perms/PermissionsLoader.java",
+          "line": 80,
+          "symbol": "SCAN_PACK",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/security/policy/PoliciesLoader.java",
+          "line": 29,
+          "symbol": "SCAN_PACK",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 9,
+          "symbol": "Storages",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "Storages",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/artipie/security/policy/YamlPolicyFactory.java",
+          "line": 43,
+          "symbol": "newStorage",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "feat: abstract class to load factories (#488) (com.artipie.asto.factory.Storages; removed_contract; 7 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `package com.artipie.asto.factory;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package com.artipie.asto.factory;",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/factory/Storages.java",
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages"
+          ]
+        },
+        {
+          "old_text": "public Set<String> types()",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/factory/Storages.java",
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages",
+            "types"
+          ]
+        },
+        {
+          "old_text": "public Storage newStorage(final String type, final YamlMapping cfg)",
+          "new_text": "",
+          "path": "asto-core/src/main/java/com/artipie/asto/factory/Storages.java",
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages",
+            "newStorage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package com.artipie.asto.factory;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/factory/Storages.java"
+          ],
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Set<String> types()",
+          "new_text": "",
+          "hunk_header": "old declaration line 80; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/factory/Storages.java"
+          ],
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages",
+            "types"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Storage newStorage(final String type, final YamlMapping cfg)",
+          "new_text": "",
+          "hunk_header": "old declaration line 67; new absent",
+          "paths": [
+            "asto-core/src/main/java/com/artipie/asto/factory/Storages.java"
+          ],
+          "symbols": [
+            "Storages",
+            "com.artipie.asto.factory.Storages",
+            "newStorage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/01c2105479c94d91386d/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4aab2869639226035c999c282f31efba15648ea3/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4aab2869639226035c999c282f31efba15648ea3/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4aab2869639226035c999c282f31efba15648ea3/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "com.artipie",
+    "dependencyArtifactID": "asto-core",
+    "previousVersion": "v1.13.0",
+    "newVersion": "v1.15.3"
+  }
+}

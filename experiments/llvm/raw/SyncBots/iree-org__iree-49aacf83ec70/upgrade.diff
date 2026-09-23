@@ -1,0 +1,26 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/PCF/Transforms/FuseConsumers.cpp b/compiler/src/iree/compiler/Codegen/Dialect/PCF/Transforms/FuseConsumers.cpp
+index 73387d3d74..98f5338b2b 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/PCF/Transforms/FuseConsumers.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/PCF/Transforms/FuseConsumers.cpp
+@@ -330,7 +330,7 @@ matchTilableConsumerImpl(RewriterBase &rewriter, OpTy producerOp,
+ /// DPS destinations for the tiled op to write to.
+ static void fuseIntoWriteSlices(RewriterBase &rewriter, TilingInterface target,
+                                 ArrayRef<unsigned> operands,
+-                                MutableArrayRef<PCF::WriteSliceOp> slices,
++                                ArrayRef<PCF::WriteSliceOp> slices,
+                                 ValueRange newResultDests) {
+   assert(operands.size() == slices.size() &&
+          "expected same number of operands and slices to fuse into");
+@@ -348,10 +348,11 @@ static void fuseIntoWriteSlices(RewriterBase &rewriter, TilingInterface target,
+   auto clonedOp = cast<TilingInterface>(rewriter.clone(*target));
+   SmallVector<UnrealizedConversionCastOp> unrealizedConversions;
+   for (auto [operand, slice] : llvm::zip_equal(operands, slices)) {
++    PCF::WriteSliceOp sliceOp = slice;
+     OpOperand &currOperand = clonedOp->getOpOperand(operand);
+     Type undistributedType = currOperand.get().getType();
+     auto conversion = UnrealizedConversionCastOp::create(
+-        rewriter, loc, undistributedType, slice.getSource());
++        rewriter, loc, undistributedType, sliceOp.getSource());
+     currOperand.assign(conversion.getResult(0));
+     unrealizedConversions.push_back(conversion);
+   }

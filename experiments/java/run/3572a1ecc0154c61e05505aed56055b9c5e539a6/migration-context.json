@@ -1,0 +1,4820 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2018-12-18T20:24:34-05:00",
+    "until": "2022-02-09T20:46:41+01:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 4747,
+    "repository_components": [],
+    "candidate_cards": 27,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 4,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 27,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-35490f082f988496",
+      "title": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception",
+      "component": "org.apache.thrift.protocol.TCompactProtocol",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T14:45:16-05:00",
+        "end": "2019-01-03T14:45:16-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 7.699,
+      "matched_symbols": [
+        "TCompactProtocol",
+        "writeMessageBegin",
+        "writeStructBegin"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TCompactProtocol",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TException",
+          "TMessage",
+          "TStruct",
+          "message",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "strong_symbol_matches": [
+          "TCompactProtocol",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "evidence_quality": 0.49,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 330,
+          "symbol": "writeMessageBegin",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 337,
+          "symbol": "writeStructBegin",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception (org.apache.thrift.protocol.TCompactProtocol; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void writeMessageBegin(TMessage message) throws TException` to `@Override\n  public void writeMessageBegin(TMessage message) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void writeMessageBegin(TMessage message) throws TException",
+          "new_text": "@Override\n  public void writeMessageBegin(TMessage message) throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java",
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeMessageBegin"
+          ]
+        },
+        {
+          "old_text": "public void writeStructBegin(TStruct struct) throws TException",
+          "new_text": "@Override\n  public void writeStructBegin(TStruct struct) throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java",
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeStructBegin"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void writeMessageBegin(TMessage message) throws TException",
+          "new_text": "@Override\n  public void writeMessageBegin(TMessage message) throws TException",
+          "hunk_header": "old declaration line 206; new 206",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java"
+          ],
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeMessageBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void writeStructBegin(TStruct struct) throws TException",
+          "new_text": "@Override\n  public void writeStructBegin(TStruct struct) throws TException",
+          "hunk_header": "old declaration line 218; new 219",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java"
+          ],
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeStructBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-74b031689be4d53e",
+      "title": "THRIFT-5203: Remove Unused toString Method in TSerializer Client: cpp Patch: David Mollitor",
+      "component": "org.apache.thrift.TSerializer",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-20T19:11:39+02:00",
+        "end": "2020-09-20T19:11:39+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.503,
+      "matched_symbols": [
+        "TSerializer",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TSerializer",
+          "toString"
+        ],
+        "contract_tokens": [
+          "TException",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "TSerializer",
+          "toString"
+        ],
+        "evidence_quality": 0.28,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 173,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 521,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 636,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 488,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 582,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-5203: Remove Unused toString Method in TSerializer Client: cpp Patch: David Mollitor (org.apache.thrift.TSerializer; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public String toString(TBase base, String charset) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String toString(TBase base, String charset) throws TException",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer",
+            "toString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String toString(TBase base, String charset) throws TException",
+          "new_text": "",
+          "hunk_header": "old declaration line 93; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9bfdc357027b909",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TIOStreamTransport",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.883,
+      "matched_symbols": [
+        "TIOStreamTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TIOStreamTransport"
+        ],
+        "contract_tokens": [
+          "InputStream",
+          "OutputStream",
+          "TIOStreamTransport"
+        ],
+        "strong_symbol_matches": [
+          "TIOStreamTransport"
+        ],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 24,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 80,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java",
+          "line": 25,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerStatus.java",
+          "line": 26,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerStatus.java",
+          "line": 99,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ByteOffsetInputStream.java",
+          "line": 25,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TIOStreamTransport; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `protected TIOStreamTransport()`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected TIOStreamTransport()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is, OutputStream os)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected TIOStreamTransport()",
+          "new_text": "",
+          "hunk_header": "old declaration line 50; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is)",
+          "new_text": "",
+          "hunk_header": "old declaration line 57; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is, OutputStream os)",
+          "new_text": "",
+          "hunk_header": "old declaration line 76; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2edae7f2ad879f77",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TIOStreamTransport",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.621,
+      "matched_symbols": [
+        "TIOStreamTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TIOStreamTransport"
+        ],
+        "contract_tokens": [
+          "TIOStreamTransport",
+          "TTransport"
+        ],
+        "strong_symbol_matches": [
+          "TIOStreamTransport"
+        ],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 24,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 80,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java",
+          "line": 25,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TIOStreamTransport; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public class TIOStreamTransport extends TTransport` to `public class TIOStreamTransport extends TEndpointTransport`.",
+      "contract_evidence": [
+        {
+          "old_text": "public class TIOStreamTransport extends TTransport",
+          "new_text": "public class TIOStreamTransport extends TEndpointTransport",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public class TIOStreamTransport extends TTransport",
+          "new_text": "public class TIOStreamTransport extends TEndpointTransport",
+          "hunk_header": "old declaration line 36; new 37",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5e6c4a0d8e5c44a4",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TMemoryInputTransport",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.381,
+      "matched_symbols": [
+        "TMemoryInputTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TMemoryInputTransport"
+        ],
+        "contract_tokens": [
+          "TMemoryInputTransport",
+          "TTransport"
+        ],
+        "strong_symbol_matches": [
+          "TMemoryInputTransport"
+        ],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 28,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 233,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 236,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TMemoryInputTransport; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public final class TMemoryInputTransport extends TTransport` to `public final class TMemoryInputTransport extends TEndpointTransport`.",
+      "contract_evidence": [
+        {
+          "old_text": "public final class TMemoryInputTransport extends TTransport",
+          "new_text": "public final class TMemoryInputTransport extends TEndpointTransport",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java",
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public final class TMemoryInputTransport extends TTransport",
+          "new_text": "public final class TMemoryInputTransport extends TEndpointTransport",
+          "hunk_header": "old declaration line 21; new 23",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java"
+          ],
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-29d613abedbb3bca",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.TDeserializer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.191,
+      "matched_symbols": [
+        "TDeserializer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TDeserializer"
+        ],
+        "contract_tokens": [
+          "TDeserializer",
+          "TProtocolFactory",
+          "TTransportException",
+          "protocolFactory"
+        ],
+        "strong_symbol_matches": [
+          "TDeserializer"
+        ],
+        "evidence_quality": 0.365,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/tools/ThriftLogDumper.java",
+          "line": 32,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/tools/ThriftLogDumper.java",
+          "line": 309,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/e2e/SingerAuditMessageReader.java",
+          "line": 26,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 60,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 52,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 72,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.TDeserializer; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public TDeserializer()` to `public TDeserializer() throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TDeserializer()",
+          "new_text": "public TDeserializer() throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TDeserializer.java",
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ]
+        },
+        {
+          "old_text": "public TDeserializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TDeserializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TDeserializer.java",
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TDeserializer()",
+          "new_text": "public TDeserializer() throws TTransportException",
+          "hunk_header": "old declaration line 45; new 46",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TDeserializer.java"
+          ],
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TDeserializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TDeserializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "hunk_header": "old declaration line 55; new 56",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TDeserializer.java"
+          ],
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-355cbc8af2b0ffa6",
+      "title": "THRIFT-5297: Improve TThreadPoolServer Handling of Incoming Connections Client: Java Patch: David Mollitor",
+      "component": "org.apache.thrift.server.TThreadPoolServer.Args",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2021-02-04T16:39:48+01:00",
+        "end": "2021-02-04T16:39:48+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.169,
+      "matched_symbols": [
+        "requestTimeout"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "requestTimeout"
+        ],
+        "contract_tokens": [
+          "MILLISECONDS",
+          "SECONDS",
+          "TimeUnit",
+          "requestTimeout"
+        ],
+        "strong_symbol_matches": [
+          "requestTimeout"
+        ],
+        "evidence_quality": 0.275,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SingerUtils.java",
+          "line": 264,
+          "symbol": "requestTimeout",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SingerUtils.java",
+          "line": 271,
+          "symbol": "requestTimeout",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 66,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogStreamManager.java",
+          "line": 588,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 326,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 184,
+          "symbol": "SECONDS",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-5297: Improve TThreadPoolServer Handling of Incoming Connections Client: Java Patch: David Mollitor (org.apache.thrift.server.TThreadPoolServer.Args; removed_contract; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Args beBackoffSlotLength(int n)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Args beBackoffSlotLength(int n)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "beBackoffSlotLength",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ]
+        },
+        {
+          "old_text": "public Args beBackoffSlotLengthUnit(TimeUnit tu)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "beBackoffSlotLengthUnit",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ]
+        },
+        {
+          "old_text": "public Args requestTimeout(int n)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "org.apache.thrift.server.TThreadPoolServer.Args",
+            "requestTimeout"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Args beBackoffSlotLength(int n)",
+          "new_text": "",
+          "hunk_header": "old declaration line 91; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "beBackoffSlotLength",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Args beBackoffSlotLengthUnit(TimeUnit tu)",
+          "new_text": "",
+          "hunk_header": "old declaration line 97; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "beBackoffSlotLengthUnit",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Args requestTimeout(int n)",
+          "new_text": "",
+          "hunk_header": "old declaration line 81; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "org.apache.thrift.server.TThreadPoolServer.Args",
+            "requestTimeout"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-379a4326ffa97da9",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.TSerializer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.899,
+      "matched_symbols": [
+        "TSerializer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TSerializer"
+        ],
+        "contract_tokens": [
+          "TProtocolFactory",
+          "TSerializer",
+          "TTransportException",
+          "protocolFactory"
+        ],
+        "strong_symbol_matches": [
+          "TSerializer"
+        ],
+        "evidence_quality": 0.365,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 29,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 55,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 98,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 60,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 52,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 72,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.TSerializer; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public TSerializer()` to `public TSerializer() throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TSerializer()",
+          "new_text": "public TSerializer() throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ]
+        },
+        {
+          "old_text": "public TSerializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TSerializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TSerializer()",
+          "new_text": "public TSerializer() throws TTransportException",
+          "hunk_header": "old declaration line 55; new 56",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TSerializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TSerializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "hunk_header": "old declaration line 65; new 66",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-35490f082f988496",
+      "title": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception",
+      "component": "org.apache.thrift.protocol.TCompactProtocol",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T14:45:16-05:00",
+        "end": "2019-01-03T14:45:16-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 7.699,
+      "matched_symbols": [
+        "TCompactProtocol",
+        "writeMessageBegin",
+        "writeStructBegin"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TCompactProtocol",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TException",
+          "TMessage",
+          "TStruct",
+          "message",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "strong_symbol_matches": [
+          "TCompactProtocol",
+          "writeMessageBegin",
+          "writeStructBegin"
+        ],
+        "evidence_quality": 0.49,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 330,
+          "symbol": "writeMessageBegin",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 337,
+          "symbol": "writeStructBegin",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception (org.apache.thrift.protocol.TCompactProtocol; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void writeMessageBegin(TMessage message) throws TException` to `@Override\n  public void writeMessageBegin(TMessage message) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void writeMessageBegin(TMessage message) throws TException",
+          "new_text": "@Override\n  public void writeMessageBegin(TMessage message) throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java",
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeMessageBegin"
+          ]
+        },
+        {
+          "old_text": "public void writeStructBegin(TStruct struct) throws TException",
+          "new_text": "@Override\n  public void writeStructBegin(TStruct struct) throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java",
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeStructBegin"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void writeMessageBegin(TMessage message) throws TException",
+          "new_text": "@Override\n  public void writeMessageBegin(TMessage message) throws TException",
+          "hunk_header": "old declaration line 206; new 206",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java"
+          ],
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeMessageBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void writeStructBegin(TStruct struct) throws TException",
+          "new_text": "@Override\n  public void writeStructBegin(TStruct struct) throws TException",
+          "hunk_header": "old declaration line 218; new 219",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java"
+          ],
+          "symbols": [
+            "TCompactProtocol",
+            "org.apache.thrift.protocol.TCompactProtocol",
+            "writeStructBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-74b031689be4d53e",
+      "title": "THRIFT-5203: Remove Unused toString Method in TSerializer Client: cpp Patch: David Mollitor",
+      "component": "org.apache.thrift.TSerializer",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-20T19:11:39+02:00",
+        "end": "2020-09-20T19:11:39+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.503,
+      "matched_symbols": [
+        "TSerializer",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TSerializer",
+          "toString"
+        ],
+        "contract_tokens": [
+          "TException",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "TSerializer",
+          "toString"
+        ],
+        "evidence_quality": 0.28,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 173,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 521,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 636,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 488,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 582,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-5203: Remove Unused toString Method in TSerializer Client: cpp Patch: David Mollitor (org.apache.thrift.TSerializer; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public String toString(TBase base, String charset) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String toString(TBase base, String charset) throws TException",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer",
+            "toString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String toString(TBase base, String charset) throws TException",
+          "new_text": "",
+          "hunk_header": "old declaration line 93; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9bfdc357027b909",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TIOStreamTransport",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.883,
+      "matched_symbols": [
+        "TIOStreamTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TIOStreamTransport"
+        ],
+        "contract_tokens": [
+          "InputStream",
+          "OutputStream",
+          "TIOStreamTransport"
+        ],
+        "strong_symbol_matches": [
+          "TIOStreamTransport"
+        ],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 24,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 80,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java",
+          "line": 25,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerStatus.java",
+          "line": 26,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerStatus.java",
+          "line": 99,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ByteOffsetInputStream.java",
+          "line": 25,
+          "symbol": "InputStream",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TIOStreamTransport; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `protected TIOStreamTransport()`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected TIOStreamTransport()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is, OutputStream os)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected TIOStreamTransport()",
+          "new_text": "",
+          "hunk_header": "old declaration line 50; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is)",
+          "new_text": "",
+          "hunk_header": "old declaration line 57; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TIOStreamTransport(InputStream is, OutputStream os)",
+          "new_text": "",
+          "hunk_header": "old declaration line 76; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2edae7f2ad879f77",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TIOStreamTransport",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.621,
+      "matched_symbols": [
+        "TIOStreamTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TIOStreamTransport"
+        ],
+        "contract_tokens": [
+          "TIOStreamTransport",
+          "TTransport"
+        ],
+        "strong_symbol_matches": [
+          "TIOStreamTransport"
+        ],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 24,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 80,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java",
+          "line": 25,
+          "symbol": "TIOStreamTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TIOStreamTransport; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public class TIOStreamTransport extends TTransport` to `public class TIOStreamTransport extends TEndpointTransport`.",
+      "contract_evidence": [
+        {
+          "old_text": "public class TIOStreamTransport extends TTransport",
+          "new_text": "public class TIOStreamTransport extends TEndpointTransport",
+          "path": "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java",
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public class TIOStreamTransport extends TTransport",
+          "new_text": "public class TIOStreamTransport extends TEndpointTransport",
+          "hunk_header": "old declaration line 36; new 37",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java"
+          ],
+          "symbols": [
+            "TIOStreamTransport",
+            "org.apache.thrift.transport.TIOStreamTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5e6c4a0d8e5c44a4",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TMemoryInputTransport",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.381,
+      "matched_symbols": [
+        "TMemoryInputTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TMemoryInputTransport"
+        ],
+        "contract_tokens": [
+          "TMemoryInputTransport",
+          "TTransport"
+        ],
+        "strong_symbol_matches": [
+          "TMemoryInputTransport"
+        ],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 28,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 233,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 236,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TMemoryInputTransport; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public final class TMemoryInputTransport extends TTransport` to `public final class TMemoryInputTransport extends TEndpointTransport`.",
+      "contract_evidence": [
+        {
+          "old_text": "public final class TMemoryInputTransport extends TTransport",
+          "new_text": "public final class TMemoryInputTransport extends TEndpointTransport",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java",
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public final class TMemoryInputTransport extends TTransport",
+          "new_text": "public final class TMemoryInputTransport extends TEndpointTransport",
+          "hunk_header": "old declaration line 21; new 23",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java"
+          ],
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-29d613abedbb3bca",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.TDeserializer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.191,
+      "matched_symbols": [
+        "TDeserializer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TDeserializer"
+        ],
+        "contract_tokens": [
+          "TDeserializer",
+          "TProtocolFactory",
+          "TTransportException",
+          "protocolFactory"
+        ],
+        "strong_symbol_matches": [
+          "TDeserializer"
+        ],
+        "evidence_quality": 0.365,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/tools/ThriftLogDumper.java",
+          "line": 32,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/tools/ThriftLogDumper.java",
+          "line": 309,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/e2e/SingerAuditMessageReader.java",
+          "line": 26,
+          "symbol": "TDeserializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 60,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 52,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 72,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.TDeserializer; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public TDeserializer()` to `public TDeserializer() throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TDeserializer()",
+          "new_text": "public TDeserializer() throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TDeserializer.java",
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ]
+        },
+        {
+          "old_text": "public TDeserializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TDeserializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TDeserializer.java",
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TDeserializer()",
+          "new_text": "public TDeserializer() throws TTransportException",
+          "hunk_header": "old declaration line 45; new 46",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TDeserializer.java"
+          ],
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TDeserializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TDeserializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "hunk_header": "old declaration line 55; new 56",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TDeserializer.java"
+          ],
+          "symbols": [
+            "TDeserializer",
+            "org.apache.thrift.TDeserializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-355cbc8af2b0ffa6",
+      "title": "THRIFT-5297: Improve TThreadPoolServer Handling of Incoming Connections Client: Java Patch: David Mollitor",
+      "component": "org.apache.thrift.server.TThreadPoolServer.Args",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2021-02-04T16:39:48+01:00",
+        "end": "2021-02-04T16:39:48+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.169,
+      "matched_symbols": [
+        "requestTimeout"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "requestTimeout"
+        ],
+        "contract_tokens": [
+          "MILLISECONDS",
+          "SECONDS",
+          "TimeUnit",
+          "requestTimeout"
+        ],
+        "strong_symbol_matches": [
+          "requestTimeout"
+        ],
+        "evidence_quality": 0.275,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SingerUtils.java",
+          "line": 264,
+          "symbol": "requestTimeout",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/SingerUtils.java",
+          "line": 271,
+          "symbol": "requestTimeout",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 66,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogStreamManager.java",
+          "line": 588,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 326,
+          "symbol": "MILLISECONDS",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 184,
+          "symbol": "SECONDS",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-5297: Improve TThreadPoolServer Handling of Incoming Connections Client: Java Patch: David Mollitor (org.apache.thrift.server.TThreadPoolServer.Args; removed_contract; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Args beBackoffSlotLength(int n)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Args beBackoffSlotLength(int n)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "beBackoffSlotLength",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ]
+        },
+        {
+          "old_text": "public Args beBackoffSlotLengthUnit(TimeUnit tu)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "beBackoffSlotLengthUnit",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ]
+        },
+        {
+          "old_text": "public Args requestTimeout(int n)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java",
+          "symbols": [
+            "Args",
+            "org.apache.thrift.server.TThreadPoolServer.Args",
+            "requestTimeout"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Args beBackoffSlotLength(int n)",
+          "new_text": "",
+          "hunk_header": "old declaration line 91; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "beBackoffSlotLength",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Args beBackoffSlotLengthUnit(TimeUnit tu)",
+          "new_text": "",
+          "hunk_header": "old declaration line 97; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "beBackoffSlotLengthUnit",
+            "org.apache.thrift.server.TThreadPoolServer.Args"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Args requestTimeout(int n)",
+          "new_text": "",
+          "hunk_header": "old declaration line 81; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/server/TThreadPoolServer.java"
+          ],
+          "symbols": [
+            "Args",
+            "org.apache.thrift.server.TThreadPoolServer.Args",
+            "requestTimeout"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-379a4326ffa97da9",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.TSerializer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.899,
+      "matched_symbols": [
+        "TSerializer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TSerializer"
+        ],
+        "contract_tokens": [
+          "TProtocolFactory",
+          "TSerializer",
+          "TTransportException",
+          "protocolFactory"
+        ],
+        "strong_symbol_matches": [
+          "TSerializer"
+        ],
+        "evidence_quality": 0.365,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 29,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 55,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 98,
+          "symbol": "TSerializer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 60,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 52,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 72,
+          "symbol": "TProtocolFactory",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.TSerializer; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public TSerializer()` to `public TSerializer() throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TSerializer()",
+          "new_text": "public TSerializer() throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ]
+        },
+        {
+          "old_text": "public TSerializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TSerializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/TSerializer.java",
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TSerializer()",
+          "new_text": "public TSerializer() throws TTransportException",
+          "hunk_header": "old declaration line 55; new 56",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TSerializer(TProtocolFactory protocolFactory)",
+          "new_text": "public TSerializer(TProtocolFactory protocolFactory) throws TTransportException",
+          "hunk_header": "old declaration line 65; new 66",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TSerializer.java"
+          ],
+          "symbols": [
+            "TSerializer",
+            "org.apache.thrift.TSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-18c344566eb2e2f0",
+      "title": "THRIFT-4712: Improve Performance and Refactor ShortStack",
+      "component": "org.apache.thrift.ShortStack",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2019-01-03T18:55:36-05:00",
+        "end": "2019-01-03T18:55:36-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.394,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "Override",
+          "package",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 173,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 521,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 636,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4712: Improve Performance and Refactor ShortStack (org.apache.thrift.ShortStack; removed_contract; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n  public String toString()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public String toString()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/ShortStack.java",
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack",
+            "toString"
+          ]
+        },
+        {
+          "old_text": "package org.apache.thrift;",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/ShortStack.java",
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack"
+          ]
+        },
+        {
+          "old_text": "public ShortStack(int initialCapacity)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/ShortStack.java",
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public String toString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 60; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/ShortStack.java"
+          ],
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package org.apache.thrift;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/ShortStack.java"
+          ],
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public ShortStack(int initialCapacity)",
+          "new_text": "",
+          "hunk_header": "old declaration line 31; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/ShortStack.java"
+          ],
+          "symbols": [
+            "ShortStack",
+            "org.apache.thrift.ShortStack"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ffd5e243395c54fc",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TByteBuffer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.359,
+      "matched_symbols": [
+        "TByteBuffer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TByteBuffer"
+        ],
+        "contract_tokens": [
+          "ByteBuffer",
+          "TByteBuffer",
+          "TTransport",
+          "TTransportException"
+        ],
+        "strong_symbol_matches": [
+          "TByteBuffer"
+        ],
+        "evidence_quality": 0.365,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java",
+          "line": 27,
+          "symbol": "TByteBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java",
+          "line": 64,
+          "symbol": "TByteBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 34,
+          "symbol": "ByteBuffer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 57,
+          "symbol": "ByteBuffer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReader.java",
+          "line": 66,
+          "symbol": "ByteBuffer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TByteBuffer; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public TByteBuffer(ByteBuffer byteBuffer)` to `public TByteBuffer(ByteBuffer byteBuffer) throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TByteBuffer(ByteBuffer byteBuffer)",
+          "new_text": "public TByteBuffer(ByteBuffer byteBuffer) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/transport/TByteBuffer.java",
+          "symbols": [
+            "TByteBuffer",
+            "org.apache.thrift.transport.TByteBuffer"
+          ]
+        },
+        {
+          "old_text": "public final class TByteBuffer extends TTransport",
+          "new_text": "public final class TByteBuffer extends TEndpointTransport",
+          "path": "lib/java/src/org/apache/thrift/transport/TByteBuffer.java",
+          "symbols": [
+            "TByteBuffer",
+            "org.apache.thrift.transport.TByteBuffer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TByteBuffer(ByteBuffer byteBuffer)",
+          "new_text": "public TByteBuffer(ByteBuffer byteBuffer) throws TTransportException",
+          "hunk_header": "old declaration line 16; new 18",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TByteBuffer.java"
+          ],
+          "symbols": [
+            "TByteBuffer",
+            "org.apache.thrift.transport.TByteBuffer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public final class TByteBuffer extends TTransport",
+          "new_text": "public final class TByteBuffer extends TEndpointTransport",
+          "hunk_header": "old declaration line 10; new 12",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TByteBuffer.java"
+          ],
+          "symbols": [
+            "TByteBuffer",
+            "org.apache.thrift.transport.TByteBuffer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2238673b64b5eab0",
+      "title": "THRIFT-4709: Use StandardCharsets UTF-8",
+      "component": "org.apache.thrift.transport.TMemoryBuffer",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T00:10:15-05:00",
+        "end": "2019-01-03T00:10:15-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.085,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "UnsupportedEncodingException",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 173,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 521,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 636,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 22,
+          "symbol": "UnsupportedEncodingException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 274,
+          "symbol": "UnsupportedEncodingException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 33,
+          "symbol": "UnsupportedEncodingException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4709: Use StandardCharsets UTF-8 (org.apache.thrift.transport.TMemoryBuffer; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public String toString(String enc) throws UnsupportedEncodingException` to `public String toString(Charset charset)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String toString(String enc) throws UnsupportedEncodingException",
+          "new_text": "public String toString(Charset charset)",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryBuffer.java",
+          "symbols": [
+            "TMemoryBuffer",
+            "org.apache.thrift.transport.TMemoryBuffer",
+            "toString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String toString(String enc) throws UnsupportedEncodingException",
+          "new_text": "public String toString(Charset charset)",
+          "hunk_header": "old declaration line 75; new 77",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryBuffer.java"
+          ],
+          "symbols": [
+            "TMemoryBuffer",
+            "org.apache.thrift.transport.TMemoryBuffer",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-760a34b7081d8ef6",
+      "title": "THRIFT-4725: Change Return Type Signature of Process Methods",
+      "component": "org.apache.thrift.TBaseAsyncProcessor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-14T11:22:02-05:00",
+        "end": "2019-01-14T11:22:02-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.609,
+      "matched_symbols": [
+        "process"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "process"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TException",
+          "TProtocol",
+          "process"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.47,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 158,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamProcessor.java",
+          "line": 39,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/SingerDirectoryWatcher.java",
+          "line": 32,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4725: Change Return Type Signature of Process Methods (org.apache.thrift.TBaseAsyncProcessor; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public boolean process(TProtocol in, TProtocol out) throws TException` to `@Override\n    public void process(TProtocol in, TProtocol out) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public boolean process(TProtocol in, TProtocol out) throws TException",
+          "new_text": "@Override\n    public void process(TProtocol in, TProtocol out) throws TException",
+          "path": "lib/java/src/org/apache/thrift/TBaseAsyncProcessor.java",
+          "symbols": [
+            "TBaseAsyncProcessor",
+            "org.apache.thrift.TBaseAsyncProcessor",
+            "process"
+          ]
+        },
+        {
+          "old_text": "public boolean process(final AsyncFrameBuffer fb) throws TException",
+          "new_text": "public void process(final AsyncFrameBuffer fb) throws TException",
+          "path": "lib/java/src/org/apache/thrift/TBaseAsyncProcessor.java",
+          "symbols": [
+            "TBaseAsyncProcessor",
+            "org.apache.thrift.TBaseAsyncProcessor",
+            "process"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public boolean process(TProtocol in, TProtocol out) throws TException",
+          "new_text": "@Override\n    public void process(TProtocol in, TProtocol out) throws TException",
+          "hunk_header": "old declaration line 111; new 111",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TBaseAsyncProcessor.java"
+          ],
+          "symbols": [
+            "TBaseAsyncProcessor",
+            "org.apache.thrift.TBaseAsyncProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean process(final AsyncFrameBuffer fb) throws TException",
+          "new_text": "public void process(final AsyncFrameBuffer fb) throws TException",
+          "hunk_header": "old declaration line 46; new 46",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TBaseAsyncProcessor.java"
+          ],
+          "symbols": [
+            "TBaseAsyncProcessor",
+            "org.apache.thrift.TBaseAsyncProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-48c4d008400506bb",
+      "title": "THRIFT-4725: Change Return Type Signature of Process Methods",
+      "component": "org.apache.thrift.TBaseProcessor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-14T11:22:02-05:00",
+        "end": "2019-01-14T11:22:02-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.59,
+      "matched_symbols": [
+        "process"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "process"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TException",
+          "TProtocol",
+          "process"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 158,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamProcessor.java",
+          "line": 39,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/SingerDirectoryWatcher.java",
+          "line": 32,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4725: Change Return Type Signature of Process Methods (org.apache.thrift.TBaseProcessor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public boolean process(TProtocol in, TProtocol out) throws TException` to `@Override\n  public void process(TProtocol in, TProtocol out) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public boolean process(TProtocol in, TProtocol out) throws TException",
+          "new_text": "@Override\n  public void process(TProtocol in, TProtocol out) throws TException",
+          "path": "lib/java/src/org/apache/thrift/TBaseProcessor.java",
+          "symbols": [
+            "TBaseProcessor",
+            "org.apache.thrift.TBaseProcessor",
+            "process"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public boolean process(TProtocol in, TProtocol out) throws TException",
+          "new_text": "@Override\n  public void process(TProtocol in, TProtocol out) throws TException",
+          "hunk_header": "old declaration line 25; new 25",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TBaseProcessor.java"
+          ],
+          "symbols": [
+            "TBaseProcessor",
+            "org.apache.thrift.TBaseProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-440cb8b5384d1baf",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TFramedTransport.Factory",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.46,
+      "matched_symbols": [
+        "Factory"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Factory"
+        ],
+        "contract_tokens": [
+          "Factory",
+          "Override",
+          "TTransport",
+          "package",
+          "transport"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/DefaultLogStreamReader.java",
+          "line": 51,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/LogFileReaderFactory.java",
+          "line": 22,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReaderFactory.java",
+          "line": 34,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TFramedTransport.Factory; removed_contract; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public TTransport getTransport(TTransport base)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport base)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ]
+        },
+        {
+          "old_text": "package org.apache.thrift.transport;",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ]
+        },
+        {
+          "old_text": "public Factory()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport base)",
+          "new_text": "",
+          "hunk_header": "old declaration line 62; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package org.apache.thrift.transport;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Factory()",
+          "new_text": "",
+          "hunk_header": "old declaration line 54; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bfb0307dfbeb2688",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TFastFramedTransport.Factory",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.46,
+      "matched_symbols": [
+        "Factory"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Factory"
+        ],
+        "contract_tokens": [
+          "Factory",
+          "Override",
+          "TTransport",
+          "package",
+          "transport"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/DefaultLogStreamReader.java",
+          "line": 51,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/LogFileReaderFactory.java",
+          "line": 22,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/TextLogFileReaderFactory.java",
+          "line": 34,
+          "symbol": "Factory",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TFastFramedTransport.Factory; removed_contract; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public TTransport getTransport(TTransport trans)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport trans)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ]
+        },
+        {
+          "old_text": "package org.apache.thrift.transport;",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ]
+        },
+        {
+          "old_text": "public Factory()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport trans)",
+          "new_text": "",
+          "hunk_header": "old declaration line 49; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package org.apache.thrift.transport;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Factory()",
+          "new_text": "",
+          "hunk_header": "old declaration line 36; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "org.apache.thrift.transport.TFastFramedTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-1f3d330ba8c5edc5",
+      "title": "THRIFT-4725: Change Return Type Signature of Process Methods",
+      "component": "org.apache.thrift.TMultiplexedProcessor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-14T11:22:02-05:00",
+        "end": "2019-01-14T11:22:02-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.29,
+      "matched_symbols": [
+        "process"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "process"
+        ],
+        "contract_tokens": [
+          "TException",
+          "TProtocol",
+          "process"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 158,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamProcessor.java",
+          "line": 39,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/SingerDirectoryWatcher.java",
+          "line": 32,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 488,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 582,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4725: Change Return Type Signature of Process Methods (org.apache.thrift.TMultiplexedProcessor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public boolean process(TProtocol iprot, TProtocol oprot) throws TException` to `public void process(TProtocol iprot, TProtocol oprot) throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean process(TProtocol iprot, TProtocol oprot) throws TException",
+          "new_text": "public void process(TProtocol iprot, TProtocol oprot) throws TException",
+          "path": "lib/java/src/org/apache/thrift/TMultiplexedProcessor.java",
+          "symbols": [
+            "TMultiplexedProcessor",
+            "org.apache.thrift.TMultiplexedProcessor",
+            "process"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean process(TProtocol iprot, TProtocol oprot) throws TException",
+          "new_text": "public void process(TProtocol iprot, TProtocol oprot) throws TException",
+          "hunk_header": "old declaration line 95; new 95",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TMultiplexedProcessor.java"
+          ],
+          "symbols": [
+            "TMultiplexedProcessor",
+            "org.apache.thrift.TMultiplexedProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-6c760852cdf108c5",
+      "title": "THRIFT-4725: Change Return Type Signature of Process Methods",
+      "component": "org.apache.thrift.TProcessor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-14T11:22:02-05:00",
+        "end": "2019-01-14T11:22:02-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.29,
+      "matched_symbols": [
+        "process"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "process"
+        ],
+        "contract_tokens": [
+          "TException",
+          "TProtocol",
+          "process"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 158,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamProcessor.java",
+          "line": 39,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/SingerDirectoryWatcher.java",
+          "line": 32,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 488,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 582,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4725: Change Return Type Signature of Process Methods (org.apache.thrift.TProcessor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public boolean process(TProtocol in, TProtocol out)\n    throws TException;` to `public void process(TProtocol in, TProtocol out) throws TException;`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean process(TProtocol in, TProtocol out)\n    throws TException;",
+          "new_text": "public void process(TProtocol in, TProtocol out) throws TException;",
+          "path": "lib/java/src/org/apache/thrift/TProcessor.java",
+          "symbols": [
+            "TProcessor",
+            "org.apache.thrift.TProcessor",
+            "process"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean process(TProtocol in, TProtocol out)\n    throws TException;",
+          "new_text": "public void process(TProtocol in, TProtocol out) throws TException;",
+          "hunk_header": "old declaration line 30; new 29",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TProcessor.java"
+          ],
+          "symbols": [
+            "TProcessor",
+            "org.apache.thrift.TProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a5d9f6aaf2803152",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TZlibTransport.Factory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.198,
+      "matched_symbols": [
+        "Factory"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Factory"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TTransport",
+          "TTransportException"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TZlibTransport.Factory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n        public TTransport getTransport(TTransport base)` to `@Override\n        public TTransport getTransport(TTransport base) throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n        public TTransport getTransport(TTransport base)",
+          "new_text": "@Override\n        public TTransport getTransport(TTransport base) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/transport/TZlibTransport.java",
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TZlibTransport.Factory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n        public TTransport getTransport(TTransport base)",
+          "new_text": "@Override\n        public TTransport getTransport(TTransport base) throws TTransportException",
+          "hunk_header": "old declaration line 40; new 43",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TZlibTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TZlibTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-acec6d0f2201c0d1",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TSaslServerTransport.Factory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.198,
+      "matched_symbols": [
+        "Factory"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Factory"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TTransport",
+          "TTransportException"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 33,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftLogFileReader.java",
+          "line": 62,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 25,
+          "symbol": "TTransport",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TSaslServerTransport.Factory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public TTransport getTransport(TTransport base)` to `@Override\n    public TTransport getTransport(TTransport base) throws TTransportException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport base)",
+          "new_text": "@Override\n    public TTransport getTransport(TTransport base) throws TTransportException",
+          "path": "lib/java/src/org/apache/thrift/transport/TSaslServerTransport.java",
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TSaslServerTransport.Factory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public TTransport getTransport(TTransport base)",
+          "new_text": "@Override\n    public TTransport getTransport(TTransport base) throws TTransportException",
+          "hunk_header": "old declaration line 192; new 192",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TSaslServerTransport.java"
+          ],
+          "symbols": [
+            "Factory",
+            "getTransport",
+            "org.apache.thrift.transport.TSaslServerTransport.Factory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0046a12157e7a971",
+      "title": "THRIFT-4725: Change Return Type Signature of Process Methods",
+      "component": "org.apache.thrift.TAsyncProcessor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-14T11:22:02-05:00",
+        "end": "2019-01-14T11:22:02-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.99,
+      "matched_symbols": [
+        "process"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "process"
+        ],
+        "contract_tokens": [
+          "TException",
+          "process"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 158,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamProcessor.java",
+          "line": 39,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/SingerDirectoryWatcher.java",
+          "line": 32,
+          "symbol": "process",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 40,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 488,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/processor/DefaultLogStreamProcessor.java",
+          "line": 582,
+          "symbol": "TException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4725: Change Return Type Signature of Process Methods (org.apache.thrift.TAsyncProcessor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public boolean process(final AsyncFrameBuffer fb) throws TException;` to `public void process(final AsyncFrameBuffer fb) throws TException;`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean process(final AsyncFrameBuffer fb) throws TException;",
+          "new_text": "public void process(final AsyncFrameBuffer fb) throws TException;",
+          "path": "lib/java/src/org/apache/thrift/TAsyncProcessor.java",
+          "symbols": [
+            "TAsyncProcessor",
+            "org.apache.thrift.TAsyncProcessor",
+            "process"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean process(final AsyncFrameBuffer fb) throws TException;",
+          "new_text": "public void process(final AsyncFrameBuffer fb) throws TException;",
+          "hunk_header": "old declaration line 27; new 32",
+          "paths": [
+            "lib/java/src/org/apache/thrift/TAsyncProcessor.java"
+          ],
+          "symbols": [
+            "TAsyncProcessor",
+            "org.apache.thrift.TAsyncProcessor",
+            "process"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8e2bf12484fdab9a",
+      "title": "THRIFT-4711: Improve Immutable None Type Instantiation",
+      "component": "org.apache.thrift.Option",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-02T10:05:48-05:00",
+        "end": "2019-01-02T10:05:48-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.256,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "SuppressWarnings",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.26,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 111,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 146,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 287,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 111,
+          "symbol": "unchecked",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStream.java",
+          "line": 146,
+          "symbol": "unchecked",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 287,
+          "symbol": "unchecked",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "THRIFT-4711: Improve Immutable None Type Instantiation (org.apache.thrift.Option; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static <T> None<T> none()` to `@SuppressWarnings(\"unchecked\")\n    public static <T> None<T> none()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T> None<T> none()",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n    public static <T> None<T> none()",
+          "path": "lib/java/src/org/apache/thrift/Option.java",
+          "symbols": [
+            "Option",
+            "none",
+            "org.apache.thrift.Option"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T> None<T> none()",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n    public static <T> None<T> none()",
+          "hunk_header": "old declaration line 118; new 121",
+          "paths": [
+            "lib/java/src/org/apache/thrift/Option.java"
+          ],
+          "symbols": [
+            "Option",
+            "none",
+            "org.apache.thrift.Option"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-db1b5b628c4d4c8c",
+      "title": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception",
+      "component": "org.apache.thrift.protocol.TBinaryProtocol",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T14:45:16-05:00",
+        "end": "2019-01-03T14:45:16-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 17.36,
+      "matched_symbols": [
+        "TBinaryProtocol",
+        "readBinary",
+        "readBool",
+        "readByte",
+        "readDouble",
+        "readFieldBegin",
+        "readFieldEnd",
+        "readI16",
+        "readI32",
+        "readI64",
+        "readListBegin",
+        "readListEnd",
+        "readMapBegin",
+        "readMapEnd",
+        "readMessageBegin",
+        "readMessageEnd"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TBinaryProtocol",
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd",
+          "readI16",
+          "readI32",
+          "readI64",
+          "readListBegin",
+          "readListEnd",
+          "readMapBegin",
+          "readMapEnd",
+          "readMessageBegin",
+          "readMessageEnd"
+        ],
+        "contract_tokens": [
+          "ByteBuffer",
+          "Override",
+          "TException",
+          "TField",
+          "TMessage",
+          "TStruct",
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd"
+        ],
+        "strong_symbol_matches": [
+          "TBinaryProtocol",
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd",
+          "readI16",
+          "readI32",
+          "readI64",
+          "readListBegin",
+          "readListEnd"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 279,
+          "symbol": "readBinary",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 204,
+          "symbol": "readBool",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 148,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 169,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 178,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 257,
+          "symbol": "readDouble",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception (org.apache.thrift.protocol.TBinaryProtocol; signature_or_contract_change; 41 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public ByteBuffer readBinary() throws TException` to `@Override\n  public ByteBuffer readBinary() throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public ByteBuffer readBinary() throws TException",
+          "new_text": "@Override\n  public ByteBuffer readBinary() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java",
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readBinary"
+          ]
+        },
+        {
+          "old_text": "public String readString() throws TException",
+          "new_text": "@Override\n  public String readString() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java",
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readString"
+          ]
+        },
+        {
+          "old_text": "public TField readFieldBegin() throws TException",
+          "new_text": "@Override\n  public TField readFieldBegin() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java",
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readFieldBegin"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public ByteBuffer readBinary() throws TException",
+          "new_text": "@Override\n  public ByteBuffer readBinary() throws TException",
+          "hunk_header": "old declaration line 375; new 415",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java"
+          ],
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readBinary"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String readString() throws TException",
+          "new_text": "@Override\n  public String readString() throws TException",
+          "hunk_header": "old declaration line 353; new 392",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java"
+          ],
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TField readFieldBegin() throws TException",
+          "new_text": "@Override\n  public TField readFieldBegin() throws TException",
+          "hunk_header": "old declaration line 244; new 269",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java"
+          ],
+          "symbols": [
+            "TBinaryProtocol",
+            "org.apache.thrift.protocol.TBinaryProtocol",
+            "readFieldBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4056ee757e7fee97",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TFramedTransport",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 15.74,
+      "matched_symbols": [
+        "TFramedTransport",
+        "close",
+        "consumeBuffer",
+        "getBuffer",
+        "getBufferPosition",
+        "getBytesRemainingInBuffer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TFramedTransport",
+          "close",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TFramedTransport",
+          "TTransport",
+          "TTransportException",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer",
+          "package",
+          "transport"
+        ],
+        "strong_symbol_matches": [
+          "TFramedTransport",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer"
+        ],
+        "evidence_quality": 0.375,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 23,
+          "symbol": "TFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 64,
+          "symbol": "TFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 80,
+          "symbol": "TFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 127,
+          "symbol": "consumeBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 326,
+          "symbol": "getBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer-commons/src/main/java/com/pinterest/singer/metrics/OpenTsdbStatsPusher.java",
+          "line": 136,
+          "symbol": "getBuffer",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TFramedTransport; removed_contract; 18 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n  public byte[] getBuffer()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public byte[] getBuffer()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "TFramedTransport",
+            "getBuffer",
+            "org.apache.thrift.transport.TFramedTransport"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public int getBufferPosition()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "TFramedTransport",
+            "getBufferPosition",
+            "org.apache.thrift.transport.TFramedTransport"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public int getBytesRemainingInBuffer()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFramedTransport.java",
+          "symbols": [
+            "TFramedTransport",
+            "getBytesRemainingInBuffer",
+            "org.apache.thrift.transport.TFramedTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public byte[] getBuffer()",
+          "new_text": "",
+          "hunk_header": "old declaration line 114; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "TFramedTransport",
+            "getBuffer",
+            "org.apache.thrift.transport.TFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public int getBufferPosition()",
+          "new_text": "",
+          "hunk_header": "old declaration line 119; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "TFramedTransport",
+            "getBufferPosition",
+            "org.apache.thrift.transport.TFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public int getBytesRemainingInBuffer()",
+          "new_text": "",
+          "hunk_header": "old declaration line 124; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFramedTransport.java"
+          ],
+          "symbols": [
+            "TFramedTransport",
+            "getBytesRemainingInBuffer",
+            "org.apache.thrift.transport.TFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-50589f9504e8d206",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TFastFramedTransport",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 15.74,
+      "matched_symbols": [
+        "TFastFramedTransport",
+        "close",
+        "consumeBuffer",
+        "getBuffer",
+        "getBufferPosition",
+        "getBytesRemainingInBuffer"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TFastFramedTransport",
+          "close",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer"
+        ],
+        "contract_tokens": [
+          "Override",
+          "TFastFramedTransport",
+          "TTransport",
+          "TTransportException",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer",
+          "package",
+          "transport",
+          "underlying"
+        ],
+        "strong_symbol_matches": [
+          "TFastFramedTransport",
+          "consumeBuffer",
+          "getBuffer",
+          "getBufferPosition",
+          "getBytesRemainingInBuffer"
+        ],
+        "evidence_quality": 0.375,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 23,
+          "symbol": "TFastFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 47,
+          "symbol": "TFastFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 30,
+          "symbol": "TFastFramedTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java",
+          "line": 127,
+          "symbol": "consumeBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 326,
+          "symbol": "getBuffer",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer-commons/src/main/java/com/pinterest/singer/metrics/OpenTsdbStatsPusher.java",
+          "line": 136,
+          "symbol": "getBuffer",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TFastFramedTransport; removed_contract; 18 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n  public boolean isOpen()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public boolean isOpen()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "TFastFramedTransport",
+            "isOpen",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public byte[] getBuffer()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "TFastFramedTransport",
+            "getBuffer",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public int getBufferPosition()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java",
+          "symbols": [
+            "TFastFramedTransport",
+            "getBufferPosition",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public boolean isOpen()",
+          "new_text": "",
+          "hunk_header": "old declaration line 118; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "TFastFramedTransport",
+            "isOpen",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public byte[] getBuffer()",
+          "new_text": "",
+          "hunk_header": "old declaration line 186; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "TFastFramedTransport",
+            "getBuffer",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public int getBufferPosition()",
+          "new_text": "",
+          "hunk_header": "old declaration line 191; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java"
+          ],
+          "symbols": [
+            "TFastFramedTransport",
+            "getBufferPosition",
+            "org.apache.thrift.transport.TFastFramedTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-db1494c2f829ef2f",
+      "title": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception",
+      "component": "org.apache.thrift.protocol.TSimpleJSONProtocol",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T14:45:16-05:00",
+        "end": "2019-01-03T14:45:16-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 14.719,
+      "matched_symbols": [
+        "readBinary",
+        "readBool",
+        "readByte",
+        "readDouble",
+        "readFieldBegin",
+        "readFieldEnd",
+        "readI16",
+        "readI32",
+        "readI64",
+        "readListBegin",
+        "readListEnd",
+        "readMapBegin",
+        "readMapEnd",
+        "readMessageBegin",
+        "readMessageEnd",
+        "readSetBegin"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd",
+          "readI16",
+          "readI32",
+          "readI64",
+          "readListBegin",
+          "readListEnd",
+          "readMapBegin",
+          "readMapEnd",
+          "readMessageBegin",
+          "readMessageEnd",
+          "readSetBegin"
+        ],
+        "contract_tokens": [
+          "ByteBuffer",
+          "Override",
+          "TException",
+          "TField",
+          "TMessage",
+          "TStruct",
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd"
+        ],
+        "strong_symbol_matches": [
+          "readBinary",
+          "readBool",
+          "readByte",
+          "readDouble",
+          "readFieldBegin",
+          "readFieldEnd",
+          "readI16",
+          "readI32",
+          "readI64",
+          "readListBegin",
+          "readListEnd",
+          "readMapBegin"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 279,
+          "symbol": "readBinary",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 204,
+          "symbol": "readBool",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 148,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 169,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 178,
+          "symbol": "readByte",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 257,
+          "symbol": "readDouble",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "THRIFT-4481: TBinaryProtocol.writeMessageEnd does not allow throwable exception (org.apache.thrift.protocol.TSimpleJSONProtocol; signature_or_contract_change; 41 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public ByteBuffer readBinary() throws TException` to `@Override\n  public ByteBuffer readBinary() throws TException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public ByteBuffer readBinary() throws TException",
+          "new_text": "@Override\n  public ByteBuffer readBinary() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java",
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readBinary"
+          ]
+        },
+        {
+          "old_text": "public String readString() throws TException",
+          "new_text": "@Override\n  public String readString() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java",
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readString"
+          ]
+        },
+        {
+          "old_text": "public TField readFieldBegin() throws TException",
+          "new_text": "@Override\n  public TField readFieldBegin() throws TException",
+          "path": "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java",
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readFieldBegin"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public ByteBuffer readBinary() throws TException",
+          "new_text": "@Override\n  public ByteBuffer readBinary() throws TException",
+          "hunk_header": "old declaration line 432; new 472",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java"
+          ],
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readBinary"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String readString() throws TException",
+          "new_text": "@Override\n  public String readString() throws TException",
+          "hunk_header": "old declaration line 422; new 461",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java"
+          ],
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TField readFieldBegin() throws TException",
+          "new_text": "@Override\n  public TField readFieldBegin() throws TException",
+          "hunk_header": "old declaration line 365; new 390",
+          "paths": [
+            "lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java"
+          ],
+          "symbols": [
+            "TSimpleJSONProtocol",
+            "org.apache.thrift.protocol.TSimpleJSONProtocol",
+            "readFieldBegin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-e0c06a36d46dfbce",
+      "title": "Implements TConfiguration for java",
+      "component": "org.apache.thrift.transport.TMemoryInputTransport",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2020-09-16T18:37:40+08:00",
+        "end": "2020-09-16T18:37:40+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.043,
+      "matched_symbols": [
+        "TMemoryInputTransport"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "TMemoryInputTransport"
+        ],
+        "contract_tokens": [
+          "TMemoryInputTransport"
+        ],
+        "strong_symbol_matches": [
+          "TMemoryInputTransport"
+        ],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 28,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 233,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/ThriftCodec.java",
+          "line": 236,
+          "symbol": "TMemoryInputTransport",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Implements TConfiguration for java (org.apache.thrift.transport.TMemoryInputTransport; removed_contract; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public TMemoryInputTransport()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public TMemoryInputTransport()",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java",
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ]
+        },
+        {
+          "old_text": "public TMemoryInputTransport(byte[] buf)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java",
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ]
+        },
+        {
+          "old_text": "public TMemoryInputTransport(byte[] buf, int offset, int length)",
+          "new_text": "",
+          "path": "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java",
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public TMemoryInputTransport()",
+          "new_text": "",
+          "hunk_header": "old declaration line 27; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java"
+          ],
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TMemoryInputTransport(byte[] buf)",
+          "new_text": "",
+          "hunk_header": "old declaration line 30; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java"
+          ],
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public TMemoryInputTransport(byte[] buf, int offset, int length)",
+          "new_text": "",
+          "hunk_header": "old declaration line 34; new absent",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java"
+          ],
+          "symbols": [
+            "TMemoryInputTransport",
+            "org.apache.thrift.transport.TMemoryInputTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-84da45a3df4b2bf6",
+      "title": "THRIFT-4714: optimize java TFramedTransport to call write once per flush",
+      "component": "org.apache.thrift.transport.AutoExpandingBufferWriteTransport",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2019-01-03T22:04:36-05:00",
+        "end": "2019-01-03T22:04:36-05:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.067,
+      "matched_symbols": [
+        "getPos"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getPos"
+        ],
+        "contract_tokens": [
+          "getPos"
+        ],
+        "strong_symbol_matches": [
+          "getPos"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/LogStreamReader.java",
+          "line": 49,
+          "symbol": "getPos",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/DefaultLogStreamReader.java",
+          "line": 74,
+          "symbol": "getPos",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/DefaultLogStreamReader.java",
+          "line": 89,
+          "symbol": "getPos",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "THRIFT-4714: optimize java TFramedTransport to call write once per flush (org.apache.thrift.transport.AutoExpandingBufferWriteTransport; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public AutoExpandingBufferWriteTransport(int initialCapacity)` to `public AutoExpandingBufferWriteTransport(int initialCapacity, int frontReserve)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public AutoExpandingBufferWriteTransport(int initialCapacity)",
+          "new_text": "public AutoExpandingBufferWriteTransport(int initialCapacity, int frontReserve)",
+          "path": "lib/java/src/org/apache/thrift/transport/AutoExpandingBufferWriteTransport.java",
+          "symbols": [
+            "AutoExpandingBufferWriteTransport",
+            "org.apache.thrift.transport.AutoExpandingBufferWriteTransport"
+          ]
+        },
+        {
+          "old_text": "public int getPos()",
+          "new_text": "public int getLength()",
+          "path": "lib/java/src/org/apache/thrift/transport/AutoExpandingBufferWriteTransport.java",
+          "symbols": [
+            "AutoExpandingBufferWriteTransport",
+            "getLength",
+            "getPos",
+            "org.apache.thrift.transport.AutoExpandingBufferWriteTransport"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public AutoExpandingBufferWriteTransport(int initialCapacity)",
+          "new_text": "public AutoExpandingBufferWriteTransport(int initialCapacity, int frontReserve)",
+          "hunk_header": "old declaration line 29; new 41",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/AutoExpandingBufferWriteTransport.java"
+          ],
+          "symbols": [
+            "AutoExpandingBufferWriteTransport",
+            "org.apache.thrift.transport.AutoExpandingBufferWriteTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public int getPos()",
+          "new_text": "public int getLength()",
+          "hunk_header": "old declaration line 59; new 81",
+          "paths": [
+            "lib/java/src/org/apache/thrift/transport/AutoExpandingBufferWriteTransport.java"
+          ],
+          "symbols": [
+            "AutoExpandingBufferWriteTransport",
+            "getLength",
+            "getPos",
+            "org.apache.thrift.transport.AutoExpandingBufferWriteTransport"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/3ff946eba82c7060bf5f/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/3572a1ecc0154c61e05505aed56055b9c5e539a6/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/3572a1ecc0154c61e05505aed56055b9c5e539a6/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/3572a1ecc0154c61e05505aed56055b9c5e539a6/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "org.apache.thrift",
+    "dependencyArtifactID": "libthrift",
+    "previousVersion": "0.12.0",
+    "newVersion": "0.16.0"
+  }
+}

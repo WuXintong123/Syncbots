@@ -1,0 +1,115 @@
+{
+  "instance_id": "llvm__torch-mlir-e530dcab43d5",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "e530dcab43d5137fc5617a066708b44410c75bbe",
+  "parent_commit": "327b6b793241a8aff8a3524e1f21c29cfd1f0457",
+  "llvm_hash_before": "21473462f762a9a2d3140eb8ecaea034f83d9a7c",
+  "llvm_hash_after": "8007c56fa699040c6c921906a5fbfcd5c9bb0953",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 9,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "validation_budget_exhausted",
+  "validation_budget": {
+    "reason": "validation_budget_exhausted",
+    "validation_budget_stop_reason": "validation_budget_exhausted",
+    "validation_budget_kind": "test",
+    "validation_budget_command": "/bin/bash -lc \"apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: test/Conversion/TorchToTosa/basic.mlir\n@@\n-// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = \\\"BILINEAR\\\"} : (tensor<1x135x240x16xf32>, \"'!tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n+// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = BILINEAR} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n@@\n-// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = \"NEAREST_NEIGHBOR\"} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n+// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = NEAREST_NEIGHBOR} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n*** End Patch\nPATCH\nset -o pipefail\nbuild/bin/llvm-lit -sv build/tools/torch-mlir/test --filter-out '\"'python/' 2>&1 | tee /tmp/torch-mlir-llvm-upgrade-test-2.log\"",
+    "validation_budget_attempt": 5,
+    "validation_budget_limit": 4,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-e530dcab43d5/validation_events.jsonl",
+    "wrapper_build_attempts": 3
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-e530dcab43d5/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "externals/stablehlo",
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+    "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+    "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+    "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+    "lib/Dialect/Torch/IR/TorchOps.cpp",
+    "lib/RefBackend/RefBackend.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-e530dcab43d5",
+  "diff_stat": {
+    "total": {
+      "insertions": 68,
+      "deletions": 52,
+      "files_changed": 8
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": {
+        "insertions": 3,
+        "deletions": 2
+      },
+      "lib/Conversion/TorchToTosa/TorchToTosa.cpp": {
+        "insertions": 35,
+        "deletions": 19
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": {
+        "insertions": 3,
+        "deletions": 2
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": {
+        "insertions": 8,
+        "deletions": 12
+      },
+      "lib/Dialect/Torch/IR/TorchOps.cpp": {
+        "insertions": 16,
+        "deletions": 14
+      },
+      "lib/RefBackend/RefBackend.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "+ external/repos/torch-mlir/build/bin/torch-mlir-opt -convert-torch-to-tosa -split-input-file -verify-diagnostics\n+ FileCheck external/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:1560:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = \"BILINEAR\"} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n          ^\n<stdin>:1144:84: note: scanning from here\n...\n %6 = tosa.resize %2, %3, %4, %5 {mode = BILINEAR} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:1589:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = \"NEAREST_NEIGHBOR\"} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>\n          ^\n<stdin>:1164:84: note: scanning from here\n...\n              .\n>>>>>>\n\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (1):\n  TORCH_MLIR :: Conversion/TorchToTosa/basic.mlir\n\n\nTesting Time: 5.76s\n\nTotal Discovered Tests: 117\n  Excluded: 18 (15.38%)\n  Passed  : 98 (83.76%)\n  Failed  :  1 (0.85%)\n\n",
+  "start_time": "2026-09-15T23:49:36.487919+08:00",
+  "end_time": "2026-09-16T00:16:52.440315+08:00",
+  "duration_sec": 1635.95
+}

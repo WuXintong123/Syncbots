@@ -1,5 +1,0 @@
-Clean — no old FloatType API calls remain anywhere in the updated torch-mlir.
-
-## Summary
-
-The build error was in `third_party/torch-mlir/lib/Dialect/Torch/Utils/Utils.cpp` — a third-party submodule that cannot be directly edited. The fix was to update the `torch-mlir` submodule from `a6ae057c` (branch `integrate/20250117`) to `1983b6db` (branch `integrate/2025-07-14`), which already contains the `FloatType` → concrete type API migration compatible with the target LLVM version.

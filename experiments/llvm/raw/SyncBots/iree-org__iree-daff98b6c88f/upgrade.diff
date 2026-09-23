@@ -1,0 +1,14 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
+index 671014ab53..3f8fef0fe8 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
+@@ -101,6 +101,9 @@ struct MaskListener final : public RewriterBase::Listener {
+ static LogicalResult applyPaddingLevel(RewriterBase &rewriter,
+                                        TilingInterface tilingInterfaceOp,
+                                        IREE::GPU::TilingLevel tilingLevel) {
++  OpBuilder::InsertionGuard guard(rewriter);
++  rewriter.setInsertionPointAfter(tilingInterfaceOp);
++
+   auto tensorMaskingOp =
+       dyn_cast<TensorMaskingOpInterface>(tilingInterfaceOp.getOperation());
+   if (!tensorMaskingOp) {

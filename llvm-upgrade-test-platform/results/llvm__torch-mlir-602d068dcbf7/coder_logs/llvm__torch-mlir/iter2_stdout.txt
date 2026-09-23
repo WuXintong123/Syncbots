@@ -1,8 +1,0 @@
-All 16 `tosa::TransposeOp` creation sites in `TorchToTosa.cpp` have been updated. The change was consistent across all sites:
-
-- **Old API**: `TransposeOp(Type output, Value input, Value perms)` — perms was a constant tensor `Value` created via `tosa::getConstTensor<int32_t>()`
-- **New API**: `TransposeOp(Type output, Value input, DenseI32ArrayAttr perms)` — perms is now an attribute created via `rewriter.getDenseI32ArrayAttr()`
-
-Each site was modified to:
-1. Remove the `getConstTensor<int32_t>()` call that created the permutation constant tensor
-2. Pass `rewriter.getDenseI32ArrayAttr(dims)` directly as the perms argument

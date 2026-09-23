@@ -1,0 +1,104 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp b/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
+index e7317a9bf5..e656f6da6f 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
+@@ -49,6 +49,17 @@ getVectorSizes(Operation *op, bool useConfiguredVectorSizes) {
+       if (scalableFlags.empty()) {
+         scalableFlags.assign(vectorSizes->size(), false);
+       }
++      if (auto unpackOp = dyn_cast<linalg::UnPackOp>(op)) {
++        std::optional<SizesAndScalableFlags> maybeInputVectorSizes =
++            getVectorInputSizesFromDestTiles(unpackOp, *vectorSizes,
++                                             scalableFlags);
++        if (maybeInputVectorSizes) {
++          std::tie(vectorSizes, scalableFlags) = maybeInputVectorSizes.value();
++        } else {
++          LDBG() << "Failed to get input vector sizes for unpack op";
++          return std::nullopt;
++        }
++      }
+       // Replace zeros in canonical vector shape to turn it into a valid shape.
+       std::replace(vectorSizes->begin(), vectorSizes->end(), 0, 1);
+       return std::make_pair(*vectorSizes, scalableFlags);
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+index f00b85c3c8..c63ccb3b3d 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+@@ -1788,6 +1788,37 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::PackOp op) {
+   return result;
+ }
+ 
++std::optional<SizesAndScalableFlags>
++getVectorInputSizesFromDestTiles(linalg::UnPackOp op,
++                                 ArrayRef<int64_t> writeVectorSizes,
++                                 ArrayRef<bool> scalableFlags) {
++  assert(writeVectorSizes.size() == op.getDestRank());
++  if (llvm::any_of(scalableFlags, [](bool val) { return val == true; })) {
++    return std::nullopt;
++  }
++
++  ArrayRef<int64_t> innerDimPos = op.getInnerDimsPos();
++  ArrayRef<int64_t> innerTiles = op.getStaticInnerTiles();
++  ArrayRef<int64_t> sourceShape = op.getSourceType().getShape();
++  ArrayRef<int64_t> outerDimsPerm = op.getOuterDimsPerm();
++
++  SmallVector<int64_t> vectorSizes(writeVectorSizes);
++  for (auto [index, size] : enumerate(innerTiles)) {
++    vectorSizes[innerDimPos[index]] =
++        llvm::divideCeil(vectorSizes[innerDimPos[index]], size);
++  }
++  if (!outerDimsPerm.empty()) {
++    applyPermutationToVector(vectorSizes, outerDimsPerm);
++  }
++  vectorSizes.append(sourceShape.begin() + vectorSizes.size(), sourceShape.end());
++
++  SizesAndScalableFlags result;
++  result.first.assign(vectorSizes.begin(), vectorSizes.end());
++  result.second.resize(result.first.size(), false);
++
++  return result;
++}
++
+ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::UnPackOp op) {
+   LDBG() << "Inferring dest sizes for: " << op;
+ 
+@@ -1823,6 +1854,15 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::UnPackOp op) {
+       LDBG() << "Dim #" << idx << ": " << val;
+     }
+   });
++
++  std::optional<SizesAndScalableFlags> maybeInputVectorSizes =
++      getVectorInputSizesFromDestTiles(op, result.vectorSizes,
++                                       result.vectorScalableFlags);
++  if (!maybeInputVectorSizes) {
++    return std::nullopt;
++  }
++  std::tie(result.vectorSizes, result.vectorScalableFlags) =
++      maybeInputVectorSizes.value();
+   result.destShape = result.vectorSizes;
+ 
+   return result;
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.h b/compiler/src/iree/compiler/Codegen/Utils/Utils.h
+index 5d9cb07c48..5101de1a06 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.h
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.h
+@@ -311,8 +311,17 @@ struct VectorizationTileSizes {
+ /// chain.
+ std::optional<VectorizationTileSizes> inferSizesFromIR(Value val);
+ 
+-/// Returns the result sizes and vector input sizes of the linalg.unpack op. The
+-/// inferred bounding size is returned if it is dynamic shape. Returns
++/// Returns the inferred input-vector-sizes for the `op` (for read + write
++/// operations), given the provided vector sizes for the write operation.
++/// Returns std::nullopt, if it fails to compute the sizes.
++/// For now, it only supports non-scalable vectors.
++std::optional<SizesAndScalableFlags>
++getVectorInputSizesFromDestTiles(linalg::UnPackOp op,
++                                 ArrayRef<int64_t> writeVectorSizes,
++                                 ArrayRef<bool> scalableFlags);
++
++/// Returns the result sizes and vector input sizes of the linalg.unpack op.
++/// The inferred bounding size is returned if it is dynamic shape. Returns
+ /// std::nullopt if the shape inference failed.
+ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::UnPackOp op);
+ 

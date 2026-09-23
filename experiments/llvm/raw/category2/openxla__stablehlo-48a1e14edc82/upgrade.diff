@@ -1,0 +1,30 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index e793a5b6..1ccf4789 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-e2402615a5a76d46a433dfcc1de10b38a1263c9d
++aa65f93b71dee8cacb22be1957673c8be6a3ec24
+diff --git a/stablehlo/reference/Types.cpp b/stablehlo/reference/Types.cpp
+index 6f06a12d..c9515ce4 100644
+--- a/stablehlo/reference/Types.cpp
++++ b/stablehlo/reference/Types.cpp
+@@ -48,13 +48,11 @@ bool isSupportedIntegerType(Type type) {
+ }
+ 
+ bool isSupportedFloatType(Type type) {
+-  return type.isFloat4E2M1FN() || type.isFloat6E2M3FN() ||
+-         type.isFloat6E3M2FN() || type.isFloat8E3M4() ||
+-         type.isFloat8E4M3B11FNUZ() || type.isFloat8E4M3() ||
+-         type.isFloat8E4M3FN() || type.isFloat8E4M3FNUZ() ||
+-         type.isFloat8E5M2() || type.isFloat8E5M2FNUZ() ||
+-         type.isFloat8E8M0FNU() || type.isF16() || type.isBF16() ||
+-         type.isF32() || type.isF64();
++  return isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType,
++             Float8E3M4Type, Float8E4M3B11FNUZType, Float8E4M3Type,
++             Float8E4M3FNType, Float8E4M3FNUZType, Float8E5M2Type,
++             Float8E5M2FNUZType, Float8E8M0FNUType, Float16Type, BFloat16Type,
++             Float32Type, Float64Type>(type);
+ }
+ 
+ bool isSupportedComplexType(Type type) {

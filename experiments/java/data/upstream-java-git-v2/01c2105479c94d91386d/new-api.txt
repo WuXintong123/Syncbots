@@ -1,0 +1,1210 @@
+
+// asto-artipie/src/main/java/com/artipie/asto/ArtipieStorage.java
+public final class ArtipieStorage implements Storage
+package com.artipie.asto;
+public ArtipieStorage(final ClientSlices clients, final URI remote)
+public ArtipieStorage(final ClientSlices clients, final URI remote,
+        final Authenticator auth)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation)
+
+// asto-core/src/main/java/com/artipie/ArtipieException.java
+public class ArtipieException extends RuntimeException
+package com.artipie;
+public ArtipieException(final String msg, final Throwable cause)
+public ArtipieException(final Throwable cause)
+public ArtipieException(final String msg)
+
+// asto-core/src/main/java/com/artipie/asto/ArtipieIOException.java
+public class ArtipieIOException extends ArtipieException
+package com.artipie.asto;
+public ArtipieIOException(final IOException cause)
+public ArtipieIOException(final String msg, final IOException cause)
+public ArtipieIOException(final Throwable cause)
+public ArtipieIOException(final String msg, final Throwable cause)
+public ArtipieIOException(final String msg)
+
+// asto-core/src/main/java/com/artipie/asto/ByteArray.java
+public final class ByteArray
+package com.artipie.asto;
+public ByteArray(final List<Byte> bytes)
+public ByteArray(final byte[] bytes)
+@SuppressWarnings("PMD.ArrayIsStoredDirectly")
+    public ByteArray(final Byte[] bytes)
+public byte[] primitiveBytes()
+@SuppressWarnings("PMD.MethodReturnsInternalArray")
+    public Byte[] boxedBytes()
+
+// asto-core/src/main/java/com/artipie/asto/Concatenation.java
+public class Concatenation
+package com.artipie.asto;
+public Concatenation(final Publisher<ByteBuffer> source)
+public Single<ByteBuffer> single()
+
+// asto-core/src/main/java/com/artipie/asto/Content.java
+public interface Content extends Publisher<ByteBuffer>
+package com.artipie.asto;
+Content EMPTY = new Empty();
+Optional<Long> size();
+final class Empty implements Content
+package com.artipie.asto;
+@Override
+        public Optional<Long> size()
+@Override
+        public void subscribe(final Subscriber<? super ByteBuffer> subscriber)
+final class From implements Content
+package com.artipie.asto;
+public From(final byte[] array)
+public From(final Publisher<ByteBuffer> publisher)
+public From(final long size, final Publisher<ByteBuffer> publisher)
+public From(final Optional<Long> size, final Publisher<ByteBuffer> publisher)
+@Override
+        public void subscribe(final Subscriber<? super ByteBuffer> subscriber)
+@Override
+        public Optional<Long> size()
+final class OneTime implements Content
+package com.artipie.asto;
+public OneTime(final Content original)
+@Override
+        public Optional<Long> size()
+@Override
+        public void subscribe(final Subscriber<? super ByteBuffer> sub)
+
+// asto-core/src/main/java/com/artipie/asto/Copy.java
+public class Copy
+package com.artipie.asto;
+public Copy(final Storage from)
+public Copy(final Storage from, final Collection<Key> keys)
+public Copy(final Storage from, final Set<Key> keys)
+public Copy(final Storage from, final Predicate<? super Key> predicate)
+public CompletableFuture<Void> copy(final Storage dest)
+
+// asto-core/src/main/java/com/artipie/asto/FailedCompletionStage.java
+@SuppressWarnings("PMD.TooManyMethods")
+public final class FailedCompletionStage<T> implements CompletionStage<T>
+package com.artipie.asto;
+@SuppressWarnings("PMD.ConstructorOnlyInitializesOrCallOtherConstructors")
+    public FailedCompletionStage(final Throwable throwable)
+@Override
+    public <U> CompletionStage<U> thenApply(final Function<? super T, ? extends U> func)
+@Override
+    public <U> CompletionStage<U> thenApplyAsync(final Function<? super T, ? extends U> func)
+@Override
+    public <U> CompletionStage<U> thenApplyAsync(
+        final Function<? super T, ? extends U> func,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<Void> thenAccept(final Consumer<? super T> action)
+@Override
+    public CompletionStage<Void> thenAcceptAsync(final Consumer<? super T> action)
+@Override
+    public CompletionStage<Void> thenAcceptAsync(
+        final Consumer<? super T> action,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<Void> thenRun(final Runnable action)
+@Override
+    public CompletionStage<Void> thenRunAsync(final Runnable action)
+@Override
+    public CompletionStage<Void> thenRunAsync(final Runnable action, final Executor executor)
+@Override
+    public <U, V> CompletionStage<V> thenCombine(
+        final CompletionStage<? extends U> other,
+        final BiFunction<? super T, ? super U, ? extends V> func
+    )
+@Override
+    public <U, V> CompletionStage<V> thenCombineAsync(
+        final CompletionStage<? extends U> other,
+        final BiFunction<? super T, ? super U, ? extends V> func
+    )
+@Override
+    public <U, V> CompletionStage<V> thenCombineAsync(
+        final CompletionStage<? extends U> other,
+        final BiFunction<? super T, ? super U, ? extends V> func,
+        final Executor executor
+    )
+@Override
+    public <U> CompletionStage<Void> thenAcceptBoth(
+        final CompletionStage<? extends U> other,
+        final BiConsumer<? super T, ? super U> action
+    )
+@Override
+    public <U> CompletionStage<Void> thenAcceptBothAsync(
+        final CompletionStage<? extends U> other,
+        final BiConsumer<? super T, ? super U> action
+    )
+@Override
+    public <U> CompletionStage<Void> thenAcceptBothAsync(
+        final CompletionStage<? extends U> other,
+        final BiConsumer<? super T, ? super U> action,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<Void> runAfterBoth(
+        final CompletionStage<?> other,
+        final Runnable action
+    )
+@Override
+    public CompletionStage<Void> runAfterBothAsync(
+        final CompletionStage<?> other,
+        final Runnable action
+    )
+@Override
+    public CompletionStage<Void> runAfterBothAsync(
+        final CompletionStage<?> other,
+        final Runnable action,
+        final Executor executor
+    )
+@Override
+    public <U> CompletionStage<U> applyToEither(
+        final CompletionStage<? extends T> other,
+        final Function<? super T, U> func
+    )
+@Override
+    public <U> CompletionStage<U> applyToEitherAsync(
+        final CompletionStage<? extends T> other,
+        final Function<? super T, U> func
+    )
+@Override
+    public <U> CompletionStage<U> applyToEitherAsync(
+        final CompletionStage<? extends T> other,
+        final Function<? super T, U> func,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<Void> acceptEither(
+        final CompletionStage<? extends T> other,
+        final Consumer<? super T> action
+    )
+@Override
+    public CompletionStage<Void> acceptEitherAsync(
+        final CompletionStage<? extends T> other,
+        final Consumer<? super T> action
+    )
+@Override
+    public CompletionStage<Void> acceptEitherAsync(
+        final CompletionStage<? extends T> other,
+        final Consumer<? super T> action,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<Void> runAfterEither(
+        final CompletionStage<?> other,
+        final Runnable action
+    )
+@Override
+    public CompletionStage<Void> runAfterEitherAsync(
+        final CompletionStage<?> other,
+        final Runnable action
+    )
+@Override
+    public CompletionStage<Void> runAfterEitherAsync(
+        final CompletionStage<?> other,
+        final Runnable action,
+        final Executor executor
+    )
+@Override
+    public <U> CompletionStage<U> thenCompose(
+        final Function<? super T, ? extends CompletionStage<U>> func
+    )
+@Override
+    public <U> CompletionStage<U> thenComposeAsync(
+        final Function<? super T, ? extends CompletionStage<U>> func
+    )
+@Override
+    public <U> CompletionStage<U> thenComposeAsync(
+        final Function<? super T, ? extends CompletionStage<U>> func,
+        final Executor executor
+    )
+@Override
+    public <U> CompletionStage<U> handle(final BiFunction<? super T, Throwable, ? extends U> func)
+@Override
+    public <U> CompletionStage<U> handleAsync(
+        final BiFunction<? super T, Throwable, ? extends U> func
+    )
+@Override
+    public <U> CompletionStage<U> handleAsync(
+        final BiFunction<? super T, Throwable, ? extends U> func,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<T> whenComplete(final BiConsumer<? super T, ? super Throwable> action)
+@Override
+    public CompletionStage<T> whenCompleteAsync(
+        final BiConsumer<? super T, ? super Throwable> action
+    )
+@Override
+    public CompletionStage<T> whenCompleteAsync(
+        final BiConsumer<? super T, ? super Throwable> action,
+        final Executor executor
+    )
+@Override
+    public CompletionStage<T> exceptionally(final Function<Throwable, ? extends T> func)
+@Override
+    public CompletableFuture<T> toCompletableFuture()
+
+// asto-core/src/main/java/com/artipie/asto/Key.java
+public interface Key
+package com.artipie.asto;
+String DELIMITER = "/";
+Comparator<Key> CMP_STRING = Comparator.comparing(Key::string);
+Key ROOT = new Key.From(Collections.emptyList());
+String string();
+Optional<Key> parent();
+List<String> parts();
+abstract class Base implements Key
+package com.artipie.asto;
+@Override
+        public boolean equals(final Object another)
+@Override
+        public int hashCode()
+@Override
+        public String toString()
+abstract class Wrap extends Base
+package com.artipie.asto;
+protected Wrap(final Key origin)
+@Override
+        public final String string()
+@Override
+        public Optional<Key> parent()
+@Override
+        public List<String> parts()
+@Override
+        public final String toString()
+@Override
+        public boolean equals(final Object another)
+@Override
+        public int hashCode()
+final class From extends Base
+package com.artipie.asto;
+public From(final String parts)
+public From(final String... parts)
+public From(final Key first, final Key second)
+public From(final Key base, final String... parts)
+@SuppressWarnings("PMD.ConstructorOnlyInitializesOrCallOtherConstructors")
+        public From(final List<String> parts)
+@Override
+        public String string()
+@Override
+        public Optional<Key> parent()
+@Override
+        public List<String> parts()
+
+// asto-core/src/main/java/com/artipie/asto/LoggingStorage.java
+@SuppressWarnings({"PMD.TooManyMethods", "PMD.LoggerIsNotStaticFinal"})
+public final class LoggingStorage implements Storage
+package com.artipie.asto;
+public LoggingStorage(final Storage storage)
+public LoggingStorage(final Level level, final Storage storage)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    @Deprecated
+    public CompletableFuture<Long> size(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public CompletableFuture<Void> deleteAll(final Key prefix)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public String identifier()
+
+// asto-core/src/main/java/com/artipie/asto/Meta.java
+public interface Meta
+package com.artipie.asto;
+OpRWSimple<String> OP_MD5 = new OpRWSimple<>("md5", Function.identity());
+OpRWSimple<Long> OP_SIZE = new OpRWSimple<>("size", Long::parseLong);
+OpRWSimple<Instant> OP_CREATED_AT = new OpRWSimple<>("created-at", Instant::parse);
+OpRWSimple<Instant> OP_UPDATED_AT = new OpRWSimple<>("updated-at", Instant::parse);
+OpRWSimple<Instant> OP_ACCESSED_AT = new OpRWSimple<>("accessed-at", Instant::parse);
+Meta EMPTY = new Meta() {
+        @Override
+        public <T> T read(final Meta.ReadOperator<T> opr) {
+            return opr.take(Collections.emptyMap());
+        }
+    };
+<T> T read(Meta.ReadOperator<T> opr);
+@FunctionalInterface
+    interface ReadOperator<T>
+package com.artipie.asto;
+T take(Map<String, ? extends String> raw);
+@FunctionalInterface
+    interface WriteOperator<T>
+package com.artipie.asto;
+void put(Map<String, String> raw, T val);
+final class OpRWSimple<T> implements ReadOperator<Optional<? extends T>>, WriteOperator<T>
+package com.artipie.asto;
+public OpRWSimple(final String key, final Function<? super String, ? extends T> parser)
+public OpRWSimple(final String key, final Function<? super String, ? extends T> parser,
+            final Function<? super T, ? extends String> serializer)
+@Override
+        public void put(final Map<String, String> raw, final T val)
+@Override
+        public Optional<? extends T> take(final Map<String, ? extends String> raw)
+
+// asto-core/src/main/java/com/artipie/asto/MetaCommon.java
+public final class MetaCommon
+package com.artipie.asto;
+public MetaCommon(final Meta meta)
+public long size()
+
+// asto-core/src/main/java/com/artipie/asto/OneTimePublisher.java
+@SuppressWarnings("PMD.UncommentedEmptyMethodBody")
+public final class OneTimePublisher<T> implements Publisher<T>
+package com.artipie.asto;
+public OneTimePublisher(final Publisher<T> original)
+@Override
+    public void subscribe(final Subscriber<? super T> sub)
+
+// asto-core/src/main/java/com/artipie/asto/Remaining.java
+public final class Remaining
+package com.artipie.asto;
+public Remaining(final ByteBuffer buf)
+public Remaining(final ByteBuffer buf, final boolean restore)
+public byte[] bytes()
+
+// asto-core/src/main/java/com/artipie/asto/Splitting.java
+public class Splitting
+package com.artipie.asto;
+public Splitting(final ByteBuffer source, final int size)
+public Publisher<ByteBuffer> publisher()
+
+// asto-core/src/main/java/com/artipie/asto/Storage.java
+@SuppressWarnings("PMD.TooManyMethods")
+public interface Storage
+package com.artipie.asto;
+CompletableFuture<Boolean> exists(Key key);
+CompletableFuture<Collection<Key>> list(Key prefix);
+CompletableFuture<Void> save(Key key, Content content);
+CompletableFuture<Void> move(Key source, Key destination);
+@Deprecated
+    default CompletableFuture<Long> size(final Key key)
+CompletableFuture<? extends Meta> metadata(Key key);
+CompletableFuture<Content> value(Key key);
+CompletableFuture<Void> delete(Key key);
+default CompletableFuture<Void> deleteAll(final Key prefix)
+<T> CompletionStage<T> exclusively(
+        Key key,
+        Function<Storage, CompletionStage<T>> operation
+    );
+default String identifier()
+abstract class Wrap implements Storage
+package com.artipie.asto;
+protected Wrap(final Storage delegate)
+@Override
+        public CompletableFuture<Boolean> exists(final Key key)
+@Override
+        public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+        public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+        public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+        public CompletableFuture<Long> size(final Key key)
+@Override
+        public CompletableFuture<Content> value(final Key key)
+@Override
+        public CompletableFuture<Void> delete(final Key key)
+@Override
+        public CompletableFuture<Void> deleteAll(final Key prefix)
+@Override
+        public <T> CompletionStage<T> exclusively(
+            final Key key,
+            final Function<Storage, CompletionStage<T>> operation
+        )
+@Override
+        public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+        public String identifier()
+
+// asto-core/src/main/java/com/artipie/asto/SubStorage.java
+public final class SubStorage implements Storage
+package com.artipie.asto;
+public SubStorage(final Key prefix, final Storage origin)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key filter)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    @Deprecated
+    public CompletableFuture<Long> size(final Key key)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Override
+    public String identifier()
+public static final class PrefixedKed extends Key.Wrap
+package com.artipie.asto;
+public PrefixedKed(final Key prefix, final Key key)
+
+// asto-core/src/main/java/com/artipie/asto/UnderLockOperation.java
+public final class UnderLockOperation<T>
+package com.artipie.asto;
+public UnderLockOperation(
+        final Lock lock,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public CompletionStage<T> perform(final Storage storage)
+
+// asto-core/src/main/java/com/artipie/asto/ValueNotFoundException.java
+@SuppressWarnings("serial")
+public class ValueNotFoundException extends ArtipieIOException
+package com.artipie.asto;
+public ValueNotFoundException(final Key key)
+public ValueNotFoundException(final Key key, final Throwable cause)
+
+// asto-core/src/main/java/com/artipie/asto/blocking/BlockingStorage.java
+public class BlockingStorage
+package com.artipie.asto.blocking;
+public BlockingStorage(final Storage storage)
+public boolean exists(final Key key)
+public Collection<Key> list(final Key prefix)
+public void save(final Key key, final byte[] content)
+public void move(final Key source, final Key destination)
+@Deprecated
+    public long size(final Key key)
+public byte[] value(final Key key)
+public void delete(final Key key)
+public void deleteAll(final Key prefix)
+
+// asto-core/src/main/java/com/artipie/asto/cache/Cache.java
+public interface Cache
+package com.artipie.asto.cache;
+Cache NOP = (key, remote, ctl) -> remote.get();
+CompletionStage<Optional<? extends Content>> load(
+        Key key, Remote remote, CacheControl control
+    );
+
+// asto-core/src/main/java/com/artipie/asto/cache/CacheControl.java
+public interface CacheControl
+package com.artipie.asto.cache;
+CompletionStage<Boolean> validate(Key item, Remote content);
+enum Standard implements CacheControl
+package com.artipie.asto.cache;
+NO_CACHE((item, content) -> CompletableFuture.completedFuture(false))
+ALWAYS((item, content) -> CompletableFuture.completedFuture(true))
+@Override
+        public CompletionStage<Boolean> validate(final Key item, final Remote supplier)
+final class All implements CacheControl
+package com.artipie.asto.cache;
+public All(final CacheControl... items)
+public All(final Collection<CacheControl> items)
+@Override
+        public CompletionStage<Boolean> validate(final Key key, final Remote content)
+
+// asto-core/src/main/java/com/artipie/asto/cache/DigestVerification.java
+public final class DigestVerification implements CacheControl
+package com.artipie.asto.cache;
+@SuppressWarnings("PMD.ArrayIsStoredDirectly")
+    public DigestVerification(final Supplier<MessageDigest> digest, final byte[] expected)
+@Override
+    public CompletionStage<Boolean> validate(final Key item, final Remote content)
+
+// asto-core/src/main/java/com/artipie/asto/cache/FromRemoteCache.java
+public final class FromRemoteCache implements Cache
+package com.artipie.asto.cache;
+public FromRemoteCache(final Storage storage)
+@Override
+    public CompletionStage<Optional<? extends Content>> load(
+        final Key key, final Remote remote, final CacheControl control
+    )
+
+// asto-core/src/main/java/com/artipie/asto/cache/FromStorageCache.java
+public final class FromStorageCache implements Cache
+package com.artipie.asto.cache;
+public FromStorageCache(final Storage storage)
+@Override
+    public CompletionStage<Optional<? extends Content>> load(final Key key, final Remote remote,
+        final CacheControl control)
+
+// asto-core/src/main/java/com/artipie/asto/cache/Remote.java
+@FunctionalInterface
+public interface Remote extends Supplier<CompletionStage<Optional<? extends Content>>>
+package com.artipie.asto.cache;
+Remote EMPTY = () -> CompletableFuture.completedFuture(Optional.empty());
+@Override
+    CompletionStage<Optional<? extends Content>> get();
+class WithErrorHandling implements Remote
+package com.artipie.asto.cache;
+public WithErrorHandling(final Remote origin)
+@Override
+        public CompletionStage<Optional<? extends Content>> get()
+final class Failed implements Remote
+package com.artipie.asto.cache;
+public Failed(final Throwable reason)
+@Override
+        public CompletionStage<Optional<? extends Content>> get()
+
+// asto-core/src/main/java/com/artipie/asto/ext/CompletableFutureSupport.java
+public abstract class CompletableFutureSupport<T> implements Supplier<CompletableFuture<T>>
+package com.artipie.asto.ext;
+protected CompletableFutureSupport(final Supplier<? extends CompletableFuture<T>> wrap)
+@Override
+    public final CompletableFuture<T> get()
+public static final class Failed<T> extends CompletableFutureSupport<T>
+package com.artipie.asto.ext;
+public Failed(final Exception err)
+
+// asto-core/src/main/java/com/artipie/asto/ext/ContentAs.java
+public final class ContentAs<T>
+    implements Function<Single<? extends Publisher<ByteBuffer>>, Single<? extends T>>
+package com.artipie.asto.ext;
+public static final ContentAs<String> STRING = new ContentAs<>(
+        bytes -> new String(bytes, StandardCharsets.UTF_8)
+    );
+public static final ContentAs<Long> LONG = new ContentAs<>(
+        bytes -> Long.valueOf(new String(bytes, StandardCharsets.US_ASCII))
+    );
+public static final ContentAs<byte[]> BYTES = new ContentAs<>(bytes -> bytes);
+public ContentAs(final Function<byte[], T> transform)
+@Override
+    public Single<? extends T> apply(
+        final Single<? extends Publisher<ByteBuffer>> content
+    )
+
+// asto-core/src/main/java/com/artipie/asto/ext/ContentDigest.java
+public final class ContentDigest
+package com.artipie.asto.ext;
+public ContentDigest(final Publisher<ByteBuffer> content,
+        final Supplier<MessageDigest> digest)
+public ContentDigest(final Publisher<ByteBuffer> content, final Supplier<MessageDigest> digest,
+        final boolean restore)
+public ContentDigest(final Content content, final Supplier<MessageDigest> digest)
+public ContentDigest(final Content content, final Supplier<MessageDigest> digest,
+        final boolean restore)
+public CompletionStage<byte[]> bytes()
+public CompletionStage<String> hex()
+
+// asto-core/src/main/java/com/artipie/asto/ext/Digests.java
+public enum Digests implements Supplier<MessageDigest>
+package com.artipie.asto.ext;
+SHA256("SHA-256")
+SHA1("SHA-1")
+MD5("MD5")
+SHA512("SHA-512")
+@Override
+    public MessageDigest get()
+public static final class FromString
+package com.artipie.asto.ext;
+public FromString(final String from)
+public Digests get()
+
+// asto-core/src/main/java/com/artipie/asto/ext/KeyLastPart.java
+public final class KeyLastPart
+package com.artipie.asto.ext;
+public KeyLastPart(final Key origin)
+public String get()
+
+// asto-core/src/main/java/com/artipie/asto/ext/PublisherAs.java
+public final class PublisherAs
+package com.artipie.asto.ext;
+public PublisherAs(final Content content)
+public PublisherAs(final Publisher<ByteBuffer> content)
+public CompletionStage<byte[]> bytes()
+public CompletionStage<String> string(final Charset charset)
+public CompletionStage<String> asciiString()
+
+// asto-core/src/main/java/com/artipie/asto/factory/ArtipieStorageFactory.java
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+public @interface ArtipieStorageFactory
+package com.artipie.asto.factory;
+String value();
+
+// asto-core/src/main/java/com/artipie/asto/factory/Config.java
+public interface Config
+package com.artipie.asto.factory;
+String string(String key);
+Collection<String> sequence(String key);
+Config config(String key);
+class StrictStorageConfig implements Config
+package com.artipie.asto.factory;
+public StrictStorageConfig(final Config original)
+@Override
+        public String string(final String key)
+@Override
+        public Collection<String> sequence(final String key)
+@Override
+        public Config config(final String key)
+class YamlStorageConfig implements Config
+package com.artipie.asto.factory;
+public YamlStorageConfig(final YamlMapping original)
+@Override
+        public String string(final String key)
+@Override
+        public Collection<String> sequence(final String key)
+@Override
+        public Config config(final String key)
+@Override
+        public String toString()
+
+// asto-core/src/main/java/com/artipie/asto/factory/FactoryLoader.java
+@SuppressWarnings("unchecked")
+public abstract class FactoryLoader<F, A, C, O>
+package com.artipie.asto.factory;
+protected final Map<String, F> factories;
+protected FactoryLoader(final Class<A> annot, final Map<String, String> env)
+public abstract String defPackage();
+public abstract String scanPackagesEnv();
+public abstract O newObject(String name, C config);
+public abstract String getFactoryName(Class<?> element);
+
+// asto-core/src/main/java/com/artipie/asto/factory/StorageFactory.java
+public interface StorageFactory
+package com.artipie.asto.factory;
+Storage newStorage(Config cfg);
+default Storage newStorage(YamlMapping cfg)
+
+// asto-core/src/main/java/com/artipie/asto/factory/StorageNotFoundException.java
+public class StorageNotFoundException extends ArtipieException
+package com.artipie.asto.factory;
+public StorageNotFoundException(final String type)
+
+// asto-core/src/main/java/com/artipie/asto/factory/StoragesLoader.java
+public final class StoragesLoader
+    extends FactoryLoader<StorageFactory, ArtipieStorageFactory, Config, Storage>
+package com.artipie.asto.factory;
+public static final String SCAN_PACK = "STORAGE_FACTORY_SCAN_PACKAGES";
+public StoragesLoader()
+public StoragesLoader(final Map<String, String> env)
+@Override
+    public Storage newObject(final String type, final Config cfg)
+public Set<String> types()
+@Override
+    public String defPackage()
+@Override
+    public String scanPackagesEnv()
+@Override
+    public String getFactoryName(final Class<?> element)
+
+// asto-core/src/main/java/com/artipie/asto/fs/FileStorage.java
+@SuppressWarnings("PMD.TooManyMethods")
+public final class FileStorage implements Storage
+package com.artipie.asto.fs;
+@Deprecated
+    @SuppressWarnings("PMD.UnusedFormalParameter")
+    public FileStorage(final Path path, final Object nothing)
+public FileStorage(final Path path)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    @SuppressWarnings("PMD.ExceptionAsFlowControl")
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Override
+    public String identifier()
+
+// asto-core/src/main/java/com/artipie/asto/fs/FileStorageFactory.java
+@ArtipieStorageFactory("fs")
+public final class FileStorageFactory implements StorageFactory
+package com.artipie.asto.fs;
+@Override
+    public Storage newStorage(final Config cfg)
+
+// asto-core/src/main/java/com/artipie/asto/fs/RxFile.java
+public class RxFile
+package com.artipie.asto.fs;
+public RxFile(final Path file)
+public Flowable<ByteBuffer> flow()
+public Completable save(final Flowable<ByteBuffer> flow)
+public Completable move(final Path target)
+public Completable delete()
+public Single<Long> size()
+
+// asto-core/src/main/java/com/artipie/asto/key/KeyExcludeAll.java
+public final class KeyExcludeAll extends Key.Wrap
+package com.artipie.asto.key;
+public KeyExcludeAll(final Key key, final String part)
+
+// asto-core/src/main/java/com/artipie/asto/key/KeyExcludeByIndex.java
+public final class KeyExcludeByIndex extends Key.Wrap
+package com.artipie.asto.key;
+public KeyExcludeByIndex(final Key key, final int index)
+
+// asto-core/src/main/java/com/artipie/asto/key/KeyExcludeFirst.java
+public final class KeyExcludeFirst extends Key.Wrap
+package com.artipie.asto.key;
+public KeyExcludeFirst(final Key key, final String part)
+
+// asto-core/src/main/java/com/artipie/asto/key/KeyExcludeLast.java
+public final class KeyExcludeLast extends Key.Wrap
+package com.artipie.asto.key;
+public KeyExcludeLast(final Key key, final String part)
+
+// asto-core/src/main/java/com/artipie/asto/key/KeyInsert.java
+public final class KeyInsert extends Key.Wrap
+package com.artipie.asto.key;
+public KeyInsert(final Key key, final String part, final int index)
+
+// asto-core/src/main/java/com/artipie/asto/lock/Lock.java
+public interface Lock
+package com.artipie.asto.lock;
+CompletionStage<Void> acquire();
+CompletionStage<Void> release();
+
+// asto-core/src/main/java/com/artipie/asto/lock/RetryLock.java
+public final class RetryLock implements Lock
+package com.artipie.asto.lock;
+public RetryLock(final ScheduledExecutorService scheduler, final Lock origin)
+public RetryLock(
+        final ScheduledExecutorService scheduler,
+        final Lock origin,
+        final RetryConfig config
+    )
+@Override
+    public CompletionStage<Void> acquire()
+@Override
+    public CompletionStage<Void> release()
+
+// asto-core/src/main/java/com/artipie/asto/lock/RxLock.java
+public final class RxLock
+package com.artipie.asto.lock;
+public RxLock(final Lock origin)
+public Completable acquire()
+public Completable release()
+
+// asto-core/src/main/java/com/artipie/asto/lock/storage/StorageLock.java
+public final class StorageLock implements Lock
+package com.artipie.asto.lock.storage;
+public StorageLock(final Storage storage, final Key target)
+public StorageLock(final Storage storage, final Key target, final Instant expiration)
+public StorageLock(
+        final Storage storage,
+        final Key target,
+        final String uuid,
+        final Optional<Instant> expiration
+    )
+@Override
+    public CompletionStage<Void> acquire()
+@Override
+    public CompletionStage<Void> release()
+
+// asto-core/src/main/java/com/artipie/asto/memory/BenchmarkStorage.java
+@SuppressWarnings({"PMD.AvoidDuplicateLiterals", "PMD.TooManyMethods"})
+public final class BenchmarkStorage implements Storage
+package com.artipie.asto.memory;
+public BenchmarkStorage(final InMemoryStorage backend)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key root)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    @Deprecated
+    public CompletableFuture<Long> size(final Key key)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+
+// asto-core/src/main/java/com/artipie/asto/memory/InMemoryStorage.java
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
+public final class InMemoryStorage implements Storage
+package com.artipie.asto.memory;
+public InMemoryStorage()
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key root)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+
+// asto-core/src/main/java/com/artipie/asto/misc/Scalar.java
+@FunctionalInterface
+public interface Scalar<T>
+package com.artipie.asto.misc;
+T value() throws Exception;
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedConsumer.java
+public final class UncheckedConsumer<T, E extends Exception> implements Consumer<T>
+package com.artipie.asto.misc;
+public UncheckedConsumer(final Checked<T, E> checked)
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public void accept(final T val)
+@FunctionalInterface
+    public interface Checked<T, E extends Exception>
+package com.artipie.asto.misc;
+void accept(T value) throws E;
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedFunc.java
+public final class UncheckedFunc<T, R, E extends Exception> implements Function<T, R>
+package com.artipie.asto.misc;
+public UncheckedFunc(final Checked<T, R, E> checked)
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public R apply(final T val)
+@FunctionalInterface
+    public interface Checked<T, R, E extends Exception>
+package com.artipie.asto.misc;
+R apply(T value) throws E;
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedIOConsumer.java
+public final class UncheckedIOConsumer<T> implements Consumer<T>
+package com.artipie.asto.misc;
+public UncheckedIOConsumer(final UncheckedConsumer.Checked<T, ? extends IOException> checked)
+@Override
+    public void accept(final T val)
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedIOFunc.java
+public final class UncheckedIOFunc<T, R> implements Function<T, R>
+package com.artipie.asto.misc;
+public UncheckedIOFunc(final UncheckedFunc.Checked<T, R, ? extends IOException> checked)
+@Override
+    public R apply(final T val)
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedIOScalar.java
+public final class UncheckedIOScalar<T> implements Scalar<T>
+package com.artipie.asto.misc;
+public UncheckedIOScalar(final UncheckedScalar.Checked<T, ? extends IOException> origin)
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public T value()
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedIOSupplier.java
+public final class UncheckedIOSupplier<T> implements Supplier<T>
+package com.artipie.asto.misc;
+public UncheckedIOSupplier(
+        final UncheckedSupplier.CheckedSupplier<T, ? extends IOException> checked
+    )
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public T get()
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedRunnable.java
+public final class UncheckedRunnable implements Runnable
+package com.artipie.asto.misc;
+public UncheckedRunnable(final CheckedRunnable<? extends Exception> original)
+@SuppressWarnings("PMD.ProhibitPublicStaticMethods")
+    public static <E extends IOException> UncheckedRunnable newIoRunnable(
+        final CheckedRunnable<E> original
+    )
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public void run()
+@FunctionalInterface
+    public interface CheckedRunnable<E extends Exception>
+package com.artipie.asto.misc;
+void run() throws E;
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedScalar.java
+public final class UncheckedScalar<T, E extends Exception> implements Scalar<T>
+package com.artipie.asto.misc;
+public UncheckedScalar(final Checked<T, E> origin)
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public T value()
+@FunctionalInterface
+    public interface Checked<R, E extends Exception>
+package com.artipie.asto.misc;
+R value() throws E;
+
+// asto-core/src/main/java/com/artipie/asto/misc/UncheckedSupplier.java
+public final class UncheckedSupplier<T> implements Supplier<T>
+package com.artipie.asto.misc;
+public UncheckedSupplier(final CheckedSupplier<T, ? extends Exception> checked)
+@Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    public T get()
+@FunctionalInterface
+    public interface CheckedSupplier<T, E extends Exception>
+package com.artipie.asto.misc;
+T get() throws E;
+
+// asto-core/src/main/java/com/artipie/asto/rx/RxCopy.java
+@SuppressWarnings({"PMD.UnusedPrivateField", "PMD.SingularField"})
+public class RxCopy
+package com.artipie.asto.rx;
+public RxCopy(final RxStorage from)
+public RxCopy(final RxStorage from, final Collection<Key> keys)
+public RxCopy(final RxStorage from, final Collection<Key> keys, final Integer parallelism)
+public Completable copy(final RxStorage to)
+
+// asto-core/src/main/java/com/artipie/asto/rx/RxStorage.java
+public interface RxStorage
+package com.artipie.asto.rx;
+Single<Boolean> exists(Key key);
+Single<Collection<Key>> list(Key prefix);
+Completable save(Key key, Content content);
+Completable move(Key source, Key destination);
+Single<Long> size(Key key);
+Single<Content> value(Key key);
+Completable delete(Key key);
+<T> Single<T> exclusively(
+        Key key,
+        Function<RxStorage, Single<T>> operation
+    );
+
+// asto-core/src/main/java/com/artipie/asto/rx/RxStorageWrapper.java
+public final class RxStorageWrapper implements RxStorage
+package com.artipie.asto.rx;
+public RxStorageWrapper(final Storage storage)
+@Override
+    public Single<Boolean> exists(final Key key)
+@Override
+    public Single<Collection<Key>> list(final Key prefix)
+@Override
+    public Completable save(final Key key, final Content content)
+@Override
+    public Completable move(final Key source, final Key destination)
+@Override
+    @Deprecated
+    public Single<Long> size(final Key key)
+@Override
+    public Single<Content> value(final Key key)
+@Override
+    public Completable delete(final Key key)
+@Override
+    public <T> Single<T> exclusively(
+        final Key key,
+        final Function<RxStorage, Single<T>> operation
+    )
+
+// asto-core/src/main/java/com/artipie/asto/streams/ContentAsStream.java
+public final class ContentAsStream<T>
+package com.artipie.asto.streams;
+public ContentAsStream(final Publisher<ByteBuffer> content)
+public CompletionStage<T> process(final Function<InputStream, T> action)
+
+// asto-core/src/main/java/com/artipie/asto/streams/StorageValuePipeline.java
+public final class StorageValuePipeline<R>
+package com.artipie.asto.streams;
+public StorageValuePipeline(final Storage asto, final Key read, final Key write)
+public StorageValuePipeline(final Storage asto, final Key key)
+public CompletionStage<Void> process(
+        final BiConsumer<Optional<InputStream>, OutputStream> action
+    )
+public CompletionStage<R> processWithResult(
+        final BiFunction<Optional<InputStream>, OutputStream, R> action
+    )
+
+// asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorage.java
+public final class EtcdStorage implements Storage
+package com.artipie.asto.etcd;
+public EtcdStorage(final Client client, final String endpoints)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    @SuppressWarnings("PMD.OnlyOneReturn")
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(final Key key,
+        final Function<Storage, CompletionStage<T>> operation)
+@Override
+    public String identifier()
+
+// asto-etcd/src/main/java/com/artipie/asto/etcd/EtcdStorageFactory.java
+@ArtipieStorageFactory("etcd")
+public final class EtcdStorageFactory implements StorageFactory
+package com.artipie.asto.etcd;
+@Override
+    public Storage newStorage(final Config cfg)
+
+// asto-redis/src/main/java/com/artipie/asto/redis/RedisStorage.java
+public final class RedisStorage implements Storage
+package com.artipie.asto.redis;
+public RedisStorage(final RMapAsync<String, byte[]> data, final String id)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key root)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public String identifier()
+
+// asto-redis/src/main/java/com/artipie/asto/redis/RedisStorageFactory.java
+@ArtipieStorageFactory("redis")
+public final class RedisStorageFactory implements StorageFactory
+package com.artipie.asto.redis;
+public static final String DEF_OBJ_NAME = "artipie-redis";
+@Override
+    public Storage newStorage(final Config cfg)
+
+// asto-s3/src/main/java/com/artipie/asto/s3/S3Storage.java
+@SuppressWarnings("PMD.TooManyMethods")
+public final class S3Storage implements Storage
+package com.artipie.asto.s3;
+public S3Storage(final S3AsyncClient client, final String bucket, final String endpoint)
+public S3Storage(final S3AsyncClient client, final String bucket, final boolean multipart,
+        final String endpoint)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Override
+    public String identifier()
+
+// asto-s3/src/main/java/com/artipie/asto/s3/S3StorageFactory.java
+@ArtipieStorageFactory("s3")
+public final class S3StorageFactory implements StorageFactory
+package com.artipie.asto.s3;
+@Override
+    public Storage newStorage(final Config cfg)
+
+// asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorage.java
+@SuppressWarnings("PMD.TooManyMethods")
+public final class VertxFileStorage implements Storage
+package com.artipie.asto.fs;
+public VertxFileStorage(final Path path, final Vertx vertx)
+@Override
+    public CompletableFuture<Boolean> exists(final Key key)
+@Override
+    public CompletableFuture<Collection<Key>> list(final Key prefix)
+@Override
+    public CompletableFuture<Void> save(final Key key, final Content content)
+@Override
+    public CompletableFuture<Void> move(final Key source, final Key destination)
+@Override
+    public CompletableFuture<Void> delete(final Key key)
+@Override
+    public CompletableFuture<Content> value(final Key key)
+@Override
+    public <T> CompletionStage<T> exclusively(
+        final Key key,
+        final Function<Storage, CompletionStage<T>> operation
+    )
+@Deprecated
+    @Override
+    public CompletableFuture<Long> size(final Key key)
+@Override
+    public CompletableFuture<? extends Meta> metadata(final Key key)
+@Override
+    public String identifier()
+
+// asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxFileStorageFactory.java
+@ArtipieStorageFactory("vertx-file")
+public final class VertxFileStorageFactory implements StorageFactory
+package com.artipie.asto.fs;
+@Override
+    public Storage newStorage(final Config cfg)
+
+// asto-vertx-file/src/main/java/com/artipie/asto/fs/VertxRxFile.java
+public class VertxRxFile
+package com.artipie.asto.fs;
+public VertxRxFile(final Path file, final Vertx vertx)
+public Flowable<ByteBuffer> flow()
+public Completable save(final Flowable<ByteBuffer> flow)
+public Completable move(final Path target)
+public Completable delete()
+public Single<Long> size()

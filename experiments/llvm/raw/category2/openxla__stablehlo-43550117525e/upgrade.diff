@@ -1,0 +1,24 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 8da7aebd..d3e86faf 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-01e6245af481dac4604e8a25be6bec0dbe36f99d
++1053047a4be7d1fece3adaf5e7597f838058c947
+diff --git a/stablehlo/transforms/StablehloLegalizeToVhlo.cpp b/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
+index 6b3abd10..0a60e133 100644
+--- a/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
++++ b/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
+@@ -185,6 +185,12 @@ Attribute convertGeneric(Attribute stablehloAttr,
+     auto vhloType = typeConverter->convertType(attr.getType());
+     LLVM_DEBUG(llvm::dbgs() << "Converted " << vhloType << '\n');
+     if (!vhloType) return {};
++    if (attr.isSplat() && attr.getElementType().isInteger(1) &&
++        attr.getSplatValue<bool>()) {
++      SmallVector<char, 1> legacyRawData(1, static_cast<char>(-1));
++      return vhlo::TensorV1Attr::get(attr.getContext(), vhloType,
++                                     legacyRawData);
++    }
+     return vhlo::TensorV1Attr::get(attr.getContext(), vhloType,
+                                    attr.getRawData());
+   }

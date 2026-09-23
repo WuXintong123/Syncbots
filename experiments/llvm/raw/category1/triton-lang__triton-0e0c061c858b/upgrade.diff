@@ -1,0 +1,47 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index e98554890e..b93a9df832 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0a83e96f6616c79a2ac63588a550ed420798791f
++064f02dac0c81c19350a74415b3245f42fed09dc
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+index d143d138fc..9e8be13ee6 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+@@ -1901,7 +1901,6 @@ void TritonAMDGPUCanonicalizePointersPass::runOnOperation() {
+ 
+   ConversionConfig config;
+   config.buildMaterializations = false;
+-  config.allowPatternRollback = false;
+   ConversionTarget target(getContext());
+   auto isLegal = [&opsToRewrite](Operation *op) {
+     if (auto ifOp = llvm::dyn_cast<scf::IfOp>(op)) {
+diff --git a/third_party/amd/python/triton_amd.cc b/third_party/amd/python/triton_amd.cc
+index fd428bf9c6..35bf24a7fe 100644
+--- a/third_party/amd/python/triton_amd.cc
++++ b/third_party/amd/python/triton_amd.cc
+@@ -406,11 +406,11 @@ void init_triton_amd(py::module &&m) {
+ 
+         const llvm::MCTargetOptions mcOptions;
+         std::unique_ptr<llvm::MCRegisterInfo> mri(
+-            target->createMCRegInfo(triple));
++            target->createMCRegInfo(amdTargetTriple));
+         std::unique_ptr<llvm::MCAsmInfo> mai(
+-            target->createMCAsmInfo(*mri, triple, mcOptions));
++            target->createMCAsmInfo(*mri, amdTargetTriple, mcOptions));
+         std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-            target->createMCSubtargetInfo(triple, arch, features));
++            target->createMCSubtargetInfo(amdTargetTriple, arch, features));
+ 
+         llvm::MCContext ctx(triple, mai.get(), mri.get(), sti.get(), &srcMgr,
+                             &mcOptions);
+@@ -459,7 +459,7 @@ void init_triton_amd(py::module &&m) {
+     if (!target)
+       throw std::runtime_error("target lookup error: " + error);
+     std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-        target->createMCSubtargetInfo(triple, arch, ""));
++        target->createMCSubtargetInfo(amdTargetTriple, arch, ""));
+     return sti->checkFeatures("+architected-sgprs");
+   });
+ 

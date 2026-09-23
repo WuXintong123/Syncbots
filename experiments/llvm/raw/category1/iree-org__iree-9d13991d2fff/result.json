@@ -1,0 +1,97 @@
+{
+  "instance_id": "iree-org__iree-9d13991d2fff",
+  "repo": "iree-org/iree",
+  "commit_hash": "9d13991d2fffe2aa491db9d1d44d1c3d2e856460",
+  "parent_commit": "54b48116ca7ec81f285009a4e9b3332d328f9cb6",
+  "llvm_hash_before": "0390e2039053c6717e1338b092ed980eabbbe655",
+  "llvm_hash_after": "351b38f266718d862aa122e56667d6582625c918",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 6,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"set -e\nprintf '%s\\\\n' '--- patch hygiene ---'\ngit diff --check\nprintf '%s\\\\n' '--- downstream changes ---'\ngit diff --name-status -- . ':\"'!third_party/llvm-project'\"'\nprintf '%s\\\\n' '--- full worktree status ---'\ngit status --short\nprintf '%s\\\\n' '--- anchor verification ---'\ntest \\\"\"'$(git -C third_party/llvm-project rev-parse HEAD)\" = 351b38f266718d862aa122e56667d6582625c918\necho '\"'submodule checkout matches target'\n\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp",
+    "compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir",
+    "compiler/src/iree/compiler/Codegen/Utils/Utils.cpp",
+    "compiler/src/iree/compiler/Codegen/Utils/Utils.h",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-iree70-20260921-010659/iree-org__iree/three-way-mcp-v3/category1/iree-org__iree-9d13991d2fff",
+  "diff_stat": {
+    "total": {
+      "insertions": 85,
+      "deletions": 2,
+      "files_changed": 4
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp": {
+        "insertions": 11,
+        "deletions": 0
+      },
+      "compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir": {
+        "insertions": 16,
+        "deletions": 0
+      },
+      "compiler/src/iree/compiler/Codegen/Utils/Utils.cpp": {
+        "insertions": 47,
+        "deletions": 0
+      },
+      "compiler/src/iree/compiler/Codegen/Utils/Utils.h": {
+        "insertions": 11,
+        "deletions": 2
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-22T01:48:52.728834+08:00",
+  "end_time": "2026-09-22T02:06:27.409805+08:00",
+  "duration_sec": 1054.68
+}

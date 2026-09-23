@@ -1,0 +1,113 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 1ccf4789..775886a1 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-aa65f93b71dee8cacb22be1957673c8be6a3ec24
++5c24847e7dba01dde230e18b39a3074022279c89
+diff --git a/stablehlo/conversions/tosa/tests/binary.mlir b/stablehlo/conversions/tosa/tests/binary.mlir
+index 42479437..a9031bf8 100644
+--- a/stablehlo/conversions/tosa/tests/binary.mlir
++++ b/stablehlo/conversions/tosa/tests/binary.mlir
+@@ -169,11 +169,19 @@ func.func @minimum(%arg0 : tensor<10xf32>, %arg1 : tensor<10xf32>) -> tensor<10x
+ 
+ // CHECK-LABEL: @multiply
+ func.func @multiply(%arg0 : tensor<10xf32>, %arg1 : tensor<10xf32>) -> tensor<10xf32> {
+-  // CHECK: tosa.mul
++  // CHECK: tosa.mul %arg0, %arg1 : (tensor<10xf32>, tensor<10xf32>)
+   %0 = "stablehlo.multiply"(%arg0, %arg1) : (tensor<10xf32>, tensor<10xf32>) -> tensor<10xf32>
+   return %0 : tensor<10xf32>
+ }
+ 
++// CHECK-LABEL: @multiply_i32
++func.func @multiply_i32(%arg0 : tensor<10xi32>, %arg1 : tensor<10xi32>) -> tensor<10xi32> {
++  // CHECK: %[[SHIFT:.*]] = "tosa.const"() <{value = dense<0> : tensor<1xi8>}>
++  // CHECK: tosa.mul %arg0, %arg1, %[[SHIFT]] : (tensor<10xi32>, tensor<10xi32>, tensor<1xi8>)
++  %0 = "stablehlo.multiply"(%arg0, %arg1) : (tensor<10xi32>, tensor<10xi32>) -> tensor<10xi32>
++  return %0 : tensor<10xi32>
++}
++
+ // CHECK-LABEL: @or
+ func.func @or(%arg0 : tensor<10xi32>, %arg1 : tensor<10xi32>) -> tensor<10xi32> {
+   // CHECK: tosa.bitwise_or
+diff --git a/stablehlo/conversions/tosa/tests/unary.mlir b/stablehlo/conversions/tosa/tests/unary.mlir
+index a735c337..af16dd9d 100644
+--- a/stablehlo/conversions/tosa/tests/unary.mlir
++++ b/stablehlo/conversions/tosa/tests/unary.mlir
+@@ -79,7 +79,9 @@ func.func @negate(%arg : tensor<10xf32>) -> tensor<10xf32> {
+ 
+ // CHECK-LABEL: @slice
+ func.func @slice(%arg : tensor<4x3xf32>) -> tensor<2x2xf32> {
+-  // CHECK: tosa.slice %arg0 {size = array<i64: 2, 2>, start = array<i64: 2, 1>}
++  // CHECK-DAG: %[[START:.*]] = tosa.const_shape {{.*}}dense<[2, 1]>
++  // CHECK-DAG: %[[SIZE:.*]] = tosa.const_shape {{.*}}dense<2>
++  // CHECK: tosa.slice %arg0, %[[START]], %[[SIZE]]
+   %0 = "stablehlo.slice"(%arg) {
+     start_indices = array<i64: 2, 1>,
+     limit_indices = array<i64: 4, 3>,
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+index b4430e7c..295bae4c 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+@@ -433,10 +433,14 @@ struct ConvertStablehloSliceOp : public OpRewritePattern<stablehlo::SliceOp> {
+       startIndicesI64[i] = startIndices[i];
+     }
+ 
+-    rewriter.replaceOpWithNewOp<tosa::SliceOp>(
+-        op, op.getType(), op.getOperand(),
+-        rewriter.getDenseI64ArrayAttr(startIndicesI64),
+-        rewriter.getDenseI64ArrayAttr(size));
++    auto shapeType = rewriter.getType<tosa::shapeType>(startIndicesI64.size());
++    auto start = rewriter.create<tosa::ConstShapeOp>(
++        op.getLoc(), shapeType, rewriter.getIndexVectorAttr(startIndicesI64));
++    auto sliceSize = rewriter.create<tosa::ConstShapeOp>(
++        op.getLoc(), shapeType, rewriter.getIndexVectorAttr(size));
++    rewriter.replaceOpWithNewOp<tosa::SliceOp>(op, op.getType(),
++                                               op.getOperand(), start,
++                                               sliceSize);
+     return success();
+   }
+ };
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
+index 22ee6121..19598d4f 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
++++ b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
+@@ -52,6 +52,19 @@ Rewrite changeElementTypeToI1(type: Type) -> Type [{
+   return RankedTensorType::get(tensorType.getShape(), rewriter.getI1Type());
+ }];
+ 
++Rewrite multiply(op: Op, input0: Value, input1: Value, type: Type) -> Op [{
++  mlir::Value shift;
++  if (llvm::cast<mlir::TensorType>(type).getElementType().isInteger()) {
++    auto shiftType = mlir::RankedTensorType::get({1}, rewriter.getI8Type());
++    auto shiftValue = mlir::DenseElementsAttr::get(
++        shiftType, rewriter.getI8IntegerAttr(0));
++    shift = rewriter.create<mlir::tosa::ConstOp>(op->getLoc(), shiftType,
++                                                 shiftValue);
++  }
++  return rewriter.create<mlir::tosa::MulOp>(op->getLoc(), type, input0,
++                                             input1, shift);
++}];
++
+ // Nullary ops.
+ Pattern =>
+   replace op<stablehlo.constant> {value = input: Attr<_: Tosa_Tensor>}
+@@ -134,10 +147,14 @@ Pattern =>
+   replace op<stablehlo.minimum>(input0 : Value<_: Tosa_Tensor>,
+                            input1 : Value<_: Tosa_Tensor>)
+      with op<tosa.minimum>(input0, input1);
+-Pattern =>
+-  replace op<stablehlo.multiply>(input0 : Value<_: Tosa_Tensor>,
+-                            input1 : Value<_: Tosa_Tensor>)
+-     with op<tosa.mul>(input0, input1) {shift = attr<"0 : i8">};
++Pattern {
++  let root = op<stablehlo.multiply>(input0 : Value<inputType: Tosa_Tensor>,
++                                    input1 : Value<_: Tosa_Tensor>);
++  rewrite root with {
++    let result = multiply(root, input0, input1, inputType);
++    replace root with result;
++  };
++}
+ Pattern =>
+   replace op<stablehlo.or>(input0 : Value<_: Tosa_Tensor>,
+                       input1 : Value<_: Tosa_Tensor>)

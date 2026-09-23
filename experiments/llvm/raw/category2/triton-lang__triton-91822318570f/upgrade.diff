@@ -1,0 +1,50 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 20726f76e5..625f323787 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-8957e64a20fc7f4277565c6cfe3e555c119783ce
++570885128351868c1308bb22e8ca351d318bc4a1
+diff --git a/lib/Conversion/TritonGPUToLLVM/CMakeLists.txt b/lib/Conversion/TritonGPUToLLVM/CMakeLists.txt
+index 2e2412025f..bd158d5a04 100644
+--- a/lib/Conversion/TritonGPUToLLVM/CMakeLists.txt
++++ b/lib/Conversion/TritonGPUToLLVM/CMakeLists.txt
+@@ -27,6 +27,7 @@ add_triton_library(TritonGPUToLLVM
+     LINK_LIBS PUBLIC
+     MLIRIR
+     MLIRPass
++    MLIRFuncToLLVM
+     MLIRGPUDialect
+     MLIRGPUToNVVMTransforms
+     MLIRGPUToROCDLTransforms
+diff --git a/lib/Conversion/TritonGPUToLLVM/FuncOpToLLVM.cpp b/lib/Conversion/TritonGPUToLLVM/FuncOpToLLVM.cpp
+index 7ece98f87b..feb94628af 100644
+--- a/lib/Conversion/TritonGPUToLLVM/FuncOpToLLVM.cpp
++++ b/lib/Conversion/TritonGPUToLLVM/FuncOpToLLVM.cpp
+@@ -1,15 +1,9 @@
++#include "mlir/Conversion/FuncToLLVM/ConvertFuncToLLVM.h"
+ #include "mlir/Dialect/LLVMIR/NVVMDialect.h"
+ #include "mlir/IR/BuiltinAttributes.h"
+ #include "triton/Conversion/TritonGPUToLLVM/PatternTritonGPUOpToLLVM.h"
+ #include "triton/Conversion/TritonGPUToLLVM/Utility.h"
+ 
+-namespace mlir {
+-FailureOr<LLVM::LLVMFuncOp>
+-convertFuncOpToLLVMFuncOp(FunctionOpInterface funcOp,
+-                          ConversionPatternRewriter &rewriter,
+-                          const LLVMTypeConverter &converter);
+-}
+-
+ namespace {
+ 
+ using namespace mlir;
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/ScalarizePackedFOps.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/ScalarizePackedFOps.cpp
+index 6c0c546aa9..ad1ccae3a8 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/ScalarizePackedFOps.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/ScalarizePackedFOps.cpp
+@@ -1,4 +1,5 @@
+ #include "TritonAMDGPUToLLVM/Passes.h"
++#include "llvm/IR/IRBuilder.h"
+ #include "llvm/IR/Instructions.h"
+ #include "llvm/IR/PatternMatch.h"
+ #include "llvm/IR/Verifier.h"

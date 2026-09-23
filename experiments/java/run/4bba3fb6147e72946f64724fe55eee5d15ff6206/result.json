@@ -1,0 +1,137 @@
+{
+  "status": "test_failure",
+  "passed": false,
+  "codex_exit_code": 0,
+  "validation": {
+    "status": "test_failure",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [],
+    "diagnostic_count": 0,
+    "duration_sec": 7.226082541048527,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "attempt": 1,
+    "fingerprint": "a372215c99cae881b56fcf730bed17f81a6ae2be9e48c050249750d8d139cef4",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/platform-final/validation.log",
+    "evaluator": "independent_platform_after_agent_exit",
+    "feedback_returned_to_agent": false
+  },
+  "runtime": {
+    "repair_invocations": 2,
+    "calls": [
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      },
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      }
+    ],
+    "build_attempts": 1,
+    "validation_attempts": 1,
+    "max_builds": 1,
+    "max_validations": 1
+  },
+  "poms_preserved": true,
+  "repair_protocol": "one-feedback",
+  "agent_builds": 1,
+  "agent_validation": {
+    "attempt": 1,
+    "status": "compilation_failure",
+    "fingerprint": "184e04d06c69f6b596e27f4fd9d75b5cb9ed8459cf41e8084f723192cde26076",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [
+      [
+        "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java",
+        "20",
+        "2",
+        "cannot find symbol"
+      ],
+      [
+        "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java",
+        "6",
+        "24",
+        "package javax.annotation does not exist"
+      ]
+    ],
+    "diagnostic_count": 2,
+    "duration_sec": 3.671404644846916,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/validation-1.log",
+    "fingerprint_after": "184e04d06c69f6b596e27f4fd9d75b5cb9ed8459cf41e8084f723192cde26076"
+  },
+  "platform_builds": 1,
+  "source_changes": [
+    "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+    "cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java"
+  ],
+  "repair_rounds": {
+    "rounds": [
+      {
+        "round": 1,
+        "invocations": 1,
+        "changed_sources": [
+          "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 1,
+          "calls_with_cards": 1,
+          "cards_returned": 1,
+          "card_ids": [
+            "card-b455c173d24d8e49"
+          ]
+        },
+        "last_exit_code": 0
+      },
+      {
+        "round": 2,
+        "invocations": 1,
+        "changed_sources": [
+          "cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 2,
+          "calls_with_cards": 2,
+          "cards_returned": 2,
+          "card_ids": [
+            "card-b455c173d24d8e49"
+          ]
+        },
+        "last_exit_code": 0
+      }
+    ],
+    "intermediate_builds": 1,
+    "delivery_complete": true,
+    "intermediate_status": "compilation_failure",
+    "changed_sources": [
+      "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+      "cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java"
+    ]
+  },
+  "post_feedback_edits": true,
+  "validation_passed": false,
+  "protocol_valid": true,
+  "reintroduced_upstream_types": [],
+  "knowledge_calls": 2,
+  "knowledge_delivery": {
+    "calls": 2,
+    "calls_with_cards": 2,
+    "cards_returned": 2,
+    "card_ids": [
+      "card-b455c173d24d8e49"
+    ]
+  },
+  "validation_scope": "compile_and_test"
+}

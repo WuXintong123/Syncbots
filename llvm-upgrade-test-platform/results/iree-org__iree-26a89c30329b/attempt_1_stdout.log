@@ -1,9 +1,0 @@
-The existing change in `Passes.cpp` is the only source code fix needed. All the test failures in the error log are caused by:
-
-1. **Missing `.vmfb` files** (484 instances): The e2e test artifact generation targets (e.g., `iree-test-deps`) were never built by the build command. These are build-time `iree-compile` invocations that generate the `.vmfb` test inputs, and they were simply not part of the build target that was run.
-
-2. **`standalone_plugin.sos` not found** (2 test failures): The embedded ELF plugin build targets were never invoked during the build.
-
-Neither of these are caused by LLVM API changes. The only actual API change requiring a source code fix was the `TosaValidationOptions` struct change (new `extension` field, renamed profile values), which is already correctly handled in the existing diff to `compiler/plugins/input/TOSA/InputConversion/Passes.cpp`.
-
-No additional source code changes are needed. The build should be re-run with the appropriate targets (e.g., `ninja iree-test-deps` or equivalent) to generate the missing test artifacts before running `ctest`.

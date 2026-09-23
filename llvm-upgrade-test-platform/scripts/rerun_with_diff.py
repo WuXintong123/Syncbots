@@ -10,13 +10,13 @@
   python scripts/rerun_with_diff.py --list
 
   # 全部重跑
-  python scripts/rerun_with_diff.py --tool custom
+  python scripts/rerun_with_diff.py --test-category category1
 
   # 只跑前 5 条（调试用）
-  python scripts/rerun_with_diff.py --tool custom --limit 5
+  python scripts/rerun_with_diff.py --test-category category2 --limit 5
 
   # 指定某些 instance_id
-  python scripts/rerun_with_diff.py --tool custom --ids llvm__torch-mlir-22a68fd1f521,llvm__circt-4b301e0eb4bc
+  python scripts/rerun_with_diff.py --ids llvm__torch-mlir-22a68fd1f521,llvm__circt-4b301e0eb4bc
 """
 
 import argparse
@@ -26,6 +26,13 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+_PLATFORM_ROOT = Path(__file__).resolve().parents[1]
+if str(_PLATFORM_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PLATFORM_ROOT))
+
+from codex_kb_runner import EVALUATION_PROTOCOL
 
 _CST = timezone(timedelta(hours=8))
 
@@ -48,8 +55,11 @@ def is_trivial(changed_files: list[str]) -> bool:
     return len(non_trivial) == 0
 
 
-def load_nontrivial_pass(results_path: str) -> list[dict]:
-    """从 results.jsonl 加载所有 non-trivial pass 实例。"""
+def load_nontrivial_pass(
+    results_path: str,
+    test_category: str,
+) -> list[dict]:
+    """加载当前三类协议中指定类别的 non-trivial pass 实例。"""
     instances = []
     with open(results_path) as f:
         for line in f:
@@ -58,6 +68,10 @@ def load_nontrivial_pass(results_path: str) -> list[dict]:
                 continue
             obj = json.loads(line)
             if obj.get("status") != "pass":
+                continue
+            if obj.get("evaluation_protocol") != EVALUATION_PROTOCOL:
+                continue
+            if obj.get("test_category") != test_category:
                 continue
             if is_trivial(obj.get("changed_files", [])):
                 continue
@@ -83,15 +97,15 @@ def main():
                     help="Path to output rerun results (default: results/results_rerun.jsonl)")
     ap.add_argument("--results-dir", default="./results",
                     help="Results directory for per-instance output")
-    ap.add_argument("--data-dir", default="./data",
-                    help="Data directory")
+    ap.add_argument("--data-dir", default="./data/qualified-dataset",
+                    help="Qualified data directory")
     ap.add_argument("--config", default=None, help="repos.yaml path")
-    ap.add_argument("--tool", default="custom", choices=("custom", "claudecode", "codex", "custom_claude"),
-                    help="Upgrade tool (default: custom)")
-    ap.add_argument("--max-attempts", type=int, default=3)
-    ap.add_argument("--timeout", type=int, default=14400)
-    ap.add_argument("--llm-config", default=None)
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--tool", default="codex", choices=("codex",),
+                    help="Upgrade tool (Codex only)")
+    ap.add_argument("--test-category", choices=("category1", "category2", "syncbots"),
+                    default="category1")
+    ap.add_argument("--timeout", type=int, default=10800,
+                    help="Single Codex session timeout in seconds")
     ap.add_argument("--list", action="store_true", help="List instances and exit")
     ap.add_argument("--limit", type=int, default=None, help="Only run first N instances")
     ap.add_argument("--ids", type=str, default=None,
@@ -106,7 +120,7 @@ def main():
         print(f"Results file not found: {results_path}", file=sys.stderr)
         sys.exit(1)
 
-    instances = load_nontrivial_pass(results_path)
+    instances = load_nontrivial_pass(results_path, args.test_category)
     print(f"Found {len(instances)} non-trivial pass instances")
 
     # Filter by IDs if specified
@@ -145,7 +159,9 @@ def main():
                     continue
                 try:
                     obj = json.loads(line)
-                    existing_ids.add(obj.get("instance_id", ""))
+                    if (obj.get("test_category") == args.test_category
+                            and obj.get("evaluation_protocol") == EVALUATION_PROTOCOL):
+                        existing_ids.add(obj.get("instance_id", ""))
                 except json.JSONDecodeError:
                     continue
         if existing_ids:
@@ -181,18 +197,14 @@ def main():
             "--results-dir", results_dir,
             "--instance-id", iid,
             "--tool", args.tool,
-            "--max-attempts", str(args.max_attempts),
-            "--timeout", str(args.timeout),
+            "--test-category", args.test_category,
+            "--tool-timeout", str(args.timeout),
         ]
         if args.config:
             cmd.extend(["--config", args.config])
-        if args.llm_config:
-            cmd.extend(["--llm-config", args.llm_config])
-        if args.model:
-            cmd.extend(["--model", args.model])
 
         try:
-            r = subprocess.run(cmd, timeout=args.timeout + 600)
+            r = subprocess.run(cmd, timeout=args.timeout + 11400)
             code = r.returncode
         except subprocess.TimeoutExpired:
             print(f"  TIMEOUT: {iid}", flush=True)
@@ -229,7 +241,9 @@ def main():
                     continue
                 try:
                     obj = json.loads(line)
-                    if obj.get("instance_id") in rerun_ids:
+                    if (obj.get("instance_id") in rerun_ids
+                            and obj.get("test_category") == args.test_category
+                            and obj.get("evaluation_protocol") == EVALUATION_PROTOCOL):
                         rerun_results.append(obj)
                 except json.JSONDecodeError:
                     continue
@@ -249,7 +263,11 @@ def main():
     print(f"\n{'='*60}")
     print(f"Rerun complete: {passed} pass, {failed} fail out of {len(instances)}")
     print(f"Results appended to: {output_file}")
-    print(f"Per-instance diffs saved to: {results_dir}/<instance_id>/upgrade.diff")
+    print(
+        "Per-instance diffs saved to: "
+        f"{results_dir}/{EVALUATION_PROTOCOL}/{args.test_category}/"
+        "<instance_id>/upgrade.diff"
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp b/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
+index 19b753eb92..2202f89c91 100644
+--- a/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
++++ b/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
+@@ -240,8 +240,10 @@ struct ShardAllGatherToFlow
+       ShardToFlowCollectiveRewritePatternBase;
+   LogicalResult matchAndRewrite(shard::AllGatherOp op,
+                                 PatternRewriter &rewriter) const override {
++    RankedTensorType resultType =
++        cast<RankedTensorType>(op.getResult().getType());
+     if (!cast<RankedTensorType>(op.getOperand().getType()).hasStaticShape() ||
+-        !op.getResult().getType().hasStaticShape()) {
++        !resultType.hasStaticShape()) {
+       // TODO: add dynamic support.
+       return rewriter.notifyMatchFailure(op->getLoc(),
+                                          "Dynamic tensor case is unsupported.");
+@@ -258,11 +260,11 @@ struct ShardAllGatherToFlow
+     Value flowAllGatherOperand =
+         buildTranspose(op.getOperand(), 0, gatherAxis, builder);
+ 
+-    RankedTensorType flowAllGatherResultType = transpose(
+-        cast<RankedTensorType>(op.getResult().getType()), 0, gatherAxis);
++    RankedTensorType flowAllGatherResultType =
++        transpose(resultType, 0, gatherAxis);
+     Value target =
+         tensor::EmptyOp::create(builder, flowAllGatherResultType.getShape(),
+-                                op.getResult().getType().getElementType());
++                                resultType.getElementType());
+     auto flowAllGather = IREE::Flow::CollectiveAllGatherOp::create(
+         builder, getCollectiveElementTypeAttr(flowAllGatherResultType), target,
+         flowAllGatherOperand, channel);

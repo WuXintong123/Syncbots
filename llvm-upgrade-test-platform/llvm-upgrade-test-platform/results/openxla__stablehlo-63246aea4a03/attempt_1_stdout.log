@@ -1,3 +1,0 @@
-No change to `getSemantics`. The warnings about dangling references are just compiler warnings, not errors. The actual build failures are only the two `FAILED` lines about `VhloAttrs.h.inc` and `VhloAttrs.cpp.inc`, both caused by the same APInt parameter issue.
-
-The fix is just the one change: replacing `"APInt":$value` with `APIntParameter<"">:$value` in `VhloAttrs.td` at line 105. The new LLVM version added `APIntParameter` as a proper TableGen class (similar to the existing `APFloatParameter`) and now rejects raw `APInt` parameters that don't have a custom comparator.

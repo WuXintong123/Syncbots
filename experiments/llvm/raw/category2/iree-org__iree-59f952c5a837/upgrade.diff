@@ -1,0 +1,71 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/hal_interface_bindings.mlir b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/hal_interface_bindings.mlir
+index e378d28006..00efde5c8c 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/hal_interface_bindings.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/hal_interface_bindings.mlir
+@@ -25,7 +25,7 @@ func.func @binding_ptrs() {
+   // CHECK: %[[OFFSET_PTR0:.+]] = llvm.getelementptr %[[BYTE_PTR]][18]
+   // CHECK: %[[OFFSET_D0:.+]] = llvm.mul %[[C5]], %[[C2]]
+   // CHECK: %[[INDEX1:.+]] = llvm.add %[[OFFSET_D0]], %[[C1]]
+-  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr inbounds|nuw %[[OFFSET_PTR0]][%[[INDEX1]]]
++  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[OFFSET_PTR0]][%[[INDEX1]]]
+   // CHECK: %[[VALUE:.+]] = llvm.load %[[OFFSET_PTR1]]
+   %c1 = arith.constant 1 : index
+   %c5 = arith.constant 5 : index
+@@ -63,7 +63,7 @@ func.func @binding_ptrs_static_shape_dynamic_offset() {
+   // Static-shape memrefs use MemRefDescriptor::fromStaticShape; the subspan
+   // byte offset must still adjust the base pointer before descriptor creation.
+   // CHECK: %[[BYTE_PTR:.+]] = llvm.getelementptr %[[BASE_PTR]][%[[OFFSET_ZEXT]]] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-  // CHECK: %[[OFFSET_PTR:.+]] = llvm.getelementptr inbounds|nuw %[[BYTE_PTR]][3]
++  // CHECK: %[[OFFSET_PTR:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[BYTE_PTR]][3]
+   // CHECK: %[[VALUE:.+]] = llvm.load %[[OFFSET_PTR]]
+   %c3 = arith.constant 3 : index
+   %value = memref.load %memref[%c3] : memref<8xf32>
+@@ -125,7 +125,7 @@ func.func @binding_ptrs_dynamic() {
+   // CHECK: %[[INDEX1:.+]] = llvm.mul %[[STRIDE1]], %[[C5]]
+   // CHECK: %[[T1:.+]] = llvm.add %[[INDEX2]], %[[INDEX1]]
+   // CHECK: %[[T2:.+]] = llvm.add %[[T1]], %[[C3]]
+-  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr inbounds|nuw %[[BYTE_PTR]][%[[T2]]]
++  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[BYTE_PTR]][%[[T2]]]
+   // CHECK: %[[VALUE:.+]] = llvm.load %[[OFFSET_PTR1]]
+   %c3 = arith.constant 3 : index
+   %c5 = arith.constant 5 : index
+@@ -164,7 +164,7 @@ func.func @binding_ptrs_sub_byte_dynamic() {
+ 
+   // The byte offset stays byte-granular even for sub-byte element types.
+   // CHECK: %[[BYTE_PTR:.+]] = llvm.getelementptr %[[BASE_PTR]][%[[OFFSET_ZEXT]]] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr inbounds|nuw %[[BYTE_PTR]][7]
++  // CHECK: %[[OFFSET_PTR1:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[BYTE_PTR]][7]
+   // CHECK: %[[VALUE:.+]] = llvm.load %[[OFFSET_PTR1]]
+   %c7 = arith.constant 7 : index
+   %value = memref.load %memref[%c7] : memref<?xi4, strided<[1], offset: ?>>
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
+index 09f7be1474..c3f1c0adb6 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
+@@ -35,7 +35,7 @@ hal.executable @abs_ex_dispatch_0 {
+ //  CHECK-SAME:  %[[ARG1:.+]]: !llvm.ptr {llvm.align = 16 : i32, llvm.noalias, llvm.nonnull, llvm.noundef, llvm.readonly},
+ //  CHECK-SAME:  %[[ARG2:.+]]: !llvm.ptr {llvm.align = 16 : i32, llvm.noalias, llvm.nonnull, llvm.noundef})
+ //  CHECK: %[[FADD:.+]] = llvm.fadd %{{.*}}, %{{.*}}  : f32
+-//  CHECK: %[[ADDR:.+]] = llvm.getelementptr inbounds|nuw %[[ARG2]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++//  CHECK: %[[ADDR:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[ARG2]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+ //  CHECK: llvm.store %[[FADD]], %[[ADDR]] : f32, !llvm.ptr
+ 
+ // -----
+@@ -110,14 +110,14 @@ hal.executable @abs_dynamic {
+ //   CHECK-DAG: llvm.intr.assume %[[ARG6_CMP]]
+ //   CHECK-DAG: %[[D2:.+]] = llvm.zext %[[ARG7]] : i32 to i64
+ //   CHECK: %[[GEP1:.+]] = llvm.getelementptr %[[ARG1]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+-//   CHECK: %[[GEP:.+]] = llvm.getelementptr inbounds|nuw %[[GEP1]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++//   CHECK: %[[GEP:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[GEP1]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+ //   CHECK: %[[LOAD:.+]] = llvm.load %[[GEP]] : !llvm.ptr -> f32
+-//   CHECK: %[[GEP2:.+]] = llvm.getelementptr inbounds|nuw %[[ARG0]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++//   CHECK: %[[GEP2:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[ARG0]][%{{.*}}] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+ //   CHECK: llvm.load %[[GEP2]] : !llvm.ptr -> i32
+ //   CHECK: %[[FADD:.+]] = llvm.fadd %[[LOAD]], %{{.*}}  : f32
+ //   CHECK: %[[ADD:.+]] = llvm.add
+ //   CHECK: %[[ADD2:.+]] = llvm.add
+-//   CHECK: %[[ADDR:.+]] = llvm.getelementptr inbounds|nuw %[[ARG2]][%[[ADD2]]] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++//   CHECK: %[[ADDR:.+]] = llvm.getelementptr {{inbounds(\|nuw)?}} %[[ARG2]][%[[ADD2]]] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+ //   CHECK: llvm.store %[[FADD]], %[[ADDR]] : f32, !llvm.ptr
+ 
+ 

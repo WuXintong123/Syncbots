@@ -1,0 +1,53 @@
+diff --git a/src/main/java/com/jcabi/http/mock/MkQueryMatchers.java b/src/main/java/com/jcabi/http/mock/MkQueryMatchers.java
+index d26b9c5..c052db9 100644
+--- a/src/main/java/com/jcabi/http/mock/MkQueryMatchers.java
++++ b/src/main/java/com/jcabi/http/mock/MkQueryMatchers.java
+@@ -31,7 +31,7 @@ package com.jcabi.http.mock;
+ 
+ import java.net.URI;
+ import org.hamcrest.Matcher;
+-import org.hamcrest.Matchers;
++import org.hamcrest.beans.HasPropertyWithValue;
+ 
+ /**
+  * Convenient set of matchers for {@link MkQuery}.
+@@ -82,7 +82,7 @@ public final class MkQueryMatchers {
+      */
+     public static Matcher<MkQuery> hasPath(final Matcher<String> path) {
+         return new MkQueryUriMatcher(
+-            Matchers.<URI>hasProperty("rawPath", path)
++            HasPropertyWithValue.hasProperty("rawPath", path)
+         );
+     }
+ 
+@@ -94,7 +94,7 @@ public final class MkQueryMatchers {
+      */
+     public static Matcher<MkQuery> hasQuery(final Matcher<String> query) {
+         return new MkQueryUriMatcher(
+-            Matchers.<URI>hasProperty("rawQuery", query)
++            HasPropertyWithValue.hasProperty("rawQuery", query)
+         );
+     }
+ 
+diff --git a/src/main/java/com/jcabi/http/response/RestResponse.java b/src/main/java/com/jcabi/http/response/RestResponse.java
+index 282c3b3..78f508a 100644
+--- a/src/main/java/com/jcabi/http/response/RestResponse.java
++++ b/src/main/java/com/jcabi/http/response/RestResponse.java
+@@ -45,7 +45,7 @@ import lombok.EqualsAndHashCode;
+ import org.hamcrest.CustomMatcher;
+ import org.hamcrest.Matcher;
+ import org.hamcrest.MatcherAssert;
+-import org.hamcrest.Matchers;
++import org.hamcrest.collection.IsIterableContainingInAnyOrder;
+ 
+ /**
+  * REST response.
+@@ -207,7 +207,7 @@ public final class RestResponse extends AbstractResponse {
+      * @since 0.9
+      */
+     public RestResponse assertHeader(final String name, final String value) {
+-        return this.assertHeader(name, Matchers.hasItems(value));
++        return this.assertHeader(name, IsIterableContainingInAnyOrder.hasItems(value));
+     }
+ 
+     /**

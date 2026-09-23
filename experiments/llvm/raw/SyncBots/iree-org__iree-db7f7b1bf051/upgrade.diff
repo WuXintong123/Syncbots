@@ -1,0 +1,16 @@
+diff --git a/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp b/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
+index eb2247209d..66fe1c51d3 100644
+--- a/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
++++ b/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
+@@ -176,7 +176,10 @@ struct GenericTypeConversionPattern : public ConversionPattern {
+       TypeConverter::SignatureConversion result(newRegion->getNumArguments());
+       (void)getTypeConverter()->convertSignatureArgs(
+           newRegion->getArgumentTypes(), result);
+-      rewriter.applySignatureConversion(&newRegion->front(), result);
++      if (failed(rewriter.convertRegionTypes(newRegion, *getTypeConverter(),
++                                             &result))) {
++        return failure();
++      }
+     }
+ 
+     Operation *newOp = rewriter.create(state);

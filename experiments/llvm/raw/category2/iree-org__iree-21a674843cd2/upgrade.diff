@@ -1,0 +1,110 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+index 6eb1c3bc51..ab6d82df5f 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+@@ -141,6 +141,12 @@ InnerTiledOp::getTiledImplementation(OpBuilder &builder,
+       {tiledMmaOp}, SmallVector<Value>(tiledMmaOp->getResults()), slices};
+ }
+ 
++FailureOr<TilingResult> InnerTiledOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
+ LogicalResult InnerTiledOp::getResultTilePosition(
+     OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
+     ArrayRef<OpFoldResult> sizes, SmallVector<OpFoldResult> &resultOffsets,
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+index d51bf6e380..aedc80eacd 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+@@ -4001,6 +4001,76 @@ LogicalResult CustomOp::getResultTilePosition(
+   return success();
+ }
+ 
++#define IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(OpTy)           \
++  FailureOr<TilingResult> OpTy::getTiledImplementation(                     \
++      OpBuilder &builder, ArrayRef<OpFoldResult> offsets,                   \
++      ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {         \
++    return getTiledImplementation(builder, offsets, sizes);                 \
++  }
++
++#define IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(OpTy)         \
++  FailureOr<TilingResult> OpTy::generateResultTileValue(                    \
++      OpBuilder &builder, unsigned resultNumber,                            \
++      ArrayRef<OpFoldResult> offsets, ArrayRef<OpFoldResult> sizes,         \
++      ArrayRef<InnerTileAlignment>) {                                       \
++    return generateResultTileValue(builder, resultNumber, offsets, sizes);  \
++  }
++
++#define IREE_DEFINE_OPERAND_TILING_METHODS_WITH_ALIGNMENT(OpTy)             \
++  FailureOr<TilingResult> OpTy::getTiledImplementationFromOperandTiles(     \
++      OpBuilder &builder, ArrayRef<unsigned> operandNumbers,                \
++      ArrayRef<SmallVector<OpFoldResult>> allOffsets,                       \
++      ArrayRef<SmallVector<OpFoldResult>> allSizes,                         \
++      ArrayRef<InnerTileAlignment>) {                                       \
++    return getTiledImplementationFromOperandTiles(                          \
++        builder, operandNumbers, allOffsets, allSizes);                     \
++  }                                                                         \
++  LogicalResult OpTy::getIterationDomainTileFromOperandTiles(               \
++      OpBuilder &builder, ArrayRef<unsigned> operandNumbers,                \
++      ArrayRef<SmallVector<OpFoldResult>> allOffsets,                       \
++      ArrayRef<SmallVector<OpFoldResult>> allSizes,                         \
++      SmallVectorImpl<OpFoldResult> &iterDomainOffsets,                     \
++      SmallVectorImpl<OpFoldResult> &iterDomainSizes,                       \
++      ArrayRef<InnerTileAlignment>) {                                       \
++    return getIterationDomainTileFromOperandTiles(                          \
++        builder, operandNumbers, allOffsets, allSizes, iterDomainOffsets,   \
++        iterDomainSizes);                                                   \
++  }
++
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(ArgCompareOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(AttentionOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(CustomOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(ExpReductionOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(FftOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(GatherOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(Im2colOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(MapLoadOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(MapStoreOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(OnlineAttentionOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(ScanOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(ScatterOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(SortOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(TopkOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(TopkV2Op)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(WinogradFilterTransformOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(WinogradInputTransformOp)
++IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT(WinogradOutputTransformOp)
++
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(ArgCompareOp)
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(AttentionOp)
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(ExpReductionOp)
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(GatherOp)
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(Im2colOp)
++IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT(MapLoadOp)
++
++IREE_DEFINE_OPERAND_TILING_METHODS_WITH_ALIGNMENT(MapLoadOp)
++IREE_DEFINE_OPERAND_TILING_METHODS_WITH_ALIGNMENT(MapStoreOp)
++IREE_DEFINE_OPERAND_TILING_METHODS_WITH_ALIGNMENT(ScatterOp)
++
++#undef IREE_DEFINE_GET_TILED_IMPLEMENTATION_WITH_ALIGNMENT
++#undef IREE_DEFINE_GENERATE_RESULT_TILE_VALUE_WITH_ALIGNMENT
++#undef IREE_DEFINE_OPERAND_TILING_METHODS_WITH_ALIGNMENT
++
+ //===---------------------------------------------------------------------===//
+ // tensor::ConcatOp
+ //===---------------------------------------------------------------------===//
+@@ -4009,6 +4079,11 @@ namespace {
+ struct ConcatOpTilingExternalModel
+     : TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
+                                      tensor::ConcatOp> {
++  using Base = TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
++                                               tensor::ConcatOp>;
++  using Base::generateResultTileValue;
++  using Base::getTiledImplementation;
++
+   SmallVector<utils::IteratorType> getLoopIteratorTypes(Operation *op) const {
+     auto concatOp = cast<tensor::ConcatOp>(op);
+     SmallVector<utils::IteratorType> iteratorTypes(

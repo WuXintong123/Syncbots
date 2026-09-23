@@ -1,0 +1,37 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+index 4a43edc73e..be59659079 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+@@ -3834,7 +3834,7 @@ void AsyncParameterWriteOp::getAsyncAccessRanges(
+ 
+ LogicalResult AsyncParameterGatherOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   // The result type matches the target operand type.
+   AsyncParameterGatherOpAdaptor adaptor(operands, attributes, properties,
+@@ -3900,7 +3900,7 @@ void AsyncParameterGatherOp::getAsyncAccessRanges(
+ 
+ LogicalResult AsyncParameterScatterOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   // The result type matches the source operand type.
+   AsyncParameterScatterOpAdaptor adaptor(operands, attributes, properties,
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
+index 1295b8baf3..0d8a3758d0 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
+@@ -5212,7 +5212,9 @@ def Stream_YieldOp : Stream_Op<"yield", [
+     "IREE::Stream::CmdConcurrentOp",
+   ]>,
+   Pure,
+-  DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface>,
++  DeclareOpInterfaceMethods<RegionBranchTerminatorOpInterface, [
++    "getMutableSuccessorOperands",
++  ]>,
+   Terminator,
+   SameVariadicOperandSize,
+   DeclareOpInterfaceMethods<Util_ClosureYieldOpInterface, [

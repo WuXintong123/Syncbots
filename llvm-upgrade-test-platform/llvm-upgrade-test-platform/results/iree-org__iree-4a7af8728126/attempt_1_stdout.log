@@ -1,8 +1,0 @@
-Good. The only affected files are in `third_party/torch-mlir`. The fixes are:
-
-1. **`third_party/torch-mlir/lib/Dialect/Torch/Utils/Utils.cpp:155`** — `mlir::FloatType::getBF16(context)` → `mlir::BFloat16Type::get(context)`
-2. **`third_party/torch-mlir/lib/Dialect/Torch/Utils/Utils.cpp:157`** — `mlir::FloatType::getF16(context)` → `mlir::Float16Type::get(context)`
-3. **`third_party/torch-mlir/lib/Conversion/TorchToLinalg/Uncategorized.cpp:552,572`** — `mlir::FloatType::getF64(context)` → `mlir::Float64Type::get(context)`
-4. **`third_party/torch-mlir/lib/Conversion/TorchToLinalg/Uncategorized.cpp:1031`** — `mlir::FloatType::getF64(op->getContext())` → `mlir::Float64Type::get(op->getContext())`
-
-The `mlir::FloatType` convenience class was removed upstream. The concrete float type classes (`BFloat16Type`, `Float16Type`, `Float64Type`, etc.) already have their own `::get(context)` static methods, so these are direct replacements.

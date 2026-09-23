@@ -1,0 +1,26 @@
+diff --git a/include/circt/Dialect/FIRRTL/FIRRTLStructure.td b/include/circt/Dialect/FIRRTL/FIRRTLStructure.td
+index 0e9f1c49a..0e03ac4fd 100644
+--- a/include/circt/Dialect/FIRRTL/FIRRTLStructure.td
++++ b/include/circt/Dialect/FIRRTL/FIRRTLStructure.td
+@@ -454,7 +454,7 @@ def LayerOp : FIRRTLOp<
+   let results = (outs);
+   let regions = (region SizedRegion<1>:$body);
+   let assemblyFormat = [{
+-    $sym_name `` $convention attr-dict-with-keyword $body
++    $sym_name $convention attr-dict-with-keyword $body
+   }];
+ }
+ 
+diff --git a/lib/Bindings/Python/CIRCTModule.cpp b/lib/Bindings/Python/CIRCTModule.cpp
+index f8a13bdfe..35f87235b 100644
+--- a/lib/Bindings/Python/CIRCTModule.cpp
++++ b/lib/Bindings/Python/CIRCTModule.cpp
+@@ -70,7 +70,7 @@ static void registerPasses() {
+   registerSynthesisPipeline();
+   mlirRegisterCIRCTConversionPasses();
+   mlirRegisterCIRCTTransformsPasses();
+-  mlirRegisterTransformsCSE();
++  mlirRegisterTransformsCSEPass();
+ }
+ 
+ NB_MODULE(_circt, m) {

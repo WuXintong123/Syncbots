@@ -1,0 +1,622 @@
+diff --git a/bin/CMakeLists.txt b/bin/CMakeLists.txt
+index da29264604..cc0b4fa15a 100644
+--- a/bin/CMakeLists.txt
++++ b/bin/CMakeLists.txt
+@@ -1,5 +1,3 @@
+-get_property(dialect_libs GLOBAL PROPERTY MLIR_DIALECT_LIBS)
+-get_property(conversion_libs GLOBAL PROPERTY MLIR_CONVERSION_LIBS)
+ get_property(triton_libs GLOBAL PROPERTY TRITON_LIBS)
+ 
+ add_llvm_executable(triton-opt triton-opt.cpp PARTIAL_SOURCES_INTENDED)
+@@ -7,8 +5,6 @@ add_llvm_executable(triton-opt triton-opt.cpp PARTIAL_SOURCES_INTENDED)
+ # TODO: what's this?
+ llvm_update_compile_flags(triton-opt)
+ target_link_libraries(triton-opt PRIVATE
+-  ${dialect_libs}
+-  ${conversion_libs}
+   ${triton_libs}
+   # tests
+   TritonTestAnalysis
+@@ -18,6 +14,8 @@ target_link_libraries(triton-opt PRIVATE
+   # MLIR core
+   MLIROptLib
+   MLIRPass
++  MLIRRegisterAllDialects
++  MLIRRegisterAllPasses
+   MLIRTransforms
+ )
+ 
+@@ -28,8 +26,6 @@ mlir_check_all_link_libraries(triton-reduce)
+ 
+ llvm_update_compile_flags(triton-reduce)
+ target_link_libraries(triton-reduce PRIVATE
+-  ${dialect_libs}
+-  ${conversion_libs}
+   ${triton_libs}
+   # tests
+   TritonTestAnalysis
+@@ -39,6 +35,8 @@ target_link_libraries(triton-reduce PRIVATE
+   # MLIR core
+   MLIRReduceLib
+   MLIRPass
++  MLIRRegisterAllDialects
++  MLIRRegisterAllPasses
+   MLIRTransforms
+ )
+ 
+@@ -48,8 +46,6 @@ add_llvm_executable(triton-lsp triton-lsp.cpp PARTIAL_SOURCES_INTENDED)
+ 
+ llvm_update_compile_flags(triton-lsp)
+ target_link_libraries(triton-lsp PRIVATE
+-  ${dialect_libs}
+-  ${conversion_libs}
+   ${triton_libs}
+   # tests
+   TritonTestAnalysis
+@@ -59,6 +55,8 @@ target_link_libraries(triton-lsp PRIVATE
+   # MLIR core
+   MLIRLspServerLib
+   MLIRPass
++  MLIRRegisterAllDialects
++  MLIRRegisterAllPasses
+   MLIRTransforms
+ )
+ 
+@@ -88,10 +86,11 @@ export_executable_symbols_for_plugins(triton-llvm-opt)
+ add_llvm_executable(triton-tensor-layout triton-tensor-layout.cpp PARTIAL_SOURCES_INTENDED)
+ target_link_libraries(triton-tensor-layout PRIVATE
+   ${triton_libs}
+-  ${conversion_libs}
+-  ${dialect_libs}
+   TritonTestAnalysis
+   TritonTestDialect
+   TritonTestProton
+   TritonAMDGPUTestAnalysis
++  MLIRRegisterAllDialects
++  MLIRRegisterAllPasses
++  MLIRTransforms
+   )
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 625f323787..dc717ba4b7 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-570885128351868c1308bb22e8ca351d318bc4a1
++bc773632355b3cebde350b0341624e88be40b744
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 82507472da..67b7d5b91a 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -100,12 +100,6 @@ def TTG_AsyncCopyGlobalToLocalOp : TTG_Op<"async_copy_global_to_local", [
+     DefaultValuedAttr<BoolAttr, "false">:$isVolatile
+   );
+ 
+-  let builders = [
+-      OpBuilder<(ins "Value":$src, "Value":$result,
+-                     "triton::CacheModifier":$cache,
+-                     "triton::EvictionPolicy":$evict, "bool":$isVolatile)>,
+-  ];
+-
+   let results = (outs TTG_AsyncToken:$token);
+ 
+   let extraClassDeclaration = [{
+@@ -395,9 +389,6 @@ def TTG_MaskOp: TTG_Op<"mask",
+     let arguments = (ins I1:$pred);
+     let results = (outs Variadic<AnyType>:$result);
+     let regions = (region SizedRegion<1>:$region);
+-    let builders = [
+-        OpBuilder<(ins "Value":$pred)>,
+-    ];
+ }
+ 
+ def TTG_MaskReturnOp: TTG_Op<"mask.return",
+diff --git a/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp b/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
+index 2780ad2f5a..7f3a19d7f5 100644
+--- a/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
++++ b/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
+@@ -166,7 +166,7 @@ Value generateMaskFromOffsetRanges(OpBuilder &builder, const Location &loc,
+ 
+     // Compare with lower bound
+     Value lowerBound = builder.create<mlir::arith::ConstantIntOp>(
+-        loc, 0, builder.getI64Type());
++        loc, builder.getI64Type(), 0);
+     Value splatLowerBound = builder.create<triton::SplatOp>(
+         loc, offsetWithRange.getType(), lowerBound);
+     Value cmpLower = builder.create<arith::CmpIOp>(
+diff --git a/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp b/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
+index 83a0711627..05d27fadfd 100644
+--- a/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
++++ b/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
+@@ -135,7 +135,7 @@ public:
+ 
+       // Compare with lower bound
+       Value lowerBound = builder.create<mlir::arith::ConstantIntOp>(
+-          loc, 0, builder.getI64Type());
++          loc, builder.getI64Type(), 0);
+       Value splatLowerBound = builder.create<triton::SplatOp>(
+           loc, offsetWithRange.getType(), lowerBound);
+       Value cmpLower = builder.create<arith::CmpIOp>(
+diff --git a/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp b/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
+index 50eb4b7b6e..8eace5bd7a 100644
+--- a/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
+@@ -67,11 +67,11 @@ static void expandLoops(ModuleOp moduleOp) {
+       if (isEpilogue) {
+         // Return false for the predicate of the peeled iteration
+         return rewriter.create<mlir::arith::ConstantIntOp>(
+-            predOp.getLoc(), 0, predOp.getResult().getType());
++            predOp.getLoc(), predOp.getResult().getType(), 0);
+       } else {
+         if (predOp.getStage() == predOp.getMaxStage() - 1) {
+           return rewriter.create<mlir::arith::ConstantIntOp>(
+-              predOp.getLoc(), 1, predOp.getResult().getType());
++              predOp.getLoc(), predOp.getResult().getType(), 1);
+         } else {
+           OpBuilder::InsertionGuard guard(rewriter);
+           rewriter.setInsertionPoint(op);
+diff --git a/python/src/ir.cc b/python/src/ir.cc
+index 879bd29167..4c8a4233bf 100644
+--- a/python/src/ir.cc
++++ b/python/src/ir.cc
+@@ -790,53 +790,53 @@ void init_triton_ir(py::module &&m) {
+       .def("get_int1",
+            [](TritonOpBuilder &self, bool v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI1Type()));
++                 self.getBuilder().getI1Type(), v));
+            })
+       .def("get_int8",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI8Type()));
++                 self.getBuilder().getI8Type(), v));
+            })
+       .def("get_int16",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI16Type()));
++                 self.getBuilder().getI16Type(), v));
+            })
+       .def("get_int32",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI32Type()));
++                 self.getBuilder().getI32Type(), v));
+            })
+       .def("get_int64",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI64Type()));
++                 self.getBuilder().getI64Type(), v));
+            })
+       .def("get_uint8",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI8Type()));
++                 self.getBuilder().getI8Type(), v));
+            })
+       .def("get_uint16",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI16Type()));
++                 self.getBuilder().getI16Type(), v));
+            })
+       .def("get_uint32",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI32Type()));
++                 self.getBuilder().getI32Type(), v));
+            })
+       .def("get_uint64",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI64Type()));
++                 self.getBuilder().getI64Type(), v));
+            })
+       .def("get_bf16",
+            [](TritonOpBuilder &self, float v) -> Value {
+              auto type = self.getBuilder().getBF16Type();
+              return self.create<arith::ConstantFloatOp>(
+-                 APFloat(type.getFloatSemantics(), std::to_string(v)), type);
++                 type, APFloat(type.getFloatSemantics(), std::to_string(v)));
+            })
+       .def("get_fp16",
+            [](TritonOpBuilder &self, float v) -> Value {
+@@ -857,9 +857,9 @@ void init_triton_ir(py::module &&m) {
+            [](TritonOpBuilder &self, Type type) -> Value {
+              if (auto floatTy = dyn_cast<FloatType>(type))
+                return self.create<arith::ConstantFloatOp>(
+-                   APFloat(floatTy.getFloatSemantics(), 0), floatTy);
++                   floatTy, APFloat(floatTy.getFloatSemantics(), 0));
+              else if (auto intTy = dyn_cast<IntegerType>(type))
+-               return self.create<arith::ConstantIntOp>(0, intTy);
++               return self.create<arith::ConstantIntOp>(intTy, 0);
+              else
+                throw std::runtime_error("Not implemented");
+            })
+@@ -867,7 +867,7 @@ void init_triton_ir(py::module &&m) {
+            [](TritonOpBuilder &self, Type type) -> Value {
+              uint64_t val = 0xFFFFFFFFFFFFFFFF;
+              if (auto intTy = dyn_cast<IntegerType>(type))
+-               return self.create<arith::ConstantIntOp>(val, intTy);
++               return self.create<arith::ConstantIntOp>(intTy, val);
+              else
+                throw std::runtime_error("Not implemented");
+            })
+diff --git a/python/src/llvm.cc b/python/src/llvm.cc
+index 9092baeb78..b5913f2004 100644
+--- a/python/src/llvm.cc
++++ b/python/src/llvm.cc
+@@ -320,7 +320,7 @@ void init_triton_llvm(py::module &&m) {
+         ModuleAnalysisManager mam;
+ 
+         if (arch.empty()) {
+-          llvm::TargetLibraryInfoImpl TLII;
++          llvm::TargetLibraryInfoImpl TLII(mod->getTargetTriple());
+           TLII.disableAllFunctions();
+           fam.registerPass([TLII = std::move(TLII)] {
+             return llvm::TargetLibraryAnalysis(TLII);
+diff --git a/python/test/unit/language/test_core.py b/python/test/unit/language/test_core.py
+index d420cd0f66..ea5a91c6a1 100644
+--- a/python/test/unit/language/test_core.py
++++ b/python/test/unit/language/test_core.py
+@@ -1576,7 +1576,7 @@ def test_atomic_rmw(op, dtype_x_str, mode, sem, device):
+     # atom.add.bf16 is unsupported prior to Hopper so instead we generate an
+     # atom.cas add loop on Ampere and prior
+     if dst_type == 'bfloat16' and torch.cuda.get_device_capability()[0] < 9:
+-        assert f"atom.{sem_str}.global.cas" in h.asm["ptx"]
++        assert f"atom.{sem_str}.gpu.global.cas" in h.asm["ptx"]
+         return
+ 
+     assert f"atom.global.gpu.{sem_str}" in h.asm["ptx"]
+diff --git a/python/test/unit/language/test_line_info.py b/python/test/unit/language/test_line_info.py
+index b687d85a1d..64791624ed 100644
+--- a/python/test/unit/language/test_line_info.py
++++ b/python/test/unit/language/test_line_info.py
+@@ -262,25 +262,26 @@ def test_use_name_loc_as_prefix(fresh_triton_cache):
+         # CHECK: #loc = loc("{{.*}}":261:0)
+         # CHECK-LABEL:  tt.func public @kernel_basic(
+         # CHECK-SAME:                                %src: !tt.ptr<f32> loc("src"(#loc)), %N: i32 loc("N"(#loc)))
+-        # CHECK:          %cst = arith.constant dense<1.000000e+00> : tensor<16xf32> loc(#loc1)
+-        # CHECK:          %c16_i32 = arith.constant 16 : i32 loc(#loc1)
+-        # CHECK:          %pid = tt.get_program_id x : i32 loc(#loc14)
+-        # CHECK:          %offset = arith.muli %pid, %c16_i32 : i32 loc(#loc15)
+-        # CHECK:          %offsets = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32> loc(#loc16)
+-        # CHECK:          %offsets_0 = tt.splat %offset : i32 -> tensor<16xi32> loc(#loc17)
+-        # CHECK:          %offsets_1 = arith.addi %offsets_0, %offsets : tensor<16xi32> loc(#loc17)
+-        # CHECK:          %load_src_store_dst = tt.splat %src : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>> loc(#loc18)
+-        # CHECK:          %load_src_store_dst_2 = tt.addptr %load_src_store_dst, %offsets_1 : tensor<16x!tt.ptr<f32>>, tensor<16xi32> loc(#loc18)
+-        # CHECK:          %mask = tt.splat %N : i32 -> tensor<16xi32> loc(#loc19)
+-        # CHECK:          %mask_3 = arith.cmpi slt, %offsets_1, %mask : tensor<16xi32> loc(#loc19)
+-        # CHECK:          %x_plus_1 = tt.load %load_src_store_dst_2, %mask_3 : tensor<16x!tt.ptr<f32>> loc(#loc20)
+-        # CHECK:          %x_plus_1_4 = arith.addf %x_plus_1, %cst : tensor<16xf32> loc(#loc21)
+-        # CHECK:          tt.store %load_src_store_dst_2, %x_plus_1_4, %mask_3 : tensor<16x!tt.ptr<f32>> loc(#loc10)
++        # CHECK:          %x_plus_1 = arith.constant dense<1.000000e+00> : tensor<16xf32> loc(#loc14)
++        # CHECK:          %c16_i32 = arith.constant 16 : i32 loc(#loc2)
++        # CHECK:          %pid = tt.get_program_id x : i32 loc(#loc15)
++        # CHECK:          %offset = arith.muli %pid, %c16_i32 : i32 loc(#loc16)
++        # CHECK:          %offsets = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32> loc(#loc17)
++        # CHECK:          %offsets_0 = tt.splat %offset : i32 -> tensor<16xi32> loc(#loc18)
++        # CHECK:          %offsets_1 = arith.addi %offsets_0, %offsets : tensor<16xi32> loc(#loc18)
++        # CHECK:          %load_src_store_dst = tt.splat %src : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>> loc(#loc19)
++        # CHECK:          %load_src_store_dst_2 = tt.addptr %load_src_store_dst, %offsets_1 : tensor<16x!tt.ptr<f32>>, tensor<16xi32> loc(#loc19)
++        # CHECK:          %mask = tt.splat %N : i32 -> tensor<16xi32> loc(#loc20)
++        # CHECK:          %mask_3 = arith.cmpi slt, %offsets_1, %mask : tensor<16xi32> loc(#loc20)
++        # CHECK:          %x_plus_1_4 = tt.load %load_src_store_dst_2, %mask_3 : tensor<16x!tt.ptr<f32>> loc(#loc21)
++        # CHECK:          %x_plus_1_5 = arith.addf %x_plus_1_4, %x_plus_1 : tensor<16xf32> loc(#loc14)
++        # CHECK:          tt.store %load_src_store_dst_2, %x_plus_1_5, %mask_3 : tensor<16x!tt.ptr<f32>> loc(#loc10)
+         # CHECK:          tt.return loc(#loc11)
+-        # CHECK:        } loc(#loc)
++        # CHECK:          } loc(#loc)
++        # CHECK:         } loc(#loc)
+ 
+-        # CHECK: #loc1 = loc(unknown)
+-        # CHECK: #loc2 = loc({{.*}})
++        # CHECK: #loc1 = loc({{.*}})
++        # CHECK: #loc2 = loc(unknown)
+         # CHECK: #loc3 = loc({{.*}})
+         # CHECK: #loc4 = loc({{.*}})
+         # CHECK: #loc5 = loc({{.*}})
+@@ -290,13 +291,13 @@ def test_use_name_loc_as_prefix(fresh_triton_cache):
+         # CHECK: #loc9 = loc({{.*}})
+         # CHECK: #loc10 = loc({{.*}})
+         # CHECK: #loc11 = loc({{.*}})
+-        # CHECK: #loc14 = loc("pid"(#loc2))
+-        # CHECK: #loc15 = loc("offset"(#loc3))
+-        # CHECK: #loc16 = loc("offsets"(#loc4))
++        # CHECK: #loc14 = loc("x_plus_1"(#loc1))
++        # CHECK: #loc15 = loc("pid"(#loc3))
++        # CHECK: #loc16 = loc("offset"(#loc4))
+         # CHECK: #loc17 = loc("offsets"(#loc5))
+-        # CHECK: #loc18 = loc("load_src_store_dst"(#loc6))
+-        # CHECK: #loc19 = loc("mask"(#loc7))
+-        # CHECK: #loc20 = loc("x_plus_1"(#loc8))
++        # CHECK: #loc18 = loc("offsets"(#loc6))
++        # CHECK: #loc19 = loc("load_src_store_dst"(#loc7))
++        # CHECK: #loc20 = loc("mask"(#loc8))
+         # CHECK: #loc21 = loc("x_plus_1"(#loc9))
+ 
+         pid = tl.program_id(0)
+@@ -404,20 +405,20 @@ def test_use_name_loc_as_prefix(fresh_triton_cache):
+         # CHECK: %arange = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32>
+         arange = tl.arange(0, 16)
+         ivar = 0
+-        # CHECK: %ivar:2 = scf.while (%arange_0 = %arange, %ivar_1 = %c0_i32) : (tensor<16xi32>, i32) -> (tensor<16xi32>, i32)
+-        # CHECK: %[[COND:.*]] = arith.cmpi slt, %ivar_1, %N : i32
+-        # CHECK: scf.condition(%[[COND]]) %arange_0, %ivar_1 : tensor<16xi32>, i32
++        # CHECK: %ivar_[[IV0:.+]]:2 = scf.while (%arange_[[AR0:.+]] = %arange, %ivar_[[IV1:.+]] = %ivar) : (tensor<16xi32>, i32) -> (tensor<16xi32>, i32)
++        # CHECK: %[[COND:.*]] = arith.cmpi slt, %ivar_[[IV1]], %N : i32
++        # CHECK: scf.condition(%[[COND]]) %arange_[[AR0]], %ivar_[[IV1]] : tensor<16xi32>, i32
+         while ivar < N:
+-            # CHECK: ^bb0(%arange_0: tensor<16xi32> loc("arange"), %ivar_1: i32
++            # CHECK: ^bb0(%arange_[[AR0]]: tensor<16xi32> loc("arange"), %ivar_[[IV1]]: i32
+ 
+-            # CHECK: %ivar_2 = arith.addi %ivar_1, %c1_i32 : i32
++            # CHECK: %ivar_[[IV2:.+]] = arith.addi %ivar_[[IV1]], %c1_i32 : i32
+             ivar += 1
+-            # CHECK: %arange_3 = tt.splat %ivar_2 : i32 -> tensor<16xi32>
+-            # CHECK: %arange_4 = arith.muli %arange_0, %arange_3 : tensor<16xi32>
+-            # CHECK: scf.yield %arange_4, %ivar_2 : tensor<16xi32>, i32
++            # CHECK: %arange_[[AR1:.+]] = tt.splat %ivar_[[IV2]] : i32 -> tensor<16xi32>
++            # CHECK: %arange_[[AR2:.+]] = arith.muli %arange_[[AR0]], %arange_[[AR1]] : tensor<16xi32>
++            # CHECK: scf.yield %arange_[[AR2]], %ivar_[[IV2]] : tensor<16xi32>, i32
+             arange *= ivar
+ 
+-        # CHECK: tt.print ": " {hex = false, isSigned = array<i32: 1>} : %ivar#0 : tensor<16xi32>
++        # CHECK: tt.print ": " {hex = false, isSigned = array<i32: 1>} : %ivar_[[IV0]]#0 : tensor<16xi32>
+         tl.device_print("", arange)
+ 
+     h = triton.compile(triton.compiler.ASTSource(fn=kernel_basic_while, signature={"N": "i32"}, constexprs={}))
+diff --git a/python/test/unit/language/test_matmul.py b/python/test/unit/language/test_matmul.py
+index 61f308e2e9..3aec821c4f 100644
+--- a/python/test/unit/language/test_matmul.py
++++ b/python/test/unit/language/test_matmul.py
+@@ -728,7 +728,8 @@ def test_blocked_scale_mxfp(M, N, K, BLOCK_M, BLOCK_N, BLOCK_K, NUM_STAGES, USE_
+         NUM_STAGES = min(NUM_STAGES, 2)
+     elif BLOCK_K == 256:
+         NUM_STAGES = min(NUM_STAGES, 3)
+-
++    #since the block size are big we use num_warps = 8 to avoid pressure problems.
++    num_warps = 8
+     torch.manual_seed(42)
+     dtype_src_str = "float8e5"
+     dtype_dst_str = "float32"
+@@ -746,7 +747,7 @@ def test_blocked_scale_mxfp(M, N, K, BLOCK_M, BLOCK_N, BLOCK_K, NUM_STAGES, USE_
+     out = block_scale_mxfp_matmul[grid](a, b, output, a_scale, b_scale, M, N, K, a_scale.stride(0), a_scale.stride(1),
+                                         a_scale.stride(2), a_scale.stride(3), a.stride(0), a.stride(1), b.stride(0),
+                                         b.stride(1), output.stride(0), output.stride(1), BLOCK_M, BLOCK_N, BLOCK_K,
+-                                        NUM_STAGES=NUM_STAGES, USE_2D_SCALE_LOAD=USE_2D_SCALE_LOAD)
++                                        NUM_STAGES=NUM_STAGES, USE_2D_SCALE_LOAD=USE_2D_SCALE_LOAD, num_warps=num_warps)
+     ttgir = out.asm["ttgir"]
+     ptx = out.asm["ptx"]
+ 
+diff --git a/test/Conversion/amd/upcast_mxfp.mlir b/test/Conversion/amd/upcast_mxfp.mlir
+index 12d5182fe4..cd29eb425f 100644
+--- a/test/Conversion/amd/upcast_mxfp.mlir
++++ b/test/Conversion/amd/upcast_mxfp.mlir
+@@ -12,8 +12,8 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, ttg.shar
+     // GFX950: %[[INTS:.*]] = llvm.shl %[[ISCALE]], %[[CST]] : i32
+     // GFX950: %[[SCALE:.*]] = llvm.bitcast %[[INTS]] : i32 to f32
+     // GFX950: rocdl.cvt.scalef32.pk.bf16.fp4 %[[REG:.*]][0], %[[SCALE]] : vector<2xbf16>
+-    // GFX950: rocdl.cvt.scalef32.pk.bf16.fp4 %[[REG]][2], %[[SCALE]] : vector<2xbf16>
+     // GFX950: rocdl.cvt.scalef32.pk.bf16.fp4 %[[REG]][1], %[[SCALE]] : vector<2xbf16>
++    // GFX950: rocdl.cvt.scalef32.pk.bf16.fp4 %[[REG]][2], %[[SCALE]] : vector<2xbf16>
+     // GFX950: rocdl.cvt.scalef32.pk.bf16.fp4 %[[REG]][3], %[[SCALE]] : vector<2xbf16>
+     %1 = amdgpu.upcast_mxfp %arg0, %arg1 fp_type = e2m1 {fastMath = false} : tensor<32x32xi8, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 4}>>, tensor<32x2xi8, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 8}>>
+     tt.return
+diff --git a/test/Conversion/tritongpu_to_llvm_hopper.mlir b/test/Conversion/tritongpu_to_llvm_hopper.mlir
+index 2178f40a12..4eff7f6557 100644
+--- a/test/Conversion/tritongpu_to_llvm_hopper.mlir
++++ b/test/Conversion/tritongpu_to_llvm_hopper.mlir
+@@ -315,7 +315,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: distribute_to_shared_st_matrix_local_store
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @distribute_to_shared_st_matrix_local_store(%a: tensor<64x128xf16, #linear>) {
+-    // CHECK-COUNT-8: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}
++    // CHECK-COUNT-8: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<col>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<64x128xf16, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<64x128xf16, #linear> -> !ttg.memdesc<64x128xf16, #shared, #smem, mutable>
+@@ -347,7 +347,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_local_store
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_local_store(%a: tensor<64x32xf16, #linear>) {
+-    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}
++    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<64x32xf16, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<64x32xf16, #linear> -> !ttg.memdesc<64x32xf16, #shared, #smem, mutable>
+@@ -369,7 +369,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_local_store
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_local_store(%a: tensor<32x32xf16, #linear>) {
+-    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}
++    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<32x32xf16, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<32x32xf16, #linear> -> !ttg.memdesc<32x32xf16, #shared, #smem, mutable>
+@@ -385,7 +385,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_x2_local_store_fp8
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_x2_local_store_fp8(%a: tensor<64x16xf8E4M3FNUZ, #linear>) {
+-    // CHECK-COUNT-1: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>} :
++    // CHECK-COUNT-1: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<64x16xf8E4M3FNUZ, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<64x16xf8E4M3FNUZ, #linear> -> !ttg.memdesc<64x16xf8E4M3FNUZ, #shared, #smem, mutable>
+@@ -401,7 +401,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_local_store_fp32
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_local_store_fp32(%a: tensor<64x16xf32, #linear>) {
+-    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}
++    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<64x16xf32, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<64x16xf32, #linear> -> !ttg.memdesc<64x16xf32, #shared, #smem, mutable>
+@@ -418,7 +418,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_trans_local_store
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_trans_local_store(%a: tensor<64x32xf16, #linear>) {
+-    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}
++    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<col>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<64x32xf16, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<64x32xf16, #linear> -> !ttg.memdesc<64x32xf16, #shared, #smem, mutable>
+@@ -440,7 +440,7 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ // CHECK-LABEL: linear_to_swizzled_st_matrix_trans_local_store
+ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+   tt.func @linear_to_swizzled_st_matrix_trans_local_store(%a: tensor<16x32xf16, #linear>) {
+-    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}
++    // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<col>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>}
+     //          CHECK: llvm.return
+     %b = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<16x32xf16, #shared, #smem, mutable>
+     ttg.local_store %a, %b : tensor<16x32xf16, #linear> -> !ttg.memdesc<16x32xf16, #shared, #smem, mutable>
+diff --git a/test/Conversion/tritongpu_to_ptx_mmav3.mlir b/test/Conversion/tritongpu_to_ptx_mmav3.mlir
+index ae6986c137..78527f55be 100644
+--- a/test/Conversion/tritongpu_to_ptx_mmav3.mlir
++++ b/test/Conversion/tritongpu_to_ptx_mmav3.mlir
+@@ -57,7 +57,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32} {
+ 
+     // CHECK: mov.u32       [[TID:%.*]], %tid.x;
+     // CHECK: and.b32       [[L0_VAL:%.*]], [[TID]], 1;
+-    // CHECK: setp.eq.s32   [[L0_OFF:%.*]], [[L0_VAL]], 0;
++    // CHECK: setp.eq.b32   [[L0_OFF:%.*]], [[L0_VAL]], 0;
+ 
+     // This is used to perform 16 independent selects in stage 1.
+ 
+@@ -106,10 +106,10 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32} {
+     // the predicate (step 3).
+ 
+     // CHECK-DAG: and.b32           [[L1_VAL:%.*]], [[TID]], 2;
+-    // CHECK-DAG: setp.eq.s32       [[L1_OFF:%.*]], [[L1_VAL]], 0;
++    // CHECK-DAG: setp.eq.b32       [[L1_OFF:%.*]], [[L1_VAL]], 0;
+     // CHECK-COUNT-16: selp.b32     {{.*}}, {{.*}}, [[L1_OFF]];
+ 
+-    // CHECK-COUNT-64: bfe.u32
++    // CHECK-COUNT-48: prmt.b32
+     // CHECK-COUNT-64: st.volatile.global.b8
+ 
+     %0 = ttg.convert_layout %arg0 : tensor<128x64xf8E5M2, #mma> -> tensor<128x64xf8E5M2, #dot_op>
+diff --git a/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUOps.td b/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUOps.td
+index d5982cb54c..6457989e6e 100644
+--- a/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUOps.td
++++ b/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUOps.td
+@@ -146,13 +146,6 @@ def ExtractSliceOp : TT_AMDGPU_Op<"extract_slice", [Pure]> {
+   );
+   let results = (outs AnyRankedTensor:$result);
+ 
+-  let builders = [
+-      // Build a ExtractSliceOp with static offsets and the same result type
+-      OpBuilder<(ins "RankedTensorType":$resultType,
+-          "Value":$source,
+-          "ArrayRef<int64_t>": $static_offsets)>,
+-  ];
+-
+   let extraClassDeclaration = [{
+     std::array<unsigned, 3> getArrayAttrMaxRanks() {
+       unsigned rank = getSource().getType().getRank();
+diff --git a/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h b/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
+index 4a777d6ee3..22d10f135e 100644
+--- a/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
++++ b/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
+@@ -5,6 +5,7 @@
+ #include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/DialectConversion.h"
++#include "llvm/IR/Function.h"
+ 
+ #include <memory>
+ 
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
+index 5ada6459d5..b32b5133df 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
+@@ -1,4 +1,5 @@
+ #include "Utility.h"
++#include "mlir/Dialect/LLVMIR/ROCDLDialect.h"
+ #include "triton/Dialect/TritonGPU/IR/Dialect.h"
+ 
+ #include "AtomicRMWOpsEmitter.h"
+@@ -405,12 +406,14 @@ Value AtomicRMWEmitter::atomicIntraWaveReduce(RewriterBase &rewriter,
+   Value mask = targetInfo.ballot(rewriter, loc, i64_ty, done);
+   Value start = loopBody->getArgument(0);
+   Value cnt = b.trunc(i32_ty, generatePopcount64(rewriter, mask));
+-  Value mbcntLoRes = rewriter
+-                         .create<ROCDL::MbcntLoOp>(
+-                             loc, i32_ty, b.trunc(i32_ty, mask), b.i32_val(0))
+-                         ->getResult(0);
+-  Value idx = rewriter.create<ROCDL::MbcntHiOp>(
+-      loc, i32_ty, b.trunc(i32_ty, b.lshr(mask, b.i64_val(32))), mbcntLoRes);
++  Value maskLo = b.trunc(i32_ty, mask);
++  Value mbcntLoRes =
++      ROCDL::MbcntLoOp::create(rewriter, loc, i32_ty, maskLo, b.i32_val(0),
++                               /*arg_attrs=*/{}, /*res_attrs=*/{});
++  Value maskHi = b.trunc(i32_ty, b.lshr(mask, b.i64_val(32)));
++  Value idx =
++      ROCDL::MbcntHiOp::create(rewriter, loc, i32_ty, maskHi, mbcntLoRes,
++                               /*arg_attrs=*/{}, /*res_attrs=*/{});
+   Value base = b.add(start, cnt);
+   Value leader = b.icmp_eq(idx, b.i32_val(0));
+   cnt = b.sub(cnt, idx);
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/UpcastMXFPToLLVM.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/UpcastMXFPToLLVM.cpp
+index 389312f925..28fb672cdb 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/UpcastMXFPToLLVM.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/UpcastMXFPToLLVM.cpp
+@@ -101,9 +101,7 @@ SmallVector<Value, 4> upcast8xMxfp4_HW(RewriterBase &rewriter, Location loc,
+   Value scaleF32 =
+       b.bitcast(b.shl(b.zext(i32_ty, scale), b.i32_val(23)), f32_ty);
+   SmallVector<Value, 4> results;
+-  // Intentionally swap the byte indices 1 and 2 to align with how the LLVM
+-  // backend accesses them
+-  for (int srcSelIndex : {0, 2, 1, 3})
++  for (int srcSelIndex : llvm::seq(4))
+     results.push_back(rewriter.create<ConvertOp>(loc, resType, packedVec,
+                                                  scaleF32, srcSelIndex));
+   return results;
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp
+index a14957c9e9..6d4e63ba1f 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/LoadStoreOpToLLVM.cpp
+@@ -903,7 +903,7 @@ public:
+         Value atom = rewriter
+                          .create<LLVM::AtomicRMWOp>(
+                              loc, *llvmAtomicBinOp, rmwPtr, valElements[i],
+-                             *llvmAtomicMemOrdering, StringRef("agent"))
++                             *llvmAtomicMemOrdering, StringRef("device"))
+                          .getResult();
+         // Handle the 2 bf16 case
+         if (packed == 2 && valueElemNBits == 16) {
+@@ -911,7 +911,7 @@ public:
+                             .create<LLVM::AtomicRMWOp>(
+                                 loc, *llvmAtomicBinOp, ptrElements[i + 1],
+                                 valElements[i + 1], *llvmAtomicMemOrdering,
+-                                StringRef("agent"))
++                                StringRef("device"))
+                             .getResult();
+           auto vecTy = vec_ty(valueElemTy, vec);
+           auto tmp =
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
+index 98fa952f50..20cedd0029 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
+@@ -122,7 +122,7 @@ Value permute(Location loc, RewriterBase &rewriter, Value a, Value b,
+ 
+ /// Create a predicate with just single active thread.
+ Value createElectPredicate(Location loc, RewriterBase &rewriter) {
+-  return rewriter.create<NVVM::ElectSyncOp>(loc, i1_ty);
++  return rewriter.create<NVVM::ElectSyncOp>(loc, i1_ty, /*membermask=*/Value());
+ }
+ 
+ void createSyncWarp(Location loc, OpBuilder &rewriter) {
+@@ -349,7 +349,10 @@ LogicalResult lowerLdStMatrix(
+           }
+           inputs.push_back(b.bitcast(input, i32_ty));
+         }
+-        rewriter.create<NVVM::StMatrixOp>(loc, vecAddr, inputs, layout);
++        rewriter.create<NVVM::StMatrixOp>(
++            loc, vecAddr, inputs, layout,
++            NVVM::LdStMatrixShapeAttr::get(ctx, 8, 8),
++            NVVM::LdStMatrixEltType::B16);
+       } else {
+         Type matTy = nVecs == 1
+                          ? i32_ty

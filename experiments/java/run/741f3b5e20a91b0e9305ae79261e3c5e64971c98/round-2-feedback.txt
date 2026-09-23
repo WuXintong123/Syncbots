@@ -1,0 +1,46 @@
+
+ACTUAL INTERMEDIATE BUILD RESULT:
+{"attempt": 1, "status": "compilation_failure", "fingerprint": "b17527e336a3b1bb30587259e26b1416e0d54d5a915567f83836210cfe2782ab", "passed": false, "exit_code": 1, "diagnostics": [["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java", "90", "53", "cannot access com.fasterxml.jackson.core.exc.StreamReadException"]], "diagnostic_count": 1, "duration_sec": 3.5707121677696705, "diagnostic_metric": "observed only; not a semantic error-fix rate", "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/validation-1.log", "fingerprint_after": "b17527e336a3b1bb30587259e26b1416e0d54d5a915567f83836210cfe2782ab"}
+ACTUAL INTERMEDIATE BUILD LOG:
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< io.simplelocalize:simplelocalize-cli >----------------
+[INFO] Building simplelocalize-cli 2.0.6
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ simplelocalize-cli ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.7:prepare-agent (default-prepare-agent) @ simplelocalize-cli ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/target/jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:3.1.0:resources (default-resources) @ simplelocalize-cli ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ simplelocalize-cli ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 47 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/target/classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java:[90,53] cannot access com.fasterxml.jackson.core.exc.StreamReadException
+  class file for com.fasterxml.jackson.core.exc.StreamReadException not found
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.031 s
+[INFO] Finished at: 2026-09-23T19:24:40+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project simplelocalize-cli: Compilation failure
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java:[90,53] cannot access com.fasterxml.jackson.core.exc.StreamReadException
+[ERROR]   class file for com.fasterxml.jackson.core.exc.StreamReadException not found
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+

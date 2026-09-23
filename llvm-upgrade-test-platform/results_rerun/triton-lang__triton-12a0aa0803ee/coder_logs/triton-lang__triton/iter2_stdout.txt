@@ -1,7 +1,0 @@
-Good, the hash is updated correctly. 
-
-The build error (`No such file or directory: nvidia/include/Dialect/NVWS/Transforms/Passes.h.inc`) is a **build configuration issue**, not a source code issue caused by the LLVM upgrade. The build is configured with `TRITON_CODEGEN_BACKENDS=` (empty), which means the `third_party/nvidia/` CMake subdirectory is never processed, so tablegen targets for NVWS are never created. But core Triton libraries (`TritonGPUTransforms`) unconditionally depend on nvidia-specific targets and headers.
-
-**The fix required is at the build configuration level:** the build must be configured with `-DTRITON_CODEGEN_BACKENDS=nvidia` to include the nvidia backend. This is not something I can fix through source code modifications.
-
-The only source code change from this LLVM upgrade is the hash file update (`cmake/llvm-hash.txt`), which is already applied.

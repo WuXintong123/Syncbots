@@ -1,0 +1,81 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
+index 51158f9939..23edc155ac 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
+@@ -126,6 +126,7 @@ ExecutableLibraryDI::getConstOf(LLVM::DITypeAttr typeAttr) {
+       builder.getContext(), llvm::dwarf::DW_TAG_const_type,
+       /*name=*/nullptr, typeAttr, /*sizeInBits=*/0, /*alignInBits=*/0,
+       /*offsetInBits=*/0, /*dwarfAddressSpace=*/std::nullopt,
++      LLVM::DIFlags::Zero,
+       /*extraData=*/nullptr);
+ }
+ 
+@@ -137,6 +138,7 @@ ExecutableLibraryDI::getPtrOf(LLVM::DITypeAttr typeAttr) {
+       /*alignInBits=*/0,
+       /*offsetInBits=*/0,
+       /*dwarfAddressSpace=*/std::nullopt,
++      LLVM::DIFlags::Zero,
+       /*extraData=*/nullptr);
+ }
+ 
+@@ -166,6 +168,7 @@ ExecutableLibraryDI::getTypedefOf(StringRef name, LLVM::DITypeAttr typeAttr) {
+       builder.getContext(), llvm::dwarf::DW_TAG_typedef,
+       builder.getStringAttr(name), typeAttr, /*sizeInBits=*/0,
+       /*alignInBits=*/0, /*offsetInBits=*/0, /*dwarfAddressSpace=*/std::nullopt,
++      LLVM::DIFlags::Zero,
+       /*extraData=*/nullptr);
+ }
+ 
+@@ -180,6 +183,7 @@ ExecutableLibraryDI::getMemberOf(StringRef name, LLVM::DITypeAttr typeAttr,
+       builder.getStringAttr(name), typeAttr,
+       /*sizeInBits=*/memberSizeInBits, /*alignInBits=*/0,
+       /*offsetInBits=*/memberOffsetInBits, /*dwarfAddressSpace=*/std::nullopt,
++      LLVM::DIFlags::Zero,
+       /*extraData=*/nullptr);
+ }
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
+index 98c51e0107..9151832adb 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
+@@ -71,7 +71,7 @@ LogicalResult IntegerDivisibilityAnalysis::visitOperation(
+ 
+ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+     Operation *op, const RegionSuccessor &successor, ValueRange successorInputs,
+-    ArrayRef<IntegerDivisibilityLattice *> argLattices, unsigned firstIndex) {
++    ArrayRef<IntegerDivisibilityLattice *> argLattices) {
+   // Get the constant divisibility, or query the lattice for Values.
+   auto getDivFromOfr = [&](std::optional<OpFoldResult> ofr, Block *block,
+                            bool isUnsigned) -> uint64_t {
+@@ -99,7 +99,7 @@ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+     std::optional<SmallVector<OpFoldResult>> steps = loop.getLoopSteps();
+     if (!ivs || !lbs || !steps) {
+       return SparseForwardDataFlowAnalysis::visitNonControlFlowArguments(
+-          op, successor, successorInputs, argLattices, firstIndex);
++          op, successor, successorInputs, argLattices);
+     }
+     for (auto [iv, lb, step] : llvm::zip_equal(*ivs, *lbs, *steps)) {
+       IntegerDivisibilityLattice *ivEntry = getLatticeElement(iv);
+@@ -122,7 +122,7 @@ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+   }
+ 
+   return SparseForwardDataFlowAnalysis::visitNonControlFlowArguments(
+-      op, successor, successorInputs, argLattices, firstIndex);
++      op, successor, successorInputs, argLattices);
+ }
+ 
+ } // namespace mlir::iree_compiler::IREE::Util
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
+index 0717d4dae7..f2bca23b48 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
+@@ -43,8 +43,7 @@ public:
+   void visitNonControlFlowArguments(
+       Operation *op, const RegionSuccessor &successor,
+       ValueRange successorInputs,
+-      ArrayRef<IntegerDivisibilityLattice *> argLattices,
+-      unsigned firstIndex) override;
++      ArrayRef<IntegerDivisibilityLattice *> argLattices) override;
+ };
+ 
+ } // namespace mlir::iree_compiler::IREE::Util

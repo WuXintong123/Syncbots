@@ -1,6 +1,0 @@
-All 418 occurrences have been updated (412 in `basic.mlir` + 6 in `torch-backend-to-tosa-backend-pipeline.mlir`), with zero old occurrences remaining.
-
-**Summary:** The LLVM commit `472c2e3578e3` renamed the `value` attribute to `values` for TOSA's `ConstOp` and `ConstShapeOp`. The source code in `lib/Conversion/TorchToTosa/` didn't need changes because it uses MLIR builders that pick up the new attribute name from the updated `.td` definitions. Only the test CHECK lines needed updating:
-
-- `test/Conversion/TorchToTosa/basic.mlir` — 412 replacements of `{value =` → `{values =`
-- `test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir` — 6 replacements of `{value =` → `{values =`

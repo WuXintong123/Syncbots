@@ -1,0 +1,366 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5413da9d..1f87def8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,13 +252,22 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   message(STATUS "Using LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING in: ${LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING}")
+   set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING "DISABLED")
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+   include_directories(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo)
++
++  set(TORCH_MLIR_STABLEHLO_COMPAT_HEADER
++      "${CMAKE_CURRENT_SOURCE_DIR}/include/torch-mlir/StablehloCompat.h")
++  foreach(target obj.ChloOps obj.StablehloOps obj.VhloOps)
++    if(TARGET ${target})
++      target_compile_options(${target} PRIVATE
++        "-include${TORCH_MLIR_STABLEHLO_COMPAT_HEADER}")
++    endif()
++  endforeach()
+ endif()
+ 
+ #-------------------------------------------------------------------------------
+diff --git a/lib/Conversion/TorchToTosa/TorchToTosa.cpp b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+index 50056bba..0e09a315 100644
+--- a/lib/Conversion/TorchToTosa/TorchToTosa.cpp
++++ b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+@@ -138,7 +138,7 @@ public:
+       // tosa.minimum
+       binaryOp = rewriter.create<TosaOpT>(
+           op->getLoc(), outTy, lhs, rhs,
+-          /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++          /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+     } else {
+       binaryOp =
+           tosa::createBinaryOpAndCast<TosaOpT>(rewriter, op, outTy, lhs, rhs);
+@@ -907,7 +907,7 @@ LogicalResult ConvertAtenOp<AtenReluOp>::matchAndRewrite(
+   // Use default NaN Propagation mode "PROPAGATE" for tosa.clamp
+   rewriter.replaceOpWithNewOp<tosa::ClampOp>(
+       op, outTy, self, minFloatAttr, maxFloatAttr,
+-      /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++      /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+   return success();
+ }
+ 
+@@ -1237,7 +1237,8 @@ LogicalResult ConvertAtenOp<AtenArgmaxOp>::matchAndRewrite(
+         .create<tosa::ArgMaxOp>(
+             op->getLoc(), getTypeConverter()->convertType(outputReduceTy),
+             input, reduceDimAttr,
+-            /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"))
++            /*nan_mode=*/tosa::NanPropagationModeAttr::get(
++                rewriter.getContext(), tosa::NanPropagationMode::PROPAGATE))
+         .getResult();
+   };
+ 
+@@ -3925,7 +3926,9 @@ public:
+           op->getLoc(),
+           RankedTensorType::get(makeShapeLLVMCompatible(reducedShape),
+                                 selfElemType),
+-          self, dimAttr, /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++          self, dimAttr,
++          /*nan_mode=*/tosa::NanPropagationModeAttr::get(
++              rewriter.getContext(), tosa::NanPropagationMode::PROPAGATE));
+     } else {
+       reduceOp = rewriter.create<TosaOpT>(
+           op->getLoc(),
+@@ -3946,14 +3949,18 @@ public:
+           op->getLoc(),
+           RankedTensorType::get(makeShapeLLVMCompatible(prunedShape),
+                                 indicesElemType),
+-          negateOp, dimAttr, /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++          negateOp, dimAttr,
++          /*nan_mode=*/tosa::NanPropagationModeAttr::get(
++              rewriter.getContext(), tosa::NanPropagationMode::PROPAGATE));
+     } else {
+       // Use default NaN Propagation mode "PROPAGATE" for tosa.argmax
+       argMaxOp = rewriter.create<tosa::ArgMaxOp>(
+           op->getLoc(),
+           RankedTensorType::get(makeShapeLLVMCompatible(prunedShape),
+                                 indicesElemType),
+-          self, dimAttr, /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++          self, dimAttr,
++          /*nan_mode=*/tosa::NanPropagationModeAttr::get(
++              rewriter.getContext(), tosa::NanPropagationMode::PROPAGATE));
+     }
+ 
+     if (argMaxOp.getType() != indicesType) {
+@@ -5202,7 +5209,7 @@ LogicalResult ConvertAtenOp<AtenClampOp>::matchAndRewrite(
+ 
+     rewriter.replaceOpWithNewOp<tosa::ClampOp>(
+         op, outType, adaptor.getSelf(), minIntAttr, maxIntAttr,
+-        /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++        /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+   } else {
+     FloatAttr minFloatAttr, maxFloatAttr;
+     if (outElemTy.isF16()) {
+@@ -5231,7 +5238,7 @@ LogicalResult ConvertAtenOp<AtenClampOp>::matchAndRewrite(
+ 
+     rewriter.replaceOpWithNewOp<tosa::ClampOp>(
+         op, outType, adaptor.getSelf(), minFloatAttr, maxFloatAttr,
+-        /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++        /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+   }
+ 
+   return success();
+@@ -5340,13 +5347,13 @@ LogicalResult ConvertAtenOp<AtenClampTensorOp>::matchAndRewrite(
+   // Use default NaN Propagation mode "PROPAGATE" for tosa.maximum
+   auto minThresholdCheck = rewriter.create<tosa::MaximumOp>(
+       op->getLoc(), resultType, self, min,
+-      /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++      /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+ 
+   // yi = min(max(xi, min_valuei), max_valuei)
+   // Use default NaN Propagation mode "PROPAGATE" for tosa.minimum
+   auto result = rewriter.create<tosa::MinimumOp>(
+       op->getLoc(), resultType, minThresholdCheck, max,
+-      /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++      /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE);
+ 
+   rewriter.replaceOp(op, result);
+   return success();
+@@ -5934,7 +5941,7 @@ public:
+       pooledOutput = rewriter
+                          .create<TosaOpT>(
+                              op->getLoc(), outputTy, input, kernel, stride, pad,
+-                             /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"))
++                             /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE)
+                          .getResult();
+     } else if constexpr (std::is_same<TosaOpT, tosa::AvgPool2dOp>::value) {
+       TypeAttr accType;
+@@ -6916,7 +6923,8 @@ ConvertAtenOp<Aten__InterpolateSizeListScaleListOp>::matchAndRewrite(
+       tosa::getTosaConstShape(rewriter, op->getLoc(), {offset_y, offset_x});
+   auto border =
+       tosa::getTosaConstShape(rewriter, op->getLoc(), {border_y, border_x});
+-  StringAttr modeAttr = rewriter.getStringAttr(mode);
++  auto modeAttr = mode == "BILINEAR" ? tosa::ResizeMode::BILINEAR
++                                      : tosa::ResizeMode::NEAREST_NEIGHBOR;
+ 
+   auto resizeOpResult =
+       rewriter
+@@ -8613,7 +8621,7 @@ LogicalResult ConvertAtenOp<AtenLogitOp>::matchAndRewrite(
+     zi = rewriter
+              .create<tosa::ClampOp>(
+                  op->getLoc(), resultType, self, minFloatAttr, maxFloatAttr,
+-                 /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"))
++                 /*nan_mode=*/tosa::NanPropagationMode::PROPAGATE)
+              .getResult();
+   }
+ 
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+index 02d1390e..d3572a1d 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+@@ -764,7 +764,8 @@ std::optional<Value> convertReduceOpCommon(
+         // and tosa.reduce_max
+         reduce_op = CreateOpAndInfer<T>(
+             rewriter, op->getLoc(), reduce_type, val, axis_attr,
+-            /*nan_mode=*/rewriter.getStringAttr("PROPAGATE"));
++            /*nan_mode=*/tosa::NanPropagationModeAttr::get(
++                rewriter.getContext(), tosa::NanPropagationMode::PROPAGATE));
+       } else {
+         reduce_op = CreateOpAndInfer<T>(rewriter, op->getLoc(), reduce_type,
+                                         val, axis_attr);
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+index bd902d8e..d5be4093 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+@@ -16,6 +16,16 @@
+ namespace mlir {
+ namespace tosa {
+ 
++static RoundingMode getRoundingMode(StringRef rounding_mode) {
++  if (rounding_mode == "SINGLE_ROUND")
++    return RoundingMode::SINGLE_ROUND;
++  if (rounding_mode == "DOUBLE_ROUND")
++    return RoundingMode::DOUBLE_ROUND;
++  if (rounding_mode == "INEXACT_ROUND")
++    return RoundingMode::INEXACT_ROUND;
++  llvm_unreachable("unknown TOSA rounding mode");
++}
++
+ Value buildRescaleMultiplier(bool scale32, PatternRewriter &rewriter,
+                              Operation *op, ArrayRef<int32_t> multipliers) {
+   if (scale32) {
+@@ -70,9 +80,8 @@ Value buildRescale(PatternRewriter &rewriter, Operation *op,
+   auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+       rewriter, op->getLoc(), output_type, input_val, multiplier_val, shift_val,
+       input_zp_val.value(), output_zp_val.value(),
+-      rewriter.getBoolAttr(scale32), rewriter.getStringAttr(rounding_mode),
+-      rewriter.getBoolAttr(false), rewriter.getBoolAttr(input_unsigned),
+-      rewriter.getBoolAttr(output_unsigned));
++      scale32, getRoundingMode(rounding_mode), false, input_unsigned,
++      output_unsigned);
+ 
+   return rescale_op.getResult();
+ }
+@@ -146,9 +155,8 @@ Value buildRescaleOpConvOutput(PatternRewriter &rewriter, Operation *op,
+     auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+         rewriter, op->getLoc(), output_type, conv_val, multiplier_val,
+         shift_val, input_zp_val.value(), output_zp_val.value(),
+-        rewriter.getBoolAttr(scale32), rewriter.getStringAttr("DOUBLE_ROUND"),
+-        rewriter.getBoolAttr(false), rewriter.getBoolAttr(input_unsigned),
+-        rewriter.getBoolAttr(output_unsigned));
++        scale32, RoundingMode::DOUBLE_ROUND, false, input_unsigned,
++        output_unsigned);
+ 
+     return rescale_op.getResult();
+ 
+@@ -188,9 +196,8 @@ Value buildRescaleOpConvOutput(PatternRewriter &rewriter, Operation *op,
+     auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+         rewriter, op->getLoc(), output_type, conv_val, multiplier_val,
+         shift_val, input_zp_val.value(), output_zp_val.value(),
+-        rewriter.getBoolAttr(scale32), rewriter.getStringAttr("DOUBLE_ROUND"),
+-        rewriter.getBoolAttr(true), rewriter.getBoolAttr(input_unsigned),
+-        rewriter.getBoolAttr(output_unsigned));
++        scale32, RoundingMode::DOUBLE_ROUND, true, input_unsigned,
++        output_unsigned);
+ 
+     return rescale_op.getResult();
+ 
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index a4888a21..88a12248 100644
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -373,21 +373,21 @@ LogicalResult ClassTypeOp::verify() {
+ // PrimLoopOp
+ //===----------------------------------------------------------------------===//
+ 
+-OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionBranchPoint point) {
+-  assert(point == getRegion());
++OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
++  assert(successor.getSuccessor() == &getRegion());
+   return getIterArgsInit();
+ }
+ 
+ void PrimLoopOp::getSuccessorRegions(
+-    RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
++  RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+-  if (!point.getRegionOrNull()) {
++  if (point.isParent()) {
+     regions.emplace_back(&region, region.getArguments().slice(1));
+     return;
+   }
+-  assert(point == region);
++  assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+   regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getResults());
++  regions.emplace_back(getOperation(), getResults());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -400,7 +400,7 @@ bool PrimLoopOp::isForLike() {
+ //===----------------------------------------------------------------------===//
+ 
+ MutableOperandRange
+-PrimLoopConditionOp::getMutableSuccessorOperands(RegionBranchPoint point) {
++PrimLoopConditionOp::getMutableSuccessorOperands(RegionSuccessor point) {
+   // Pass all operands except the condition to the successor which is the
+   // parent loop op.
+   return getIterArgsMutable();
+@@ -452,8 +452,8 @@ void PrimIfOp::print(OpAsmPrinter &p) {
+ void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+-  if (point.getRegionOrNull()) {
+-    regions.push_back(RegionSuccessor(getResults()));
++  if (!point.isParent()) {
++    regions.push_back(RegionSuccessor(getOperation(), getResults()));
+     return;
+   }
+ 
+@@ -5321,17 +5321,19 @@ template <typename CalculateOp>
+ static void
+ getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+                                   SmallVectorImpl<RegionSuccessor> &regions) {
+-  if (!point.getRegionOrNull()) {
++  if (point.isParent()) {
+     // First thing the op does is branch into the calculation.
+     regions.emplace_back(&op.getCalculation());
+     return;
+   }
+-  if (point == op.getBody()) {
++  Region *predecessorRegion =
++      point.getTerminatorPredecessorOrNull()->getParentRegion();
++  if (predecessorRegion == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getResults());
++    regions.emplace_back(op.getOperation(), op.getResults());
+     return;
+   }
+-  assert(point == op.getCalculation());
++  assert(predecessorRegion == &op.getCalculation());
+   // Calculation branches to the body.
+   regions.emplace_back(&op.getBody());
+ }
+@@ -5355,7 +5357,7 @@ void DtypeCalculateOp::getSuccessorRegions(
+ //===----------------------------------------------------------------------===//
+ 
+ MutableOperandRange ShapeCalculateYieldShapesOp::getMutableSuccessorOperands(
+-    RegionBranchPoint point) {
++    RegionSuccessor point) {
+   // The shape operands don't get forwarded to the body.
+   // MutableOperandRange always has an owning operation, even if empty, so
+   // create a 0-length range.
+@@ -5846,7 +5848,7 @@ LogicalResult AtenKthvalueOp::verify() {
+ //===----------------------------------------------------------------------===//
+ 
+ MutableOperandRange DtypeCalculateYieldDtypesOp::getMutableSuccessorOperands(
+-    RegionBranchPoint point) {
++    RegionSuccessor point) {
+   // The dtype operands don't get forwarded to the body.
+   // MutableOperandRange always has an owning operation, even if empty, so
+   // create a 0-length range.
+diff --git a/lib/RefBackend/RefBackend.cpp b/lib/RefBackend/RefBackend.cpp
+index 040b5969..20082ab2 100644
+--- a/lib/RefBackend/RefBackend.cpp
++++ b/lib/RefBackend/RefBackend.cpp
+@@ -361,7 +361,7 @@ class ExpandOpsForLLVM : public ExpandOpsForLLVMBase<ExpandOpsForLLVM> {
+     auto func = getOperation();
+     auto *context = &getContext();
+     RewritePatternSet patterns(context);
+-    populateExpandTanhPattern(patterns);
++    populatePolynomialApproximateTanhPattern(patterns);
+     patterns.add<math::ErfPolynomialApproximation>(patterns.getContext());
+     ConversionTarget target(*context);
+     target.addLegalDialect<func::FuncDialect>();
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )
+diff --git a/test/Conversion/TorchToTosa/basic.mlir b/test/Conversion/TorchToTosa/basic.mlir
+index 4eee8987..12f971cc 100644
+--- a/test/Conversion/TorchToTosa/basic.mlir
++++ b/test/Conversion/TorchToTosa/basic.mlir
+@@ -1557,7 +1557,7 @@ func.func @torch.aten.isclose$basic(%arg0: !torch.vtensor<[5,5],f32>, %arg1: !to
+ // CHECK-DAG:           %[[VAL_8:.*]] = tosa.const_shape  {values = dense<[4, 2, 4, 2]> : tensor<4xindex>} : () -> !tosa.shape<4>
+ // CHECK-DAG:           %[[VAL_9:.*]] = tosa.const_shape  {values = dense<0> : tensor<2xindex>} : () -> !tosa.shape<2>
+ // CHECK-DAG:           %[[VAL_10:.*]] = tosa.const_shape  {values = dense<2> : tensor<2xindex>} : () -> !tosa.shape<2>
+-// CHECK:           %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = "BILINEAR"} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>
++// CHECK:           %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = BILINEAR} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>
+ // CHECK:           %[[VAL_12:.*]] = tosa.transpose %[[VAL_11]] {perms = array<i32: 0, 3, 1, 2>} : (tensor<1x270x480x16xf32>) -> tensor<1x16x270x480xf32>
+ // CHECK:           %[[VAL_13:.*]] = torch_c.from_builtin_tensor %[[VAL_12]] : tensor<1x16x270x480xf32> -> !torch.vtensor<[1,16,270,480],f32>
+ // CHECK:           return %[[VAL_13]] : !torch.vtensor<[1,16,270,480],f32>
+@@ -1586,7 +1586,7 @@ func.func @torch.aten.__interpolate.size_list_scale_list.bilinear(%arg0: !torch.
+ // CHECK-DAG:           %[[VAL_8:.*]] = tosa.const_shape  {values = dense<[4, 2, 4, 2]> : tensor<4xindex>} : () -> !tosa.shape<4>
+ // CHECK-DAG:           %[[VAL_9:.*]] = tosa.const_shape  {values = dense<0> : tensor<2xindex>} : () -> !tosa.shape<2>
+ // CHECK-DAG:           %[[VAL_10:.*]] = tosa.const_shape  {values = dense<2> : tensor<2xindex>} : () -> !tosa.shape<2>
+-// CHECK:           %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = "NEAREST_NEIGHBOR"} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>
++// CHECK:           %[[VAL_11:.*]] = tosa.resize %[[VAL_7]], %[[VAL_8]], %[[VAL_9]], %[[VAL_10]] {mode = NEAREST_NEIGHBOR} : (tensor<1x135x240x16xf32>, !tosa.shape<4>, !tosa.shape<2>, !tosa.shape<2>) -> tensor<1x270x480x16xf32>
+ // CHECK:           %[[VAL_12:.*]] = tosa.transpose %[[VAL_11]] {perms = array<i32: 0, 3, 1, 2>} : (tensor<1x270x480x16xf32>) -> tensor<1x16x270x480xf32>
+ // CHECK:           %[[VAL_13:.*]] = torch_c.from_builtin_tensor %[[VAL_12]] : tensor<1x16x270x480xf32> -> !torch.vtensor<[1,16,270,480],f32>
+ // CHECK:           return %[[VAL_13]] : !torch.vtensor<[1,16,270,480],f32>

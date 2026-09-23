@@ -1,0 +1,384 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
+index 9472c1d213..fcaef29dc1 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
+@@ -71,9 +71,9 @@ module {
+ func.func @matmul_transpose_b(%5: tensor<64x64xf32>, %6: tensor<64x1280xf16>, %7: tensor<64x1280xf16>) -> tensor<64x64xf32> {
+   %c4 = arith.constant 4 : index
+   %c1280 = arith.constant 1280 : index
+-  %cst = arith.constant 0.000000e+00 : f16
++  %cst = arith.constant 0.000000e+00 : f32
+   %c0 = arith.constant 0 : index
+-  %8 = linalg.fill ins(%cst : f16) outs(%5 : tensor<64x64xf32>) -> tensor<64x64xf32>
++  %8 = linalg.fill ins(%cst : f32) outs(%5 : tensor<64x64xf32>) -> tensor<64x64xf32>
+   %9 = tensor.empty() : tensor<64x1280xf16>
+   %10 = tensor.empty() : tensor<64x1280xf16>
+   %11 = scf.for %arg0 = %c0 to %c1280 step %c4 iter_args(%arg1 = %8) -> (tensor<64x64xf32>) {
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/config_user_vector_distribute.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/config_user_vector_distribute.mlir
+index 109914a457..6d286ce44c 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/config_user_vector_distribute.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/config_user_vector_distribute.mlir
+@@ -47,7 +47,7 @@ hal.executable public @main_0_dispatch_0 {
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUVectorDistribute workgroup_size = [128, 2, 1] subgroup_size = 64, {
+           gpu_pipeline_options = #iree_gpu.pipeline_options<no_reduce_shared_memory_bank_conflicts = true>  // Disable the 'reduceSharedMemoryBankConflicts' pass.
+         }>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -55,7 +55,7 @@ hal.executable public @main_0_dispatch_0 {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill  ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill  ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.generic {indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d1, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d0, d1)>],
+@@ -118,7 +118,7 @@ hal.executable public @main_0_dispatch_0 {
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUVectorDistribute workgroup_size = [128, 2, 1] subgroup_size = 64, {
+           gpu_pipeline_options = #iree_gpu.pipeline_options<reorder_workgroups_strategy = <Transpose>>  // enable the 'reorderWorkgroups' pass.
+         }>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -126,7 +126,7 @@ hal.executable public @main_0_dispatch_0 {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.generic {indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d1, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d0, d1)>],
+@@ -178,7 +178,7 @@ hal.executable public @main_0_dispatch_0 {
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUVectorDistribute workgroup_size = [128, 2, 1] subgroup_size = 64, {
+           gpu_pipeline_options = #iree_gpu.pipeline_options<reorder_workgroups_strategy = <None>>  // Disable the 'reorderWorkgroups' pass.
+         }>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -186,7 +186,7 @@ hal.executable public @main_0_dispatch_0 {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.generic {indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d1, d2)>,
+                                               affine_map<(d0, d1, d2) -> (d0, d1)>],
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+index 465d6059c6..be5a7c0af6 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+@@ -21,7 +21,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 1, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -29,7 +29,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -49,7 +49,7 @@ hal.executable public @main {
+ // Note that current barrier placement logic is observedly poor. Some cleanup
+ // analysis should be able to simplify the below to just two barriers.
+ 
+-// CHECK-LABEL: func @matmul_transpose_b
++// CHECK-LABEL: func.func @matmul_transpose_b
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[ASSUMED_B0:.+]] = memref.assume_alignment %[[B0]], 64
+ //   CHECK-DAG:   %[[BUF0:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B0]]
+@@ -99,7 +99,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_mfma()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 2, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -107,7 +107,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -124,7 +124,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_mfma
++// CHECK-LABEL: func.func @matmul_transpose_b_mfma
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[ASSUMED_B0:.+]] = memref.assume_alignment %[[B0]], 64
+ //   CHECK-DAG:   %[[BUF0:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B0]]
+@@ -177,7 +177,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_wmmar3()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [64, 2, 1] subgroup_size = 32>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -185,7 +185,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -202,7 +202,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_wmmar3
++// CHECK-LABEL: func.func @matmul_transpose_b_wmmar3
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[ASSUMED_B0:.+]] = memref.assume_alignment %[[B0]], 64
+ //   CHECK-DAG:   %[[BUF0:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B0]]
+@@ -259,7 +259,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_mfma_16x16x4()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 2, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>>
+@@ -267,7 +267,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>> -> tensor<2048x1280x!eltype>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -284,7 +284,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_mfma_16x16x4
++// CHECK-LABEL: func.func @matmul_transpose_b_mfma_16x16x4
+ //   CHECK-DAG:   memref.alloc() : memref<64x10xf32, #gpu.address_space<workgroup>>
+ //   CHECK-DAG:   memref.alloc() : memref<64x10xf32, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+@@ -320,7 +320,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_mfma_16x16x32_f8()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 2, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>>
+@@ -328,7 +328,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>> -> tensor<2048x1280x!eltype>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -345,7 +345,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_mfma_16x16x32_f8
++// CHECK-LABEL: func.func @matmul_transpose_b_mfma_16x16x32_f8
+ //   CHECK-DAG:   memref.alloc() : memref<64x72xf8E4M3FNUZ, #gpu.address_space<workgroup>>
+ //   CHECK-DAG:   memref.alloc() : memref<64x72xf8E4M3FNUZ, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+@@ -381,7 +381,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_mfma_32x32x16_i8()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 2, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0 : i32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>>
+@@ -389,7 +389,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280x!eltype>> -> tensor<2048x1280x!eltype>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
++        %6 = linalg.fill ins(%cst : i32) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -406,7 +406,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_mfma_32x32x16_i8
++// CHECK-LABEL: func.func @matmul_transpose_b_mfma_32x32x16_i8
+ //   CHECK-DAG:   memref.alloc() : memref<64x40xi8, #gpu.address_space<workgroup>>
+ //   CHECK-DAG:   memref.alloc() : memref<64x40xi8, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+@@ -467,7 +467,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_wmmar3_f16_16x16x16_f16
++// CHECK-LABEL: func.func @matmul_transpose_b_wmmar3_f16_16x16x16_f16
+ //   CHECK-DAG:   memref.alloc() : memref<64x36xf16, #gpu.address_space<workgroup>>
+ //   CHECK-DAG:   memref.alloc() : memref<64x36xf16, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+@@ -527,7 +527,7 @@ hal.executable public @main {
+ 
+ // Verify that it compiles, meaning the consumer was successfully fused into
+ // the producer's (convolution's) distributed scf.forall loop.
+-// CHECK-LABEL: func @conv_nchw_fused
++// CHECK-LABEL: func.func @conv_nchw_fused
+ //       CHECK:   %[[ALLOCA:.+]] = memref.alloca() : memref<1x1x1x1xf32, #gpu.address_space<private>>
+ //       CHECK:   scf.forall ({{.*}}) in (64, 14, 7) {
+ //       CHECK:     scf.for %{{.*}} = %c0 to %c64 step %c1
+@@ -597,7 +597,7 @@ hal.executable public @main {
+ 
+ // CHECK: #[[$MAP0:.+]] = affine_map<()[s0, s1] -> (s0 * 8 + s1)>
+ 
+-// CHECK-LABEL: func @skinny_matmul_config
++// CHECK-LABEL: func.func @skinny_matmul_config
+ 
+ //   CHECK-DAG:   %[[IDX:.+]] = gpu.thread_id  x
+ //   CHECK-DAG:   %[[IDY:.+]] = gpu.thread_id  y
+@@ -672,7 +672,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_fused_multi_result
++// CHECK-LABEL: func.func @matmul_fused_multi_result
+ // CHECK-DAG:      memref.alloc() : memref<64x72xi8, #gpu.address_space<workgroup>>
+ // CHECK-DAG:      memref.alloc() : memref<64x136xi8, #gpu.address_space<workgroup>>
+ // CHECK-COUNT-32: amdgpu.wmma {{.*}} : vector<16xi8>, vector<16xi8>, vector<8xi32>
+@@ -716,7 +716,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @small_elementwise
++// CHECK-LABEL: func.func @small_elementwise
+ //       CHECK:   %[[BIND:.+]] = hal.interface.binding.subspan layout({{.*}}) binding(2)
+ //       CHECK:   %[[ASSUMED_B:.+]] = memref.assume_alignment %[[BIND]], 64
+ //       CHECK:   %[[B:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B]]
+@@ -896,7 +896,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @small_m_matmul
++// CHECK-LABEL: func.func @small_m_matmul
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[ASSUMED_B0:.+]] = memref.assume_alignment %[[B0]], 64
+ //   CHECK-DAG:   %[[BUF0:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B0]]
+@@ -959,7 +959,7 @@ hal.executable public @main {
+ // Note that current barrier placement logic is observedly poor. Some cleanup
+ // analysis should be able to simplify the below to just two barriers.
+ 
+-// CHECK-LABEL: func @small_matvec
++// CHECK-LABEL: func.func @small_matvec
+ //   CHECK-DAG:   %[[B2:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(2)
+ //   CHECK-DAG:   %[[ASSUMED_B2:.+]] = memref.assume_alignment %[[B2]], 64
+ //   CHECK-DAG:   %[[BUF2:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B2]]
+@@ -1065,7 +1065,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @elemwise_reduction_elemwise
++// CHECK-LABEL: func.func @elemwise_reduction_elemwise
+ //       CHECK:   scf.for %{{.*}} = %{{.*}} to %c16 step %c1 {{.*}} -> (vector<1xf32>)
+ //       CHECK:     scf.for
+ //       CHECK:       scf.for
+@@ -1100,7 +1100,7 @@ hal.executable public @main {
+     builtin.module {
+       func.func @matmul_transpose_b_promote_result()
+         attributes {translation_info = #iree_codegen.translation_info<pipeline = LLVMGPUTileAndFuse workgroup_size = [128, 2, 1] subgroup_size = 64>} {
+-        %cst = arith.constant 0.000000e+00 : f16
++        %cst = arith.constant 0.000000e+00 : f32
+         %c0 = arith.constant 0 : index
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) flags(ReadOnly) : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>>
+@@ -1108,7 +1108,7 @@ hal.executable public @main {
+         %3 = iree_tensor_ext.dispatch.tensor.load %0, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<2048x1280xf16>> -> tensor<2048x1280xf16>
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+-        %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
++        %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         %7 = linalg.matmul
+           indexing_maps = [
+             affine_map<(d0, d1, d2) -> (d0, d2)>,
+@@ -1125,7 +1125,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @matmul_transpose_b_promote_result
++// CHECK-LABEL: func.func @matmul_transpose_b_promote_result
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[ASSUMED_B0:.+]] = memref.assume_alignment %[[B0]], 64
+ //   CHECK-DAG:   %[[BUF0:.+]] = amdgpu.fat_raw_buffer_cast %[[ASSUMED_B0]]
+@@ -1211,7 +1211,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @unaligned_to_intrinsic_batched_matmul
++// CHECK-LABEL: func.func @unaligned_to_intrinsic_batched_matmul
+ //   CHECK-DAG:   %[[B0:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0)
+ //   CHECK-DAG:   %[[B1:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(1)
+ //   CHECK-DAG:   %[[B2:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(2)
+@@ -1282,7 +1282,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-//   CHECK-LABEL: func @unaligned_to_intrinsic_batched_matmul_nocpromo
++//   CHECK-LABEL: func.func @unaligned_to_intrinsic_batched_matmul_nocpromo
+ //     CHECK-NOT:   memref.alloc() {{.*}}xf32
+ //     CHECK-DAG:   memref.alloc() : memref<1x4x66xf32, #gpu.address_space<workgroup>>
+ //     CHECK-DAG:   memref.alloc() : memref<1x16x6xf32, #gpu.address_space<workgroup>>
+@@ -1333,7 +1333,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @single_pack
++// CHECK-LABEL: func.func @single_pack
+ // CHECK-DAG:     %[[ALLOCA:.+]] = memref.alloca() : memref<4x1xi32, #gpu.address_space<private>>
+ // CHECK-DAG:     %[[C42:.+]] = arith.constant 42 : i32
+ // CHECK-DAG:     %[[ALLOCA_SUBVIEW:.+]] = memref.subview %[[ALLOCA]]{{.*}} : memref<4x1xi32, #gpu.address_space<private>> to memref<4xi32, strided<[1]>, #gpu.address_space<private>>
+@@ -1385,7 +1385,7 @@ hal.executable public @main {
+   }
+ }
+ 
+-// CHECK-LABEL: func @map_scatter
++// CHECK-LABEL: func.func @map_scatter
+ // CHECK-NOT:     memref.alloca
+ // CHECK:         scf.forall {{.*}} in (2048, 8) {
+ // CHECK:           %[[READ:.+]] = vector.transfer_read{{.*}}: memref<2048x2048xf32, #amdgpu.address_space<fat_raw_buffer>>, vector<4xf32>
+@@ -1443,7 +1443,7 @@ hal.executable public @multi_result_index_generic_with_scatter_fusion {
+     }
+   }
+ }
+-// CHECK-LABEL: func @multi_result_index_generic_with_scatter_fusion
++// CHECK-LABEL: func.func @multi_result_index_generic_with_scatter_fusion
+ // CHECK:         scf.forall (%arg0, %arg1) in (4, 1) {
+ // CHECK:           vector.transfer_read
+ // CHECK:           arith.mulf {{.*}} vector<4xf16>

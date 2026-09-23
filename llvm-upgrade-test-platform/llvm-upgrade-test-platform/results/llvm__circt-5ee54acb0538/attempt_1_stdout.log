@@ -1,5 +1,0 @@
-The fix removes the second custom builder for `VerbatimExprOp` that takes `StringAttr` as the format string parameter. This builder was creating an ambiguity with the ODS-generated builder which has the signature `(Type, StringAttr, ValueRange, ArrayAttr symbols = nullptr)`. When calling with `(Type, StringAttr, ValueRange)`, both the custom builder (exact match) and the ODS builder (with defaulted `ArrayAttr`) were valid candidates, causing the ambiguous overload error.
-
-The removed builder is unnecessary because:
-1. The ODS-generated builder already handles `(Type, StringAttr, ValueRange)` calls via the default `symbols` parameter
-2. All existing call sites either use the `Twine` builder (which is kept) or pass all 4 arguments explicitly (matching the ODS builder)

@@ -1,0 +1,112 @@
+{
+  "instance_id": "iree-org__iree-a937cf9adc88",
+  "repo": "iree-org/iree",
+  "commit_hash": "a937cf9adc8886732970a849491bc35f6341f991",
+  "parent_commit": "3f2e10b7b787624a858d833112ab0798a1014bd0",
+  "llvm_hash_before": "a7d5cacef56e767f154509f8f9a47e933614704f",
+  "llvm_hash_after": "8292a057931882ed2b1e9abdcb5c1512a7e7babf",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc 'test \"$(git -C third_party/llvm-project rev-parse HEAD)\" = 8292a057931882ed2b1e9abdcb5c1512a7e7babf && test \"$(git ls-files -s third_party/llvm-project | awk '\"'{print \"'$2}'\"')\\\" = 8292a057931882ed2b1e9abdcb5c1512a7e7babf && printf 'LLVM anchor verified: %s\\\\n' \\\"\"'$(git -C third_party/llvm-project rev-parse HEAD)\"; printf '\"'%s\\\\n' '--- remaining downstream external-shell configs ---'; rg -n --glob '\"'!third_party/llvm-project/**'\"' --glob '\"'!build*/**'\"' 'ShTest\\\\(execute_external=True\\\\)|ShTest\\\\(not llvm_config\\\\.use_lit_shell\\\\)' . || true\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "compiler/lit.cfg.py",
+    "integrations/tensorflow/lit.cfg.py",
+    "llvm-external-projects/iree-dialects/test/lit.cfg.py",
+    "runtime/lit.cfg.py",
+    "samples/lit.cfg.py",
+    "tests/lit.cfg.py",
+    "third_party/llvm-project",
+    "tools/lit.cfg.py"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-iree70-20260921-010659/iree-org__iree/three-way-mcp-v3/category1/iree-org__iree-a937cf9adc88",
+  "diff_stat": {
+    "total": {
+      "insertions": 22,
+      "deletions": 7,
+      "files_changed": 7
+    },
+    "files": {
+      "compiler/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "integrations/tensorflow/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "llvm-external-projects/iree-dialects/test/lit.cfg.py": {
+        "insertions": 4,
+        "deletions": 1
+      },
+      "runtime/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "samples/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "tests/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "tools/lit.cfg.py": {
+        "insertions": 3,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-21T04:14:11.784097+08:00",
+  "end_time": "2026-09-21T04:42:04.302904+08:00",
+  "duration_sec": 1672.52
+}

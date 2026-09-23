@@ -1,0 +1,13 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
+index 671014ab53..1d7ee9f573 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUApplyPaddingLevel.cpp
+@@ -114,6 +114,8 @@ static LogicalResult applyPaddingLevel(RewriterBase &rewriter,
+   SmallVector<OpFoldResult> padSizes =
+       getAsIndexOpFoldResult(rewriter.getContext(), tileSizes);
+ 
++  OpBuilder::InsertionGuard g(rewriter);
++  rewriter.setInsertionPointAfter(tilingInterfaceOp);
+   FailureOr<SmallVector<Value>> result =
+       tensorMaskingOp.getMaskedImplementation(rewriter, padSizes);
+   if (failed(result)) {

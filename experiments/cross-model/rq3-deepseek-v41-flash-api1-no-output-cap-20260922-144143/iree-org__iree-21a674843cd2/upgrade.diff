@@ -1,0 +1,18 @@
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+index d51bf6e380..88326d366d 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+@@ -4009,6 +4009,13 @@ namespace {
+ struct ConcatOpTilingExternalModel
+     : TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
+                                      tensor::ConcatOp> {
++  using Base = TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
++                                              tensor::ConcatOp>;
++  // Inherit the defaulted hint-bearing overloads; this op does not require the
++  // hint.
++  using Base::generateResultTileValue;
++  using Base::getTiledImplementation;
++
+   SmallVector<utils::IteratorType> getLoopIteratorTypes(Operation *op) const {
+     auto concatOp = cast<tensor::ConcatOp>(op);
+     SmallVector<utils::IteratorType> iteratorTypes(

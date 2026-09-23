@@ -1,0 +1,34 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+index f00b85c3c8..9682eb4a56 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+@@ -1806,24 +1806,24 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::UnPackOp op) {
+   }
+   result.vectorSizes = inferred.value().destShape;
+ 
+-  result.vectorSizes.resize(op.getDestType().getRank());
++  result.destShape = result.vectorSizes;
++  result.destShape.resize(op.getDestType().getRank());
+   auto outerDimsPerm = op.getOuterDimsPerm();
+   if (!outerDimsPerm.empty()) {
+-    applyPermutationToVector(result.vectorSizes,
++    applyPermutationToVector(result.destShape,
+                              invertPermutationVector(outerDimsPerm));
+   }
+   for (auto [dimPos, tileSize] :
+        llvm::zip_equal(op.getInnerDimsPos(), op.getStaticInnerTiles())) {
+-    result.vectorSizes[dimPos] *= tileSize;
++    result.destShape[dimPos] *= tileSize;
+   }
+ 
+   LLVM_DEBUG({
+     LDBG() << "After adjustment with inner tiles and outer_dims_perm:";
+-    for (auto [idx, val] : llvm::enumerate(result.vectorSizes)) {
++    for (auto [idx, val] : llvm::enumerate(result.destShape)) {
+       LDBG() << "Dim #" << idx << ": " << val;
+     }
+   });
+-  result.destShape = result.vectorSizes;
+ 
+   return result;
+ }

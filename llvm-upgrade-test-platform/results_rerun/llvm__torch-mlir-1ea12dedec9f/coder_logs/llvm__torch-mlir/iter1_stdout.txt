@@ -1,3 +1,0 @@
-The fix is clean. The issue was that `DenseElementsAttr::get` couldn't deduce the template parameter from `SmallVector<int32_t>` directly — it needs an explicit `ArrayRef<int32_t>` wrapper. Same for `SmallVector<int8_t>` → `ArrayRef<int8_t>`.
-
-The single-element cases (lines 35, 42, 103, 110) already use `ArrayRef<int32_t>{multiplier}` and `ArrayRef<int8_t>{...}` explicitly, so they should be fine.

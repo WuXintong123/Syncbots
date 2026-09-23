@@ -1,0 +1,99 @@
+{
+  "instance_id": "llvm__torch-mlir-169032010793",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "169032010793ee7fe3e305ab920e4119fdfc3b11",
+  "parent_commit": "4b9b97215fcf260df5a67d4777149ec7acba4489",
+  "llvm_hash_before": "e2402615a5a76d46a433dfcc1de10b38a1263c9d",
+  "llvm_hash_after": "5d6d982df61d16b6d498e6d59dd91c059679d3d8",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 3,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build 2>&1 | tee /tmp/torch-mlir-llvm-upgrade-build-repair2.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-169032010793/validation_events.jsonl",
+    "wrapper_build_attempts": 3
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-169032010793/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+    "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+    "lib/Dialect/Torch/Utils/Utils.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-169032010793",
+  "diff_stat": {
+    "total": {
+      "insertions": 22,
+      "deletions": 37,
+      "files_changed": 5
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": {
+        "insertions": 1,
+        "deletions": 5
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": {
+        "insertions": 16,
+        "deletions": 26
+      },
+      "lib/Dialect/Torch/Utils/Utils.cpp": {
+        "insertions": 4,
+        "deletions": 4
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "+ external/repos/torch-mlir/build/bin/torch-mlir-opt '-pass-pipeline=builtin.module(torch-backend-to-tosa-backend-pipeline)' -split-input-file -verify-diagnostics external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir\n+ FileCheck external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:1 offset :11:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n  %0 = torch.aten.mul.Scalar %arg0, %float2.000000e00 : !torch.vtensor<[5],bf16>, !torch.float -> !torch.vtensor<[5],bf16>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:15 offset :10:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n...\n  %0 = torch.aten.mul.Scalar %arg0, %float2.000000e00 : !torch.vtensor<[5],bf16>, !torch.float -> !torch.vtensor<[5],bf16>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:15 offset :10:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %float1 : !torch.vtensor<[6],bf16>, !torch.vtensor<[6],f32>, !torch.float -> !torch.vtensor<[6],bf16>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:28 offset :10:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n...\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %float1 : !torch.vtensor<[6],bf16>, !torch.vtensor<[6],f32>, !torch.float -> !torch.vtensor<[6],bf16>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:28 offset :10:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[5],f32>, !torch.vtensor<[5],bf16>, !torch.int -> !torch.vtensor<[5],f32>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:41 offset :11:8: error: unexpected error: 'tosa.add' op operands don't have matching ranks\n...\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[5],f32>, !torch.vtensor<[5],bf16>, !torch.int -> !torch.vtensor<[5],f32>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:41 offset :11:8: error: unexpected error: 'tosa.add' op operands don't have matching ranks\n  %0 = torch.aten.add.Scalar %arg0, %int256, %int1 : !torch.vtensor<[1,1,32,64],si16>, !torch.int, !torch.int -> !torch.vtensor<[1,1,32,64],si32>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:118 offset :10:8: error: unexpected error: 'tosa.pow' op operands don't have matching ranks\n...\n  %0 = torch.aten.add.Scalar %arg0, %int256, %int1 : !torch.vtensor<[1,1,32,64],si16>, !torch.int, !torch.int -> !torch.vtensor<[1,1,32,64],si32>\n       ^\nwithin split at external/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:118 offset :10:8: error: unexpected error: 'tosa.pow' op operands don't have matching ranks\n  %0 = torch.aten.pow.Tensor_Scalar %arg0, %fp0 : !torch.vtensor<[?,?],f16>, !torch.float -> !torch.vtensor<[?,?],f32>\n       ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:3:17: error: CHECK-LABEL: expected string not found in input\n...\n  %0 = torch.aten.pow.Tensor_Scalar %arg0, %fp0 : !torch.vtensor<[?,?],f16>, !torch.float -> !torch.vtensor<[?,?],f32>\n       ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir:3:17: error: CHECK-LABEL: expected string not found in input\n// CHECK-LABEL: func.func @torch.aten.mul.Scalar$mixed_type(\n                ^\n<stdin>:1:1: note: scanning from here\n...\n+ external/repos/torch-mlir/build/bin/torch-mlir-opt -convert-torch-to-tosa -split-input-file -verify-diagnostics\n+ FileCheck external/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir\nwithin split at <stdin>:41 offset :17:8: error: unexpected error: 'tosa.greater_equal' op operands don't have matching ranks\n  %0 = torch.aten.leaky_relu %arg0, %fp0 : !torch.vtensor<[?,?],f32>, !torch.float -> !torch.vtensor<[?,?],f32>\n       ^\nwithin split at <stdin>:155 offset :17:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n...\n  %0 = torch.aten.leaky_relu %arg0, %fp0 : !torch.vtensor<[?,?],f32>, !torch.float -> !torch.vtensor<[?,?],f32>\n       ^\nwithin split at <stdin>:155 offset :17:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[?, ?],f32>, !torch.vtensor<[?, ?],f32>, !torch.int -> !torch.vtensor<[?, ?],f32>\n       ^\nwithin split at <stdin>:175 offset :17:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n...\n  %0 = torch.aten.add.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[?, ?],f32>, !torch.vtensor<[?, ?],f32>, !torch.int -> !torch.vtensor<[?, ?],f32>\n       ^\nwithin split at <stdin>:175 offset :17:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n  %0 = torch.aten.sub.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[?, ?],f32>, !torch.vtensor<[?, ?],f32>, !torch.int -> !torch.vtensor<[?, ?],f32>\n       ^\nwithin split at <stdin>:228 offset :9:8: error: unexpected error: 'tosa.mul' op operands don't have matching ranks\n...\n  %0 = torch.aten.sub.Tensor %arg0, %arg1, %int1 : !torch.vtensor<[?, ?],f32>, !torch.vtensor<[?, ?],f32>, !",
+  "start_time": "2026-09-16T04:40:35.885945+08:00",
+  "end_time": "2026-09-16T04:53:17.018648+08:00",
+  "duration_sec": 761.13
+}

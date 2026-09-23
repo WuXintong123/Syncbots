@@ -1,0 +1,1301 @@
+
+// src/main/java/org/codehaus/plexus/util/AbstractScanner.java
+public abstract class AbstractScanner implements Scanner
+package org.codehaus.plexus.util;
+public static final String[] DEFAULTEXCLUDES = {
+        // Miscellaneous typical temporary files
+        "**/*~",
+        "**/#*#",
+        "**/.#*",
+        "**/%*%",
+        "**/._*",
+
+        // CVS
+        "**/CVS",
+        "**/CVS/**",
+        "**/.cvsignore",
+
+        // RCS
+        "**/RCS",
+        "**/RCS/**",
+
+        // SCCS
+        "**/SCCS",
+        "**/SCCS/**",
+
+        // Visual SourceSafe
+        "**/vssver.scc",
+
+        // MKS
+        "**/project.pj",
+
+        // Subversion
+        "**/.svn",
+        "**/.svn/**",
+
+        // Arch
+        "**/.arch-ids",
+        "**/.arch-ids/**",
+
+        // Bazaar
+        "**/.bzr",
+        "**/.bzr/**",
+
+        // SurroundSCM
+        "**/.MySCMServerInfo",
+
+        // Mac
+        "**/.DS_Store",
+
+        // Serena Dimensions Version 10
+        "**/.metadata",
+        "**/.metadata/**",
+
+        // Mercurial
+        "**/.hg",
+        "**/.hg/**",
+
+        // git
+        "**/.git",
+        "**/.git/**",
+
+        // BitKeeper
+        "**/BitKeeper",
+        "**/BitKeeper/**",
+        "**/ChangeSet",
+        "**/ChangeSet/**",
+
+        // darcs
+        "**/_darcs",
+        "**/_darcs/**",
+        "**/.darcsrepo",
+        "**/.darcsrepo/**",
+        "**/-darcs-backup*",
+        "**/.darcs-temp-mail"
+    };
+protected String[] includes;
+protected String[] excludes;
+protected boolean isCaseSensitive = true;
+protected Comparator<String> filenameComparator;
+public void setCaseSensitive(boolean isCaseSensitive)
+protected static boolean matchPatternStart(String pattern, String str)
+protected static boolean matchPatternStart(String pattern, String str, boolean isCaseSensitive)
+protected static boolean matchPath(String pattern, String str)
+protected static boolean matchPath(String pattern, String str, boolean isCaseSensitive)
+public static boolean match(String pattern, String str)
+protected static boolean match(String pattern, String str, boolean isCaseSensitive)
+@Override
+    public void setIncludes(String[] includes)
+@Override
+    public void setExcludes(String[] excludes)
+protected boolean isIncluded(String name)
+protected boolean isIncluded(String name, String[] tokenizedName)
+protected boolean isIncluded(String name, char[][] tokenizedName)
+protected boolean couldHoldIncluded(String name)
+protected boolean isExcluded(String name)
+protected boolean isExcluded(String name, String[] tokenizedName)
+protected boolean isExcluded(String name, char[][] tokenizedName)
+@Override
+    public void addDefaultExcludes()
+protected void setupDefaultFilters()
+protected void setupMatchPatterns()
+@Override
+    public void setFilenameComparator(Comparator<String> filenameComparator)
+
+// src/main/java/org/codehaus/plexus/util/Base64.java
+public class Base64
+package org.codehaus.plexus.util;
+public static boolean isArrayByteBase64(byte[] arrayOctect)
+public static byte[] encodeBase64(byte[] binaryData)
+public static byte[] encodeBase64Chunked(byte[] binaryData)
+public byte[] decode(byte[] pArray)
+public static byte[] encodeBase64(byte[] binaryData, boolean isChunked)
+public static byte[] decodeBase64(byte[] base64Data)
+public byte[] encode(byte[] pArray)
+
+// src/main/java/org/codehaus/plexus/util/CachedMap.java
+public final class CachedMap implements Map
+package org.codehaus.plexus.util;
+public CachedMap()
+public CachedMap(int cacheSize)
+public CachedMap(int cacheSize, Map backingMap)
+public int getCacheSize()
+public Map getBackingMap()
+public void flush()
+@Override
+    public Object get(Object key)
+@Override
+    public Object put(Object key, Object value)
+@Override
+    public Object remove(Object key)
+@Override
+    public boolean containsKey(Object key)
+@Override
+    public int size()
+@Override
+    public boolean isEmpty()
+@Override
+    public boolean containsValue(Object value)
+@Override
+    public void putAll(Map map)
+@Override
+    public void clear()
+@Override
+    public Set keySet()
+@Override
+    public Collection values()
+@Override
+    public Set entrySet()
+@Override
+    public boolean equals(Object o)
+@Override
+    public int hashCode()
+
+// src/main/java/org/codehaus/plexus/util/CollectionUtils.java
+public class CollectionUtils
+package org.codehaus.plexus.util;
+public static <K, V> Map<K, V> mergeMaps(Map<K, V> dominantMap, Map<K, V> recessiveMap)
+public static <K, V> Map<K, V> mergeMaps(Map<K, V>[] maps)
+public static <E> Collection<E> intersection(final Collection<E> a, final Collection<E> b)
+public static <T> Collection<T> subtract(final Collection<T> a, final Collection<T> b)
+public static <E> Map<E, Integer> getCardinalityMap(final Collection<E> col)
+public static <E> List<E> iteratorToList(Iterator<E> it)
+
+// src/main/java/org/codehaus/plexus/util/DirectoryScanner.java
+public class DirectoryScanner extends AbstractScanner
+package org.codehaus.plexus.util;
+protected File basedir;
+protected ArrayList<String> filesIncluded;
+protected ArrayList<String> filesNotIncluded;
+protected ArrayList<String> filesExcluded;
+protected ArrayList<String> dirsIncluded;
+protected ArrayList<String> dirsNotIncluded;
+protected ArrayList<String> dirsExcluded;
+protected ArrayList<String> filesDeselected;
+protected ArrayList<String> dirsDeselected;
+protected boolean haveSlowResults = false;
+protected boolean everythingIncluded = true;
+public DirectoryScanner()
+public void setBasedir(String basedir)
+public void setBasedir(File basedir)
+@Override
+    public File getBasedir()
+public void setFollowSymlinks(boolean followSymlinks)
+public boolean isEverythingIncluded()
+@Override
+    public void scan() throws IllegalStateException
+protected void slowScan()
+protected void scandir(File dir, String vpath, boolean fast)
+protected boolean isSelected(String name, File file)
+@Override
+    public String[] getIncludedFiles()
+public String[] getNotIncludedFiles()
+public String[] getExcludedFiles()
+public String[] getDeselectedFiles()
+@Override
+    public String[] getIncludedDirectories()
+public String[] getNotIncludedDirectories()
+public String[] getExcludedDirectories()
+public String[] getDeselectedDirectories()
+public boolean isSymbolicLink(File parent, String name) throws IOException
+public boolean isParentSymbolicLink(File parent, String name) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/DirectoryWalkListener.java
+public interface DirectoryWalkListener
+package org.codehaus.plexus.util;
+void directoryWalkStarting(File basedir);
+void directoryWalkStep(int percentage, File file);
+void directoryWalkFinished();
+void debug(String message);
+
+// src/main/java/org/codehaus/plexus/util/DirectoryWalker.java
+public class DirectoryWalker
+package org.codehaus.plexus.util;
+public DirectoryWalker()
+public void addDirectoryWalkListener(DirectoryWalkListener listener)
+public void addExclude(String exclude)
+public void addInclude(String include)
+public void addSCMExcludes()
+public void setDebugMode(boolean debugEnabled)
+public File getBaseDir()
+public List<String> getExcludes()
+public List<String> getIncludes()
+public void removeDirectoryWalkListener(DirectoryWalkListener listener)
+public void scan()
+public void setBaseDir(File baseDir)
+public void setExcludes(List<String> entries)
+public void setIncludes(List<String> entries)
+
+// src/main/java/org/codehaus/plexus/util/ExceptionUtils.java
+public class ExceptionUtils
+package org.codehaus.plexus.util;
+protected static String[] CAUSE_METHOD_NAMES = {
+        "getCause",
+        "getNextException",
+        "getTargetException",
+        "getException",
+        "getSourceException",
+        "getRootCause",
+        "getCausedByException",
+        "getNested"
+    };
+protected ExceptionUtils()
+public static void addCauseMethodName(String methodName)
+public static Throwable getCause(Throwable throwable)
+public static Throwable getCause(Throwable throwable, String[] methodNames)
+public static Throwable getRootCause(Throwable throwable)
+public static int getThrowableCount(Throwable throwable)
+public static Throwable[] getThrowables(Throwable throwable)
+public static int indexOfThrowable(Throwable throwable, Class type)
+public static int indexOfThrowable(Throwable throwable, Class type, int fromIndex)
+public static void printRootCauseStackTrace(Throwable t, PrintStream stream)
+public static void printRootCauseStackTrace(Throwable t)
+public static void printRootCauseStackTrace(Throwable t, PrintWriter writer)
+public static String[] getRootCauseStackTrace(Throwable t)
+public static String getStackTrace(Throwable t)
+public static String getFullStackTrace(Throwable t)
+public static boolean isNestedThrowable(Throwable throwable)
+public static String[] getStackFrames(Throwable t)
+
+// src/main/java/org/codehaus/plexus/util/Expand.java
+public class Expand
+package org.codehaus.plexus.util;
+public void execute() throws Exception
+protected void expandFile(final File srcF, final File dir) throws Exception
+protected void extractFile(
+            File srcF,
+            File dir,
+            InputStream compressedInputStream,
+            String entryName,
+            Date entryDate,
+            boolean isDirectory)
+            throws Exception
+public void setDest(File d)
+public void setSrc(File s)
+public void setOverwrite(boolean b)
+
+// src/main/java/org/codehaus/plexus/util/FastMap.java
+public class FastMap<K, V> implements Map<K, V>, Cloneable, Serializable
+package org.codehaus.plexus.util;
+public FastMap()
+public FastMap(Map map)
+public FastMap(int capacity)
+@Override
+    public int size()
+public int capacity()
+@Override
+    public boolean isEmpty()
+@Override
+    public boolean containsKey(Object key)
+@Override
+    public boolean containsValue(Object value)
+@Override
+    public V get(Object key)
+public Map.Entry getEntry(Object key)
+@Override
+    public Object put(Object key, Object value)
+@Override
+    public void putAll(Map<? extends K, ? extends V> map)
+@Override
+    public V remove(Object key)
+@Override
+    public void clear()
+public void setCapacity(int newCapacity)
+@Override
+    public Object clone()
+@Override
+    public boolean equals(Object obj)
+@Override
+    public int hashCode()
+@Override
+    public String toString()
+@Override
+    public Collection values()
+@Override
+    public Set entrySet()
+@Override
+    public Set keySet()
+protected void sizeChanged()
+
+// src/main/java/org/codehaus/plexus/util/FileUtils.java
+public class FileUtils extends BaseFileUtils
+package org.codehaus.plexus.util;
+public static final int ONE_KB = 1024;
+public static final int ONE_MB = ONE_KB * ONE_KB;
+public static final int ONE_GB = ONE_KB * ONE_MB;
+public static String FS = File.separator;
+public static String[] getDefaultExcludes()
+public static List<String> getDefaultExcludesAsList()
+public static String getDefaultExcludesAsString()
+public static String byteCountToDisplaySize(int size)
+public static String dirname(String filename)
+public static String filename(String filename)
+public static String basename(String filename)
+public static String basename(String filename, String suffix)
+public static String extension(String filename)
+public static boolean fileExists(String fileName)
+public static String fileRead(String file) throws IOException
+public static String fileRead(String file, String encoding) throws IOException
+public static String fileRead(File file) throws IOException
+public static String fileRead(File file, String encoding) throws IOException
+public static void fileAppend(String fileName, String data) throws IOException
+public static void fileAppend(String fileName, String encoding, String data) throws IOException
+public static void fileWrite(String fileName, String data) throws IOException
+public static void fileWrite(String fileName, String encoding, String data) throws IOException
+public static void fileWrite(File file, String data) throws IOException
+public static void fileWrite(File file, String encoding, String data) throws IOException
+public static void fileDelete(String fileName)
+public static boolean waitFor(String fileName, int seconds)
+public static boolean waitFor(File file, int seconds)
+public static File getFile(String fileName)
+public static String[] getFilesFromExtension(String directory, String[] extensions)
+public static void mkdir(String dir)
+public static boolean contentEquals(final File file1, final File file2) throws IOException
+public static File toFile(final URL url)
+public static URL[] toURLs(final File[] files) throws IOException
+public static String removeExtension(final String filename)
+public static String getExtension(final String filename)
+public static String removePath(final String filepath)
+public static String removePath(final String filepath, final char fileSeparatorChar)
+public static String getPath(final String filepath)
+public static String getPath(final String filepath, final char fileSeparatorChar)
+public static void copyFileToDirectory(final String source, final String destinationDirectory) throws IOException
+public static void copyFileToDirectoryIfModified(final String source, final String destinationDirectory)
+            throws IOException
+public static void copyFileToDirectory(final File source, final File destinationDirectory) throws IOException
+public static void copyFileToDirectoryIfModified(final File source, final File destinationDirectory)
+            throws IOException
+public static void mkDirs(final File sourceBase, String[] dirs, final File destination) throws IOException
+public static void copyFile(final File source, final File destination) throws IOException
+public static void linkFile(final File source, final File destination) throws IOException
+public static boolean copyFileIfModified(final File source, final File destination) throws IOException
+public static void copyURLToFile(final URL source, final File destination) throws IOException
+public static void copyStreamToFile(final InputStreamFacade source, final File destination) throws IOException
+public static String normalize(final String path)
+public static String catPath(final String lookupPath, final String path)
+public static File resolveFile(final File baseFile, String filename)
+public static void forceDelete(final String file) throws IOException
+public static void forceDelete(final File file) throws IOException
+public static void forceDeleteOnExit(final File file) throws IOException
+public static void forceMkdir(final File file) throws IOException
+public static void deleteDirectory(final String directory) throws IOException
+public static void deleteDirectory(final File directory) throws IOException
+public static void cleanDirectory(final String directory) throws IOException
+public static void cleanDirectory(final File directory) throws IOException
+public static long sizeOfDirectory(final String directory)
+public static long sizeOfDirectory(final File directory)
+public static List<File> getFiles(File directory, String includes, String excludes) throws IOException
+public static List<File> getFiles(File directory, String includes, String excludes, boolean includeBasedir)
+            throws IOException
+public static List<String> getFileNames(File directory, String includes, String excludes, boolean includeBasedir)
+            throws IOException
+public static List<String> getFileNames(
+            File directory, String includes, String excludes, boolean includeBasedir, boolean isCaseSensitive)
+            throws IOException
+public static List<String> getDirectoryNames(
+            File directory, String includes, String excludes, boolean includeBasedir) throws IOException
+public static List<String> getDirectoryNames(
+            File directory, String includes, String excludes, boolean includeBasedir, boolean isCaseSensitive)
+            throws IOException
+public static List<String> getFileAndDirectoryNames(
+            File directory,
+            String includes,
+            String excludes,
+            boolean includeBasedir,
+            boolean isCaseSensitive,
+            boolean getFiles,
+            boolean getDirectories)
+            throws IOException
+public static void copyDirectory(File sourceDirectory, File destinationDirectory) throws IOException
+public static void copyDirectory(File sourceDirectory, File destinationDirectory, String includes, String excludes)
+            throws IOException
+public static void copyDirectoryLayout(
+            File sourceDirectory, File destinationDirectory, String[] includes, String[] excludes) throws IOException
+public static void copyDirectoryStructure(File sourceDirectory, File destinationDirectory) throws IOException
+public static void copyDirectoryStructureIfModified(File sourceDirectory, File destinationDirectory)
+            throws IOException
+public static void rename(File from, File to) throws IOException
+public static File createTempFile(String prefix, String suffix, File parentDir)
+public static void copyFile(File from, File to, String encoding, FilterWrapper[] wrappers) throws IOException
+public abstract static class FilterWrapper
+package org.codehaus.plexus.util;
+public abstract Reader getReader(Reader fileReader);
+public static void copyFile(File from, File to, String encoding, FilterWrapper[] wrappers, boolean overwrite)
+            throws IOException
+public static List<String> loadFile(File file) throws IOException
+public static boolean isValidWindowsFileName(File f)
+
+// src/main/java/org/codehaus/plexus/util/IOUtil.java
+public final class IOUtil extends BaseIOUtil
+package org.codehaus.plexus.util;
+public static void copy(final InputStream input, final OutputStream output) throws IOException
+public static void copy(final InputStream input, final OutputStream output, final int bufferSize)
+            throws IOException
+public static void copy(final Reader input, final Writer output) throws IOException
+public static void copy(final Reader input, final Writer output, final int bufferSize) throws IOException
+public static void copy(final InputStream input, final Writer output) throws IOException
+public static void copy(final InputStream input, final Writer output, final int bufferSize) throws IOException
+public static void copy(final InputStream input, final Writer output, final String encoding) throws IOException
+public static void copy(final InputStream input, final Writer output, final String encoding, final int bufferSize)
+            throws IOException
+public static String toString(final InputStream input) throws IOException
+public static String toString(final InputStream input, final int bufferSize) throws IOException
+public static String toString(final InputStream input, final String encoding) throws IOException
+public static String toString(final InputStream input, final String encoding, final int bufferSize)
+            throws IOException
+public static byte[] toByteArray(final InputStream input) throws IOException
+public static byte[] toByteArray(final InputStream input, final int bufferSize) throws IOException
+public static void copy(final Reader input, final OutputStream output) throws IOException
+public static void copy(final Reader input, final OutputStream output, final int bufferSize) throws IOException
+public static String toString(final Reader input) throws IOException
+public static String toString(final Reader input, final int bufferSize) throws IOException
+public static byte[] toByteArray(final Reader input) throws IOException
+public static byte[] toByteArray(final Reader input, final int bufferSize) throws IOException
+public static void copy(final String input, final OutputStream output) throws IOException
+public static void copy(final String input, final OutputStream output, final int bufferSize) throws IOException
+public static void copy(final String input, final Writer output) throws IOException
+@Deprecated
+    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException
+public static byte[] toByteArray(final String input) throws IOException
+public static byte[] toByteArray(final String input, final int bufferSize) throws IOException
+public static void copy(final byte[] input, final Writer output) throws IOException
+public static void copy(final byte[] input, final Writer output, final int bufferSize) throws IOException
+public static void copy(final byte[] input, final Writer output, final String encoding) throws IOException
+public static void copy(final byte[] input, final Writer output, final String encoding, final int bufferSize)
+            throws IOException
+public static String toString(final byte[] input) throws IOException
+public static String toString(final byte[] input, final int bufferSize) throws IOException
+public static String toString(final byte[] input, final String encoding) throws IOException
+public static String toString(final byte[] input, final String encoding, final int bufferSize) throws IOException
+public static void copy(final byte[] input, final OutputStream output) throws IOException
+public static void copy(final byte[] input, final OutputStream output, final int bufferSize) throws IOException
+public static boolean contentEquals(final InputStream input1, final InputStream input2) throws IOException
+@Deprecated
+    public static void close(InputStream inputStream)
+@Deprecated
+    public static void close(Channel channel)
+@Deprecated
+    public static void close(OutputStream outputStream)
+@Deprecated
+    public static void close(Reader reader)
+@Deprecated
+    public static void close(Writer writer)
+
+// src/main/java/org/codehaus/plexus/util/InterpolationFilterReader.java
+public class InterpolationFilterReader extends FilterReader
+package org.codehaus.plexus.util;
+public InterpolationFilterReader(Reader in, Map<?, Object> variables, String beginToken, String endToken)
+public InterpolationFilterReader(Reader in, Map<String, Object> variables)
+@Override
+    public long skip(long n) throws IOException
+@Override
+    public int read(char cbuf[], int off, int len) throws IOException
+@Override
+    public int read() throws IOException
+
+// src/main/java/org/codehaus/plexus/util/LineOrientedInterpolatingReader.java
+public class LineOrientedInterpolatingReader extends FilterReader
+package org.codehaus.plexus.util;
+public static final String DEFAULT_START_DELIM = "${";
+public static final String DEFAULT_END_DELIM = "}";
+public static final String DEFAULT_ESCAPE_SEQ = "\\";
+public LineOrientedInterpolatingReader(
+            Reader reader, Map<String, ?> context, String startDelim, String endDelim, String escapeSeq)
+public LineOrientedInterpolatingReader(Reader reader, Map<String, ?> context, String startDelim, String endDelim)
+public LineOrientedInterpolatingReader(Reader reader, Map<String, ?> context)
+@Override
+    public int read() throws IOException
+@Override
+    public int read(char[] cbuf, int off, int len) throws IOException
+@Override
+    public long skip(long n) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/MatchPattern.java
+public class MatchPattern
+package org.codehaus.plexus.util;
+public boolean matchPath(String str, boolean isCaseSensitive)
+public boolean matchPatternStart(String str, boolean isCaseSensitive)
+public String[] getTokenizedPathString()
+public char[][] getTokenizedPathChars()
+public boolean startsWith(String string)
+public static MatchPattern fromString(String source)
+
+// src/main/java/org/codehaus/plexus/util/MatchPatterns.java
+public class MatchPatterns
+package org.codehaus.plexus.util;
+public boolean matches(String name, boolean isCaseSensitive)
+public boolean matches(String name, String[] tokenizedName, boolean isCaseSensitive)
+public boolean matches(String name, char[][] tokenizedNameChar, boolean isCaseSensitive)
+public boolean matchesPatternStart(String name, boolean isCaseSensitive)
+public static MatchPatterns from(String... sources)
+public static MatchPatterns from(Iterable<String> strings)
+
+// src/main/java/org/codehaus/plexus/util/NioFiles.java
+@SuppressWarnings("Since15")
+public class NioFiles
+package org.codehaus.plexus.util;
+public static boolean isSymbolicLink(File file)
+public static void chmod(File file, int mode) throws IOException
+public static long getLastModified(File file) throws IOException
+public static File readSymbolicLink(File symlink) throws IOException
+public static File createSymbolicLink(File symlink, File target) throws IOException
+public static boolean deleteIfExists(File file) throws IOException
+public static File copy(File source, File target) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/Os.java
+public class Os
+package org.codehaus.plexus.util;
+public static final String FAMILY_DOS = "dos";
+public static final String FAMILY_MAC = "mac";
+public static final String FAMILY_NETWARE = "netware";
+public static final String FAMILY_OS2 = "os/2";
+public static final String FAMILY_TANDEM = "tandem";
+public static final String FAMILY_UNIX = "unix";
+public static final String FAMILY_WINDOWS = "windows";
+public static final String FAMILY_WIN9X = "win9x";
+public static final String FAMILY_ZOS = "z/os";
+public static final String FAMILY_OS400 = "os/400";
+public static final String FAMILY_OPENVMS = "openvms";
+public static final String OS_NAME = System.getProperty("os.name").toLowerCase(Locale.US);
+public static final String OS_ARCH = System.getProperty("os.arch").toLowerCase(Locale.US);
+public static final String OS_VERSION = System.getProperty("os.version").toLowerCase(Locale.US);
+public static final String OS_FAMILY = getOsFamily();
+public Os()
+public Os(String family)
+public void setFamily(String f)
+public void setName(String name)
+public void setArch(String arch)
+public void setVersion(String version)
+public boolean eval() throws Exception
+public static boolean isFamily(String family)
+public static boolean isName(String name)
+public static boolean isArch(String arch)
+public static boolean isVersion(String version)
+public static boolean isOs(String family, String name, String arch, String version)
+public static boolean isValidFamily(String theFamily)
+public static Set<String> getValidFamilies()
+
+// src/main/java/org/codehaus/plexus/util/PathTool.java
+public class PathTool
+package org.codehaus.plexus.util;
+public static final String getRelativePath(String basedir, String filename)
+public static final String getRelativePath(String filename)
+public static final String getDirectoryComponent(String filename)
+public static final String calculateLink(String link, String relativePath)
+public static final String getRelativeWebPath(final String oldPath, final String newPath)
+public static final String getRelativeFilePath(final String oldPath, final String newPath)
+
+// src/main/java/org/codehaus/plexus/util/PropertyUtils.java
+public class PropertyUtils
+package org.codehaus.plexus.util;
+public static Properties loadProperties(final URL url) throws IOException
+public static Properties loadProperties(final File file) throws IOException
+public static Properties loadProperties(final InputStream is) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/ReaderFactory.java
+@Deprecated
+public class ReaderFactory
+package org.codehaus.plexus.util;
+public static final String ISO_8859_1 = "ISO-8859-1";
+public static final String US_ASCII = "US-ASCII";
+public static final String UTF_16 = "UTF-16";
+public static final String UTF_16BE = "UTF-16BE";
+public static final String UTF_16LE = "UTF-16LE";
+public static final String UTF_8 = "UTF-8";
+public static final String FILE_ENCODING = System.getProperty("file.encoding");
+public static XmlStreamReader newXmlReader(InputStream in) throws IOException
+public static XmlStreamReader newXmlReader(File file) throws IOException
+public static XmlStreamReader newXmlReader(URL url) throws IOException
+public static Reader newPlatformReader(InputStream in)
+public static Reader newPlatformReader(File file) throws IOException
+public static Reader newPlatformReader(URL url) throws IOException
+public static Reader newReader(InputStream in, String encoding) throws UnsupportedEncodingException
+public static Reader newReader(File file, String encoding) throws IOException
+public static Reader newReader(URL url, String encoding) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/ReflectionUtils.java
+public final class ReflectionUtils
+package org.codehaus.plexus.util;
+public static Field getFieldByNameIncludingSuperclasses(String fieldName, Class<?> clazz)
+public static List<Field> getFieldsIncludingSuperclasses(Class<?> clazz)
+public static Method getSetter(String fieldName, Class<?> clazz)
+public static List<Method> getSetters(Class<?> clazz)
+public static Class<?> getSetterType(Method method)
+public static void setVariableValueInObject(Object object, String variable, Object value)
+            throws IllegalAccessException
+public static Object getValueIncludingSuperclasses(String variable, Object object) throws IllegalAccessException
+public static Map<String, Object> getVariablesAndValuesIncludingSuperclasses(Object object)
+            throws IllegalAccessException
+public static boolean isSetter(Method method)
+
+// src/main/java/org/codehaus/plexus/util/Scanner.java
+public interface Scanner
+package org.codehaus.plexus.util;
+void setIncludes(String[] includes);
+void setExcludes(String[] excludes);
+void addDefaultExcludes();
+void scan();
+String[] getIncludedFiles();
+String[] getIncludedDirectories();
+File getBasedir();
+void setFilenameComparator(Comparator<String> filenameComparator);
+
+// src/main/java/org/codehaus/plexus/util/SelectorUtils.java
+public final class SelectorUtils
+package org.codehaus.plexus.util;
+public static final String PATTERN_HANDLER_PREFIX = "[";
+public static final String PATTERN_HANDLER_SUFFIX = "]";
+public static final String REGEX_HANDLER_PREFIX = "%regex" + PATTERN_HANDLER_PREFIX;
+public static final String ANT_HANDLER_PREFIX = "%ant" + PATTERN_HANDLER_PREFIX;
+public static SelectorUtils getInstance()
+public static boolean matchPatternStart(String pattern, String str)
+public static boolean matchPatternStart(String pattern, String str, boolean isCaseSensitive)
+public static boolean matchPath(String pattern, String str)
+public static boolean matchPath(String pattern, String str, boolean isCaseSensitive)
+public static boolean matchPath(String pattern, String str, String separator, boolean isCaseSensitive)
+public static boolean match(String pattern, String str)
+public static boolean match(String pattern, String str, boolean isCaseSensitive)
+public static boolean match(char[] patArr, char[] strArr, boolean isCaseSensitive)
+public static boolean isOutOfDate(File src, File target, int granularity)
+public static String removeWhitespace(String input)
+
+// src/main/java/org/codehaus/plexus/util/StringInputStream.java
+@Deprecated
+public class StringInputStream extends InputStream
+package org.codehaus.plexus.util;
+public StringInputStream(String source)
+@Override
+    public int read() throws IOException
+@Override
+    public void close() throws IOException
+@Override
+    public synchronized void mark(final int limit)
+@Override
+    public synchronized void reset() throws IOException
+@Override
+    public boolean markSupported()
+
+// src/main/java/org/codehaus/plexus/util/StringOutputStream.java
+@Deprecated
+public class StringOutputStream extends OutputStream
+package org.codehaus.plexus.util;
+@Override
+    public void write(byte[] b) throws IOException
+@Override
+    public void write(byte[] b, int off, int len) throws IOException
+@Override
+    public void write(int b) throws IOException
+@Override
+    public String toString()
+
+// src/main/java/org/codehaus/plexus/util/StringUtils.java
+public class StringUtils
+package org.codehaus.plexus.util;
+public StringUtils()
+public static String clean(String str)
+public static String trim(String str)
+public static String deleteWhitespace(String str)
+public static boolean isNotEmpty(String str)
+public static boolean isEmpty(String str)
+public static boolean isBlank(String str)
+public static boolean isNotBlank(String str)
+@Deprecated
+    public static boolean equals(String str1, String str2)
+public static boolean equalsIgnoreCase(String str1, String str2)
+public static int indexOfAny(String str, String[] searchStrs)
+public static int lastIndexOfAny(String str, String[] searchStrs)
+public static String substring(String str, int start)
+public static String substring(String str, int start, int end)
+public static String left(String str, int len)
+public static String right(String str, int len)
+public static String mid(String str, int pos, int len)
+public static String[] split(String str)
+public static String[] split(String text, String separator)
+public static String[] split(String str, String separator, int max)
+public static String concatenate(Object[] array)
+public static String join(Object[] array, String separator)
+public static String join(Iterator<?> iterator, String separator)
+public static String replaceOnce(String text, char repl, char with)
+public static String replace(String text, char repl, char with)
+public static String replace(String text, char repl, char with, int max)
+public static String replaceOnce(String text, String repl, String with)
+public static String replace(String text, String repl, String with)
+public static String replace(String text, String repl, String with, int max)
+public static String overlayString(String text, String overlay, int start, int end)
+public static String center(String str, int size)
+public static String center(String str, int size, String delim)
+public static String chomp(String str)
+public static String chomp(String str, String sep)
+public static String chompLast(String str)
+public static String chompLast(String str, String sep)
+public static String getChomp(String str, String sep)
+public static String prechomp(String str, String sep)
+public static String getPrechomp(String str, String sep)
+public static String chop(String str)
+public static String chopNewline(String str)
+public static String escape(String str)
+public static String repeat(String str, int repeat)
+public static String rightPad(String str, int size)
+public static String rightPad(String str, int size, String delim)
+public static String leftPad(String str, int size)
+public static String leftPad(String str, int size, String delim)
+public static String strip(String str)
+public static String strip(String str, String delim)
+public static String[] stripAll(String[] strs)
+public static String[] stripAll(String[] strs, String delimiter)
+public static String stripEnd(String str, String strip)
+public static String stripStart(String str, String strip)
+public static String upperCase(String str)
+public static String lowerCase(String str)
+public static String uncapitalise(String str)
+public static String capitalise(String str)
+public static String swapCase(String str)
+public static String capitaliseAllWords(String str)
+public static String uncapitaliseAllWords(String str)
+public static String getNestedString(String str, String tag)
+public static String getNestedString(String str, String open, String close)
+public static int countMatches(String str, String sub)
+public static boolean isAlpha(String str)
+public static boolean isWhitespace(String str)
+public static boolean isAlphaSpace(String str)
+public static boolean isAlphanumeric(String str)
+public static boolean isAlphanumericSpace(String str)
+public static boolean isNumeric(String str)
+public static boolean isNumericSpace(String str)
+@Deprecated
+    public static String defaultString(Object obj)
+@Deprecated
+    public static String defaultString(Object obj, String defaultString)
+public static String reverse(String str)
+public static String reverseDelimitedString(String str, String delimiter)
+public static String abbreviate(String s, int maxWidth)
+public static String abbreviate(String s, int offset, int maxWidth)
+public static String difference(String s1, String s2)
+public static int differenceAt(String s1, String s2)
+public static String interpolate(String text, Map<?, ?> namespace)
+public static String removeAndHump(String data, String replaceThis)
+public static String capitalizeFirstLetter(String data)
+public static String lowercaseFirstLetter(String data)
+public static String addAndDeHump(String view)
+public static String quoteAndEscape(String source, char quoteChar)
+public static String quoteAndEscape(String source, char quoteChar, char[] quotingTriggers)
+public static String quoteAndEscape(
+            String source, char quoteChar, final char[] escapedChars, char escapeChar, boolean force)
+public static String quoteAndEscape(
+            String source,
+            char quoteChar,
+            final char[] escapedChars,
+            final char[] quotingTriggers,
+            char escapeChar,
+            boolean force)
+public static String quoteAndEscape(
+            String source,
+            char quoteChar,
+            final char[] escapedChars,
+            final char[] quotingTriggers,
+            String escapePattern,
+            boolean force)
+public static String escape(String source, final char[] escapedChars, char escapeChar)
+public static String escape(String source, final char[] escapedChars, String escapePattern)
+public static String removeDuplicateWhitespace(String s)
+public static String unifyLineSeparators(String s)
+public static String unifyLineSeparators(String s, String ls)
+public static boolean contains(String str, char searchChar)
+public static boolean contains(String str, String searchStr)
+
+// src/main/java/org/codehaus/plexus/util/SweeperPool.java
+public class SweeperPool
+package org.codehaus.plexus.util;
+public SweeperPool(int maxSize, int minSize, int intialCapacity, int sweepInterval, int triggerSize)
+public synchronized Object get()
+public synchronized boolean put(Object obj)
+public synchronized int getSize()
+public void dispose()
+public synchronized void trim()
+public void objectDisposed(Object obj)
+public void objectAdded(Object obj)
+public void objectRetrieved(Object obj)
+
+// src/main/java/org/codehaus/plexus/util/TypeFormat.java
+public final class TypeFormat
+package org.codehaus.plexus.util;
+public static int indexOf(CharSequence pattern, CharSequence chars, int fromIndex)
+public static boolean parseBoolean(CharSequence chars)
+public static short parseShort(CharSequence chars)
+public static short parseShort(CharSequence chars, int radix)
+public static int parseInt(CharSequence chars)
+public static int parseInt(CharSequence chars, int radix)
+public static long parseLong(CharSequence chars)
+public static long parseLong(CharSequence chars, int radix)
+public static float parseFloat(CharSequence chars)
+public static double parseDouble(CharSequence chars) throws NumberFormatException
+public static StringBuffer format(boolean b, StringBuffer sb)
+public static StringBuffer format(short s, StringBuffer sb)
+public static StringBuffer format(short s, int radix, StringBuffer sb)
+public static StringBuffer format(int i, StringBuffer sb)
+public static StringBuffer format(int i, int radix, StringBuffer sb)
+public static StringBuffer format(long l, StringBuffer sb)
+public static StringBuffer format(long l, int radix, StringBuffer sb)
+public static StringBuffer format(float f, StringBuffer sb)
+public static StringBuffer format(float f, float precision, StringBuffer sb)
+public static StringBuffer format(double d, StringBuffer sb)
+public static StringBuffer format(double d, int digits, StringBuffer sb)
+public static StringBuffer format(double d, double precision, StringBuffer sb)
+
+// src/main/java/org/codehaus/plexus/util/WriterFactory.java
+@Deprecated
+public class WriterFactory
+package org.codehaus.plexus.util;
+public static final String ISO_8859_1 = "ISO-8859-1";
+public static final String US_ASCII = "US-ASCII";
+public static final String UTF_16 = "UTF-16";
+public static final String UTF_16BE = "UTF-16BE";
+public static final String UTF_16LE = "UTF-16LE";
+public static final String UTF_8 = "UTF-8";
+public static final String FILE_ENCODING = System.getProperty("file.encoding");
+public static XmlStreamWriter newXmlWriter(OutputStream out) throws IOException
+public static XmlStreamWriter newXmlWriter(File file) throws IOException
+public static Writer newPlatformWriter(OutputStream out)
+public static Writer newPlatformWriter(File file) throws IOException
+public static Writer newWriter(OutputStream out, String encoding) throws UnsupportedEncodingException
+public static Writer newWriter(File file, String encoding) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/cli/AbstractStreamHandler.java
+public class AbstractStreamHandler extends Thread
+package org.codehaus.plexus.util.cli;
+public boolean isDone()
+public synchronized void waitUntilDone() throws InterruptedException
+protected boolean isDisabled()
+public void disable()
+public void setDone()
+
+// src/main/java/org/codehaus/plexus/util/cli/Arg.java
+public interface Arg
+package org.codehaus.plexus.util.cli;
+void setValue(String value);
+void setLine(String line);
+void setFile(File value);
+String[] getParts();
+
+// src/main/java/org/codehaus/plexus/util/cli/CommandLineCallable.java
+public interface CommandLineCallable extends Callable<Integer>
+package org.codehaus.plexus.util.cli;
+@Override
+    Integer call() throws CommandLineException;
+
+// src/main/java/org/codehaus/plexus/util/cli/CommandLineException.java
+public class CommandLineException extends Exception
+package org.codehaus.plexus.util.cli;
+public CommandLineException(String message)
+public CommandLineException(String message, Throwable cause)
+
+// src/main/java/org/codehaus/plexus/util/cli/CommandLineTimeOutException.java
+public class CommandLineTimeOutException extends CommandLineException
+package org.codehaus.plexus.util.cli;
+public CommandLineTimeOutException(String message)
+public CommandLineTimeOutException(String message, Throwable cause)
+
+// src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java
+public abstract class CommandLineUtils
+package org.codehaus.plexus.util.cli;
+public static class StringStreamConsumer implements StreamConsumer
+package org.codehaus.plexus.util.cli;
+@Override
+        public void consumeLine(String line)
+public String getOutput()
+public static int executeCommandLine(Commandline cl, StreamConsumer systemOut, StreamConsumer systemErr)
+            throws CommandLineException
+public static int executeCommandLine(
+            Commandline cl, StreamConsumer systemOut, StreamConsumer systemErr, int timeoutInSeconds)
+            throws CommandLineException
+public static int executeCommandLine(
+            Commandline cl, InputStream systemIn, StreamConsumer systemOut, StreamConsumer systemErr)
+            throws CommandLineException
+public static int executeCommandLine(
+            Commandline cl,
+            InputStream systemIn,
+            StreamConsumer systemOut,
+            StreamConsumer systemErr,
+            int timeoutInSeconds)
+            throws CommandLineException
+public static CommandLineCallable executeCommandLineAsCallable(
+            final Commandline cl,
+            final InputStream systemIn,
+            final StreamConsumer systemOut,
+            final StreamConsumer systemErr,
+            final int timeoutInSeconds)
+            throws CommandLineException
+public static Properties getSystemEnvVars()
+public static Properties getSystemEnvVars(boolean caseSensitive)
+public static boolean isAlive(Process p)
+public static String[] translateCommandline(String toProcess) throws Exception
+@Deprecated
+    @SuppressWarnings({"JavaDoc", "deprecation"})
+    public static String quote(String argument) throws CommandLineException
+@Deprecated
+    @SuppressWarnings({"JavaDoc", "UnusedDeclaration", "deprecation"})
+    public static String quote(String argument, boolean wrapExistingQuotes) throws CommandLineException
+@Deprecated
+    @SuppressWarnings({"JavaDoc"})
+    public static String quote(
+            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)
+            throws CommandLineException
+public static String toString(String[] line)
+
+// src/main/java/org/codehaus/plexus/util/cli/Commandline.java
+public class Commandline implements Cloneable
+package org.codehaus.plexus.util.cli;
+@Deprecated
+    protected static final String OS_NAME = "os.name";
+@Deprecated
+    protected static final String WINDOWS = "Windows";
+protected Vector<Arg> arguments = new Vector<>();
+protected Map<String, String> envVars = Collections.synchronizedMap(new LinkedHashMap<String, String>());
+@Deprecated
+    protected String executable;
+public Commandline(String toProcess, Shell shell)
+public Commandline(Shell shell)
+public Commandline(String toProcess)
+public Commandline()
+public long getPid()
+public void setPid(long pid)
+public class Marker
+package org.codehaus.plexus.util.cli;
+public int getPosition()
+@Deprecated
+    public Argument createArgument()
+@Deprecated
+    public Argument createArgument(boolean insertAtStart)
+public Arg createArg()
+public Arg createArg(boolean insertAtStart)
+public void addArg(Arg argument)
+public void addArg(Arg argument, boolean insertAtStart)
+public void setExecutable(String executable)
+public String getLiteralExecutable()
+public String getExecutable()
+public void addArguments(String[] line)
+public void addEnvironment(String name, String value)
+public void addSystemEnvironment() throws Exception
+public String[] getEnvironmentVariables() throws CommandLineException
+public String[] getCommandline()
+public String[] getRawCommandline()
+public String[] getShellCommandline()
+public String[] getArguments()
+@Override
+    public String toString()
+public int size()
+@Override
+    public Object clone()
+public void clear()
+public void clearArgs()
+public Marker createMarker()
+public void setWorkingDirectory(String path)
+public void setWorkingDirectory(File workingDirectory)
+public File getWorkingDirectory()
+public Process execute() throws CommandLineException
+public Properties getSystemEnvVars() throws Exception
+public void setShell(Shell shell)
+public Shell getShell()
+@Deprecated
+    public static String[] translateCommandline(String toProcess) throws Exception
+@Deprecated
+    public static String quoteArgument(String argument) throws CommandLineException
+@Deprecated
+    public static String toString(String[] line)
+public static class Argument implements Arg
+package org.codehaus.plexus.util.cli;
+@Override
+        public void setValue(String value)
+@Override
+        public void setLine(String line)
+@Override
+        public void setFile(File value)
+@Override
+        public String[] getParts()
+
+// src/main/java/org/codehaus/plexus/util/cli/DefaultConsumer.java
+public class DefaultConsumer implements StreamConsumer
+package org.codehaus.plexus.util.cli;
+@Override
+    public void consumeLine(String line) throws IOException
+
+// src/main/java/org/codehaus/plexus/util/cli/EnhancedStringTokenizer.java
+public final class EnhancedStringTokenizer
+package org.codehaus.plexus.util.cli;
+public EnhancedStringTokenizer(String str)
+public EnhancedStringTokenizer(String str, String delim)
+public EnhancedStringTokenizer(String str, String delim, boolean returnDelims)
+public boolean hasMoreTokens()
+public String nextToken()
+
+// src/main/java/org/codehaus/plexus/util/cli/StreamConsumer.java
+public interface StreamConsumer
+package org.codehaus.plexus.util.cli;
+public void consumeLine(String line) throws IOException;
+
+// src/main/java/org/codehaus/plexus/util/cli/StreamFeeder.java
+public class StreamFeeder extends AbstractStreamHandler
+package org.codehaus.plexus.util.cli;
+public StreamFeeder(InputStream input, OutputStream output)
+@Override
+    public void run()
+public void close()
+public Throwable getException()
+
+// src/main/java/org/codehaus/plexus/util/cli/StreamPumper.java
+public class StreamPumper extends AbstractStreamHandler
+package org.codehaus.plexus.util.cli;
+public StreamPumper(InputStream in)
+public StreamPumper(InputStream in, StreamConsumer consumer)
+public StreamPumper(InputStream in, PrintWriter writer)
+public StreamPumper(InputStream in, PrintWriter writer, StreamConsumer consumer)
+@Override
+    public void run()
+public void flush()
+public void close()
+public Exception getException()
+
+// src/main/java/org/codehaus/plexus/util/cli/WriterStreamConsumer.java
+public class WriterStreamConsumer implements StreamConsumer
+package org.codehaus.plexus.util.cli;
+public WriterStreamConsumer(Writer writer)
+@Override
+    public void consumeLine(String line)
+
+// src/main/java/org/codehaus/plexus/util/cli/shell/BourneShell.java
+public class BourneShell extends Shell
+package org.codehaus.plexus.util.cli.shell;
+public BourneShell()
+public BourneShell(boolean isLoginShell)
+@Override
+    public String getExecutable()
+@Override
+    public List<String> getShellArgsList()
+@Override
+    public String[] getShellArgs()
+@Override
+    protected String getExecutionPreamble()
+@Override
+    protected String quoteOneItem(String path, boolean isExecutable)
+
+// src/main/java/org/codehaus/plexus/util/cli/shell/CmdShell.java
+public class CmdShell extends Shell
+package org.codehaus.plexus.util.cli.shell;
+public CmdShell()
+@Override
+    public List<String> getCommandLine(String executable, String[] arguments)
+
+// src/main/java/org/codehaus/plexus/util/cli/shell/CommandShell.java
+public class CommandShell extends Shell
+package org.codehaus.plexus.util.cli.shell;
+public CommandShell()
+
+// src/main/java/org/codehaus/plexus/util/cli/shell/Shell.java
+public class Shell implements Cloneable
+package org.codehaus.plexus.util.cli.shell;
+public void setUnconditionalQuoting(boolean unconditionallyQuote)
+public void setShellCommand(String shellCommand)
+public String getShellCommand()
+public void setShellArgs(String[] shellArgs)
+public String[] getShellArgs()
+public List<String> getCommandLine(String executable, String[] arguments)
+protected String quoteOneItem(String inputString, boolean isExecutable)
+protected List<String> getRawCommandLine(String executable, String[] arguments)
+protected char[] getQuotingTriggerChars()
+protected String getExecutionPreamble()
+protected char[] getEscapeChars(boolean includeSingleQuote, boolean includeDoubleQuote)
+protected boolean isDoubleQuotedArgumentEscaped()
+protected boolean isSingleQuotedArgumentEscaped()
+protected boolean isDoubleQuotedExecutableEscaped()
+protected boolean isSingleQuotedExecutableEscaped()
+protected void setArgumentQuoteDelimiter(char argQuoteDelimiter)
+protected char getArgumentQuoteDelimiter()
+protected void setExecutableQuoteDelimiter(char exeQuoteDelimiter)
+protected char getExecutableQuoteDelimiter()
+protected void setArgumentEscapePattern(String argumentEscapePattern)
+protected String getArgumentEscapePattern()
+public List<String> getShellCommandLine(String[] arguments)
+public List<String> getShellArgsList()
+public void addShellArg(String arg)
+public void setQuotedArgumentsEnabled(boolean quotedArgumentsEnabled)
+public boolean isQuotedArgumentsEnabled()
+public void setQuotedExecutableEnabled(boolean quotedExecutableEnabled)
+public boolean isQuotedExecutableEnabled()
+public void setExecutable(String executable)
+public String getExecutable()
+public void setWorkingDirectory(String path)
+public void setWorkingDirectory(File workingDir)
+public File getWorkingDirectory()
+public String getWorkingDirectoryAsString()
+public void clearArguments()
+@Override
+    public Object clone()
+public String getOriginalExecutable()
+public List<String> getOriginalCommandLine(String executable, String[] arguments)
+protected void setDoubleQuotedArgumentEscaped(boolean doubleQuotedArgumentEscaped)
+protected void setDoubleQuotedExecutableEscaped(boolean doubleQuotedExecutableEscaped)
+protected void setSingleQuotedArgumentEscaped(boolean singleQuotedArgumentEscaped)
+protected void setSingleQuotedExecutableEscaped(boolean singleQuotedExecutableEscaped)
+
+// src/main/java/org/codehaus/plexus/util/dag/CycleDetectedException.java
+public class CycleDetectedException extends Exception
+package org.codehaus.plexus.util.dag;
+public CycleDetectedException(final String message, final List<String> cycle)
+public List<String> getCycle()
+public String cycleToString()
+@Override
+    public String getMessage()
+
+// src/main/java/org/codehaus/plexus/util/dag/CycleDetector.java
+public class CycleDetector
+package org.codehaus.plexus.util.dag;
+public static List<String> hasCycle(final DAG graph)
+public static List<String> introducesCycle(final Vertex vertex, final Map<Vertex, Integer> vertexStateMap)
+public static List<String> introducesCycle(final Vertex vertex)
+
+// src/main/java/org/codehaus/plexus/util/dag/DAG.java
+public class DAG implements Cloneable, Serializable
+package org.codehaus.plexus.util.dag;
+public DAG()
+public List<Vertex> getVertices()
+@Deprecated
+    public List<Vertex> getVerticies()
+public Set<String> getLabels()
+public Vertex addVertex(final String label)
+public void addEdge(final String from, final String to) throws CycleDetectedException
+public void addEdge(final Vertex from, final Vertex to) throws CycleDetectedException
+public void removeEdge(final String from, final String to)
+public void removeEdge(final Vertex from, final Vertex to)
+public Vertex getVertex(final String label)
+public boolean hasEdge(final String label1, final String label2)
+public List<String> getChildLabels(final String label)
+public List<String> getParentLabels(final String label)
+@Override
+    public Object clone() throws CloneNotSupportedException
+public boolean isConnected(final String label)
+public List<String> getSuccessorLabels(final String label)
+
+// src/main/java/org/codehaus/plexus/util/dag/TopologicalSorter.java
+public class TopologicalSorter
+package org.codehaus.plexus.util.dag;
+public static List<String> sort(final DAG graph)
+public static List<String> sort(final Vertex vertex)
+
+// src/main/java/org/codehaus/plexus/util/dag/Vertex.java
+public class Vertex implements Cloneable, Serializable
+package org.codehaus.plexus.util.dag;
+public Vertex(final String label)
+public String getLabel()
+public void addEdgeTo(final Vertex vertex)
+public void removeEdgeTo(final Vertex vertex)
+public void addEdgeFrom(final Vertex vertex)
+public void removeEdgeFrom(final Vertex vertex)
+public List<Vertex> getChildren()
+public List<String> getChildLabels()
+public List<Vertex> getParents()
+public List<String> getParentLabels()
+public boolean isLeaf()
+public boolean isRoot()
+public boolean isConnected()
+@Override
+    public Object clone() throws CloneNotSupportedException
+@Override
+    public String toString()
+
+// src/main/java/org/codehaus/plexus/util/introspection/ClassMap.java
+public class ClassMap
+package org.codehaus.plexus.util.introspection;
+public ClassMap(Class clazz)
+public Method findMethod(String name, Object[] params) throws MethodMap.AmbiguousException
+public static Method getPublicMethod(Method method)
+
+// src/main/java/org/codehaus/plexus/util/introspection/MethodMap.java
+public class MethodMap
+package org.codehaus.plexus.util.introspection;
+public void add(Method method)
+public List<Method> get(String key)
+public Method find(String methodName, Object[] args) throws AmbiguousException
+public static class AmbiguousException extends Exception
+package org.codehaus.plexus.util.introspection;
+
+// src/main/java/org/codehaus/plexus/util/introspection/ReflectionValueExtractor.java
+public class ReflectionValueExtractor
+package org.codehaus.plexus.util.introspection;
+public static Object evaluate(String expression, Object root) throws Exception
+public static Object evaluate(String expression, final Object root, final boolean trimRootToken) throws Exception
+
+// src/main/java/org/codehaus/plexus/util/io/CachingOutputStream.java
+public class CachingOutputStream extends OutputStream
+package org.codehaus.plexus.util.io;
+public CachingOutputStream(File path) throws IOException
+public CachingOutputStream(Path path) throws IOException
+public CachingOutputStream(Path path, int bufferSize) throws IOException
+@Override
+    public void write(int b) throws IOException
+@Override
+    public void write(byte[] b) throws IOException
+@Override
+    public void write(byte[] b, int off, int len) throws IOException
+@Override
+    public void flush() throws IOException
+@Override
+    public void close() throws IOException
+public boolean isModified()
+
+// src/main/java/org/codehaus/plexus/util/io/CachingWriter.java
+public class CachingWriter extends OutputStreamWriter
+package org.codehaus.plexus.util.io;
+public CachingWriter(File path, Charset charset) throws IOException
+public CachingWriter(Path path, Charset charset) throws IOException
+public CachingWriter(Path path, Charset charset, int bufferSize) throws IOException
+public boolean isModified()
+
+// src/main/java/org/codehaus/plexus/util/io/InputStreamFacade.java
+public interface InputStreamFacade
+package org.codehaus.plexus.util.io;
+InputStream getInputStream() throws IOException;
+
+// src/main/java/org/codehaus/plexus/util/io/RawInputStreamFacade.java
+@SuppressWarnings({"UnusedDeclaration"})
+public class RawInputStreamFacade implements InputStreamFacade
+package org.codehaus.plexus.util.io;
+public RawInputStreamFacade(InputStream stream)
+@Override
+    public InputStream getInputStream() throws IOException
+
+// src/main/java/org/codehaus/plexus/util/io/URLInputStreamFacade.java
+public class URLInputStreamFacade implements InputStreamFacade
+package org.codehaus.plexus.util.io;
+public URLInputStreamFacade(URL url)
+@Override
+    public InputStream getInputStream() throws IOException
+
+// src/main/java/org/codehaus/plexus/util/reflection/Reflector.java
+public final class Reflector
+package org.codehaus.plexus.util.reflection;
+public Reflector()
+@SuppressWarnings({"UnusedDeclaration"})
+    public <T> T newInstance(Class<T> theClass, Object[] params) throws ReflectorException
+@SuppressWarnings({"UnusedDeclaration"})
+    public <T> T getSingleton(Class<T> theClass, Object[] initParams) throws ReflectorException
+@SuppressWarnings({"UnusedDeclaration"})
+    public Object invoke(Object target, String methodName, Object[] params) throws ReflectorException
+@SuppressWarnings({"UnusedDeclaration"})
+    public Object getStaticField(Class targetClass, String fieldName) throws ReflectorException
+@SuppressWarnings({"UnusedDeclaration"})
+    public Object getField(Object target, String fieldName) throws ReflectorException
+public Object getField(Object target, String fieldName, boolean breakAccessibility) throws ReflectorException
+@SuppressWarnings({"UnusedDeclaration"})
+    public Object invokeStatic(Class targetClass, String methodName, Object[] params) throws ReflectorException
+public <T> Constructor<T> getConstructor(Class<T> targetClass, Class[] params) throws ReflectorException
+public Object getObjectProperty(Object target, String propertyName) throws ReflectorException
+public Method getMethod(Class targetClass, String methodName, Class[] params) throws ReflectorException
+
+// src/main/java/org/codehaus/plexus/util/reflection/ReflectorException.java
+public class ReflectorException extends Exception
+package org.codehaus.plexus.util.reflection;
+@SuppressWarnings({"UnusedDeclaration"})
+    public ReflectorException()
+public ReflectorException(String msg)
+public ReflectorException(Throwable root)
+public ReflectorException(String msg, Throwable root)

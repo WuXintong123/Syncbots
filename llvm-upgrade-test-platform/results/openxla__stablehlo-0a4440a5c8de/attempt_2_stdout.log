@@ -1,5 +1,0 @@
-Both files are fixed. Here's a summary of the changes:
-
-1. **`TosaRescaleLegalizeToStablehlo.cpp:71`** — Changed `roundingMode != "SINGLE_ROUND"` to `roundingMode != mlir::tosa::RoundingMode::SINGLE_ROUND` since `RoundingMode` is now an enum instead of a string.
-
-2. **`StablehloQuantLegalizeToTosaRescale.cpp:73-80`** — Changed the `roundingMode` from a `std::string` to `mlir::tosa::RoundingMode` enum, and updated the `RescaleOp::build` call to pass native `bool`/enum values (`scale32`, `roundingMode`, `perChannel`, `false`, `false`) instead of wrapped `BoolAttr`/`StringAttr` objects.

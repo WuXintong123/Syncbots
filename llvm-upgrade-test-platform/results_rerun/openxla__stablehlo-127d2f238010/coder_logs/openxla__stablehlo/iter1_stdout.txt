@@ -1,7 +1,0 @@
-## Summary
-
-The FileCheck test failures in `chlo_legalize_to_stablehlo.mlir` were caused by operation reordering in the LLVM upgrade (likely due to changes in the pattern rewriter or canonicalization). The test file's CHECK lines expected a specific operation order that changed with the new LLVM version.
-
-**Fix applied:** Regenerated the CHECK lines using `generate-test-checks.py` (the same tool that originally generated them), which updated all 7 failing CHECK patterns across the `zeta_f16`, `polygamma_f32`, `polygamma_f64`, `polygamma_f16`, `erf_inv`, `erf_inv_wide`, and `erf_inv_bounded` test functions.
-
-Verified the fix by running the full FileCheck pipeline — the test now passes.

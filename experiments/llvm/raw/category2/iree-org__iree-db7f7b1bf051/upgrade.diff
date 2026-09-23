@@ -1,0 +1,48 @@
+diff --git a/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp b/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
+index eb2247209d..fb52f85ce1 100644
+--- a/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
++++ b/compiler/src/iree/compiler/InputConversion/Common/ConvertPrimitiveType.cpp
+@@ -15,6 +15,7 @@
+ #include "llvm/ADT/STLExtras.h"
+ #include "llvm/ADT/SmallVector.h"
+ #include "mlir/Dialect/Arith/IR/Arith.h"
++#include "mlir/Dialect/ControlFlow/Transforms/StructuralTypeConversions.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+ #include "mlir/IR/Attributes.h"
+ #include "mlir/IR/BuiltinOps.h"
+@@ -60,7 +61,7 @@ Value convertRankedInteger(OpBuilder &builder, Type type, ValueRange inputs,
+                            Location loc) {
+   Type eTy = getElementTypeOrSelf(type);
+   Type inputETy = getElementTypeOrSelf(inputs[0].getType());
+-  if (!llvm::isa<FloatType>(getElementTypeOrSelf(type)))
++  if (!llvm::isa<IntegerType>(getElementTypeOrSelf(type)))
+     return nullptr;
+   bool isUnsigned = eTy.isUnsignedInteger();
+ 
+@@ -147,6 +148,8 @@ struct GenericTypeConversionPattern : public ConversionPattern {
+   LogicalResult
+   matchAndRewrite(Operation *op, ArrayRef<Value> operands,
+                   ConversionPatternRewriter &rewriter) const override {
++    if (isa<FunctionOpInterface>(op)) return failure();
++
+     // Convert attributes only if this is a constant-like op.
+     // This is because some ops use typed attributes for structural information
+     // - like linalg ops using i64 for dimension indices - and if we converted
+@@ -286,6 +289,9 @@ struct ConvertTypesPass : public Base {
+         typeConverter, context);
+     ConversionTarget target(*context);
+ 
++    cf::populateCFStructuralTypeConversionsAndLegality(typeConverter, patterns,
++                                                       target);
++
+     populateFunctionOpInterfaceTypeConversionPattern<func::FuncOp>(
+         patterns, typeConverter);
+     populateFunctionOpInterfaceTypeConversionPattern<IREE::Util::InitializerOp>(
+@@ -306,6 +312,7 @@ struct ConvertTypesPass : public Base {
+           if (!typeConverter.isLegal(type))
+             return false;
+         }
++        return true;
+       }
+       for (Type type : op->getResultTypes()) {
+         if (!typeConverter.isLegal(type))

@@ -1,0 +1,241 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
+index 66479ee170..efd692fcef 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
+@@ -185,7 +185,8 @@ def IREECodegen_NullPointerOp :
+ 
+ def IREECodegen_LoadFromBufferOp : Op<IREECodegen_Dialect, "load_from_buffer",
+     [DeclareOpInterfaceMethods<MemoryEffectsOpInterface>,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>]> {
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface,
++       ["reifyResultShapes"]>]> {
+   let summary = [{Loads a tensor from a memref.}];
+   let description = [{
+     Loads a tensor from a memref with a compatible shape and the same element
+diff --git a/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingOps.td b/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingOps.td
+index 02b66302dc..29e7de2b41 100644
+--- a/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingOps.td
++++ b/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingOps.td
+@@ -16,7 +16,7 @@ include "mlir/Interfaces/SideEffectInterfaces.td"
+ //===----------------------------------------------------------------------===//
+ 
+ def IREEEncoding_SetEncodingOp : IREEEncoding_PureOp<"set_encoding",[
+-   DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>, Pure
++   DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>, Pure
+   ]> {
+   let summary = [{Perform pack and pad operation on source.}];
+   let description = [{
+@@ -49,7 +49,7 @@ def IREEEncoding_SetEncodingOp : IREEEncoding_PureOp<"set_encoding",[
+ //===----------------------------------------------------------------------===//
+ 
+ def IREEEncoding_UnsetEncodingOp : IREEEncoding_PureOp<"unset_encoding", [
+-    DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>, Pure
++    DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>, Pure
+   ]> {
+   let summary = [{Perform unpack and extract operation on source.}];
+   let description = [{
+diff --git a/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td b/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
+index 923a6020e2..70d8cbe6e5 100644
+--- a/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
++++ b/compiler/src/iree/compiler/Dialect/Flow/IR/FlowOps.td
+@@ -34,7 +34,7 @@ def OpGroupPartitionedRegionOps : OpDocGroup {
+ let opDocGroup = OpGroupPartitionedRegionOps in {
+ 
+ def FLOW_DispatchRegionOp : FLOW_PureOp<"dispatch.region", [
+-    DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++    DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+     Util_ShapeAwareOp,
+     AttrSizedOperandSegments]> {
+   let summary = [{A grouping of ops with implicit capture.}];
+@@ -353,7 +353,7 @@ def FLOW_DispatchWorkgroupSizeOp : FLOW_PureOp<"dispatch.workgroup.size", [
+ 
+ def FLOW_DispatchTieShapeOp : FLOW_PureOp<"dispatch.tie_shape", [
+   AllTypesMatch<["operand", "result"]>,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   Util_ShapeAwareOp,
+ ]> {
+   let summary = [{Ties a runtime shape to a dispatch I/O argument.}];
+@@ -883,7 +883,7 @@ def FLOW_TensorDynamicConstantOp : FLOW_Op<"tensor.dynamic_constant"> {
+ 
+ def FLOW_TensorTieShapeOp : FLOW_PureOp<"tensor.tie_shape", [
+   AllTypesMatch<["operand", "result"]>,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   Util_ShapeAwareOp,
+ ]> {
+   let summary = [{Ties a runtime shape to a tensor value.}];
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
+index 276e2fc2b4..dc22ac2b98 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
+@@ -3489,7 +3489,7 @@ def HAL_InterfaceConstantLoadOp : HAL_PureOp<"interface.constant.load"> {
+ 
+ def HAL_InterfaceBindingSubspanOp : HAL_PureOp<"interface.binding.subspan", [
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   Util_ShapeAwareOp,
+ ]> {
+   let summary = [{Returns an alias to a subspan of interface binding data.}];
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/LinalgExtOps.td b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/LinalgExtOps.td
+index fa44e10f6d..e374906f37 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/LinalgExtOps.td
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/LinalgExtOps.td
+@@ -46,7 +46,7 @@ let opDocGroup = OpGroupNonStructuredOps in {
+ 
+ def IREELinalgExt_ScatterOp : IREELinalgExt_Op<"scatter",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<LinalgFusionInterface,
+       ["getIndexingMapsForResults", "getIndexingMapsForOperands",
+        "getStaticLoopRanges"]>,
+@@ -178,7 +178,7 @@ def IREELinalgExt_ScatterOp : IREELinalgExt_Op<"scatter",
+ 
+ def IREELinalgExt_GatherOp : IREELinalgExt_Op<"gather",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<LinalgFusionInterface,
+       ["getIndexingMapsForResults", "getIndexingMapsForOperands",
+        "getStaticLoopRanges"]>,
+@@ -384,7 +384,7 @@ def IREELinalgExt_MapScatterOp : IREELinalgExt_Op<"map_scatter",
+ 
+ def IREELinalgExt_SortOp : IREELinalgExt_Op<"sort",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+         ["generateScalarImplementation",
+          "getIterationDomain",
+@@ -438,7 +438,7 @@ def IREELinalgExt_SortOp : IREELinalgExt_Op<"sort",
+ 
+ def IREELinalgExt_FftOp : IREELinalgExt_Op<"fft", [
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<TilingInterface,
+       ["generateScalarImplementation",
+        "getIterationDomain",
+@@ -509,7 +509,7 @@ def IREELinalgExt_FftOp : IREELinalgExt_Op<"fft", [
+ 
+ def IREELinalgExt_ScanOp : IREELinalgExt_Op<"scan",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["generateScalarImplementation",
+        "getIterationDomain",
+@@ -566,7 +566,7 @@ def IREELinalgExt_ScanOp : IREELinalgExt_Op<"scan",
+ 
+ def IREELinalgExt_TopkOp : IREELinalgExt_Op<"topk",[
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<LinalgExtInterface>,
+   DeclareOpInterfaceMethods<TilingInterface,
+     ["generateScalarImplementation",
+@@ -644,7 +644,7 @@ def IREELinalgExt_TopkOp : IREELinalgExt_Op<"topk",[
+ 
+ def IREELinalgExt_ArgCompareOp : IREELinalgExt_Op<"arg_compare", [
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<LinalgFusionInterface,
+    ["getIndexingMapsForResults", "getIndexingMapsForOperands",
+     "getStaticLoopRanges"]>,
+@@ -778,7 +778,7 @@ def IREELinalgExt_AttentionOp : IREELinalgExt_Op<"attention",
+       ["getIndexingMapsForResults", "getIndexingMapsForOperands",
+        "getStaticLoopRanges"]>,
+      DeclareOpInterfaceMethods<IndexingMapOpInterface, ["getMatchingIndexingMap"]>,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<AggregatedOpInterface, ["decomposeOperation"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+@@ -885,7 +885,7 @@ def IREELinalgExt_AttentionOp : IREELinalgExt_Op<"attention",
+ 
+ def IREELinalgExt_OnlineAttentionOp : IREELinalgExt_Op<"online_attention",
+     [IndexingMapOpInterface,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<AggregatedOpInterface, ["decomposeOperation"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+@@ -1183,7 +1183,7 @@ def IREELinalgExt_ExpReductionOp : IREELinalgExt_Op<"exp_reduction", [
+ 
+ def IREELinalgExt_Im2colOp : IREELinalgExt_Op<"im2col",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<AggregatedOpInterface, ["decomposeOperation"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+@@ -1403,7 +1403,7 @@ let opDocGroup = OpGroupDataTilingOps in {
+ 
+ def IREELinalgExt_PackOp : IREELinalgExt_Op<"pack", [
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<LinalgExtInterface>,
+   DeclareOpInterfaceMethods<TilingInterface,
+     ["getIterationDomain",
+@@ -1567,7 +1567,7 @@ def IREELinalgExt_PackOp : IREELinalgExt_Op<"pack", [
+ 
+ def IREELinalgExt_UnPackOp : IREELinalgExt_Op<"unpack", [
+   AttrSizedOperandSegments,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<LinalgExtInterface>,
+   DeclareOpInterfaceMethods<TilingInterface,
+     ["getIterationDomain",
+@@ -1702,7 +1702,7 @@ let opDocGroup = OpGroupWinogradOps in {
+ 
+ def IREELinalgExt_WinogradInputTransformOp : IREELinalgExt_Op<"winograd.input_transform",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+        "getLoopIteratorTypes",
+@@ -1808,7 +1808,7 @@ def IREELinalgExt_WinogradInputTransformOp : IREELinalgExt_Op<"winograd.input_tr
+ 
+ def IREELinalgExt_WinogradFilterTransformOp : IREELinalgExt_Op<"winograd.filter_transform",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+        "getLoopIteratorTypes",
+@@ -1919,7 +1919,7 @@ def IREELinalgExt_WinogradFilterTransformOp : IREELinalgExt_Op<"winograd.filter_
+ 
+ def IREELinalgExt_WinogradOutputTransformOp : IREELinalgExt_Op<"winograd.output_transform",
+     [AttrSizedOperandSegments,
+-     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++     DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+      DeclareOpInterfaceMethods<TilingInterface,
+       ["getIterationDomain",
+        "getLoopIteratorTypes",
+@@ -2038,7 +2038,7 @@ def IREELinalgExt_CustomOp : IREELinalgExt_Op<"custom_op", [
+   DeclareOpInterfaceMethods<AggregatedOpInterface, [
+     "decomposeOperation"]>,
+   DeclareOpInterfaceMethods<LinalgFusionInterface>,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<TilingInterface,
+     ["getIterationDomain",
+      "getLoopIteratorTypes",
+diff --git a/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtOps.td b/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtOps.td
+index 13e77d890d..e1ddf2290b 100644
+--- a/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtOps.td
++++ b/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtOps.td
+@@ -86,7 +86,7 @@ def IREETensorExt_BitCastOp : IREETensorExt_PureOp<"bitcast", [
+ def IREETensorExt_DispatchTensorLoadOp : IREETensorExt_PureOp<"dispatch.tensor.load", [
+   AttrSizedOperandSegments,
+   OffsetSizeAndStrideOpInterface,
+-  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface>,
++  DeclareOpInterfaceMethods<ReifyRankedShapedTypeOpInterface, ["reifyResultShapes"]>,
+   DeclareOpInterfaceMethods<Util_TiedOpInterface, [
+       "getTiedResult",
+       "getTiedResultOperandIndex",

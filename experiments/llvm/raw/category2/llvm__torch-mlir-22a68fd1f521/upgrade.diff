@@ -1,0 +1,120 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 358199db..76eca2ef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+index 02d1390e..649da884 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+@@ -535,6 +535,38 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+     return std::nullopt;
+   }
+ 
++  if (!fillValuesType || fillValuesType.getRank() < ND)
++    return std::nullopt;
++
++  SmallVector<int64_t> fillValuesShape =
++      llvm::to_vector(fillValuesType.getShape());
++  SmallVector<int64_t> fillValuesSliceShape = fillValuesShape;
++  SmallVector<int64_t> fillValuesSliceStart(fillValuesType.getRank(), 0);
++  bool needsFillValuesSlice = false;
++  for (int i = 0; i < ND; i++) {
++    int64_t indexDim = indicesType.getShape()[i];
++    if (indexDim > fillValuesShape[i])
++      return std::nullopt;
++    if (indexDim != fillValuesShape[i]) {
++      fillValuesSliceShape[i] = indexDim;
++      needsFillValuesSlice = true;
++    }
++  }
++
++  if (needsFillValuesSlice) {
++    fillValues = tosa::CreateOpAndInfer<tosa::SliceOp>(
++                       rewriter, op->getLoc(),
++                       RankedTensorType::get(fillValuesSliceShape,
++                                             fillValuesType.getElementType()),
++                       fillValues,
++                       tosa::getTosaConstShape(rewriter, op->getLoc(),
++                                               fillValuesSliceStart),
++                       tosa::getTosaConstShape(rewriter, op->getLoc(),
++                                               fillValuesSliceShape))
++                       .getResult();
++    fillValuesType = cast<RankedTensorType>(fillValues.getType());
++  }
++
+   // Calculate N, K, W, C.  (N is always 1)
+   // number of indices/selected value in each batch product(indices.shape[0:-1])
+   // (all but the last dimension) W = 1*3 = 3
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )
+diff --git a/test/Conversion/TorchToTosa/basic.mlir b/test/Conversion/TorchToTosa/basic.mlir
+index 97decc93..1312fb6f 100644
+--- a/test/Conversion/TorchToTosa/basic.mlir
++++ b/test/Conversion/TorchToTosa/basic.mlir
+@@ -2383,25 +2383,28 @@ func.func @torch.aten.empty.memory_format$basic() -> !torch.vtensor<[3,4],si64>
+ // CHECK:           %[[VAL_10:.*]] = "tosa.const"() <{values = dense<{{\[\[}}{{\[\[}}0], [0], [0]], {{\[\[}}0], [0], [0]], {{\[\[}}0], [0], [0]], {{\[\[}}0], [0], [0]]], {{\[\[}}[1], [1], [1]], {{\[\[}}1], [1], [1]], {{\[\[}}1], [1], [1]], {{\[\[}}1], [1], [1]]]]> : tensor<2x4x3x1xi32>}> : () -> tensor<2x4x3x1xi32>
+ // CHECK:           %[[VAL_11:.*]] = "tosa.const"() <{values = dense<{{\[\[}}{{\[\[}}0], [1], [2]], {{\[\[}}0], [1], [2]], {{\[\[}}0], [1], [2]], {{\[\[}}0], [1], [2]]], {{\[\[}}[0], [1], [2]], {{\[\[}}0], [1], [2]], {{\[\[}}0], [1], [2]], {{\[\[}}0], [1], [2]]]]> : tensor<2x4x3x1xi32>}> : () -> tensor<2x4x3x1xi32>
+ // CHECK:           %[[VAL_12:.*]] = tosa.concat %[[VAL_10]], %[[VAL_9]], %[[VAL_11]] {axis = 3 : i32} : (tensor<2x4x3x1xi32>, tensor<2x4x3x1xi32>, tensor<2x4x3x1xi32>) -> tensor<2x4x3x3xi32>
+-// CHECK:           %[[VAL_13:.*]] = tosa.const_shape  {values = dense<[1, 36, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
+-// CHECK:           %[[VAL_14:.*]] = tosa.reshape %[[VAL_3]], %[[VAL_13]] : (tensor<3x4x3xf32>, !tosa.shape<3>) -> tensor<1x36x1xf32>
+-// CHECK:           %[[VAL_15:.*]] = tosa.const_shape  {values = dense<[1, 480, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
+-// CHECK:           %[[VAL_16:.*]] = tosa.reshape %[[VAL_5]], %[[VAL_15]] : (tensor<10x8x6xf32>, !tosa.shape<3>) -> tensor<1x480x1xf32>
+-// CHECK:           %[[VAL_17:.*]] = tosa.const_shape  {values = dense<[24, 3]> : tensor<2xindex>} : () -> !tosa.shape<2>
+-// CHECK:           %[[VAL_18:.*]] = tosa.reshape %[[VAL_12]], %[[VAL_17]] : (tensor<2x4x3x3xi32>, !tosa.shape<2>) -> tensor<24x3xi32>
+-// CHECK:           %[[VAL_19:.*]] = "tosa.const"() <{values = dense<[48, 6, 1]> : tensor<3xi32>}> : () -> tensor<3xi32>
+-// CHECK:           %[[VAL_20:.*]] = tosa.const_shape  {values = dense<[1, 3]> : tensor<2xindex>} : () -> !tosa.shape<2>
+-// CHECK:           %[[VAL_21:.*]] = tosa.reshape %[[VAL_19]], %[[VAL_20]] : (tensor<3xi32>, !tosa.shape<2>) -> tensor<1x3xi32>
+-// CHECK:           %[[VAL_22:.*]] = "tosa.const"() <{values = dense<0> : tensor<1xi8>}> : () -> tensor<1xi8>
+-// CHECK:           %[[VAL_23:.*]] = tosa.mul %[[VAL_18]], %[[VAL_21]], %[[VAL_22]] : (tensor<24x3xi32>, tensor<1x3xi32>, tensor<1xi8>) -> tensor<24x3xi32>
+-// CHECK:           %[[VAL_24:.*]] = tosa.reduce_sum %[[VAL_23]] {axis = 1 : i32} : (tensor<24x3xi32>) -> tensor<24x1xi32>
+-// CHECK:           %[[VAL_25:.*]] = tosa.const_shape  {values = dense<[1, 24]> : tensor<2xindex>} : () -> !tosa.shape<2>
+-// CHECK:           %[[VAL_26:.*]] = tosa.reshape %[[VAL_24]], %[[VAL_25]] : (tensor<24x1xi32>, !tosa.shape<2>) -> tensor<1x24xi32>
+-// CHECK:           %[[VAL_27:.*]] = tosa.scatter %[[VAL_16]], %[[VAL_26]], %[[VAL_14]] : (tensor<1x480x1xf32>, tensor<1x24xi32>, tensor<1x36x1xf32>) -> tensor<1x480x1xf32>
+-// CHECK:           %[[VAL_28:.*]] = tosa.const_shape  {values = dense<[10, 8, 6]> : tensor<3xindex>} : () -> !tosa.shape<3>
+-// CHECK:           %[[VAL_29:.*]] = tosa.reshape %[[VAL_27]], %[[VAL_28]] : (tensor<1x480x1xf32>, !tosa.shape<3>) -> tensor<10x8x6xf32>
+-// CHECK:           %[[VAL_30:.*]] = torch_c.from_builtin_tensor %[[VAL_29]] : tensor<10x8x6xf32> -> !torch.vtensor<[10,8,6],f32>
+-// CHECK:           return %[[VAL_30]] : !torch.vtensor<[10,8,6],f32>
++// CHECK:           %[[VAL_13:.*]] = tosa.const_shape  {values = dense<[2, 4, 3]> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_14:.*]] = tosa.const_shape  {values = dense<0> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_15:.*]] = tosa.slice %[[VAL_3]], %[[VAL_14]], %[[VAL_13]] : (tensor<3x4x3xf32>, !tosa.shape<3>, !tosa.shape<3>) -> tensor<2x4x3xf32>
++// CHECK:           %[[VAL_16:.*]] = tosa.const_shape  {values = dense<[1, 24, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_17:.*]] = tosa.reshape %[[VAL_15]], %[[VAL_16]] : (tensor<2x4x3xf32>, !tosa.shape<3>) -> tensor<1x24x1xf32>
++// CHECK:           %[[VAL_18:.*]] = tosa.const_shape  {values = dense<[1, 480, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_19:.*]] = tosa.reshape %[[VAL_5]], %[[VAL_18]] : (tensor<10x8x6xf32>, !tosa.shape<3>) -> tensor<1x480x1xf32>
++// CHECK:           %[[VAL_20:.*]] = tosa.const_shape  {values = dense<[24, 3]> : tensor<2xindex>} : () -> !tosa.shape<2>
++// CHECK:           %[[VAL_21:.*]] = tosa.reshape %[[VAL_12]], %[[VAL_20]] : (tensor<2x4x3x3xi32>, !tosa.shape<2>) -> tensor<24x3xi32>
++// CHECK:           %[[VAL_22:.*]] = "tosa.const"() <{values = dense<[48, 6, 1]> : tensor<3xi32>}> : () -> tensor<3xi32>
++// CHECK:           %[[VAL_23:.*]] = tosa.const_shape  {values = dense<[1, 3]> : tensor<2xindex>} : () -> !tosa.shape<2>
++// CHECK:           %[[VAL_24:.*]] = tosa.reshape %[[VAL_22]], %[[VAL_23]] : (tensor<3xi32>, !tosa.shape<2>) -> tensor<1x3xi32>
++// CHECK:           %[[VAL_25:.*]] = "tosa.const"() <{values = dense<0> : tensor<1xi8>}> : () -> tensor<1xi8>
++// CHECK:           %[[VAL_26:.*]] = tosa.mul %[[VAL_21]], %[[VAL_24]], %[[VAL_25]] : (tensor<24x3xi32>, tensor<1x3xi32>, tensor<1xi8>) -> tensor<24x3xi32>
++// CHECK:           %[[VAL_27:.*]] = tosa.reduce_sum %[[VAL_26]] {axis = 1 : i32} : (tensor<24x3xi32>) -> tensor<24x1xi32>
++// CHECK:           %[[VAL_28:.*]] = tosa.const_shape  {values = dense<[1, 24]> : tensor<2xindex>} : () -> !tosa.shape<2>
++// CHECK:           %[[VAL_29:.*]] = tosa.reshape %[[VAL_27]], %[[VAL_28]] : (tensor<24x1xi32>, !tosa.shape<2>) -> tensor<1x24xi32>
++// CHECK:           %[[VAL_30:.*]] = tosa.scatter %[[VAL_19]], %[[VAL_29]], %[[VAL_17]] : (tensor<1x480x1xf32>, tensor<1x24xi32>, tensor<1x24x1xf32>) -> tensor<1x480x1xf32>
++// CHECK:           %[[VAL_31:.*]] = tosa.const_shape  {values = dense<[10, 8, 6]> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_32:.*]] = tosa.reshape %[[VAL_30]], %[[VAL_31]] : (tensor<1x480x1xf32>, !tosa.shape<3>) -> tensor<10x8x6xf32>
++// CHECK:           %[[VAL_33:.*]] = torch_c.from_builtin_tensor %[[VAL_32]] : tensor<10x8x6xf32> -> !torch.vtensor<[10,8,6],f32>
++// CHECK:           return %[[VAL_33]] : !torch.vtensor<[10,8,6],f32>
+ // CHECK:         }
+ func.func @torch.aten.scatter.src$basic(%arg0: !torch.vtensor<[10,8,6],f32>, %arg1: !torch.vtensor<[2,4,3],si64>, %arg2: !torch.vtensor<[3,4,3],f32>) -> !torch.vtensor<[10,8,6],f32> {
+   %int1 = torch.constant.int 1

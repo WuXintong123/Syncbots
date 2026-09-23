@@ -1,0 +1,34 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 1bb3165bbb..be0c83e16a 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-49d5bb0ad0cb31410184c462801c5049ad671517
++ebf5d9ef7de29b55fd9e9d504f83689b4013e0de
+diff --git a/test/Conversion/warp_specialize_to_llvm.mlir b/test/Conversion/warp_specialize_to_llvm.mlir
+index b512fab076..0a9bf8ca88 100644
+--- a/test/Conversion/warp_specialize_to_llvm.mlir
++++ b/test/Conversion/warp_specialize_to_llvm.mlir
+@@ -660,14 +660,18 @@ llvm.func @remat_subgraph(%arg0: i32, %arg1: i32) attributes {allocation.offset
+   }
+   partition0(%arg2: !llvm.ptr<3>, %arg3: i32) num_warps(1) {
+   // CHECK: ^bb4:
++    // CHECK-NEXT: [[CAPTURE_PTR:%.*]] = llvm.getelementptr [[ADDR]][0, 0]
++    // CHECK-NEXT: [[CAPTURE:%.*]] = llvm.load [[CAPTURE_PTR]] {alignment = 1 : i64}
+     // CHECK-NEXT: "llvm.nvvm.barrier.cta.sync.all"([[C1]])
+-    // CHECK-NEXT: [[ADD:%.*]] = llvm.add %arg0, %arg1 : i32
+-    // CHECK-NEXT: [[MUL:%.*]] = llvm.mul [[ADD]], %arg1 : i32
+-    // CHECK-NEXT: [[UDIV:%.*]] = llvm.udiv [[ADD]], [[MUL]] : i32
+     // CHECK-NEXT: [[PTR:%.*]] = llvm.getelementptr [[ADDR]][%arg0]
+-    // CHECK-NEXT: "use"([[PTR]], [[UDIV]])
++    // CHECK-NEXT: "use"([[PTR]], [[CAPTURE]])
+     "use"(%arg2, %arg3) : (!llvm.ptr<3>, i32) -> ()
+     // CHECK-NEXT: "llvm.nvvm.barrier.cta.sync.all"([[C1]])
++    // CHECK: [[ADD:%.*]] = llvm.add %arg0, %arg1 : i32
++    // CHECK-NEXT: [[MUL:%.*]] = llvm.mul [[ADD]], %arg1 : i32
++    // CHECK-NEXT: [[UDIV:%.*]] = llvm.udiv [[ADD]], [[MUL]] : i32
++    // CHECK: [[CAPTURE_STORE_PTR:%.*]] = llvm.getelementptr [[ADDR]][0, 0]
++    // CHECK-NEXT: llvm.store [[UDIV]], [[CAPTURE_STORE_PTR]] {alignment = 1 : i64}
+     ttg.warp_return
+   } : (!llvm.ptr<3>, i32) -> ()
+   llvm.return

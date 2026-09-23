@@ -1,0 +1,81 @@
+{
+  "instance_id": "iree-org__iree-db7f7b1bf051",
+  "repo": "iree-org/iree",
+  "commit_hash": "db7f7b1bf051b445ce4e22d23c5d50a538d1aa9c",
+  "parent_commit": "f975268f4710ab8430716fad65ceeb208849ed2e",
+  "llvm_hash_before": "d590ba39f61beedf1ec8b26972366631d3332ff2",
+  "llvm_hash_after": "33d3ba67dd2145f9f4d6b78d91c7a9211153819e",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "",
+  "validation_budget": {
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/plugins/target/VMVX/VMVXTarget.cpp",
+    "compiler/src/iree/compiler/API/CMakeLists.txt",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-iree70-20260921-010659/iree-org__iree/three-way-mcp-v3/category1/iree-org__iree-db7f7b1bf051",
+  "diff_stat": {
+    "total": {
+      "insertions": 9,
+      "deletions": 4,
+      "files_changed": 2
+    },
+    "files": {
+      "compiler/plugins/target/VMVX/VMVXTarget.cpp": {
+        "insertions": 5,
+        "deletions": 3
+      },
+      "compiler/src/iree/compiler/API/CMakeLists.txt": {
+        "insertions": 4,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "31 libc.so.6          0x0000770397ecc28b __libc_start_main + 139\n32 iree-opt           0x0000645b9c5146c5\nexternal/repos/iree-category1/compiler/src/iree/compiler/InputConversion/Common/test/demote_i64_to_i32.mlir:83:17: error: CHECK-LABEL: expected string not found in input\n// CHECK-LABEL: util.func public @arith_cmpi_i64\n                ^\n<stdin>:55:40: note: scanning from here\n...\n\nThe following tests FAILED:\n\t911 - iree/compiler/InputConversion/Common/test/demote_i64_to_i32.mlir.test (Failed) iree/compiler/InputConversion/Common/test test-type=lit-test\n\n...\nlocal                                                                  =  10.94 sec*proc (77 tests)\nnoasan                                                                 =   0.63 sec*proc (2 tests)\nnomsan                                                                 =   0.62 sec*proc (1 test)\nnoriscv                                                                = 131.37 sec*proc (58 tests)\nnotsan                                                                 =   0.62 sec*proc (1 test)\nnoubsan                                                                =   0.62 sec*proc (1 test)\nnowasm                                                                 = 135.14 sec*proc (142 tests)\nrequires-dtz                                                           =   0.01 sec*proc (1 test)\nrequires-filesystem                                                    =   0.04 sec*proc (4 tests)\ntest-type=check-test                                                   =  24.40 sec*proc (407 tests)\ntest-type=lit-test                                                     = 214.73 sec*proc (993 tests)\n\nTotal Test time (real) =  30.23 sec\n\nThe following tests FAILED:\n\t911 - iree/compiler/InputConversion/Common/test/demote_i64_to_i32.mlir.test (Failed) iree/compiler/InputConversion/Common/test test-type=lit-test\n\n+ ctest --test-dir build --timeout 900 --output-on-failure --no-tests=error --label-exclude '(^nodocker$|^driver=vulkan$|^driver=metal$|^driver=cuda$|^driver=hip$|^vulkan_uses_vk_khr_shader_float16_int8$|^requires-gpu|^requires-gpu-sm80$|^requires-gpu-rdna3$|^requires-gpu-rdna4$|^requires-multiple-devices$)' --exclude-regex '(^iree/samples/custom_dispatch/cpu/embedded/example_hal.mlir.test$|^iree/samples/custom_dispatch/cpu/embedded/example_stream.mlir.test$|^iree/samples/custom_dispatch/cpu/embedded/example_transform.mlir.test$)'\nErrors while running CTest\n",
+  "start_time": "2026-09-21T20:41:35.929093+08:00",
+  "end_time": "2026-09-21T21:08:29.843769+08:00",
+  "duration_sec": 1613.91
+}

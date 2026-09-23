@@ -1,5 +1,0 @@
-The test passes now. Let me summarize the fix:
-
-**Root cause:** LLVM commit `9349a10f9330` changed `llvm.udiv` and `llvm.sdiv` to no longer be marked as `Pure` (to prevent incorrect hoisting by LICM). This affected Triton's warp specialization pass, which previously could rematerialize `udiv` and its dependency chain (`add`, `mul`, `udiv`) inside partition blocks. Since `udiv` is no longer pure, the pass now passes the `udiv` result through shared memory instead.
-
-**Fix:** Updated the CHECK patterns in `test/Conversion/warp_specialize_to_llvm.mlir` for the `@remat_subgraph` test to match the new codegen, which loads the `udiv` result from shared memory (`getelementptr` + `load`) before the barrier instead of rematerializing the full computation chain.

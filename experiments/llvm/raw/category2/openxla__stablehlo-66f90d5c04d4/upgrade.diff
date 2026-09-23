@@ -1,0 +1,89 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index f257fae4..11553a96 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-f01e760c08365426de95f02dc2c2dc670eb47352
++0230d63b4a8b9f420b0aaac373891df1199715a8
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+index b7cef8e2..a5ba2e74 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+@@ -47,11 +47,13 @@ Value buildRescale(PatternRewriter &rewriter, Location loc,
+                    bool doubleRound, bool scale32, bool perChannel) {
+   auto rescale_op = rewriter.create<RescaleOp>(
+       loc, outputType, inputVal,
++      getConstTensorInt<int32_t>(rewriter, loc, {multiplier}),
++      getConstTensorInt<int8_t>(rewriter, loc,
++                                {static_cast<int8_t>(shift)}),
+       rewriter.getI32IntegerAttr(static_cast<int32_t>(inputZp)),
+       rewriter.getI32IntegerAttr(static_cast<int32_t>(outputZp)),
+-      rewriter.getDenseI32ArrayAttr({multiplier}),
+-      rewriter.getDenseI8ArrayAttr({static_cast<int8_t>(shift)}),
+-      rewriter.getBoolAttr(scale32), rewriter.getBoolAttr(doubleRound),
++      rewriter.getBoolAttr(scale32),
++      rewriter.getStringAttr(doubleRound ? "DOUBLE_ROUND" : "SINGLE_ROUND"),
+       rewriter.getBoolAttr(perChannel),
+       /*input_unsigned=*/rewriter.getBoolAttr(false),
+       /*output_unsigned=*/rewriter.getBoolAttr(false));
+diff --git a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+index 11bc22ba..714cb920 100644
+--- a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
++++ b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+@@ -17,6 +17,7 @@ limitations under the License.
+ #include <memory>
+ #include <utility>
+ 
++#include "llvm/ADT/STLExtras.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+ #include "mlir/Dialect/Quant/IR/Quant.h"
+ #include "mlir/Dialect/Tosa/IR/TosaOps.h"
+@@ -65,13 +66,14 @@ LogicalResult ConvertTosaRescaleToStablehlo::matchAndRewrite(
+   }
+ 
+   bool scale32 = op.getScale32();
+-  bool doubleRound = op.getDoubleRound();
++  bool singleRound = op.getRoundingMode() == "SINGLE_ROUND";
+   bool perChannel = op.getPerChannel();
+ 
+-  if (perChannel || doubleRound || !scale32) {
++  if (perChannel || !singleRound || !scale32) {
+     return rewriter.notifyMatchFailure(
+         op,
+-        "per_channel, double_round, or scale32=false are not yet supported");
++        "per_channel, non-single rounding, or scale32=false are not yet "
++        "supported");
+   }
+ 
+   auto inputEType = inputType.getElementType();
+@@ -106,12 +108,27 @@ LogicalResult ConvertTosaRescaleToStablehlo::matchAndRewrite(
+   auto i32Type = inputType.clone(rewriter.getI32Type());
+   auto i64Type = inputType.clone(rewriter.getI64Type());
+ 
+-  // construct multiplier, shift constant values from op attrs
++  // Construct multiplier and shift constant values from op operands.
+   // for scale32, multiplier is tensor of i32
++  DenseElementsAttr multiplierAttr;
++  if (!matchPattern(op.getMultiplier(), m_Constant(&multiplierAttr))) {
++    return rewriter.notifyMatchFailure(
++        op, "tosa.rescale requires a constant multiplier input");
++  }
++  DenseElementsAttr shiftAttr;
++  if (!matchPattern(op.getShift(), m_Constant(&shiftAttr))) {
++    return rewriter.notifyMatchFailure(
++        op, "tosa.rescale requires a constant shift input");
++  }
++  auto multiplierValues = llvm::to_vector(multiplierAttr.getValues<int32_t>());
++  auto shiftValues = llvm::to_vector(shiftAttr.getValues<int8_t>());
+   Value multiplier = getStablehloConstantOp(
+-      rewriter, loc, DenseElementsAttr::get(i32Type, op.getMultiplier()));
++      rewriter, loc,
++      DenseElementsAttr::get(i32Type,
++                             llvm::ArrayRef<int32_t>(multiplierValues)));
+   Value shift = getStablehloConstantOp(
+-      rewriter, loc, DenseElementsAttr::get(i8Type, op.getShift()));
++      rewriter, loc,
++      DenseElementsAttr::get(i8Type, llvm::ArrayRef<int8_t>(shiftValues)));
+ 
+   // construct inputZp and outputZp from op attrs
+   Value inputZpI32 = getStablehloConstantOp(

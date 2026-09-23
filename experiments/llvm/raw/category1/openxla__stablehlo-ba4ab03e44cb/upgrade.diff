@@ -1,0 +1,211 @@
+diff --git a/WORKSPACE.bazel b/WORKSPACE.bazel
+index e2038e6e..ef5c8db6 100644
+--- a/WORKSPACE.bazel
++++ b/WORKSPACE.bazel
+@@ -17,9 +17,9 @@ workspace(name = "stablehlo")
+ 
+ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+ 
+-LLVM_COMMIT = "741fef3a445339523500f614e0f752b9a74517a6"
++LLVM_COMMIT = "2b8bff6f66fd90ac658d0ae0d7f9a83ffadfd77f"
+ 
+-LLVM_SHA256 = "ae542233c385388cb5f8ce04bf2085ed108b1a592c530c1746e8c92d00bd33fb"
++LLVM_SHA256 = "bd3fb6d63b2952b036b2c9ad1ae7b5766e3a67955c7677ab4e8d8a3577700229"
+ 
+ http_archive(
+     name = "llvm-raw",
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index ab6a7595..df4519b4 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-741fef3a445339523500f614e0f752b9a74517a6
++2b8bff6f66fd90ac658d0ae0d7f9a83ffadfd77f
+diff --git a/stablehlo/dialect/StablehloOps.h b/stablehlo/dialect/StablehloOps.h
+index 8b2bc32f..fe99aee4 100644
+--- a/stablehlo/dialect/StablehloOps.h
++++ b/stablehlo/dialect/StablehloOps.h
+@@ -24,6 +24,7 @@ limitations under the License.
+ #include "mlir/Dialect/Quant/IR/QuantTypes.h"
+ #include "mlir/Dialect/Shape/IR/Shape.h"
+ #include "mlir/IR/Attributes.h"
++#include "mlir/IR/Block.h"
+ #include "mlir/IR/Builders.h"
+ #include "mlir/IR/BuiltinAttributes.h"
+ #include "mlir/IR/BuiltinTypes.h"
+@@ -33,6 +34,7 @@ limitations under the License.
+ #include "mlir/IR/MLIRContext.h"
+ #include "mlir/IR/OpDefinition.h"
+ #include "mlir/IR/Operation.h"
++#include "mlir/IR/Region.h"
+ #include "mlir/IR/TensorEncoding.h"
+ #include "mlir/IR/TypeUtilities.h"
+ #include "mlir/IR/Types.h"
+@@ -174,6 +176,21 @@ SortOp createSortOp(PatternRewriter *rewriter, const Location &loc,
+                     const llvm::ArrayRef<Type> &elementTypes, int64_t dimension,
+                     bool isStable, ComparisonDirection direction);
+ 
++template <typename OpTy>
++void buildReduceBody(Type elementType, Region &body, OpBuilder &builder) {
++  OpBuilder::InsertionGuard guard(builder);
++  Block *block = builder.createBlock(&body);
++
++  // Block arguments are scalars of the given element type.
++  Type type = RankedTensorType::get(/*shape=*/{}, elementType);
++  Location loc = body.getLoc();
++  block->addArguments({type, type}, {loc, loc});
++
++  auto reducer =
++      builder.create<OpTy>(loc, block->getArgument(0), block->getArgument(1));
++  builder.create<stablehlo::ReturnOp>(loc, reducer.getResult());
++}
++
+ }  // end namespace stablehlo
+ }  // end namespace mlir
+ 
+diff --git a/stablehlo/dialect/TypeInference.cpp b/stablehlo/dialect/TypeInference.cpp
+index f658cb13..3d5cc9b0 100644
+--- a/stablehlo/dialect/TypeInference.cpp
++++ b/stablehlo/dialect/TypeInference.cpp
+@@ -879,7 +879,8 @@ LogicalResult verifyReplicaGroups(std::optional<Location> location,
+ 
+   auto replicaIds = replicaGroups.getValues<int64_t>();
+ 
+-  llvm::SmallSet<int64_t, 8> replicaIdsSeen;
++  // Large programs can have many replicas, use a set with efficient lookup.
++  llvm::DenseSet<int64_t> replicaIdsSeen;
+   for (int64_t replicaId : replicaIds) {
+     // Replica groups are stored in a 2D tensor. If the op supports non-uniform
+     // groups, null replica IDs are stored as -1.
+@@ -1841,6 +1842,7 @@ LogicalResult inferAllToAllOp(
+                                  /*allGroupsMustHaveSameSize=*/true,
+                                  /*useGlobalDeviceIds=*/false, splitCount)))
+     return failure();
++
+   for (const Value& operand : operands) {
+     auto operandType = cast<RankedTensorType>(operand.getType());
+ 
+@@ -3562,6 +3564,19 @@ LogicalResult verifyAllGatherOp(std::optional<Location> location,
+                                 DenseIntElementsAttr replicaGroups,
+                                 int64_t channelId, bool useGlobalDeviceIds,
+                                 ValueRange results) {
++  // all_gather_i3, all_gather_c2, all_gather_c4
++  if (failed(verifyReplicaGroups(location, replicaGroups,
++                                 /*allGroupsMustHaveSameSize=*/true,
++                                 useGlobalDeviceIds,
++                                 /*expectedGroupSize=*/std::nullopt)))
++    return failure();
++
++  // all_gather_c5
++  if (useGlobalDeviceIds && channelId < 0)
++    return emitOptionalError(
++        location,
++        "channel_id cannot be negative when useGlobalDeviceIds is set");
++
+   for (const auto& [operand, result] : llvm::zip(operands, results)) {
+     auto operandType = cast<RankedTensorType>(operand.getType());
+     auto resultType = cast<RankedTensorType>(result.getType());
+@@ -3577,19 +3592,6 @@ LogicalResult verifyAllGatherOp(std::optional<Location> location,
+           location,
+           "dimension size of operand at 'all_gather_dim' cannot be zero");
+ 
+-    // all_gather_i3, all_gather_c2, all_gather_c4
+-    if (failed(verifyReplicaGroups(location, replicaGroups,
+-                                   /*allGroupsMustHaveSameSize=*/true,
+-                                   useGlobalDeviceIds,
+-                                   /*expectedGroupSize=*/std::nullopt)))
+-      return failure();
+-
+-    // all_gather_c5
+-    if (useGlobalDeviceIds && channelId < 0)
+-      return emitOptionalError(
+-          location,
+-          "channel_id cannot be negative when useGlobalDeviceIds is set");
+-
+     // all_gather_c6
+     if (resultType.getRank() != operandType.getRank())
+       return emitOptionalError(location,
+@@ -3788,7 +3790,7 @@ LogicalResult verifyCollectiveBroadcastOp(std::optional<Location> location,
+         "but instead it is of rank ", replicaGroupType.getRank());
+ 
+   auto replicaIds = replicaGroups.getValues<int64_t>();
+-  llvm::SmallSet<int64_t, 8> replicaIdsSeen;
++  llvm::DenseSet<int64_t> replicaIdsSeen;
+   for (int64_t replicaId : replicaIds) {
+     // collective_broadcast_c2
+     // We only check that is is not negative, as it is impossible
+diff --git a/stablehlo/integrations/c/StablehloDialectApi.cpp b/stablehlo/integrations/c/StablehloDialectApi.cpp
+index 43248fc6..343f8d0b 100644
+--- a/stablehlo/integrations/c/StablehloDialectApi.cpp
++++ b/stablehlo/integrations/c/StablehloDialectApi.cpp
+@@ -78,10 +78,11 @@ MlirLogicalResult stablehloGetSmallerVersion(MlirStringRef version1,
+ 
+ MlirLogicalResult stablehloSerializePortableArtifactFromModule(
+     MlirModule moduleStr, MlirStringRef targetVersion,
+-    MlirStringCallback callback, void *userData) {
++    MlirStringCallback callback, void *userData, bool allowOtherDialects) {
+   mlir::detail::CallbackOstream stream(callback, userData);
+   if (failed(mlir::stablehlo::serializePortableArtifact(
+-          unwrap(moduleStr), unwrap(targetVersion), stream)))
++          unwrap(moduleStr), unwrap(targetVersion), stream,
++          allowOtherDialects)))
+     return mlirLogicalResultFailure();
+   return mlirLogicalResultSuccess();
+ }
+diff --git a/stablehlo/integrations/c/StablehloDialectApi.h b/stablehlo/integrations/c/StablehloDialectApi.h
+index 1d599781..385156bf 100644
+--- a/stablehlo/integrations/c/StablehloDialectApi.h
++++ b/stablehlo/integrations/c/StablehloDialectApi.h
+@@ -92,7 +92,8 @@ MLIR_CAPI_EXPORTED MlirLogicalResult
+ stablehloSerializePortableArtifactFromModule(MlirModule moduleStr,
+                                              MlirStringRef targetVersion,
+                                              MlirStringCallback callback,
+-                                             void* userData);
++                                             void* userData,
++                                             bool allowOtherDialects = false);
+ 
+ // Read a StableHLO program from a portable artifact, returning the module as
+ // MLIR bytecode. Note, this bytecode returned is not a portable artifact,
+diff --git a/stablehlo/integrations/python/StablehloApi.cpp b/stablehlo/integrations/python/StablehloApi.cpp
+index 76e059e9..e15423c9 100644
+--- a/stablehlo/integrations/python/StablehloApi.cpp
++++ b/stablehlo/integrations/python/StablehloApi.cpp
+@@ -102,20 +102,22 @@ void AddStablehloApi(nb::module_ &m) {
+   //
+   m.def(
+       "serialize_portable_artifact",
+-      [](MlirModule module, std::string_view target) -> nb::bytes {
++      [](MlirModule module, std::string_view target,
++         bool allowOtherDialects) -> nb::bytes {
+         StringWriterHelper accumulator;
+         if (mlirLogicalResultIsFailure(
+                 stablehloSerializePortableArtifactFromModule(
+                     module, toMlirStringRef(target),
+                     accumulator.getMlirStringCallback(),
+-                    accumulator.getUserData()))) {
++                    accumulator.getUserData(), allowOtherDialects))) {
+           throw nb::value_error("failed to serialize module");
+         }
+ 
+         std::string serialized = accumulator.toString();
+         return nb::bytes(serialized.data(), serialized.size());
+       },
+-      nb::arg("module"), nb::arg("target"));
++      nb::arg("module"), nb::arg("target"),
++      nb::arg("allow_other_dialects") = false);
+ 
+   m.def(
+       "deserialize_portable_artifact",
+diff --git a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+index de899723..699551dd 100644
+--- a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
++++ b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+@@ -9,7 +9,7 @@ func.func @uint16_to_int16(%arg0: memref<*xui16>) -> memref<ui16> {
+   %3 = builtin.unrealized_conversion_cast %2 : memref<i16> to memref<ui16>
+   %4 = bufferization.to_tensor %3 : memref<ui16> to tensor<ui16>
+   %5 = builtin.unrealized_conversion_cast %4 : tensor<ui16> to tensor<i16>
+-  %6 = bufferization.to_memref %5 : tensor<i16> to memref<i16>
++  %6 = bufferization.to_buffer %5 : tensor<i16> to memref<i16>
+   %7 = builtin.unrealized_conversion_cast %6 : memref<i16> to memref<ui16>
+   func.return %7 : memref<ui16>
+ }

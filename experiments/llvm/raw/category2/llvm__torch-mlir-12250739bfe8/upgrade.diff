@@ -1,0 +1,274 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d65bf3d9..c2fdc946 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -242,7 +242,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
+index 398926e8..4c671f1f 100644
+--- a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
++++ b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
+@@ -28,6 +28,13 @@ mlir::tosa::MulOp createMulOpAndCast(PatternRewriter &rewriter, Operation *op,
+                                      TensorType outType, Value lhs, Value rhs,
+                                      int32_t shift);
+ 
++Value createTosaConstShape(PatternRewriter &rewriter, Location loc,
++                           ArrayRef<int64_t> values);
++
++tosa::TileOp createTosaTileOp(PatternRewriter &rewriter, Location loc,
++                              Type resultType, Value input,
++                              ArrayRef<int64_t> multiples);
++
+ // Create TOSA elementwise binary op with type conversion if necessary.
+ template <typename TosaOpT>
+ TosaOpT createBinaryOpAndCast(PatternRewriter &rewriter, Operation *op,
+diff --git a/lib/Conversion/TorchToLinalg/Uncategorized.cpp b/lib/Conversion/TorchToLinalg/Uncategorized.cpp
+index d6b5aaf8..c83f49d7 100644
+--- a/lib/Conversion/TorchToLinalg/Uncategorized.cpp
++++ b/lib/Conversion/TorchToLinalg/Uncategorized.cpp
+@@ -549,7 +549,7 @@ static Value createLinalgPayloadCalculationForElementwiseOp(
+   }
+   if (isa<AtenLogicalOrOp, AtenLogicalAndOp, AtenLogicalXorOp>(op)) {
+     MLIRContext *context = op->getContext();
+-    Type floatDtype = mlir::FloatType::getF64(context);
++    Type floatDtype = mlir::Float64Type::get(context);
+     Value lhs = convertScalarToDtype(b, loc, payloadArgs[0], floatDtype);
+     Value rhs = convertScalarToDtype(b, loc, payloadArgs[1], floatDtype);
+     Value zero =
+@@ -569,7 +569,7 @@ static Value createLinalgPayloadCalculationForElementwiseOp(
+   }
+   if (isa<AtenLogicalNotOp>(op)) {
+     MLIRContext *context = op->getContext();
+-    Type floatDtype = mlir::FloatType::getF64(context);
++    Type floatDtype = mlir::Float64Type::get(context);
+     Value self = convertScalarToDtype(b, loc, payloadArgs[0], floatDtype);
+     Value zero =
+         b.create<arith::ConstantOp>(loc, b.getFloatAttr(floatDtype, 0));
+@@ -1028,7 +1028,7 @@ static Value createLinalgPayloadCalculationForElementwiseOp(
+     Type powType = dtype;
+     if (payloadArgs[0].getType().isInteger() ||
+         payloadArgs[1].getType().isInteger())
+-      powType = mlir::FloatType::getF64(op->getContext());
++      powType = mlir::Float64Type::get(op->getContext());
+     Value lhs = convertScalarToDtype(b, loc, payloadArgs[0], powType);
+     Value rhs = convertScalarToDtype(b, loc, payloadArgs[1], powType);
+     auto powOp = b.create<math::PowFOp>(loc, lhs, rhs);
+diff --git a/lib/Conversion/TorchToTosa/TorchToTosa.cpp b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+index 066126fb..63a86a66 100644
+--- a/lib/Conversion/TorchToTosa/TorchToTosa.cpp
++++ b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+@@ -2359,6 +2359,7 @@ LogicalResult ConvertAtenOp<AtenConvolutionOp>::matchAndRewrite(
+                                       outputWDim, outputCDim};
+   auto convOpTy =
+       RankedTensorType::get(makeShapeLLVMCompatible(outputShape), biasElemTy);
++  Type accType = biasElemTy;
+ 
+   Value convOpResult;
+   if (groups == 1) {
+@@ -2370,7 +2371,8 @@ LogicalResult ConvertAtenOp<AtenConvolutionOp>::matchAndRewrite(
+                                     transposedInput, transformedWeight, bias,
+                                     rewriter.getDenseI64ArrayAttr(padding),
+                                     rewriter.getDenseI64ArrayAttr(stride),
+-                                    rewriter.getDenseI64ArrayAttr(dilation))
++                                    rewriter.getDenseI64ArrayAttr(dilation),
++                                    TypeAttr::get(accType))
+             .getResult();
+   } else if (weightShape[1] == 1) {
+     // depthwise convolution
+@@ -2381,7 +2383,8 @@ LogicalResult ConvertAtenOp<AtenConvolutionOp>::matchAndRewrite(
+                 transposedInput, transformedWeight, bias,
+                 rewriter.getDenseI64ArrayAttr(padding),
+                 rewriter.getDenseI64ArrayAttr(stride),
+-                rewriter.getDenseI64ArrayAttr(dilation))
++                rewriter.getDenseI64ArrayAttr(dilation),
++                TypeAttr::get(accType))
+             .getResult();
+   } else {
+     llvm_unreachable("Unhandled convolution type");
+@@ -3909,9 +3912,8 @@ LogicalResult ConvertAtenOp<AtenBroadcastToOp>::matchAndRewrite(
+       }
+     }
+ 
+-    auto result = rewriter.create<tosa::TileOp>(
+-        op->getLoc(), resultType, reshapedInput,
+-        rewriter.getDenseI64ArrayAttr(tileOpShape));
++    auto result = tosa::createTosaTileOp(rewriter, op->getLoc(), resultType,
++                                         reshapedInput, tileOpShape);
+ 
+     rewriter.replaceOp(op, {result.getResult()});
+   }
+@@ -4104,9 +4106,8 @@ LogicalResult ConvertAtenOp<AtenIndexSelectOp>::matchAndRewrite(
+       RankedTensorType::get(makeShapeLLVMCompatible(expandedIndicesShape),
+                             rewriter.getIntegerType(32));
+ 
+-  auto expandedIndices = rewriter.create<tosa::TileOp>(
+-      op->getLoc(), tileType, reshapedIndices.getResult(),
+-      rewriter.getDenseI64ArrayAttr(tileShape));
++  auto expandedIndices = tosa::createTosaTileOp(
++      rewriter, op->getLoc(), tileType, reshapedIndices.getResult(), tileShape);
+ 
+   // convert torch style index and dim into tf style indices
+   // tensor<[1,4,2],si64> -> tensor<[1,4,2,3],si64>
+@@ -4453,9 +4454,9 @@ LogicalResult ConvertAtenOp<AtenIndexTensorHackedTwinOp>::matchAndRewrite(
+           auto tileOutputTy = RankedTensorType::get(maxRankMaxDimShapeTf,
+                                                     idxType.getElementType());
+           auto reshapedIdxTensor = indicesTfConcatTensors[i];
+-          indicesTfConcatTensors[i] = rewriter.create<tosa::TileOp>(
+-              op->getLoc(), tileOutputTy, reshapedIdxTensor,
+-              rewriter.getDenseI64ArrayAttr(tileOpShapeTf));
++          indicesTfConcatTensors[i] = tosa::createTosaTileOp(
++              rewriter, op->getLoc(), tileOutputTy, reshapedIdxTensor,
++              tileOpShapeTf);
+         }
+ 
+         // Every index tensor now has the same rank and shape
+@@ -6023,7 +6024,8 @@ public:
+           op->getLoc(), fillValueMatchedInputRankType, fillValue,
+           rewriter.getDenseI64ArrayAttr(fillValueMatchedInputRankShape));
+ 
+-      fillValueTargetTensor = rewriter.create<tosa::TileOp>(
++      fillValueTargetTensor = tosa::createTosaTileOp(
++          rewriter,
+           op->getLoc(),
+           RankedTensorType::get(makeShapeTorchCompatible(outType.getShape()),
+                                 fillValueElemTy),
+@@ -7836,9 +7838,9 @@ LogicalResult ConvertAtenOp<AtenOuterOp>::matchAndRewrite(
+                             resultType.getElementType()),
+       self, rewriter.getDenseI64ArrayAttr(resultShapeIndex1Replaced));
+ 
+-  auto selfTiled = rewriter.create<tosa::TileOp>(
+-      op->getLoc(), resultType, selfReshaped.getResult(),
+-      rewriter.getDenseI64ArrayAttr(resultShapeIndex0Replaced));
++  auto selfTiled = tosa::createTosaTileOp(
++      rewriter, op->getLoc(), resultType, selfReshaped.getResult(),
++      resultShapeIndex0Replaced);
+ 
+   // Reshape and tile vec2 to shape {resultShape[0], vec2Shape[0]}
+   auto vec2Reshaped = rewriter.create<tosa::ReshapeOp>(
+@@ -7847,9 +7849,9 @@ LogicalResult ConvertAtenOp<AtenOuterOp>::matchAndRewrite(
+                             resultType.getElementType()),
+       vec2, rewriter.getDenseI64ArrayAttr(resultShapeIndex0Replaced));
+ 
+-  auto vec2Tiled = rewriter.create<tosa::TileOp>(
+-      op->getLoc(), resultType, vec2Reshaped.getResult(),
+-      rewriter.getDenseI64ArrayAttr(resultShapeIndex1Replaced));
++  auto vec2Tiled = tosa::createTosaTileOp(
++      rewriter, op->getLoc(), resultType, vec2Reshaped.getResult(),
++      resultShapeIndex1Replaced);
+ 
+   auto result =
+       tosa::createMulOpAndCast(rewriter, op, resultType, selfTiled.getResult(),
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+index ee7f61be..dc0aa9b6 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+@@ -23,6 +23,20 @@ namespace tosa {
+ 
+ using namespace mlir::torch::Torch;
+ 
++Value createTosaConstShape(PatternRewriter &rewriter, Location loc,
++                           ArrayRef<int64_t> values) {
++  auto shapeType = tosa::shapeType::get(rewriter.getContext(), values.size());
++  auto valueAttr = rewriter.getIndexTensorAttr(values);
++  return rewriter.create<tosa::ConstShapeOp>(loc, shapeType, valueAttr);
++}
++
++tosa::TileOp createTosaTileOp(PatternRewriter &rewriter, Location loc,
++                              Type resultType, Value input,
++                              ArrayRef<int64_t> multiples) {
++  Value multiplesValue = createTosaConstShape(rewriter, loc, multiples);
++  return rewriter.create<tosa::TileOp>(loc, resultType, input, multiplesValue);
++}
++
+ // This function is a helper for `convertTorchIndexToTfIndices`.
+ //
+ // We convert PyTorch index to TensorFlow-style indices so that we can use
+@@ -566,11 +580,10 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+ 
+     // [0] -> [0,0,0]
+     SmallVector<int64_t, 1> tileShape({W}); // {3}
+-    auto tosaFillValuesTileOp = tosa::CreateOpAndInfer<tosa::TileOp>(
++    auto tosaFillValuesTileOp = createTosaTileOp(
+         rewriter, op->getLoc(),
+         GetTypeFromTensorShape(tileShape, fillValuesType.getElementType()),
+-        tosaFillValuesOneReshapeOp.getResult(),
+-        rewriter.getDenseI64ArrayAttr(tileShape));
++        tosaFillValuesOneReshapeOp.getResult(), tileShape);
+ 
+     // [0,0,0] -> [[0,0,0]]
+     SmallVector<int64_t, 2> newTosaFillValuesShape({N, W}); // {1,3}
+diff --git a/lib/Dialect/TMTensor/Transforms/Bufferize.cpp b/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
+index 6e5a6769..0a3d6e2d 100644
+--- a/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
++++ b/lib/Dialect/TMTensor/Transforms/Bufferize.cpp
+@@ -133,14 +133,18 @@ struct TMTensorBufferizePass
+   void runOnOperation() override {
+     MLIRContext &context = getContext();
+     ConversionTarget target(context);
+-    bufferization::BufferizeTypeConverter typeConverter;
++    TypeConverter typeConverter;
++    typeConverter.addConversion([](Type type) { return type; });
++    typeConverter.addConversion([](RankedTensorType type) -> Type {
++      return MemRefType::get(type.getShape(), type.getElementType());
++    });
+ 
+     // Mark all Standard operations legal.
+     target.addLegalDialect<arith::ArithDialect, func::FuncDialect,
+                            memref::MemRefDialect, tensor::TensorDialect>();
+ 
+     // Mark all TMTensor operations illegal as long as they work on tensors.
+-    auto isLegalOperation = [&](Operation *op) {
++    auto isLegalOperation = [&](Operation *op) -> std::optional<bool> {
+       return typeConverter.isLegal(op);
+     };
+     target.addDynamicallyLegalDialect<TMTensorDialect>(isLegalOperation);
+diff --git a/lib/Dialect/Torch/Utils/Utils.cpp b/lib/Dialect/Torch/Utils/Utils.cpp
+index 390a2f2d..02b82f32 100644
+--- a/lib/Dialect/Torch/Utils/Utils.cpp
++++ b/lib/Dialect/Torch/Utils/Utils.cpp
+@@ -152,9 +152,9 @@ Torch::getTypeForScalarType(MLIRContext *context,
+   case torch_upstream::ScalarType::Bool:
+     return IntegerType::get(context, 1);
+   case torch_upstream::ScalarType::BFloat16:
+-    return mlir::FloatType::getBF16(context);
++    return mlir::BFloat16Type::get(context);
+   case torch_upstream::ScalarType::Half:
+-    return mlir::FloatType::getF16(context);
++    return mlir::Float16Type::get(context);
+   case torch_upstream::ScalarType::Byte:
+     return mlir::IntegerType::get(context, 8, mlir::IntegerType::Unsigned);
+   case torch_upstream::ScalarType::Char:
+diff --git a/lib/RefBackend/RefBackend.cpp b/lib/RefBackend/RefBackend.cpp
+index 880d6ace..0c2e7407 100644
+--- a/lib/RefBackend/RefBackend.cpp
++++ b/lib/RefBackend/RefBackend.cpp
+@@ -469,9 +469,8 @@ class GeneralizeTensorPad
+   }
+ 
+   void runOnOperation() override {
+-    MLIRContext *context = &getContext();
+     RewritePatternSet patterns(&getContext());
+-    patterns.insert<linalg::GeneralizePadOpPattern>(context);
++    linalg::populateDecomposePadPatterns(patterns);
+     if (failed(applyPatternsAndFoldGreedily(getOperation(),
+                                             std::move(patterns)))) {
+       return signalPassFailure();
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

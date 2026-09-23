@@ -1,9 +1,0 @@
-The fix is clean. Here's a summary:
-
-## Fix Applied
-
-**File:** `stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir`
-
-**Root cause:** The `bufferization` dialect is no longer auto-registered in the new LLVM version. The test's first function (`uint16_to_int16`) used `bufferization.to_tensor` and `bufferization.to_memref` ops, which became unknown ops at parse time.
-
-**Fix:** Removed the unnecessary `bufferization.to_tensor` → `unrealized_conversion_cast` → `bufferization.to_memref` → `unrealized_conversion_cast` round-trip from the test input. The remaining IR (`unrealized_conversion_cast` → `memref.cast` → `unrealized_conversion_cast`) still tests the core signless conversion logic — the bufferization round-trip was redundant for what the CHECK lines were verifying. The CHECK lines remain unchanged and pass correctly.

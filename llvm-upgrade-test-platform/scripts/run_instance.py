@@ -1,39 +1,68 @@
 #!/usr/bin/env python3
 """
-对单条 instance 执行完整的 LLVM 升级评测流程，支持三种升级工具：
-
-  --tool claudecode   使用 Claude Code (claude CLI) 进行代码升级
-  --tool codex        使用 Codex CLI (codex exec) 进行代码升级
-  --tool custom       使用 llvm-upgrader upgrade-single（默认）
+对单条 instance 执行 Codex LLVM 升级三类消融评测。
 
 流程:
   1. 清理仓库 → checkout parent_commit → git submodule update --init --progress
      → 将 LLVM 版本切换为 llvm_hash_after
-  2. 调用升级工具进行代码升级（最多 max_attempts 次）
-     - claudecode/codex: 调用 AI 工具 → 构建 → 测试 → 失败则带错误重试
-     - custom: 调用 llvm-upgrader upgrade-single（内部自含 coder→builder→retry）
-  3. 解析结果，写入 results.jsonl
+  2. 调用 Codex 一次完成代码升级
+     - category1: 有知识库，无 Codex 会话内编译驱动
+     - category2: 无知识库，有 Codex 会话内编译驱动
+     - syncbots: 有知识库，有 Codex 会话内编译驱动
+  3. Codex 结束后仅执行一次构建和一次测试，不反馈失败、不重试
+  4. 解析结果，写入 results.jsonl
 
 用法:
-  python run_instance.py --data-dir ./data --results-dir ./results \\
+  python run_instance.py --data-dir ./data/qualified-dataset --results-dir ./results \\
       --instance-id llvm__torch-mlir-1b221cd8cc3f --tool codex
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 
 _CST = timezone(timedelta(hours=8))
+
+_PLATFORM_ROOT = Path(__file__).resolve().parents[1]
+if str(_PLATFORM_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PLATFORM_ROOT))
 
 try:
     import yaml
 except ImportError:
     yaml = None
+
+from migration_knowledge import retrieve_context, write_context
+from codex_kb_runner import (
+    CATEGORY_PROFILES,
+    DEFAULT_SKILL_NAME,
+    EVALUATION_PROTOCOL,
+    PROMPT_PROFILES,
+    MCP_SERVER_CONFIG_NAME,
+    MCP_SERVER_NAME,
+    MCP_TOOL_NAME,
+    build_codex_command,
+    compact_migration_context,
+    expose_skill_to_repository,
+    disabled_upgrade_skill_paths,
+    get_category_profile,
+    render_upgrade_prompt,
+    validate_upgrade_skill,
+    validate_prompt_profile,
+    validate_result_profile,
+)
+from codex_kb_runner.guardrail import RepeatedFailureGuard
+from codex_kb_runner.session_status import SessionStatus
 
 KNOWN_LLVM_ANCHORS = {
     "llvm/circt": {"llvm_dep_type": "submodule", "llvm_dep_path": "llvm"},
@@ -43,7 +72,8 @@ KNOWN_LLVM_ANCHORS = {
     "llvm/torch-mlir": {"llvm_dep_type": "submodule", "llvm_dep_path": "externals/llvm-project"},
 }
 
-TOOL_CHOICES = ("claudecode", "codex", "custom", "custom_claude")
+TOOL_CHOICES = ("codex",)
+TEST_CATEGORIES = tuple(CATEGORY_PROFILES)
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -52,7 +82,23 @@ def load_config(config_path: str) -> dict:
     if not os.path.isfile(config_path):
         return {"repos": {}, "syncbots_path": ""}
     with open(config_path) as f:
-        return yaml.safe_load(f) or {"repos": {}, "syncbots_path": ""}
+        config = yaml.safe_load(f) or {"repos": {}, "syncbots_path": ""}
+    root = Path(__file__).resolve().parents[2]
+    variables = dict(os.environ)
+    variables.setdefault("SYNCBOTS_ROOT", str(root))
+    variables.setdefault("SYNCBOTS_WORKSPACE", str(root))
+    variables.setdefault("SYNCBOTS_REPOS", str(root / "external/repos"))
+    variables.setdefault("CONDA_EXE", shutil.which("conda") or "conda")
+    def expand(value):
+        if isinstance(value, str):
+            return re.sub(r"\$\{([A-Z_][A-Z_0-9]*)\}",
+                          lambda match: variables.get(match[1], match[0]), value)
+        if isinstance(value, list):
+            return [expand(item) for item in value]
+        if isinstance(value, dict):
+            return {key: expand(item) for key, item in value.items()}
+        return value
+    return expand(config)
 
 
 def make_instance_id(repo: str, commit_hash: str) -> str:
@@ -72,6 +118,10 @@ def find_instance(data_dir: str, instance_id: str) -> dict | None:
     commit_prefix = instance_id.rsplit("-", 1)[-1] if "-" in instance_id else ""
 
     candidates = [
+        os.path.join(data_dir, f"{repo_key}-candidates.jsonl"),
+        os.path.join(data_dir, f"{repo_name}-candidates.jsonl"),
+        os.path.join(data_dir, f"{repo_key}-verified-dataset.jsonl"),
+        os.path.join(data_dir, f"{repo_name}-verified-dataset.jsonl"),
         os.path.join(data_dir, "results.jsonl"),
         os.path.join(data_dir, f"{repo_name}-dataset.jsonl"),
         os.path.join(data_dir, f"{repo_key}-dataset.jsonl"),
@@ -325,9 +375,9 @@ def prepare_repo(
     if rc != 0:
         raise RuntimeError(f"git checkout {parent_commit[:12]} failed: {err.strip()}")
 
-    log("Running git submodule update --init --progress")
+    log("Running git submodule update --init --recursive --progress")
     rc, _, err = run_cmd(
-        "git submodule update --init --progress", repo_dir, timeout=600,
+        "git submodule update --init --recursive --progress", repo_dir, timeout=600,
     )
     if rc != 0:
         log(f"WARNING submodule update returned {rc}: {err[:200]}")
@@ -358,90 +408,87 @@ def prepare_repo(
 
 # ── Build/Test commands (from SyncBots/llvm_upgrader/config.py) ─────────────
 
-def get_build_test_commands(repo_name: str, repo_path: str, syncbots_path: str):
-    """获取构建和测试命令，优先从 llvm_upgrader.config 导入。"""
-    try:
-        if syncbots_path:
-            sys.path.insert(0, syncbots_path)
-        from llvm_upgrader.config import (
-            _default_build_commands,
-            _default_clean_commands,
-            _default_env,
-            _default_test_commands,
+_CONDA_PREFIX_CACHE: dict[tuple[str, str], str] = {}
+
+
+def resolve_conda_prefix(conda_env: str, conda_executable: str = "conda") -> str:
+    """Resolve a Conda environment name or prefix and fail clearly if missing."""
+    if not conda_env:
+        return ""
+    if os.path.isabs(conda_env):
+        prefix = os.path.abspath(conda_env)
+    else:
+        cache_key = (conda_executable, conda_env)
+        if cache_key in _CONDA_PREFIX_CACHE:
+            return _CONDA_PREFIX_CACHE[cache_key]
+        completed = subprocess.run(
+            [conda_executable, "env", "list", "--json"],
+            capture_output=True, text=True,
         )
-        build_cmds = _default_build_commands(repo_name, repo_path)
-        test_cmds = _default_test_commands(repo_name)
-        env_vars = _default_env(repo_name)
-        return build_cmds, test_cmds, env_vars
-    except ImportError:
-        _log("config")("WARNING: cannot import llvm_upgrader.config, using fallback commands")
-        return _fallback_build_commands(repo_name, repo_path)
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"Cannot list Conda environments with {conda_executable}: "
+                f"{completed.stderr.strip()}"
+            )
+        try:
+            prefixes = json.loads(completed.stdout).get("envs", [])
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("Invalid JSON from conda env list --json") from exc
+        matches = [
+            path for path in prefixes
+            if os.path.basename(os.path.normpath(path)) == conda_env
+        ]
+        if not matches:
+            raise RuntimeError(
+                f"Conda environment not found: {conda_env}. "
+                "Run scripts/setup_conda_envs.py first."
+            )
+        prefix = os.path.abspath(matches[0])
+        _CONDA_PREFIX_CACHE[cache_key] = prefix
+    python_path = os.path.join(prefix, "bin", "python")
+    if not os.path.isfile(python_path):
+        raise RuntimeError(f"Conda environment has no Python executable: {python_path}")
+    return prefix
+
+
+def configure_repo_environment(env: dict | None, repo_conf: dict | None) -> dict:
+    """Return a build/test environment isolated in the repo-specific Conda env."""
+    configured = dict(env or {})
+    repo_conf = repo_conf or {}
+    conda_env = str(repo_conf.get("conda_env", "") or "").strip()
+    if conda_env:
+        conda_executable = str(repo_conf.get("conda_executable", "conda") or "conda")
+        prefix = resolve_conda_prefix(conda_env, conda_executable)
+        inherited_path = configured.get("PATH", os.environ.get("PATH", ""))
+        configured.update({
+            "PATH": os.path.join(prefix, "bin") + os.pathsep + inherited_path,
+            "CONDA_PREFIX": prefix,
+            "CONDA_DEFAULT_ENV": conda_env,
+            "CONDA_SHLVL": "1",
+            "PYTHONNOUSERSITE": "1",
+        })
+        if not repo_conf.get("preserve_pythonpath", False):
+            configured["PYTHONPATH"] = ""
+
+    repo_env = repo_conf.get("env", {}) or {}
+    if not isinstance(repo_env, dict):
+        raise RuntimeError("Repository environment must be a mapping")
+    configured.update({str(key): str(value) for key, value in repo_env.items()})
+    return configured
+
+
+def get_build_test_commands(repo_name: str, repo_path: str, syncbots_path: str):
+    """Load the packaged native command contract without optional frameworks."""
+    method_root = Path(__file__).resolve().parents[2] / "SyncBots"
+    if str(method_root) not in sys.path:
+        sys.path.insert(0, str(method_root))
+    from repository_commands import get_build_test_commands as commands
+    return commands(repo_name, repo_path)
 
 
 def _fallback_build_commands(repo_name: str, repo_path: str):
-    """当 llvm_upgrader 不可用时的最小构建/测试命令。"""
-    build_map = {
-        "openxla/stablehlo": [
-            f'hash="$(cat ./build_tools/llvm_version.txt)" && '
-            f'cd llvm-project && git fetch origin "$hash" && git checkout "$hash"',
-            f"MLIR_ENABLE_BINDINGS_PYTHON=OFF "
-            f"build_tools/build_mlir.sh {repo_path}/llvm-project/ {repo_path}/llvm-build",
-            f"cmake -GNinja -B build -DCMAKE_BUILD_TYPE=Release "
-            f"-DLLVM_ENABLE_ASSERTIONS=ON -DSTABLEHLO_ENABLE_BINDINGS_PYTHON=OFF "
-            f"-DMLIR_DIR={repo_path}/llvm-build/lib/cmake/mlir",
-            "cmake --build build",
-        ],
-        "llvm/torch-mlir": [
-            "sed -i '/TorchMLIRPythonModules/d' test/CMakeLists.txt",
-            "sed -i 's/set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)/set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)/' CMakeLists.txt",
-            f"cmake -G Ninja -B build -S externals/llvm-project/llvm "
-            f"-DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=mlir "
-            f"-DLLVM_EXTERNAL_PROJECTS='torch-mlir' "
-            f"-DLLVM_EXTERNAL_TORCH_MLIR_SOURCE_DIR={repo_path} "
-            f"-DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=host "
-            f"-DMLIR_ENABLE_BINDINGS_PYTHON=OFF "
-            f"-DTORCH_MLIR_ENABLE_PYTORCH_EXTENSIONS=OFF",
-            "cmake --build build",
-        ],
-        "triton-lang/triton": [
-            "source .venv/bin/activate && make dev-install-llvm",
-            "source .venv/bin/activate && make dev-install",
-        ],
-        "llvm/circt": [
-            f"cmake -G Ninja llvm/llvm -B build "
-            f"-DCMAKE_BUILD_TYPE=RelWithDebInfo -DLLVM_ENABLE_ASSERTIONS=ON "
-            f"-DLLVM_TARGETS_TO_BUILD=host -DLLVM_ENABLE_PROJECTS=mlir "
-            f"-DLLVM_EXTERNAL_PROJECTS=circt "
-            f"-DLLVM_EXTERNAL_CIRCT_SOURCE_DIR={repo_path} -DLLVM_ENABLE_LLD=ON",
-            "ninja -C build",
-        ],
-        "iree-org/iree": [
-            "cmake -G Ninja -B build -S . "
-            "-DCMAKE_BUILD_TYPE=RelWithDebInfo -DIREE_ENABLE_ASSERTIONS=ON "
-            "-DIREE_ENABLE_SPLIT_DWARF=ON -DIREE_ENABLE_THIN_ARCHIVES=ON "
-            "-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DIREE_ENABLE_LLD=ON",
-            "cmake --build build",
-        ],
-    }
-    test_map = {
-        "openxla/stablehlo": [
-            "{repo_path}/llvm-build/bin/llvm-lit -sv {repo_path}/build/stablehlo/tests"
-        ],
-        "llvm/torch-mlir": [
-            "build/bin/llvm-lit -sv build/tools/torch-mlir/test --filter-out 'python/'"
-        ],
-        "triton-lang/triton": ["make test-lit test-cpp"],
-        "llvm/circt": ["build/bin/llvm-lit -sv build/test"],
-        "iree-org/iree": ["./build_tools/cmake/ctest_all.sh build"],
-    }
-    env_map = {
-        "triton-lang/triton": {"TRITON_BUILD_WITH_CCACHE": "true", "PYTHONUNBUFFERED": "1"},
-    }
-    return (
-        build_map.get(repo_name, []),
-        test_map.get(repo_name, []),
-        env_map.get(repo_name, {}),
-    )
+    """Compatibility alias for archived harness clients."""
+    return get_build_test_commands(repo_name, repo_path, "")
 
 
 def run_build(repo_path: str, build_commands: list[str], env: dict, timeout: int = 7200):
@@ -488,7 +535,7 @@ def run_test(repo_path: str, test_commands: list[str], env: dict, timeout: int =
     return True, ""
 
 
-# ── Step 2a: AI tool (claudecode / codex) ────────────────────────────────
+# ── Step 2: Codex ────────────────────────────────────────────────────────
 
 def _build_upgrade_prompt(
     repo_name: str,
@@ -497,291 +544,476 @@ def _build_upgrade_prompt(
     llvm_dep_path: str,
     llvm_before: str,
     llvm_after: str,
-    error_log: str,
-    attempt: int,
-    llvm_project_path: str = "",
+    test_category: str = "category1",
+    build_commands: list[str] | None = None,
+    test_commands: list[str] | None = None,
+    repeated_failure_limit: int = 2,
+    max_builds: int = 3,
+    max_validations: int = 4,
+    skill_name: str = DEFAULT_SKILL_NAME,
+    knowledge_client_command: str = "",
+    repair_policy: str = "",
+    prompt_profile: str = "standard",
 ) -> str:
-    """构建给 AI 工具的升级任务提示词。"""
-    llvm_ref_block = ""
-    if llvm_project_path:
-        llvm_ref_block = (
-            f"\n## LLVM/MLIR Source Reference\n"
-            f"A full clone of llvm-project is available at: {llvm_project_path}\n"
-            f"You can inspect the API changes between the two versions by running:\n"
-            f"  cd {llvm_project_path} && git diff {llvm_before[:12]} {llvm_after[:12]} -- mlir/include/ llvm/include/\n"
-            f"This lets you see exactly which headers, classes, methods, or function "
-            f"signatures were renamed, removed, or changed.\n"
-            f"You can also use `git log --oneline {llvm_before[:12]}..{llvm_after[:12]} -- <path>` "
-            f"to find relevant commits.\n"
-        )
-
-    no_build_rule = (
-        "\n## IMPORTANT CONSTRAINTS\n"
-        "- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). "
-        "I will handle building and testing after you finish editing.\n"
-        "- Do NOT run any test commands.\n"
-        "- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.\n"
-        "- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) "
-        "to adapt to the new LLVM/MLIR API.\n"
-    )
-
-    if attempt == 0:
-        return (
-            f"You are upgrading the LLVM dependency in the {repo_name} repository.\n\n"
-            f"Repository path: {repo_path}\n"
-            f"LLVM dependency: {llvm_dep_type} at {llvm_dep_path}\n"
-            f"LLVM version changed: {llvm_before[:12]} → {llvm_after[:12]}\n"
-            f"{llvm_ref_block}\n"
-            f"The LLVM version anchor ({llvm_dep_path}) has already been updated to the "
-            f"new hash. Your job is to fix any downstream code that breaks due to "
-            f"LLVM/MLIR API changes between these two versions.\n\n"
-            f"## Recommended workflow\n"
-            f"1. Use `git diff {llvm_before[:12]} {llvm_after[:12]} -- mlir/include/ llvm/include/` "
-            f"in {llvm_project_path or 'the llvm-project repo'} to identify changed APIs.\n"
-            f"2. Search {repo_path} for usages of the changed APIs.\n"
-            f"3. Update the downstream code to match the new API signatures.\n"
-            f"{no_build_rule}"
-        )
-    return (
-        f"The previous upgrade attempt (attempt {attempt}) for {repo_name} failed.\n\n"
-        f"Repository path: {repo_path}\n"
-        f"LLVM: {llvm_before[:12]} → {llvm_after[:12]}\n"
-        f"{llvm_ref_block}\n"
-        f"## Build/Test Error\n```\n{error_log[:8000]}\n```\n\n"
-        f"Fix the errors above. Focus on the FIRST error — later errors may be cascading.\n"
-        f"You can check the LLVM API diff to understand how the API changed.\n"
-        f"{no_build_rule}"
+    """构建显式调用升级 Skill 的单轮提示词。"""
+    return render_upgrade_prompt(
+        repo_name=repo_name,
+        repo_path=repo_path,
+        llvm_dep_type=llvm_dep_type,
+        llvm_dep_path=llvm_dep_path,
+        llvm_before=llvm_before,
+        llvm_after=llvm_after,
+        test_category=test_category,
+        build_commands=build_commands,
+        test_commands=test_commands,
+        repeated_failure_limit=repeated_failure_limit,
+        max_builds=max_builds,
+        max_validations=max_validations,
+        skill_name=skill_name,
+        knowledge_client_command=knowledge_client_command,
+        repair_policy=repair_policy,
+        prompt_profile=prompt_profile,
     )
 
 
-def _build_enhanced_prompt(
-    repo_name: str,
+_SINGLE_SAMPLE_SUFFIXES = (".mlir", ".ll", ".td", ".cpp", ".cc", ".c", ".test")
+
+
+def _unwrap_shell_script(command: str) -> str:
+    """Return the script passed to a shell wrapper, if command is one."""
+    text = str(command or "").strip()
+    for _ in range(2):
+        try:
+            words = shlex.split(text)
+        except ValueError:
+            return text
+        if len(words) < 3 or os.path.basename(words[0]) not in {
+            "bash", "sh", "zsh", "dash"
+        } or words[1] not in {"-c", "-lc"}:
+            return text
+        text = words[2].strip()
+    return text
+
+
+def _shell_command_segments(command: str) -> list[str]:
+    """Extract executable-looking segments from Codex's shell command event."""
+    script = _unwrap_shell_script(command)
+    # Codex commonly wraps commands with logging and status plumbing. These
+    # separators are sufficient for shell snippets emitted by command_execution;
+    # quoted paths are normalized later and do not affect full-command matching.
+    segments = re.split(r"(?:&&|\|\||;|\n)", script)
+    return [segment.strip() for segment in segments if segment.strip()]
+
+
+def _canonical_validation_command(command: str) -> str:
+    """Normalize one shell command segment for exact configured-command matching."""
+    text = str(command or "").strip()
+    text = re.sub(r"^(?:command|exec|env)\s+", "", text)
+    # Drop leading VAR=value assignments used to configure a single command.
+    text = re.sub(r"^(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|\"[^\"]*\"|\S+)\s+)+", "", text)
+    # Drop output redirection and the usual `| tee logfile` wrapper.
+    text = re.sub(r"\s+\d*>>?\s*(?:'[^']*'|\"[^\"]*\"|\S+)", "", text)
+    text = re.sub(r"\s+\d*>&\d+", "", text)
+    text = re.sub(r"\s*\|\s*tee\s+(?:'[^']*'|\"[^\"]*\"|\S+)(?:\s+.*)?$", "", text)
+    text = re.sub(r"\s+&$", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _matches_full_command(command: str, configured_commands: tuple[str, ...]) -> bool:
+    """Match only the configured complete command, excluding target/diagnostic variants."""
+    actual = {
+        _canonical_validation_command(segment)
+        for segment in _shell_command_segments(command)
+    }
+    for configured in configured_commands:
+        expected = _canonical_validation_command(_unwrap_shell_script(configured))
+        if expected in actual:
+            return True
+    return False
+
+
+def _classify_codex_validation_command(
+    command: str,
+    full_build_commands: tuple[str, ...] = (),
+    full_test_commands: tuple[str, ...] = (),
+) -> tuple[str, bool]:
+    """Classify only configured complete build/test commands for budget accounting."""
+    text = str(command or "").strip()
+    if not text:
+        return "", False
+    if full_test_commands and _matches_full_command(text, full_test_commands):
+        return "test", False
+    if full_build_commands and _matches_full_command(text, full_build_commands):
+        return "build", False
+    # These are intentionally unrestricted: target builds, single-file tests,
+    # FileCheck, and all diagnostics remain available for repair investigation.
+    for segment in _shell_command_segments(text):
+        try:
+            tokens = shlex.split(_canonical_validation_command(segment))
+        except ValueError:
+            continue
+        if not tokens:
+            continue
+        executable = os.path.basename(tokens[0]).lower()
+        if executable == "filecheck":
+            return "test", True
+        if executable in {"llvm-lit", "lit"}:
+            paths = [
+                token for token in tokens[1:]
+                if token.lower().endswith(_SINGLE_SAMPLE_SUFFIXES)
+            ]
+            return "test", len(paths) == 1
+    return "", False
+
+
+def _budget_build_commands(commands: list[str]) -> tuple[str, ...]:
+    """Select configured commands that represent complete builds, not setup steps."""
+    selected = []
+    for command in commands:
+        lower = command.lower()
+        if ("cmake --build" in lower or "build_tools/build_mlir.sh" in lower or
+                re.search(r"\bninja(?:\s+-[cC]\s+\S+)?\s*$", lower) or
+                re.search(r"\bmake(?:\s+-[cC]\s+\S+)?\s*$", lower)):
+            selected.append(command)
+    return tuple(selected)
+
+
+def _validation_budget_decision(
+    *,
+    kind: str,
+    validation_attempts: int,
+    build_attempts: int,
+    max_validations: int,
+    max_builds: int,
+) -> tuple[bool, str, int, int]:
+    """Decide whether the next complete build/test command may start.
+
+    Limits are checked on the next trigger, so attempts 1..N are allowed and
+    the first command beyond a limit is the one that stops the Codex process.
+    The build limit is independent from the shared build+test validation limit.
+    """
+    next_validation = int(validation_attempts) + 1
+    next_build = int(build_attempts) + 1
+    if kind == "build" and max_builds > 0 and next_build > max_builds:
+        return False, "build_budget_exhausted", next_build, max_builds
+    if max_validations > 0 and next_validation > max_validations:
+        return False, "validation_budget_exhausted", next_validation, max_validations
+    return True, "", next_validation, max_validations if max_validations > 0 else 0
+
+
+def _install_validation_wrappers(
+    output_dir: str,
+    build_commands: tuple[str, ...],
+    base_env: dict[str, str],
+) -> tuple[dict[str, str], str]:
+    """Install transparent shims for configured complete build tools.
+
+    The shims only append a small ``validation_started`` metadata record and
+    then ``exec`` the real executable, so Codex receives the original output and
+    exit status without an intermediate log or pipe.
+    """
+    if not build_commands:
+        return {}, ""
+    wrapper_dir = os.path.join(output_dir, ".validation-wrapper")
+    os.makedirs(wrapper_dir, exist_ok=True)
+    events_path = os.path.join(output_dir, "validation_events.jsonl")
+    commands_json = json.dumps(list(build_commands), ensure_ascii=False)
+    original_path = base_env.get("PATH") or os.environ.get("PATH", "")
+    wrapper_env: dict[str, str] = {}
+    module_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "validation_wrapper.py")
+    for name in ("ninja", "cmake", "make"):
+        real = shutil.which(name, path=original_path)
+        if not real:
+            continue
+        script_path = os.path.join(wrapper_dir, name)
+        script = "#!/bin/sh\n" + (
+            f"exec {shlex.quote(sys.executable)} {shlex.quote(module_path)} "
+            f"--real {shlex.quote(real)} --events {shlex.quote(events_path)} "
+            f"--commands {shlex.quote(commands_json)} --name {shlex.quote(name)} -- \"$@\"\n"
+        )
+        with open(script_path, "w", encoding="utf-8") as output:
+            output.write(script)
+        os.chmod(script_path, 0o755)
+    wrapper_env["PATH"] = wrapper_dir + os.pathsep + original_path
+    wrapper_env["VALIDATION_EVENTS_PATH"] = events_path
+    return wrapper_env, events_path
+
+
+def _count_validation_events(path: str, kind: str = "build") -> int:
+    """Count persisted wrapper start events for one validation kind."""
+    if not path or not os.path.isfile(path):
+        return 0
+    count = 0
+    try:
+        with open(path, encoding="utf-8") as records:
+            for line in records:
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if event.get("event") == "validation_started" and event.get("kind") == kind:
+                    count += 1
+    except OSError:
+        return 0
+    return count
+
+def _resolve_llvm_checkout(
     repo_path: str,
     llvm_dep_type: str,
     llvm_dep_path: str,
+    fallback_path: str,
+) -> str:
+    candidates: list[str] = []
+    if llvm_dep_type == "submodule" and llvm_dep_path:
+        candidates.append(os.path.join(repo_path, llvm_dep_path))
+    candidates.extend(
+        [os.path.join(repo_path, "llvm-project"), os.path.join(repo_path, ".llvm-project")]
+    )
+    if fallback_path:
+        candidates.append(fallback_path)
+    for candidate in candidates:
+        if os.path.exists(os.path.join(candidate, ".git")):
+            return os.path.abspath(candidate)
+    return ""
+
+
+def _write_migration_context(
+    knowledge_index_path: str,
+    repo_path: str,
+    llvm_dep_type: str,
+    llvm_dep_path: str,
+    llvm_project_path: str,
     llvm_before: str,
     llvm_after: str,
-    error_log: str,
-    attempt: int,
-    llvm_project_path: str = "",
-    llm_config_path: str = "",
+    output_dir: str,
+    limit: int,
+    source_fallback: bool = False,
 ) -> str:
-    """Build an enhanced prompt using Analyzer + prescan + knowledge base.
-
-    Falls back to _build_upgrade_prompt if the preprocessing pipeline fails.
-    """
-    log = _log("custom_claude")
-
-    # ── Run Analyzer + prescan via llvm_upgrader ──
-    try:
-        import sys
-        syncbots_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        # Try to find SyncBots path from llm_config_path
-        if llm_config_path:
-            candidate = os.path.dirname(os.path.abspath(llm_config_path))
-            if os.path.isdir(os.path.join(candidate, "llvm_upgrader")):
-                syncbots_path = candidate
-        # Also check common locations
-        for candidate in [
-            os.path.expanduser("~/SyncBots"),
-            os.path.join(os.path.dirname(repo_path), "..", "SyncBots"),
-        ]:
-            if os.path.isdir(os.path.join(candidate, "llvm_upgrader")):
-                syncbots_path = candidate
-                break
-
-        if syncbots_path not in sys.path:
-            sys.path.insert(0, syncbots_path)
-
-        from llvm_upgrader.agents.analyzer import _parse_changelog_entries
-        from llvm_upgrader.agents.coder import _prescan_affected_files
-        from llvm_upgrader.knowledge.kb_manager import build_coder_context, detect_categories
-
-        # 1. Get LLVM diff for analysis
-        llvm_repo = llvm_project_path
-        diff_text = ""
-        if llvm_repo and os.path.isdir(llvm_repo):
-            import subprocess
-            result = subprocess.run(
-                ["git", "diff", f"{llvm_before[:12]}..{llvm_after[:12]}", "--",
-                 "mlir/include/", "llvm/include/"],
-                capture_output=True, text=True, timeout=60,
-                cwd=llvm_repo, encoding="utf-8", errors="replace",
-            )
-            diff_text = result.stdout[:15000] if result.returncode == 0 else ""
-
-        # 2. Run Analyzer LLM to get changelog
-        changelog_entries = []
-        raw_analysis = ""
-        if diff_text and llm_config_path:
-            from llvm_upgrader.llm_factory import load_config, create_llm_for_role
-            config = load_config(llm_config_path)
-            llm = create_llm_for_role("analyzer", config)
-
-            from llvm_upgrader.prompts.analyzer import ANALYZER_SYSTEM_PROMPT
-            from langchain_core.messages import HumanMessage, SystemMessage
-            human_content = (
-                f"Analyze the following LLVM diff from {llvm_before[:12]} to {llvm_after[:12]}.\n"
-                f"Focus on API changes that affect downstream project {repo_name}.\n\n"
-                f"```diff\n{diff_text[:12000]}\n```"
-            )
-            try:
-                response = llm.invoke([
-                    SystemMessage(content=ANALYZER_SYSTEM_PROMPT),
-                    HumanMessage(content=human_content),
-                ])
-                raw_analysis = response.content
-                if isinstance(raw_analysis, list):
-                    raw_analysis = "\n".join(
-                        b.get("text", "") if isinstance(b, dict) else str(b)
-                        for b in raw_analysis
-                    )
-                changelog_entries = _parse_changelog_entries(raw_analysis)
-                log(f"Analyzer: {len(changelog_entries)} entries parsed")
-            except Exception as e:
-                log(f"Analyzer LLM failed: {e}, continuing without analysis")
-
-        # 3. Run prescan
-        prescan_report = ""
-        if changelog_entries:
-            changelog_dict = {
-                "entries": [
-                    {"old_api": e.old_api, "new_api": e.new_api,
-                     "summary": e.summary, "category": e.category,
-                     "affected_patterns": e.affected_patterns}
-                    for e in changelog_entries
-                ]
-            }
-            prescan_report, _ = _prescan_affected_files(repo_path, changelog_dict)
-            log(f"Prescan: {len(prescan_report)} chars")
-
-        # 4. Knowledge base context
-        kb_context = ""
-        try:
-            if diff_text:
-                detected_cats = detect_categories(diff_text)
-                if detected_cats:
-                    kb_context = build_coder_context(
-                        repo_name, detected_categories=detected_cats
-                    ) or ""
-                    log(f"Knowledge base: {len(kb_context)} chars")
-        except Exception:
-            pass
-
-    except Exception as e:
-        log(f"Enhanced prompt pipeline failed: {e}, falling back to basic prompt")
-        return _build_upgrade_prompt(
-            repo_name, repo_path, llvm_dep_type, llvm_dep_path,
-            llvm_before, llvm_after, error_log, attempt, llvm_project_path,
-        )
-
-    # ── Build the enhanced prompt ──
-    no_build_rule = (
-        "\n## IMPORTANT CONSTRAINTS\n"
-        "- Do NOT run any build commands (cmake, ninja, make, build scripts, etc.). "
-        "I will handle building and testing after you finish editing.\n"
-        "- Do NOT run any test commands.\n"
-        "- Do NOT modify the LLVM hash file or submodule pointer — it is already correct.\n"
-        "- ONLY modify downstream source code files (.cpp, .h, .td, .py, CMakeLists.txt, etc.) "
-        "to adapt to the new LLVM/MLIR API.\n"
+    """检索当前仓库相关的 migration cards，并只导出紧凑上下文。"""
+    if not os.path.isfile(knowledge_index_path):
+        raise RuntimeError(f"Migration-card index not found: {knowledge_index_path}")
+    llvm_checkout = _resolve_llvm_checkout(
+        repo_path, llvm_dep_type, llvm_dep_path, llvm_project_path,
     )
+    excluded_paths = (
+        (llvm_dep_path,) if llvm_dep_type == "submodule" and llvm_dep_path else ()
+    )
+    # Keep the pre-edit context deliberately small.  Diagnostic follow-up calls
+    # search the full read-only index, so a large initial dump only encourages
+    # speculative cross-component edits and consumes model context.
+    initial_limit = min(limit, 3)
+    context = retrieve_context(
+        Path(knowledge_index_path), Path(repo_path),
+        Path(llvm_checkout) if llvm_checkout else None,
+        llvm_before, llvm_after, initial_limit, excluded_paths,
+        pool_limit=max(initial_limit * 4, 40),
+    )
+    context = compact_migration_context(context, max_examples_per_card=3)
+    # Private server configuration, never included in the MCP response.
+    context["_retrieval_backend"] = {
+        "index_path": str(Path(knowledge_index_path).resolve()),
+        "repo_path": str(Path(repo_path).resolve()),
+        "llvm_repo": llvm_checkout,
+        "llvm_before": llvm_before, "llvm_after": llvm_after,
+        "excluded_paths": list(excluded_paths),
+    }
+    if source_fallback:
+        context["_retrieval_backend"].update({
+            "source_fallback": True,
+            "validation_status_path": str(Path(output_dir) / "validation_status.json"),
+        })
+    path = write_context(
+        context, Path(output_dir) / "llvm_migration_context.json",
+    )
+    return str(path)
 
-    llvm_ref_block = ""
-    if llvm_project_path:
-        llvm_ref_block = (
-            f"\n## LLVM/MLIR Source Reference\n"
-            f"A full clone of llvm-project is available at: {llvm_project_path}\n"
-            f"Use `git diff {llvm_before[:12]} {llvm_after[:12]} -- <path>` to inspect changes.\n"
-        )
 
-    parts = [
-        f"You are upgrading the LLVM dependency in the {repo_name} repository.\n",
-        f"Repository path: {repo_path}",
-        f"LLVM dependency: {llvm_dep_type} at {llvm_dep_path}",
-        f"LLVM version changed: {llvm_before[:12]} → {llvm_after[:12]}",
-        llvm_ref_block,
-    ]
-
-    if attempt == 0:
-        if prescan_report:
-            parts.append(
-                "\n## Pre-analyzed API Changes (CONFIRMED by grep)\n"
-                "The following old APIs were found in this repository. "
-                "Fix ONLY these — all other changelog entries had 0 hits.\n"
-            )
-            parts.append(prescan_report)
-        elif raw_analysis:
-            parts.append("\n## Changelog Analysis\n")
-            parts.append(raw_analysis[:4000])
-        else:
-            parts.append(
-                f"\n## Recommended workflow\n"
-                f"1. Use `git diff {llvm_before[:12]} {llvm_after[:12]} -- mlir/include/ llvm/include/` "
-                f"in {llvm_project_path or 'the llvm-project repo'} to identify changed APIs.\n"
-                f"2. Search {repo_path} for usages of the changed APIs.\n"
-                f"3. Update the downstream code to match the new API signatures.\n"
-            )
-
-        if kb_context:
-            parts.append("\n## Known Fix Patterns (from knowledge base)\n")
-            parts.append(kb_context[:3000])
-
-        parts.append(no_build_rule)
-    else:
-        # Fix iteration: provide error + prescan context
-        if prescan_report:
-            parts.append("\n## Verified API Changes\n")
-            parts.append(prescan_report[:2000])
-        parts.append(f"\n## Build/Test Error (attempt {attempt})\n```\n{error_log[:8000]}\n```\n")
-        parts.append(
-            "Fix the errors above. For FileCheck test failures, "
-            "run the test's RUN command to get the actual output, "
-            "then update the CHECK lines to match.\n"
-        )
-        if kb_context:
-            parts.append("\n## Known Fix Patterns\n")
-            parts.append(kb_context[:2000])
-        parts.append(no_build_rule)
-
-    return "\n".join(parts)
+def _java_build_or_test_command(command: str) -> bool:
+    """Recognize direct Java build/test tools for edit-only Java sessions."""
+    for segment in _shell_command_segments(command):
+        try:
+            tokens = shlex.split(_canonical_validation_command(segment))
+        except ValueError:
+            continue
+        if tokens and os.path.basename(tokens[0]).lower() in {
+            "mvn", "mvnw", "javac", "gradle", "gradlew", "ant", "java",
+        }:
+            return True
+    return False
 
 
 def call_ai_tool(
     tool: str,
     repo_path: str,
     prompt: str,
-    timeout: int = 1800,
-) -> tuple[int, str, str]:
-    """调用 AI 工具（claudecode 或 codex），实时输出进度。"""
+    timeout: int = 10800,
+    env: dict[str, str] | None = None,
+    migration_context_path: str = "",
+    mcp_audit_path: str = "",
+    repeated_failure_limit: int = 0,
+    guardrail_audit_path: str = "",
+    source_exclude_paths: tuple[str, ...] = (),
+    max_builds: int = 3,
+    max_validations: int = 4,
+    full_build_commands: tuple[str, ...] = (),
+    full_test_commands: tuple[str, ...] = (),
+    connection: dict[str, str] | None = None,
+    validation_status_path: str = "",
+    disabled_skills: tuple[str, ...] = (),
+    forbid_validation_commands: bool = False,
+) -> tuple[int, str, str, dict[str, object]]:
+    """调用 Codex，实时输出进度。"""
     log = _log(tool)
 
-    if tool == "claudecode":
-        cmd = [
-            "claude", "-p", prompt,
-            "--allowedTools", "Bash,Edit,Write,Read",
-            "--dangerously-skip-permissions",
-        ]
-    elif tool == "codex":
-        cmd = [
-            "codex", "exec",
-            "--dangerously-bypass-approvals-and-sandbox",
-            "-C", repo_path,
-            prompt,
-        ]
-    else:
-        raise ValueError(f"Unknown AI tool: {tool}")
+    if tool != "codex":
+        raise ValueError(f"Only codex is supported, got: {tool}")
+    cmd = build_codex_command(
+        repo_path, prompt,
+        migration_context_path=migration_context_path,
+        mcp_audit_path=mcp_audit_path,
+        connection=connection,
+        disabled_skills=disabled_skills,
+    )
 
     log(f"Invoking {tool} (timeout={timeout}s)")
     import threading
 
+    process_env = os.environ.copy()
+    process_env.update(env or {})
+
     stdout_parts: list[str] = []
     stderr_parts: list[str] = []
+    stop_metadata: dict[str, object] = {}
+    budget = {
+        "max_builds": max_builds,
+        "max_validations": max_validations,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0,
+    }
+    budget_lock = threading.Lock()
+    session_status = SessionStatus(validation_status_path)
 
-    def _reader(stream, dest: list[str], prefix: str):
+    def _audit_budget(metadata: dict[str, object]) -> None:
+        if not guardrail_audit_path:
+            return
+        try:
+            audit = Path(guardrail_audit_path)
+            audit.parent.mkdir(parents=True, exist_ok=True)
+            with audit.open("a", encoding="utf-8") as output:
+                output.write(json.dumps({"event": "validation_budget", **metadata}, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+    guard = (
+        RepeatedFailureGuard(
+            repeated_failure_limit,
+            guardrail_audit_path,
+            source_snapshot=lambda: _get_source_snapshot(
+                repo_path, source_exclude_paths,
+            ),
+        )
+        if repeated_failure_limit else None
+    )
+
+    def _reader(stream, dest: list[str], prefix: str, observe_events: bool = False):
+        def stop_for_budget(reason: str, kind: str, command: str, attempt: int, limit: int):
+            with budget_lock:
+                if stop_metadata:
+                    return
+                metadata = {
+                    "reason": reason,
+                    "validation_budget_stop_reason": reason,
+                    "validation_budget_kind": kind,
+                    "validation_budget_command": command[:2000],
+                    "validation_budget_attempt": attempt,
+                    "validation_budget_limit": limit,
+                }
+                stop_metadata.update(metadata)
+            _audit_budget({
+                "kind": kind, "command": command[:2000], "attempt": attempt,
+                "limit": limit, "stop": True, "stop_reason": reason,
+            })
+            log(f"Stopping Codex: {reason} ({kind} attempt {attempt}/{limit})")
+            _kill_process_tree(proc, log)
+
         try:
             for line in iter(stream.readline, ""):
                 dest.append(line)
                 print(f"  {prefix}| {line}", end="", flush=True)
+                if not observe_events:
+                    continue
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    event = None
+                item = event.get("item") if isinstance(event, dict) else None
+                if isinstance(item, dict) and item.get("type") == "command_execution":
+                    command = str(item.get("command", ""))
+                    kind, exempt = _classify_codex_validation_command(
+                        command, full_build_commands, full_test_commands,
+                    )
+                    if forbid_validation_commands and not kind and _java_build_or_test_command(command):
+                        kind, exempt = "build", False
+                    if event.get("type") == "item.started" and kind:
+                        if forbid_validation_commands:
+                            stop_for_budget("host_owned_validation_only", kind, command, 1, 0)
+                            continue
+                        if exempt:
+                            with budget_lock:
+                                budget["test_exemptions"] = int(budget["test_exemptions"]) + 1
+                            _audit_budget({
+                                "kind": kind, "command": command[:2000],
+                                "attempt": budget["test_exemptions"],
+                                "limit": max_validations, "exempt": True, "stop": False,
+                            })
+                        else:
+                            with budget_lock:
+                                allowed, reason, attempt, limit = _validation_budget_decision(
+                                    kind=kind,
+                                    validation_attempts=budget["validation_attempts"],
+                                    build_attempts=budget["build_attempts"],
+                                    max_validations=max_validations,
+                                    max_builds=max_builds,
+                                )
+                                validation_attempt = int(budget["validation_attempts"]) + 1
+                                build_attempt = int(budget["build_attempts"]) + 1
+                                if allowed:
+                                    budget["validation_attempts"] = validation_attempt
+                                    if kind == "build":
+                                        budget["build_attempts"] = build_attempt
+                                    else:
+                                        budget["test_attempts"] = int(budget["test_attempts"]) + 1
+                            if not allowed:
+                                stop_for_budget(reason, kind, command, attempt, limit)
+                            else:
+                                _audit_budget({
+                                    "kind": kind, "command": command[:2000],
+                                    "attempt": attempt, "limit": limit,
+                                    "validation_attempt": validation_attempt,
+                                    "exempt": False, "stop": False,
+                                })
+                    try:
+                        session_status.observe(event, kind, exempt, budget)
+                    except OSError:
+                        pass
+                    if event.get("type") == "item.completed" and guard:
+                        stop = guard.observe_json_line(line)
+                        if stop:
+                            with budget_lock:
+                                if not stop_metadata:
+                                    stop_metadata.update({
+                                        "reason": stop.get(
+                                            "stop_reason",
+                                            "same_root_failure_consecutive_without_source_change",
+                                        ),
+                                        **stop,
+                                    })
+                            log(
+                                "Stopping Codex after guardrail condition "
+                                f"{stop['reason']} ({stop['fingerprint']})"
+                            )
+                            _kill_process_tree(proc, log)
             stream.close()
         except Exception:
             pass
@@ -792,8 +1024,11 @@ def call_ai_tool(
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True,
             start_new_session=True,
+            env=process_env,
         )
-        t_out = threading.Thread(target=_reader, args=(proc.stdout, stdout_parts, tool), daemon=True)
+        t_out = threading.Thread(
+            target=_reader, args=(proc.stdout, stdout_parts, tool, True), daemon=True,
+        )
         t_err = threading.Thread(target=_reader, args=(proc.stderr, stderr_parts, "err"), daemon=True)
         t_out.start()
         t_err.start()
@@ -804,21 +1039,85 @@ def call_ai_tool(
 
         stdout = "".join(stdout_parts)
         stderr = "".join(stderr_parts)
+        stop_metadata.update({
+            "max_builds": max_builds,
+            "max_validations": max_validations,
+            "validation_attempts": budget["validation_attempts"],
+            "build_attempts": budget["build_attempts"],
+            "test_attempts": budget["test_attempts"],
+            "test_exemptions": budget["test_exemptions"],
+        })
         log(f"Exit code: {proc.returncode}")
-        return proc.returncode, stdout, stderr
+        return proc.returncode, stdout, stderr, stop_metadata
     except subprocess.TimeoutExpired:
         _kill_process_tree(proc, log)
         log(f"TIMEOUT after {timeout}s")
-        return -1, "".join(stdout_parts), f"{tool} timed out after {timeout}s"
+        return -1, "".join(stdout_parts), f"{tool} timed out after {timeout}s", {
+            "reason": "wall_clock_timeout",
+            "max_builds": max_builds,
+            "max_validations": max_validations,
+            "validation_attempts": budget["validation_attempts"],
+            "build_attempts": budget["build_attempts"],
+            "test_attempts": budget["test_attempts"],
+            "test_exemptions": budget["test_exemptions"],
+        }
     except KeyboardInterrupt:
         _kill_process_tree(proc, log)
         log("Interrupted by user (Ctrl+C)")
         raise
     except FileNotFoundError:
         log(f"ERROR: {tool} command not found")
-        return -1, "", f"{tool} command not found in PATH"
+        return -1, "", f"{tool} command not found in PATH", {}
     except Exception as e:
-        return -1, "", str(e)
+        return -1, "", str(e), {}
+
+
+def _reset_mcp_audit(path: str) -> None:
+    """Remove an earlier per-run audit so reruns cannot inherit MCP calls."""
+    audit = Path(path)
+    if audit.exists():
+        audit.unlink()
+
+
+def _count_mcp_calls(path: str) -> int:
+    """Count successful calls recorded by the instance-scoped knowledge server."""
+    audit = Path(path)
+    if not audit.is_file():
+        return 0
+    calls = 0
+    with audit.open(encoding="utf-8") as records:
+        for line in records:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if (
+                event.get("server") == MCP_SERVER_NAME
+                and event.get("tool") == MCP_TOOL_NAME
+            ):
+                calls += 1
+    return calls
+
+
+def _is_empty_codex_session(stdout: str) -> bool:
+    """Detect a provider session that accepted no prompt and produced no output."""
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") != "turn.completed":
+            continue
+        usage = event.get("usage")
+        if not isinstance(usage, dict):
+            continue
+        token_fields = (
+            "input_tokens", "cached_input_tokens", "cache_write_input_tokens",
+            "output_tokens", "reasoning_output_tokens",
+        )
+        if all(usage.get(field, 0) == 0 for field in token_fields):
+            return True
+    return False
 
 
 def _get_changed_files(repo_path: str) -> list[str]:
@@ -829,6 +1128,73 @@ def _get_changed_files(repo_path: str) -> list[str]:
     if rc != 0:
         return []
     return [f for f in stdout.strip().split("\n") if f.strip()]
+
+
+def _get_source_snapshot(
+    repo_path: str,
+    excluded_paths: tuple[str, ...] = (),
+) -> str:
+    """Hash effective downstream edits for guardrail progress detection.
+
+    The LLVM dependency is a submodule or a revision anchor and is therefore
+    excluded from this progress signal.  Build output and the temporary Skill
+    link are also excluded so they cannot masquerade as source progress.
+    """
+    excluded = {".agents", "build", "llvm-build", ".llvm-project"}
+    excluded.update(path.strip("/") for path in excluded_paths if path)
+
+    def include(path: str) -> bool:
+        path = path.strip("./")
+        if not path:
+            return False
+        return not any(
+            path == excluded_path or path.startswith(excluded_path + "/")
+            for excluded_path in excluded
+        )
+
+    rc, stdout, _ = run_cmd(
+        "git diff --ignore-submodules=all --name-only HEAD",
+        repo_path,
+        timeout=30,
+    )
+    if rc != 0:
+        return ""
+    paths = sorted({path.strip() for path in stdout.splitlines() if include(path.strip())})
+    digest = hashlib.sha256()
+    for path in paths:
+        diff_rc, diff, _ = run_cmd(
+            f"git diff --ignore-submodules=all --binary HEAD -- {shlex.quote(path)}",
+            repo_path,
+            timeout=30,
+        )
+        if diff_rc == 0:
+            digest.update(path.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(diff.encode("utf-8", errors="replace"))
+
+    # Include newly-created source files, which are not present in git diff.
+    rc, stdout, _ = run_cmd(
+        "git ls-files --others --exclude-standard",
+        repo_path,
+        timeout=30,
+    )
+    if rc == 0:
+        source_suffixes = {
+            ".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".inc",
+            ".td", ".py", ".mlir", ".cmake", ".txt",
+        }
+        for path in sorted({path.strip() for path in stdout.splitlines() if include(path.strip())}):
+            if Path(path).suffix not in source_suffixes:
+                continue
+            file_path = Path(repo_path) / path
+            try:
+                content = file_path.read_bytes()
+            except OSError:
+                continue
+            digest.update(path.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(content)
+    return digest.hexdigest()
 
 
 def _get_full_diff(repo_path: str) -> str:
@@ -891,7 +1257,7 @@ def _save_diff(output_dir: str, repo_path: str) -> dict:
     return _get_diff_stat(repo_path)
 
 
-def run_ai_tool_with_retry(
+def run_codex_once(
     tool: str,
     repo_name: str,
     repo_path: str,
@@ -899,257 +1265,336 @@ def run_ai_tool_with_retry(
     llvm_dep_path: str,
     llvm_before: str,
     llvm_after: str,
-    max_attempts: int,
     syncbots_path: str,
     output_dir: str,
     llvm_project_path: str = "",
-    tool_timeout: int = 1800,
+    knowledge_base_path: str = "",
+    migration_context_limit: int = 30,
+    tool_timeout: int = 10800,
     build_timeout: int = 7200,
     test_timeout: int = 3600,
+    repo_conf: dict | None = None,
+    test_category: str = "category1",
+    codex_skill_name: str = DEFAULT_SKILL_NAME,
+    codex_skill_path: str = "",
+    repeated_failure_limit: int = 2,
+    max_builds: int = 3,
+    max_validations: int = 4,
+    connection: dict[str, str] | None = None,
+    knowledge_transport: str = "mcp",
+    prompt_profile: str = "standard",
 ) -> dict:
     """
-    AI 工具升级 + 构建 + 测试 + 失败重试循环。
+    调用 Codex 一次，结束后执行一次独立的最终构建和测试。
 
-    Returns dict with: upgrade_success, build_ok, test_ok, upgrade_attempts,
-                        error_message, changed_files
+    category2/syncbots 允许 Codex 在单次会话内部使用编译反馈；平台最终
+    验证失败只记录结果，不再反馈给 Codex，也不会触发额外 Codex 调用。
     """
-    log = _log("loop")
+    validate_prompt_profile(test_category, prompt_profile)
+    skill_enabled = prompt_profile == "standard"
+    disabled_skills = ()
+    if not skill_enabled:
+        disabled_skills = disabled_upgrade_skill_paths(repo_path, codex_skill_path, codex_skill_name)
+        codex_skill_name = ""
+    if knowledge_transport not in {"mcp", "mcp-cli"}:
+        raise ValueError("Unknown knowledge transport")
+    log = _log("single-run")
+    repair_policy = str((repo_conf or {}).get("repair_policy", ""))
+    if repair_policy and repair_policy != "stablehlo-evidence-v2":
+        raise ValueError("Unknown repair policy")
+    evidence_v2 = (
+        repair_policy == "stablehlo-evidence-v2"
+        and test_category == "syncbots" and repo_name == "openxla/stablehlo"
+    )
     build_cmds, test_cmds, env = get_build_test_commands(repo_name, repo_path, syncbots_path)
+    if repo_conf and ("build_commands" in repo_conf or "test_commands" in repo_conf):
+        if not repo_conf.get("build_commands") or not repo_conf.get("test_commands"):
+            raise ValueError("Repository overrides must supply both build and test commands")
+        build_cmds = list(repo_conf["build_commands"])
+        test_cmds = list(repo_conf["test_commands"])
+    env = configure_repo_environment(env, repo_conf)
+    prompt_build_cmds = [
+        command.replace("{repo_path}", repo_path) for command in build_cmds
+    ]
+    prompt_test_cmds = [
+        command.replace("{repo_path}", repo_path) for command in test_cmds
+    ]
+    profile = get_category_profile(test_category)
+    profile_fields = {
+        "evaluation_protocol": EVALUATION_PROTOCOL,
+        "prompt_profile": prompt_profile,
+        "skill_enabled": skill_enabled,
+        "disabled_skills": list(disabled_skills),
+        "category_label": profile["label"],
+        "knowledge_enabled": profile["knowledge_enabled"],
+        "compile_driver_enabled": profile["compile_driver_enabled"],
+        "knowledge_transport": (
+            knowledge_transport if profile["knowledge_enabled"] else "none"
+        ),
+        "knowledge_mcp_server": (
+            MCP_SERVER_CONFIG_NAME if profile["knowledge_enabled"] else ""
+        ),
+        "knowledge_mcp_tool": (
+            MCP_TOOL_NAME if profile["knowledge_enabled"] else ""
+        ),
+        "repeated_failure_limit": (
+            repeated_failure_limit if profile["compile_driver_enabled"] else 0
+        ),
+        "max_builds": max_builds if profile["compile_driver_enabled"] else 0,
+        "max_validations": max_validations if profile["compile_driver_enabled"] else 0,
+    }
 
-    if not build_cmds:
+    if not build_cmds or not test_cmds:
+        missing = "build" if not build_cmds else "test"
         return {
             "upgrade_success": False, "build_ok": None, "test_ok": None,
-            "upgrade_attempts": 0,
-            "error_message": f"No build commands configured for {repo_name}",
+            "codex_runs": 0, "test_runs": 0,
+            "codex_skill": codex_skill_name,
+            "error_message": f"No {missing} commands configured for {repo_name}",
             "changed_files": [],
+            "final_build_runs": 0,
+            "knowledge_mcp_calls": 0,
+            "knowledge_delivery_ok": not profile["knowledge_enabled"],
+            **profile_fields,
         }
 
-    error_log = ""
-    build_ok = False
-    test_ok = False
-    build_done = False
-    changed_files: list[str] = []
-    ever_built = False  # Track if build ever succeeded before the last attempt
-
-    effective_max = max_attempts
-    for attempt in range(max_attempts + 1):  # +1 to allow bonus iteration
-        if attempt >= effective_max:
-            break
-
-        log(f"━━━ Attempt {attempt+1}/{effective_max} ━━━")
-
+    try:
+        if skill_enabled:
+            validate_upgrade_skill(codex_skill_path, codex_skill_name)
+        migration_context_path = ""
+        mcp_audit_path = ""
+        guardrail_audit_path = ""
+        if profile["knowledge_enabled"]:
+            migration_context_path = _write_migration_context(
+                knowledge_base_path, repo_path, llvm_dep_type, llvm_dep_path,
+                llvm_project_path, llvm_before, llvm_after, output_dir,
+                migration_context_limit,
+                source_fallback=evidence_v2,
+            )
+            mcp_audit_path = os.path.join(output_dir, "knowledge_mcp_calls.jsonl")
+            _reset_mcp_audit(mcp_audit_path)
+        if profile["compile_driver_enabled"]:
+            if repeated_failure_limit < 2:
+                raise ValueError("repeated failure limit must be at least 2")
+            guardrail_audit_path = os.path.join(
+                output_dir, "codex_guardrail.jsonl",
+            )
+            _reset_mcp_audit(guardrail_audit_path)
+        client_command = ""
+        if profile["knowledge_enabled"] and knowledge_transport == "mcp-cli":
+            client_command = shlex.join([
+                sys.executable, str(_PLATFORM_ROOT / "codex_kb_runner/mcp_client.py"),
+                "--context", migration_context_path, "--audit", mcp_audit_path,
+            ])
         prompt = _build_upgrade_prompt(
             repo_name, repo_path, llvm_dep_type, llvm_dep_path,
-            llvm_before, llvm_after, error_log, attempt,
-            llvm_project_path=llvm_project_path,
+            llvm_before, llvm_after,
+            test_category=test_category,
+            build_commands=prompt_build_cmds if profile["compile_driver_enabled"] else [],
+            test_commands=prompt_test_cmds if profile["compile_driver_enabled"] else [],
+            repeated_failure_limit=repeated_failure_limit,
+            max_builds=max_builds,
+            max_validations=max_validations,
+            skill_name=codex_skill_name,
+            knowledge_client_command=client_command,
+            repair_policy=repair_policy if evidence_v2 else "",
+            prompt_profile=prompt_profile,
         )
-        ai_rc, ai_out, ai_err = call_ai_tool(tool, repo_path, prompt, timeout=tool_timeout)
+        _save_codex_prompt(output_dir, prompt)
+    except (RuntimeError, ValueError) as error:
+        return {
+            "upgrade_success": False, "build_ok": None, "test_ok": None,
+            "codex_runs": 0, "test_runs": 0,
+            "codex_skill": codex_skill_name,
+            "error_message": str(error), "changed_files": [],
+            "final_build_runs": 0,
+            "knowledge_mcp_calls": 0,
+            "knowledge_delivery_ok": not profile["knowledge_enabled"],
+            **profile_fields,
+        }
 
-        _save_attempt_log(output_dir, attempt, ai_out, ai_err)
-
-        changed_files = _get_changed_files(repo_path)
-        log(f"Changed files ({len(changed_files)}): {changed_files[:20]}")
-
-        if ai_rc != 0 and ai_rc != -1:
-            log(f"AI tool returned non-zero ({ai_rc}), proceeding to build anyway")
-
-        log("Running build")
-        build_ok, build_error = run_build(repo_path, build_cmds, env, timeout=build_timeout)
-        if not build_ok:
-            log(f"Build FAILED (attempt {attempt+1})")
-            error_log = build_error
-            build_done = False
-            continue
-        build_done = True
-
-        log("Running tests")
-        test_ok, test_error = run_test(repo_path, test_cmds, env, timeout=test_timeout)
-        if test_ok:
-            log(f"All tests PASSED (attempt {attempt+1})")
-            return {
-                "upgrade_success": True,
-                "build_ok": True,
-                "test_ok": True,
-                "upgrade_attempts": attempt + 1,
-                "error_message": "",
-                "changed_files": changed_files,
-            }
-
-        log(f"Tests FAILED (attempt {attempt+1})")
-        error_log = test_error
-
-        # Bonus: first build success at last normal attempt → grant 1 extra
-        if attempt == max_attempts - 1 and not ever_built:
-            effective_max = max_attempts + 1
-            log(f"First build OK at last attempt but tests failed — granting bonus attempt")
-
-        ever_built = True
-
-    return {
-        "upgrade_success": False,
-        "build_ok": build_done,
-        "test_ok": False,
-        "upgrade_attempts": effective_max,
-        "error_message": error_log,
-        "changed_files": changed_files,
-    }
-
-
-def _save_attempt_log(output_dir: str, attempt: int, stdout: str, stderr: str):
-    os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, f"attempt_{attempt}_stdout.log"), "w") as f:
-        f.write(stdout or "")
-    with open(os.path.join(output_dir, f"attempt_{attempt}_stderr.log"), "w") as f:
-        f.write(stderr or "")
-
-
-# ── Step 2b: Custom tool (llvm-upgrader) ────────────────────────────────────
-
-def call_upgrade_tool(
-    repo_name: str,
-    repo_path: str,
-    parent_commit: str,
-    llvm_before: str,
-    llvm_after: str,
-    max_attempts: int,
-    output_dir: str,
-    syncbots_path: str,
-    llm_config: str | None = None,
-    model: str | None = None,
-    timeout: int = 14400,
-) -> tuple[int, str, str]:
-    """调用 llvm-upgrader upgrade-single，实时输出进度。"""
-    import threading
-
-    cmd = [
-        sys.executable, "-u", "-m", "llvm_upgrader",
-        "upgrade-single",
-        "--repo", repo_name,
-        "--repo-path", repo_path,
-        "--base-ref", parent_commit,
-        "--base-llvm", llvm_before,
-        "--target-llvm", llvm_after,
-        "--max-iterations", str(max_attempts),
-        "--output-dir", output_dir,
-    ]
-    if llm_config:
-        cmd.extend(["--llm-config", llm_config])
-    if model:
-        cmd.extend(["--model", model])
-
-    env = os.environ.copy()
-    if syncbots_path:
-        env["PYTHONPATH"] = syncbots_path + ":" + env.get("PYTHONPATH", "")
-
-    log = _log("custom")
-    log(f"Running: {' '.join(cmd)}")
-
-    stdout_parts: list[str] = []
-    stderr_parts: list[str] = []
-
-    def _reader(stream, dest: list[str], prefix: str):
-        try:
-            for line in iter(stream.readline, ""):
-                dest.append(line)
-                print(f"  {prefix}| {line}", end="", flush=True)
-            stream.close()
-        except Exception:
-            pass
-
+    log("Invoking Codex once with the repository-scoped upgrade Skill" if skill_enabled
+        else "Invoking Codex once with minimal-no-skill-v1")
     try:
-        proc = subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, env=env,
-            start_new_session=True,
+        budget_build_commands = (
+            _budget_build_commands(prompt_build_cmds)
+            if profile["compile_driver_enabled"] else ()
         )
-        t_out = threading.Thread(target=_reader, args=(proc.stdout, stdout_parts, "custom"), daemon=True)
-        t_err = threading.Thread(target=_reader, args=(proc.stderr, stderr_parts, "err"), daemon=True)
-        t_out.start()
-        t_err.start()
+        wrapper_env, validation_events_path = _install_validation_wrappers(
+            output_dir, budget_build_commands, env,
+        )
+        skill_scope = expose_skill_to_repository(
+            codex_skill_path, repo_path, codex_skill_name,
+        ) if skill_enabled else nullcontext()
+        with skill_scope:
+            ai_rc, ai_out, ai_err, stop_metadata = call_ai_tool(
+                tool, repo_path, prompt, timeout=tool_timeout,
+                env={**env, **wrapper_env},
+                migration_context_path=migration_context_path if knowledge_transport == "mcp" else "",
+                mcp_audit_path=mcp_audit_path if knowledge_transport == "mcp" else "",
+                repeated_failure_limit=(
+                    repeated_failure_limit
+                    if profile["compile_driver_enabled"] else 0
+                ),
+                guardrail_audit_path=guardrail_audit_path,
+                source_exclude_paths=(llvm_dep_path,) if llvm_dep_path else (),
+                max_builds=max_builds if profile["compile_driver_enabled"] else 0,
+                max_validations=max_validations if profile["compile_driver_enabled"] else 0,
+                full_build_commands=budget_build_commands,
+                full_test_commands=(
+                    tuple(prompt_test_cmds)
+                    if profile["compile_driver_enabled"] else ()
+                ),
+                connection=connection,
+                disabled_skills=disabled_skills,
+                validation_status_path=(
+                    os.path.join(output_dir, "validation_status.json")
+                    if evidence_v2 or prompt_profile == "minimal-no-skill-v1" else ""
+                ),
+            )
+        stop_metadata["validation_events_path"] = validation_events_path
+        stop_metadata["wrapper_build_attempts"] = _count_validation_events(
+            validation_events_path, "build",
+        )
+    except (OSError, RuntimeError, ValueError) as error:
+        return {
+            "upgrade_success": False, "build_ok": None, "test_ok": None,
+            "codex_runs": 0, "test_runs": 0,
+            "codex_skill": codex_skill_name,
+            "error_message": f"Cannot expose Codex upgrade Skill: {error}",
+            "changed_files": [],
+            "final_build_runs": 0,
+            "knowledge_mcp_calls": 0,
+            "knowledge_delivery_ok": not profile["knowledge_enabled"],
+            "codex_stop_reason": "",
+            "validation_events_path": "",
+            **profile_fields,
+        }
+    _save_codex_log(output_dir, ai_out, ai_err)
 
-        proc.wait(timeout=timeout)
-        t_out.join(timeout=10)
-        t_err.join(timeout=10)
+    if _is_empty_codex_session(ai_out):
+        log("Codex provider returned an empty session; skipping final validation")
+        return {
+            "upgrade_success": False, "build_ok": None, "test_ok": None,
+            "codex_runs": 0, "test_runs": 0,
+            "error_message": "Codex provider returned an empty session (zero token usage)",
+            "changed_files": [], "codex_skill": codex_skill_name,
+            "final_build_runs": 0, "knowledge_mcp_calls": 0,
+            "knowledge_delivery_ok": not profile["knowledge_enabled"],
+            "codex_stop_reason": "empty_provider_session",
+            "validation_budget": stop_metadata,
+            **profile_fields,
+        }
 
-        stdout = "".join(stdout_parts)
-        stderr = "".join(stderr_parts)
-        log(f"Exit code: {proc.returncode}")
-        return proc.returncode, stdout, stderr
-    except subprocess.TimeoutExpired:
-        _kill_process_tree(proc, log)
-        log(f"TIMEOUT after {timeout}s")
-        return -1, "".join(stdout_parts), f"Upgrade tool timed out after {timeout}s"
-    except KeyboardInterrupt:
-        _kill_process_tree(proc, log)
-        log("Interrupted by user (Ctrl+C)")
-        raise
-    except Exception as e:
-        return -1, "", str(e)
+    knowledge_mcp_calls = (
+        _count_mcp_calls(mcp_audit_path) if profile["knowledge_enabled"] else 0
+    )
+    knowledge_delivery_ok = (
+        knowledge_mcp_calls > 0 if profile["knowledge_enabled"] else True
+    )
+    if profile["knowledge_enabled"] and not knowledge_delivery_ok:
+        log("Knowledge MCP tool was not called; final validation will still run")
 
+    changed_files = _get_changed_files(repo_path)
+    log(f"Changed files ({len(changed_files)}): {changed_files[:20]}")
+    if ai_rc != 0:
+        log(f"Codex returned non-zero ({ai_rc}); validating the resulting checkout once")
 
-def parse_custom_output(
-    output_dir: str, returncode: int, stdout: str, stderr: str,
-) -> dict:
-    """解析 llvm-upgrader 的输出。"""
-    result: dict = {
-        "upgrade_success": returncode == 0,
-        "build_ok": None,
-        "test_ok": None,
-        "upgrade_attempts": 1,
-        "error_message": "",
+    log("Running the single post-upgrade build")
+    build_ok, build_error = run_build(repo_path, build_cmds, env, timeout=build_timeout)
+    if not build_ok:
+        log("Build FAILED; recording result without feedback or retry")
+        errors = [build_error]
+        if not knowledge_delivery_ok:
+            errors.append("Required LLVM migration knowledge MCP tool was not called")
+        return {
+            "upgrade_success": False,
+            "build_ok": False,
+            "test_ok": None,
+            "codex_runs": 1,
+            "test_runs": 0,
+            "error_message": "; ".join(error for error in errors if error),
+            "changed_files": changed_files,
+            "codex_skill": codex_skill_name,
+            "final_build_runs": 1,
+            "knowledge_mcp_calls": knowledge_mcp_calls,
+            "knowledge_delivery_ok": knowledge_delivery_ok,
+            "codex_stop_reason": stop_metadata.get("reason", ""),
+            "validation_budget": stop_metadata,
+            "repeated_failure_fingerprint": stop_metadata.get("fingerprint", ""),
+            "repeated_failure_occurrences": stop_metadata.get("occurrence", 0),
+            "repeated_failure_consecutive_occurrences": stop_metadata.get(
+                "consecutive_occurrence", 0,
+            ),
+            "repeated_failure_source_changed": stop_metadata.get(
+                "source_changed", False,
+            ),
+            "repeated_failure_serial_reproduction": stop_metadata.get(
+                "serial_reproduction", False,
+            ),
+            **profile_fields,
+        }
+
+    log("Running the single post-upgrade test")
+    test_ok, test_error = run_test(repo_path, test_cmds, env, timeout=test_timeout)
+    if not test_ok:
+        log("Tests FAILED; recording result without feedback or retry")
+
+    delivery_error = (
+        "Required LLVM migration knowledge MCP tool was not called"
+        if not knowledge_delivery_ok else ""
+    )
+    errors = [error for error in (test_error if not test_ok else "", delivery_error) if error]
+    return {
+        "upgrade_success": test_ok and knowledge_delivery_ok,
+        "build_ok": True,
+        "test_ok": test_ok,
+        "codex_runs": 1,
+        "test_runs": 1,
+        "error_message": "; ".join(errors),
+        "changed_files": changed_files,
+        "codex_skill": codex_skill_name,
+        "final_build_runs": 1,
+        "knowledge_mcp_calls": knowledge_mcp_calls,
+        "knowledge_delivery_ok": knowledge_delivery_ok,
+        "codex_stop_reason": stop_metadata.get("reason", ""),
+        "validation_budget": stop_metadata,
+        "repeated_failure_fingerprint": stop_metadata.get("fingerprint", ""),
+        "repeated_failure_occurrences": stop_metadata.get("occurrence", 0),
+        "repeated_failure_consecutive_occurrences": stop_metadata.get(
+            "consecutive_occurrence", 0,
+        ),
+        "repeated_failure_source_changed": stop_metadata.get(
+            "source_changed", False,
+        ),
+        "repeated_failure_serial_reproduction": stop_metadata.get(
+            "serial_reproduction", False,
+        ),
+        **profile_fields,
     }
 
-    jsonl_path = os.path.join(output_dir, "upgrade_results.jsonl")
-    if os.path.isfile(jsonl_path):
-        with open(jsonl_path) as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    data = json.loads(line)
-                    result["build_ok"] = data.get("build_ok")
-                    result["test_ok"] = data.get("test_ok")
-                    if data.get("status") == "pass":
-                        result["upgrade_success"] = True
-                    break
-                except json.JSONDecodeError:
-                    pass
 
-    all_output = stdout + "\n" + stderr
-    iterations = re.findall(r"\(iteration (\d+)\)", all_output)
-    if iterations:
-        result["upgrade_attempts"] = max(int(i) for i in iterations) + 1
-
-    if not result["upgrade_success"]:
-        for text in (stderr, stdout):
-            if "Error Summary" in text:
-                idx = text.rfind("Error Summary")
-                result["error_message"] = text[idx:idx + 2000].strip()
-                break
-        if not result["error_message"]:
-            tail = all_output.strip()
-            if tail:
-                result["error_message"] = tail[-2000:]
-
-    return result
-
-
-def save_upgrade_log(output_dir: str, stdout: str, stderr: str):
+def _save_codex_prompt(output_dir: str, prompt: str):
     os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "upgrade_stdout.log"), "w") as f:
-        f.write(stdout)
-    with open(os.path.join(output_dir, "upgrade_stderr.log"), "w") as f:
-        f.write(stderr)
+    with open(os.path.join(output_dir, "codex_prompt.md"), "w", encoding="utf-8") as output:
+        output.write(prompt)
+
+
+def _save_codex_log(output_dir: str, stdout: str, stderr: str):
+    os.makedirs(output_dir, exist_ok=True)
+    with open(os.path.join(output_dir, "codex_stdout.log"), "w") as f:
+        f.write(stdout or "")
+    with open(os.path.join(output_dir, "codex_stderr.log"), "w") as f:
+        f.write(stderr or "")
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Run one LLVM upgrade test: prepare → upgrade → build → test (max N attempts).",
+        description="Run one three-way LLVM upgrade test with one Codex session.",
     )
-    ap.add_argument("--data-dir", default="./data",
+    ap.add_argument("--data-dir", default="./data/qualified-dataset",
                     help="Directory containing dataset files")
     ap.add_argument("--results-dir", default="./results",
                     help="Where to write results.jsonl and per-instance output")
@@ -1157,23 +1602,23 @@ def main():
                     help="repos.yaml path (default: config/repos.yaml)")
     ap.add_argument("--instance-id", required=True,
                     help="Instance ID, e.g. llvm__torch-mlir-1b221cd8cc3f")
-    ap.add_argument("--tool", choices=TOOL_CHOICES, default="custom",
-                    help="Upgrade tool: claudecode, codex, or custom (default)")
-    ap.add_argument("--max-attempts", type=int, default=3,
-                    help="Max upgrade attempts (default 3)")
-    ap.add_argument("--timeout", type=int, default=14400,
-                    help="Total timeout for upgrade tool in seconds (default 14400)")
-    ap.add_argument("--tool-timeout", type=int, default=600,
-                    help="Per-attempt AI tool timeout in seconds (default 300)")
+    ap.add_argument("--tool", choices=TOOL_CHOICES, default="codex",
+                    help="Only supported executor: codex")
+    ap.add_argument("--test-category", choices=TEST_CATEGORIES, default="category1", help="Test category")
+    ap.add_argument("--prompt-profile", choices=PROMPT_PROFILES, default="standard",
+                    help="Opt-in prompt ablation; minimal-no-skill-v1 requires category2")
+    ap.add_argument("--tool-timeout", type=int, default=5400,
+                    help="Single Codex invocation timeout in seconds (default 5400)")
+    ap.add_argument("--max-builds", type=int, default=None,
+                    help="Maximum complete Codex build attempts (default 3)")
+    ap.add_argument("--max-validations", type=int, default=None,
+                    help="Maximum complete build/test validations in the Codex session (default 4)")
     ap.add_argument("--build-timeout", type=int, default=7200,
                     help="Build timeout in seconds (default 7200)")
     ap.add_argument("--test-timeout", type=int, default=3600,
                     help="Test timeout in seconds (default 3600)")
-    ap.add_argument("--llm-config", default=None,
-                    help="Path to llm_config.yaml (custom tool only)")
-    ap.add_argument("--model", default=None,
-                    help="Override LLM model (custom tool only)")
     args = ap.parse_args()
+    validate_result_profile(args.results_dir, args.test_category, args.prompt_profile)
 
     if not yaml:
         print("ERROR: PyYAML is required — pip install pyyaml", file=sys.stderr)
@@ -1186,6 +1631,31 @@ def main():
     repos_config = config.get("repos", {})
     syncbots_path = config.get("syncbots_path", "")
     llvm_project_path = config.get("llvm_project_path", "")
+    knowledge_base_path = config.get(
+        "breaking_change_knowledge_base_path",
+        os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__), "..", "knowledge",
+                "llvm-migration-cards.sqlite",
+            )
+        ),
+    )
+    migration_context_limit = int(config.get("migration_context_limit", 30))
+    codex_config = config.get("codex", {}) or {}
+    codex_skill_name = str(
+        codex_config.get("upgrade_skill_name", DEFAULT_SKILL_NAME)
+    )
+    codex_skill_path = os.path.abspath(os.path.expanduser(str(
+        codex_config.get(
+            "upgrade_skill_path",
+            "~/.codex/skills/upgrade-llvm-dependencies/SKILL.md",
+        )
+    )))
+    repeated_failure_limit = int(
+        codex_config.get("repeated_failure_limit", 2)
+    )
+    configured_max_builds = int(codex_config.get("max_builds", 3))
+    configured_max_validations = int(codex_config.get("max_validations", 4))
 
     data_dir = os.path.abspath(args.data_dir)
     results_dir = os.path.abspath(args.results_dir)
@@ -1211,7 +1681,8 @@ def main():
         print(f"Instance {instance_id} missing fields: {missing}", file=sys.stderr)
         sys.exit(3)
 
-    repo_conf = repos_config.get(repo_name, {})
+    repo_conf = dict(repos_config.get(repo_name, {}))
+    repo_conf.setdefault("conda_executable", config.get("conda_executable", "conda"))
     local_path = repo_conf.get("local_path")
     if not local_path or not os.path.isdir(local_path):
         print(f"Repo directory not found: {local_path} (check repos.yaml)", file=sys.stderr)
@@ -1223,7 +1694,9 @@ def main():
     clean_commands = repo_conf.get("clean_commands", [])
 
     os.makedirs(results_dir, exist_ok=True)
-    instance_output_dir = os.path.join(results_dir, instance_id)
+    instance_output_dir = os.path.join(
+        results_dir, EVALUATION_PROTOCOL, args.test_category, instance_id,
+    )
     start_time = datetime.now(_CST)
 
     print(f"{'='*60}")
@@ -1243,45 +1716,47 @@ def main():
             parent_commit, llvm_before, llvm_after, args.tool,
             start_time, upgrade_data={
                 "upgrade_success": False, "build_ok": None, "test_ok": None,
-                "upgrade_attempts": 0, "error_message": f"Preparation failed: {e}",
+                "codex_runs": 0, "test_runs": 0,
+                "test_category": args.test_category,
+                "prompt_profile": args.prompt_profile,
+                "skill_enabled": args.prompt_profile == "standard",
+                "error_message": f"Preparation failed: {e}",
             },
         )
         sys.exit(5)
 
-    # ── Step 2: Upgrade + Build + Test ───────────────────────────────────────
-    if args.tool == "custom":
-        returncode, stdout, stderr = call_upgrade_tool(
-            repo_name, local_path,
-            parent_commit, llvm_before, llvm_after,
-            max_attempts=args.max_attempts,
-            output_dir=instance_output_dir,
-            syncbots_path=syncbots_path,
-            llm_config=args.llm_config,
-            model=args.model,
-            timeout=args.timeout,
-        )
-        save_upgrade_log(instance_output_dir, stdout, stderr)
-        upgrade_data = parse_custom_output(instance_output_dir, returncode, stdout, stderr)
-        upgrade_data["changed_files"] = _get_changed_files(local_path)
-        upgrade_data["diff_stat"] = _save_diff(instance_output_dir, local_path)
-    else:
-        upgrade_data = run_ai_tool_with_retry(
-            tool=args.tool,
-            repo_name=repo_name,
-            repo_path=local_path,
-            llvm_dep_type=llvm_dep_type,
-            llvm_dep_path=llvm_dep_path,
-            llvm_before=llvm_before,
-            llvm_after=llvm_after,
-            max_attempts=args.max_attempts,
-            syncbots_path=syncbots_path,
-            output_dir=instance_output_dir,
-            llvm_project_path=llvm_project_path,
-            tool_timeout=args.tool_timeout,
-            build_timeout=args.build_timeout,
-            test_timeout=args.test_timeout,
-        )
-        upgrade_data["diff_stat"] = _save_diff(instance_output_dir, local_path)
+    # ── Step 2: One Codex run + one post-upgrade build/test ─────────────────
+    if args.tool != "codex":
+        raise RuntimeError("Only codex executor is supported")
+    upgrade_data = run_codex_once(
+        tool=args.tool,
+        repo_name=repo_name,
+        repo_path=local_path,
+        llvm_dep_type=llvm_dep_type,
+        llvm_dep_path=llvm_dep_path,
+        llvm_before=llvm_before,
+        llvm_after=llvm_after,
+        syncbots_path=syncbots_path,
+        output_dir=instance_output_dir,
+        llvm_project_path=llvm_project_path,
+        knowledge_base_path=knowledge_base_path,
+        migration_context_limit=migration_context_limit,
+        tool_timeout=args.tool_timeout,
+        build_timeout=args.build_timeout,
+        test_timeout=args.test_timeout,
+        repo_conf=repo_conf,
+        test_category=args.test_category,
+        prompt_profile=args.prompt_profile,
+        codex_skill_name=codex_skill_name,
+        codex_skill_path=codex_skill_path,
+        repeated_failure_limit=repeated_failure_limit,
+        max_builds=(args.max_builds if args.max_builds is not None else configured_max_builds),
+        max_validations=(args.max_validations if args.max_validations is not None else configured_max_validations),
+        connection=codex_config.get("connection"),
+    )
+    upgrade_data["diff_stat"] = _save_diff(instance_output_dir, local_path)
+    upgrade_data["test_category"] = args.test_category
+    upgrade_data["artifact_dir"] = instance_output_dir
 
     end_time = datetime.now(_CST)
 
@@ -1303,6 +1778,14 @@ def _write_result(
         end_time = datetime.now(_CST)
     if upgrade_data is None:
         upgrade_data = {}
+    test_category = upgrade_data.get("test_category", "category1")
+    try:
+        category_profile = get_category_profile(test_category)
+    except ValueError:
+        category_profile = {
+            "label": "", "knowledge_enabled": None,
+            "compile_driver_enabled": None,
+        }
 
     result = {
         "instance_id": instance_id,
@@ -1312,11 +1795,74 @@ def _write_result(
         "llvm_hash_before": llvm_before,
         "llvm_hash_after": llvm_after,
         "tool": tool,
+        "test_category": test_category,
+        "prompt_profile": upgrade_data.get("prompt_profile", "standard"),
+        "skill_enabled": upgrade_data.get("skill_enabled", True),
+        "disabled_skills": upgrade_data.get("disabled_skills", []),
+        "evaluation_protocol": upgrade_data.get(
+            "evaluation_protocol", EVALUATION_PROTOCOL,
+        ),
+        "category_label": upgrade_data.get(
+            "category_label", category_profile["label"],
+        ),
+        "knowledge_enabled": upgrade_data.get(
+            "knowledge_enabled", category_profile["knowledge_enabled"],
+        ),
+        "compile_driver_enabled": upgrade_data.get(
+            "compile_driver_enabled", category_profile["compile_driver_enabled"],
+        ),
+        "knowledge_transport": upgrade_data.get(
+            "knowledge_transport",
+            "mcp" if category_profile["knowledge_enabled"] else "none",
+        ),
+        "knowledge_mcp_server": upgrade_data.get(
+            "knowledge_mcp_server",
+            MCP_SERVER_CONFIG_NAME if category_profile["knowledge_enabled"] else "",
+        ),
+        "knowledge_mcp_tool": upgrade_data.get(
+            "knowledge_mcp_tool",
+            MCP_TOOL_NAME if category_profile["knowledge_enabled"] else "",
+        ),
+        "knowledge_mcp_calls": upgrade_data.get("knowledge_mcp_calls", 0),
+        "knowledge_delivery_ok": upgrade_data.get("knowledge_delivery_ok"),
+        "codex_stop_reason": upgrade_data.get("codex_stop_reason", ""),
+        "validation_budget": upgrade_data.get("validation_budget", {}),
+        "validation_events_path": upgrade_data.get(
+            "validation_budget", {}
+        ).get("validation_events_path", "")
+        if isinstance(upgrade_data.get("validation_budget", {}), dict) else "",
+        "max_builds": upgrade_data.get("max_builds", 0),
+        "build_attempts": upgrade_data.get("validation_budget", {}).get("build_attempts", 0) if isinstance(upgrade_data.get("validation_budget", {}), dict) else 0,
+        "max_validations": upgrade_data.get("max_validations", 0),
+        "validation_attempts": upgrade_data.get("validation_budget", {}).get("validation_attempts", 0) if isinstance(upgrade_data.get("validation_budget", {}), dict) else 0,
+        "test_attempts": upgrade_data.get("validation_budget", {}).get("test_attempts", 0) if isinstance(upgrade_data.get("validation_budget", {}), dict) else 0,
+        "test_exemptions": upgrade_data.get("validation_budget", {}).get("test_exemptions", 0) if isinstance(upgrade_data.get("validation_budget", {}), dict) else 0,
+        "repeated_failure_limit": upgrade_data.get("repeated_failure_limit", 0),
+        "repeated_failure_fingerprint": upgrade_data.get(
+            "repeated_failure_fingerprint", "",
+        ),
+        "repeated_failure_occurrences": upgrade_data.get(
+            "repeated_failure_occurrences", 0,
+        ),
+        "repeated_failure_consecutive_occurrences": upgrade_data.get(
+            "repeated_failure_consecutive_occurrences", 0,
+        ),
+        "repeated_failure_source_changed": upgrade_data.get(
+            "repeated_failure_source_changed", False,
+        ),
+        "repeated_failure_serial_reproduction": upgrade_data.get(
+            "repeated_failure_serial_reproduction", False,
+        ),
         "status": "pass" if upgrade_data.get("upgrade_success") else "fail",
-        "upgrade_attempts": upgrade_data.get("upgrade_attempts", 0),
+        "codex_runs": upgrade_data.get("codex_runs", 0),
+        "codex_skill": upgrade_data.get("codex_skill", ""),
+        "test_runs": upgrade_data.get("test_runs", 0),
+        "final_build_runs": upgrade_data.get("final_build_runs", 0),
+        "final_test_runs": upgrade_data.get("test_runs", 0),
         "build_ok": upgrade_data.get("build_ok"),
         "test_ok": upgrade_data.get("test_ok"),
         "changed_files": upgrade_data.get("changed_files", []),
+        "artifact_dir": upgrade_data.get("artifact_dir", ""),
         "diff_stat": upgrade_data.get("diff_stat", {}),
         "error_message": upgrade_data.get("error_message", ""),
         "start_time": start_time.isoformat(),

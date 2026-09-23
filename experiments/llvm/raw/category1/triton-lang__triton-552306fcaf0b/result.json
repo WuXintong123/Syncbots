@@ -1,0 +1,81 @@
+{
+  "instance_id": "triton-lang__triton-552306fcaf0b",
+  "repo": "triton-lang/triton",
+  "commit_hash": "552306fcaf0b533596c7f477e0a275633942327c",
+  "parent_commit": "924ab52d925e324214b8e5fd0dbdf240c5be1235",
+  "llvm_hash_before": "ac5dc54d509169d387fcfd495d71853d81c46484",
+  "llvm_hash_after": "979132a02d146ec79e2f046e31877516d7f32d20",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"printf '%s\\\\n' '--- git status ---'; git status --short --branch; printf '%s\\\\n' '--- anchor ---'; cat cmake/llvm-hash.txt; printf '%s\\\\n' '--- operation markers ---'; git rev-parse --git-path MERGE_HEAD; test \"'! -e \"$(git rev-parse --git-path MERGE_HEAD)\" && echo no-merge; test ! -e \"$(git rev-parse --git-path rebase-merge)\" && test ! -e \"$(git rev-parse --git-path rebase-apply)\" && echo no-rebase; printf '\"'%s\\\\n' '--- skill repository conventions ---'; sed -n '1,240p' skills/upgrade-llvm-dependencies/references/repository-conventions.md; printf '%s\\\\n' '--- scoped AGENTS ---'; find .. -name AGENTS.md -print\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "cmake/llvm-hash.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/triton-lang__triton/three-way-mcp-v3/category1/triton-lang__triton-552306fcaf0b",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 1,
+      "files_changed": 1
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "  FAILED: [code=1] CMakeFiles/triton.dir/python/src/llvm.cc.o\n  /usr/bin/clang++ -DTRITON_BACKENDS_TUPLE=\"(nvidia,amd,proton)\" -Dtriton_EXPORTS -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11 -Iexternal/repos/triton -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/include/python3.11 -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/lib/python3.11/site-packages/pybind11/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -MD -MT CMakeFiles/triton.dir/python/src/llvm.cc.o -MF CMakeFiles/triton.dir/python/src/llvm.cc.o.d -o CMakeFiles/triton.dir/python/src/llvm.cc.o -c external/repos/triton/python/src/llvm.cc\n  external/repos/triton/python/src/llvm.cc:136:7: error: no member named 'NoInfsFPMath' in 'llvm::TargetOptions'; did you mean 'NoNaNsFPMath'?\n    136 |   opt.NoInfsFPMath = false;\n        |       ^~~~~~~~~~~~\n        |       NoNaNsFPMath\n...\n  FAILED: [code=1] CMakeFiles/triton.dir/python/src/llvm.cc.o\n  /usr/bin/clang++ -DTRITON_BACKENDS_TUPLE=\"(nvidia,amd,proton)\" -Dtriton_EXPORTS -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11 -Iexternal/repos/triton -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/include/python3.11 -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/lib/python3.11/site-packages/pybind11/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -MD -MT CMakeFiles/triton.dir/python/src/llvm.cc.o -MF CMakeFiles/triton.dir/python/src/llvm.cc.o.d -o CMakeFiles/triton.dir/python/src/llvm.cc.o -c external/repos/triton/python/src/llvm.cc\n  external/repos/triton/python/src/llvm.cc:136:7: error: no member named 'NoInfsFPMath' in 'llvm::TargetOptions'; did you mean 'NoNaNsFPMath'?\n    136 |   opt.NoInfsFPMath = false;\n        |       ^~~~~~~~~~~~\n        |       NoNaNsFPMath\n...\n  [367/507] Building CXX object CMakeFiles/triton.dir/python/src/llvm.cc.o\n  FAILED: [code=1] CMakeFiles/triton.dir/python/src/llvm.cc.o\n  /usr/bin/clang++ -DTRITON_BACKENDS_TUPLE=\"(nvidia,amd,proton)\" -Dtriton_EXPORTS -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11 -Iexternal/repos/triton -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/include/python3.11 -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/lib/python3.11/site-packages/pybind11/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -fPIC -MD -MT CMakeFiles/triton.dir/python/src/llvm.cc.o -MF CMakeFiles/triton.dir/python/src/llvm.cc.o.d -o CMakeFiles/triton.dir/python/src/llvm.cc.o -c external/repos/triton/python/src/llvm.cc\n  external/repos/triton/python/src/llvm.cc:136:7: error: no member named 'NoInfsFPMath' in 'llvm::TargetOptions'; did you mean 'NoNaNsFPMath'?\n...\n  [20/21] Building CXX object CMakeFiles/triton.dir/python/src/llvm.cc.o\n  FAILED: [code=1] CMakeFiles/triton.dir/python/src/llvm.cc.o\n  /usr/bin/clang++ -DTRITON_BACKENDS_TUPLE=\"(nvidia,amd,proton)\" -Dtriton_EXPORTS -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11 -Iexternal/repos/triton -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -I${SYNCBOTS_WORKSPACE}/",
+  "start_time": "2026-09-20T16:38:20.823398+08:00",
+  "end_time": "2026-09-20T16:50:06.634500+08:00",
+  "duration_sec": 705.81
+}

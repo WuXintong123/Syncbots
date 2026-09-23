@@ -1,3 +1,0 @@
-The fix is straightforward: added `#include "llvm/IR/IRBuilder.h"`. 
-
-The `IRBuilder` class was previously being pulled in transitively through one of the other includes (likely `Instructions.h` or `PatternMatch.h`), but in the new LLVM version `570885128351`, that transitive include was removed. Adding the explicit include resolves all the errors in this file.

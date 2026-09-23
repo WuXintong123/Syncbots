@@ -1,0 +1,28 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index be0c83e16a..6bdc3d72df 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-ebf5d9ef7de29b55fd9e9d504f83689b4013e0de
++a992f29451b9e140424f35ac5e20177db4afbdc0
+diff --git a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+index 7e8aeb24b7..3affcdacc6 100644
+--- a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
++++ b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+@@ -41,7 +41,15 @@ struct TMEMLoadOpPattern : public OpConversionPattern<ttng::TMEMLoadOp> {
+     rewriter.setInsertionPointAfter(op);
+     auto cvt = ConvertLayoutOp::create(rewriter, op.getLoc(), resultType,
+                                        op.getResult());
+-    rewriter.replaceAllUsesExcept(op.getResult(), cvt, cvt);
++    // Note: Use `replaceAllUsesWith` instead of `replaceAllUsesExcept`.
++    // Conditional value replacement (`replaceUsesWithIf`) is not supported by
++    // the dialect conversion driver in rollback mode, which is the default.
++    // Instead, the driver only replaces uses that do not violate dominance:
++    // uses in a different block than `cvt`, or uses that come after `cvt`.
++    // Since `cvt` is inserted directly after `op`, the only use of
++    // `op.getResult()` that is not replaced is the operand of `cvt` itself,
++    // which is exactly the behavior of `replaceAllUsesExcept`.
++    rewriter.replaceAllUsesWith(op.getResult(), cvt.getResult());
+     return success();
+   }
+ };

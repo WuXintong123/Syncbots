@@ -1,0 +1,15 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+index 50eb4eaf98..e7e16291f2 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+@@ -247,7 +247,9 @@ struct ConvertToROCDLPass final
+       }
+       arith::populateArithToAMDGPUConversionPatterns(
+           patterns, /*convertFP8Arithmetic=*/true, /*saturateFP8Truncf=*/false,
+-          /*allowPackedF16Rtz=*/false, /*chipset=*/*maybeChipset);
++          /*allowPackedF16Rtz=*/false,
++          /*supportsScaledExtTrunc=*/*maybeChipset == amdgpu::Chipset(9, 5, 0),
++          /*chipset=*/*maybeChipset);
+       arith::populateCeilFloorDivExpandOpsPatterns(patterns);
+       populateSwapSetPrioWithMFMAPatterns(patterns);
+       populateConvertGPUToAMDGPUPatterns(patterns, *maybeChipset);

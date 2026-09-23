@@ -1,0 +1,287 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 181cf8b8..a80b675e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -227,7 +227,7 @@ endif()
+ # do not even compile on all platforms.
+ if (TORCH_MLIR_ENABLE_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp b/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
+index ec80d21e..432f3c53 100644
+--- a/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
++++ b/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp
+@@ -49,13 +49,13 @@ using namespace mlir::torch::Torch;
+ /// a single module. If we had to support complex nested symbol references, we
+ /// would probably want to go through the effort to indirect through the symbol
+ /// tables to make things clearer.
+-class FlatSymbolRefProgramPoint
+-    : public GenericProgramPointBase<FlatSymbolRefProgramPoint,
+-                                     FlatSymbolRefAttr> {
++class FlatSymbolRefLatticeAnchor
++    : public GenericLatticeAnchorBase<FlatSymbolRefLatticeAnchor,
++                                      FlatSymbolRefAttr> {
+ public:
+   using Base::Base;
+   void print(raw_ostream &os) const override {
+-    os << "FlatSymbolRefProgramPoint(" << getValue() << ")";
++    os << "FlatSymbolRefLatticeAnchor(" << getValue() << ")";
+   }
+   Location getLoc() const override {
+     return UnknownLoc::get(getValue().getContext());
+@@ -84,7 +84,7 @@ static bool isUseTreatedWithValueSemantics(OpOperand &use) {
+ /// State tracking if an IR construct is "safe".
+ ///
+ /// This state is tracked on Value's and also on global slots (via a
+-/// FlatSymbolRefProgramPoint).
++/// FlatSymbolRefLatticeAnchor).
+ ///
+ /// In this context, "safe" means that the object is safe to inline.
+ /// This covers a few concepts
+@@ -93,7 +93,7 @@ static bool isUseTreatedWithValueSemantics(OpOperand &use) {
+ ///   unsafe
+ class InlineGlobalSlotsAnalysisState : public AnalysisState {
+ public:
+-  InlineGlobalSlotsAnalysisState(ProgramPoint point) : AnalysisState(point) {
++  InlineGlobalSlotsAnalysisState(LatticeAnchor anchor) : AnalysisState(anchor) {
+     (void)setSafe();
+   }
+ 
+@@ -136,25 +136,21 @@ public:
+   LogicalResult visit(ProgramPoint point) override;
+ 
+ private:
++  LogicalResult visitValue(Value value);
+   /// The local transfer function determining the safety of `value`.
+   bool isValueSafeTransferFunction(Value value);
+-  /// The InitializeGlobalSlotsOp of the current module we are analyzing.
+-  ///
+-  /// This is used to propagate the analysis from globals into to the module
+-  /// initializer.
+-  InitializeGlobalSlotsOp initializeGlobalSlotsOp;
+ };
+ 
+ InlineGlobalSlotsAnalysis::InlineGlobalSlotsAnalysis(DataFlowSolver &solver)
+     : DataFlowAnalysis(solver) {
+-  registerPointKind<FlatSymbolRefProgramPoint>();
++  registerAnchorKind<FlatSymbolRefLatticeAnchor>();
+ }
+ 
+ LogicalResult InlineGlobalSlotsAnalysis::initialize(Operation *top) {
+   auto walkResult = top->walk([this](Operation *op) {
+     if (auto globalSlot = dyn_cast<Torch::GlobalSlotOp>(op)) {
+       auto *state = getOrCreate<InlineGlobalSlotsAnalysisState>(
+-          getProgramPoint<FlatSymbolRefProgramPoint>(
++          getLatticeAnchor<FlatSymbolRefLatticeAnchor>(
+               FlatSymbolRefAttr::get(globalSlot.getSymNameAttr())));
+       propagateIfChanged(state,
+                          state->setSafe(globalSlot.getVisibility() !=
+@@ -162,18 +158,12 @@ LogicalResult InlineGlobalSlotsAnalysis::initialize(Operation *top) {
+     }
+     if (auto globalSlotSet = dyn_cast<Torch::GlobalSlotSetOp>(op)) {
+       auto *state = getOrCreate<InlineGlobalSlotsAnalysisState>(
+-          getProgramPoint<FlatSymbolRefProgramPoint>(
++          getLatticeAnchor<FlatSymbolRefLatticeAnchor>(
+               globalSlotSet.getSlotAttr()));
+       propagateIfChanged(state, state->setSafe(false));
+     }
+-    // Save the InitializeGlobalSlotsOp for later referencee
+-    if (auto initialize = dyn_cast<Torch::InitializeGlobalSlotsOp>(op)) {
+-      initializeGlobalSlotsOp = initialize;
+-    }
+-    for (Value result : op->getResults()) {
+-      if (failed(visit(result)))
+-        return WalkResult::interrupt();
+-    }
++    if (failed(visit(op)))
++      return WalkResult::interrupt();
+     return WalkResult::advance();
+   });
+   if (walkResult.wasInterrupted())
+@@ -182,50 +172,32 @@ LogicalResult InlineGlobalSlotsAnalysis::initialize(Operation *top) {
+ }
+ 
+ LogicalResult InlineGlobalSlotsAnalysis::visit(ProgramPoint point) {
+-  if (Value value = dyn_cast<Value>(point)) {
+-    bool isSafe = isValueSafeTransferFunction(value);
+-    auto *state = getOrCreate<InlineGlobalSlotsAnalysisState>(value);
+-    propagateIfChanged(state, state->setSafe(isSafe));
+-
+-    // Handle GlobalSlotGetOp's.
+-    if (auto opResult = dyn_cast<OpResult>(value)) {
+-      if (auto globalSlotGet =
+-              dyn_cast<Torch::GlobalSlotGetOp>(opResult.getOwner())) {
+-        auto *flatSymbolRefPoint = getProgramPoint<FlatSymbolRefProgramPoint>(
+-            globalSlotGet.getSlotAttr());
+-        auto *valueState = getOrCreateFor<InlineGlobalSlotsAnalysisState>(
+-            flatSymbolRefPoint, globalSlotGet.getResult());
+-        auto *globalState =
+-            getOrCreate<InlineGlobalSlotsAnalysisState>(flatSymbolRefPoint);
+-        propagateIfChanged(globalState,
+-                           globalState->incorporateSafetyOfUse(valueState));
+-      }
+-    }
+-
++  if (Operation *op = dyn_cast<Operation *>(point)) {
++    for (Value result : op->getResults())
++      if (failed(visitValue(result)))
++        return failure();
+     return success();
+   }
+-  if (auto *genericProgramPoint = dyn_cast<GenericProgramPoint *>(point)) {
+-    if (auto *flatSymbolRefPoint =
+-            dyn_cast<FlatSymbolRefProgramPoint>(genericProgramPoint)) {
+-      if (initializeGlobalSlotsOp) {
+-        auto it =
+-            llvm::find(initializeGlobalSlotsOp.getSlotSymNames(),
+-                       static_cast<Attribute>(flatSymbolRefPoint->getValue()));
+-        Value value = initializeGlobalSlotsOp->getOperand(std::distance(
+-            initializeGlobalSlotsOp.getSlotSymNames().begin(), it));
+-        auto *flatSymbolRefState =
+-            getOrCreateFor<InlineGlobalSlotsAnalysisState>(value,
+-                                                           flatSymbolRefPoint);
+-        auto *valueState = getOrCreate<InlineGlobalSlotsAnalysisState>(value);
+-        propagateIfChanged(valueState,
+-                           valueState->setSafe(flatSymbolRefState->isSafe));
+-      }
+-      return success();
+-    }
++  return success();
++}
++
++LogicalResult InlineGlobalSlotsAnalysis::visitValue(Value value) {
++  bool isSafe = isValueSafeTransferFunction(value);
++  auto *state = getOrCreate<InlineGlobalSlotsAnalysisState>(value);
++  propagateIfChanged(state, state->setSafe(isSafe));
++
++  if (auto globalSlotGet = value.getDefiningOp<Torch::GlobalSlotGetOp>()) {
++    auto *flatSymbolRefAnchor = getLatticeAnchor<FlatSymbolRefLatticeAnchor>(
++        globalSlotGet.getSlotAttr());
++    auto *valueState = getOrCreateFor<InlineGlobalSlotsAnalysisState>(
++        globalSlotGet, globalSlotGet.getResult());
++    auto *globalState =
++        getOrCreate<InlineGlobalSlotsAnalysisState>(flatSymbolRefAnchor);
++    propagateIfChanged(globalState,
++                       globalState->incorporateSafetyOfUse(valueState));
+   }
+-  LLVM_DEBUG(
+-      { llvm::dbgs() << "visit failing because of: " << point << "\n"; });
+-  return failure();
++
++  return success();
+ }
+ 
+ // This is only a member function to access protected get* functions.
+@@ -242,7 +214,8 @@ bool InlineGlobalSlotsAnalysis::isValueSafeTransferFunction(Value value) {
+     if ((op->hasTrait<Torch::OpTrait::ReadOnly>() || isMemoryEffectFree(op)) &&
+         llvm::all_of(op->getResults(), [&](Value result) {
+           auto *state =
+-              getOrCreateFor<InlineGlobalSlotsAnalysisState>(value, result);
++              getOrCreateFor<InlineGlobalSlotsAnalysisState>(
++                  value.getDefiningOp(), result);
+           return state->isSafe;
+         }))
+       continue;
+@@ -250,7 +223,8 @@ bool InlineGlobalSlotsAnalysis::isValueSafeTransferFunction(Value value) {
+       auto symName = cast<FlatSymbolRefAttr>(
+           initialize.getSlotSymNames()[use.getOperandNumber()]);
+       auto *state = getOrCreateFor<InlineGlobalSlotsAnalysisState>(
+-          value, getProgramPoint<FlatSymbolRefProgramPoint>(symName));
++          value.getDefiningOp(),
++          getLatticeAnchor<FlatSymbolRefLatticeAnchor>(symName));
+       if (state->isSafe)
+         continue;
+     }
+@@ -299,7 +273,7 @@ class InlineGlobalSlotsPass
+       module->walk([&](Operation *op) {
+         if (auto globalSlot = dyn_cast<Torch::GlobalSlotOp>(op)) {
+           auto *state = solver.lookupState<InlineGlobalSlotsAnalysisState>(
+-              solver.getProgramPoint<FlatSymbolRefProgramPoint>(
++              solver.getLatticeAnchor<FlatSymbolRefLatticeAnchor>(
+                   FlatSymbolRefAttr::get(globalSlot.getSymNameAttr())));
+           state->print(llvm::dbgs());
+           llvm::dbgs() << ": "
+@@ -334,13 +308,13 @@ class InlineGlobalSlotsPass
+       auto slotSymName =
+           cast<FlatSymbolRefAttr>(initialize.getSlotSymNames()[i]);
+       Value operand = initialize.getOperand(i);
+-      auto symbolRefPoint = solver.getProgramPoint<FlatSymbolRefProgramPoint>(
++      auto symbolRefPoint = solver.getLatticeAnchor<FlatSymbolRefLatticeAnchor>(
+           cast<FlatSymbolRefAttr>(initialize.getSlotSymNames()[i]));
+       auto *state =
+           solver.lookupState<InlineGlobalSlotsAnalysisState>(symbolRefPoint);
+       // We roll the analysis of whether a slot is set or public into the
+       // main dataflow analysis, so we need to check the slot's
+-      // FlatSymbolRefProgramPoint itself to see if it is safe to inline.
++      // FlatSymbolRefLatticeAnchor itself to see if it is safe to inline.
+       // For example, a public !torch.int is not safe to inline, even though
+       // it is a value-semantic type and so the actual initializer value
+       // itself is conceptually safe to inline.
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )
+diff --git a/test/Conversion/TorchToStablehlo/linear.mlir b/test/Conversion/TorchToStablehlo/linear.mlir
+index ec6bfee2..8b2bdb08 100644
+--- a/test/Conversion/TorchToStablehlo/linear.mlir
++++ b/test/Conversion/TorchToStablehlo/linear.mlir
+@@ -259,7 +259,6 @@ func.func @torch.aten.mm$proj(%arg0: !torch.vtensor<[?,256],f32>) -> !torch.vten
+ // CHECK:           %[[T_5:.*]] = torch.constant.int 1
+ // CHECK:           %[[T_6:.*]] = torch.constant.int 4
+ // CHECK:           %[[T_7:.*]] = torch.constant.int 3
+-// CHECK:           %[[T_8:.*]] = arith.constant 3 : i64
+ // CHECK:           %[[T_9:.*]] = torch.prim.ListConstruct %[[T_4]], %[[T_5]] : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_10:.*]] = torch.prim.ListConstruct %[[T_6]], %[[T_4]] : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_11:.*]] = torch.prim.ListConstruct %[[T_7]], %[[T_5]] : (!torch.int, !torch.int) -> !torch.list<int>
+@@ -295,7 +294,6 @@ func.func @torch.aten.convolution(%arg0: !torch.vtensor<[?,?,?,?],f32>, %arg1: !
+ // CHECK:           %int2 = torch.constant.int 2
+ // CHECK:           %int1 = torch.constant.int 1
+ // CHECK:           %int4 = torch.constant.int 4
+-// CHECK:           %[[T_3:.*]] = arith.constant 3 : i64
+ // CHECK:           %[[T_4:.*]] = torch.prim.ListConstruct %int2, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_5:.*]] = torch.prim.ListConstruct %int4, %int2 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_6:.*]] = torch.prim.ListConstruct %int3, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+@@ -336,7 +334,6 @@ func.func @torch.aten.convolution$bias(%arg0: !torch.vtensor<[?,?,?,?],f32>, %ar
+ // CHECK:           %none = torch.constant.none
+ // CHECK:           %int0 = torch.constant.int 0
+ // CHECK:           %int1 = torch.constant.int 1
+-// CHECK:           %[[T_2:.*]] = arith.constant 1 : i64
+ // CHECK:           %[[T_3:.*]] = torch.prim.ListConstruct %int0, %int0 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_4:.*]] = torch.prim.ListConstruct %int1, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_5:.*]] = stablehlo.transpose %[[T_1]], dims = [2, 3, 1, 0] : (tensor<2x4x3x3xf32>) -> tensor<3x3x4x2xf32>
+@@ -367,7 +364,6 @@ func.func @torch.aten.convolution$transposed_basic(%arg0: !torch.vtensor<[1,2,7,
+ // CHECK:           %none = torch.constant.none
+ // CHECK:           %int0 = torch.constant.int 0
+ // CHECK:           %int1 = torch.constant.int 1
+-// CHECK:           %[[T_2:.*]] = arith.constant 1 : i64
+ // CHECK:           %int2 = torch.constant.int 2
+ // CHECK:           %[[T_3:.*]] = torch.prim.ListConstruct %int0, %int0 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_4:.*]] = torch.prim.ListConstruct %int1, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+@@ -402,7 +398,6 @@ func.func @torch.aten.convolution$transposed_stride(%arg0: !torch.vtensor<[1,2,7
+ // CHECK:           %none = torch.constant.none
+ // CHECK:           %int0 = torch.constant.int 0
+ // CHECK:           %int1 = torch.constant.int 1
+-// CHECK:           %[[T_2:.*]] = arith.constant 1 : i64
+ // CHECK:           %int2 = torch.constant.int 2
+ // CHECK:           %[[T_3:.*]] = torch.prim.ListConstruct %int0, %int0 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_4:.*]] = torch.prim.ListConstruct %int1, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+@@ -438,7 +433,6 @@ func.func @torch.aten.convolution$transposed_outputpadding(%arg0: !torch.vtensor
+ // CHECK:           %int0 = torch.constant.int 0
+ // CHECK:           %int1 = torch.constant.int 1
+ // CHECK:           %int2 = torch.constant.int 2
+-// CHECK:           %[[T_2:.*]] = arith.constant 2 : i64
+ // CHECK:           %[[T_3:.*]] = torch.prim.ListConstruct %int0, %int0 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_4:.*]] = torch.prim.ListConstruct %int1, %int1 : (!torch.int, !torch.int) -> !torch.list<int>
+ // CHECK:           %[[T_5:.*]] = torch.prim.ListConstruct %int2, %int2 : (!torch.int, !torch.int) -> !torch.list<int>

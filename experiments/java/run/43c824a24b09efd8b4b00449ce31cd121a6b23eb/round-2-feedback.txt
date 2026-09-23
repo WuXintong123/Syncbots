@@ -1,0 +1,61 @@
+
+ACTUAL INTERMEDIATE BUILD RESULT:
+{"attempt": 1, "status": "compilation_failure", "fingerprint": "8dd30359c3c7b3be30fea2124c658396d6e9f2cdc144d91da7a4a2afc5fd5fa6", "passed": false, "exit_code": 1, "diagnostics": [["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java", "314", "56", "cannot find symbol"], ["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java", "96", "74", "cannot find symbol"]], "diagnostic_count": 2, "duration_sec": 6.02473552711308, "diagnostic_metric": "observed only; not a semantic error-fix rate", "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/validation-1.log", "fingerprint_after": "8dd30359c3c7b3be30fea2124c658396d6e9f2cdc144d91da7a4a2afc5fd5fa6"}
+ACTUAL INTERMEDIATE BUILD LOG:
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules...
+[INFO] Installing Nexus Staging features:
+[INFO]   ... total of 1 executions of maven-deploy-plugin replaced with nexus-staging-maven-plugin
+[INFO] 
+[INFO] ----------------< de.gwdg.metadataqa:metadata-qa-marc >-----------------
+[INFO] Building Quality assessment for MARC 0.6.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ metadata-qa-marc ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.6:prepare-agent (prepare-agent) @ metadata-qa-marc ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.6/org.jacoco.agent-0.8.6-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/target/jacoco.exec -Duser.timezone=UTC -Dfile.encoding=UTF-8 -Duser.language=en -Duser.region=US
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ metadata-qa-marc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 11 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ metadata-qa-marc ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 967 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/target/classes
+[INFO] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/datastore/MarcSolrClient.java: Some input files use or override a deprecated API.
+[INFO] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/datastore/MarcSolrClient.java: Recompile with -Xlint:deprecation for details.
+[INFO] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java: Some input files use unchecked or unsafe operations.
+[INFO] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java: Recompile with -Xlint:unchecked for details.
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java:[96,74] cannot find symbol
+  symbol:   method getJsonPath()
+  location: variable branch of type de.gwdg.metadataqa.api.json.DataElement
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java:[314,56] cannot find symbol
+  symbol:   method getJsonPath()
+  location: variable branch of type de.gwdg.metadataqa.api.json.DataElement
+[INFO] 2 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.442 s
+[INFO] Finished at: 2026-09-23T18:24:22+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project metadata-qa-marc: Compilation failure: Compilation failure: 
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java:[96,74] cannot find symbol
+[ERROR]   symbol:   method getJsonPath()
+[ERROR]   location: variable branch of type de.gwdg.metadataqa.api.json.DataElement
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout/src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java:[314,56] cannot find symbol
+[ERROR]   symbol:   method getJsonPath()
+[ERROR]   location: variable branch of type de.gwdg.metadataqa.api.json.DataElement
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+

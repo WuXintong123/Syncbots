@@ -1,0 +1,89 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
+index 9f16e27edc..6e49965115 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp
+@@ -154,6 +154,7 @@ ExecutableLibraryDI::getArrayOf(LLVM::DITypeAttr typeAttr, int64_t count) {
+       /*alignInBits=*/0,
+       /*dataLocation=*/nullptr, /*rank=*/nullptr, /*allocated=*/nullptr,
+       /*associated=*/nullptr,
++      /*identifier=*/nullptr, /*discriminator=*/nullptr,
+       /*elements=*/
+       {
+           LLVM::DISubrangeAttr::get(
+@@ -234,6 +235,7 @@ LLVM::DICompositeTypeAttr ExecutableLibraryDI::getProcessorV0T() {
+       /*alignInBits=*/0,
+       /*dataLocation=*/nullptr, /*rank=*/nullptr, /*allocated=*/nullptr,
+       /*associated=*/nullptr,
++      /*identifier=*/nullptr, /*discriminator=*/nullptr,
+       /*elements=*/
+       {
+           getMemberOf("data", getArrayOf(getUint64T(), 8), &offsetInBits),
+@@ -254,6 +256,7 @@ LLVM::DIDerivedTypeAttr ExecutableLibraryDI::getEnvironmentV0T() {
+           /*dataLocation=*/nullptr,
+           /*rank=*/nullptr, /*allocated=*/nullptr,
+           /*associated=*/nullptr,
++          /*identifier=*/nullptr, /*discriminator=*/nullptr,
+           /*elements=*/
+           {
+               getMemberOf("constants",
+@@ -281,6 +284,7 @@ LLVM::DIDerivedTypeAttr ExecutableLibraryDI::getDispatchStateV0T() {
+           /*alignInBits=*/0,
+           /*dataLocation=*/nullptr, /*rank=*/nullptr, /*allocated=*/nullptr,
+           /*associated=*/nullptr,
++          /*identifier=*/nullptr, /*discriminator=*/nullptr,
+           /*elements=*/
+           {
+               getMemberOf("workgroup_size_x", getUint32T(), &offsetInBits),
+@@ -318,6 +322,7 @@ LLVM::DIDerivedTypeAttr ExecutableLibraryDI::getWorkgroupStateV0T() {
+           /*dataLocation=*/nullptr,
+           /*rank=*/nullptr, /*allocated=*/nullptr,
+           /*associated=*/nullptr,
++          /*identifier=*/nullptr, /*discriminator=*/nullptr,
+           /*elements=*/
+           {
+               getMemberOf("workgroup_id_x", getUint32T(), &offsetInBits),
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+index 9fb4aa0beb..6ccd0f665a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+@@ -52,7 +52,7 @@ struct LowerGlobalSubgroupBarrier final
+ 
+   LogicalResult matchAndRewrite(IREE::GPU::GlobalSubgroupBarrierOp op,
+                                 PatternRewriter &rewriter) const override {
+-    rewriter.replaceOpWithNewOp<NVVM::Barrier0Op>(op);
++    rewriter.replaceOpWithNewOp<NVVM::BarrierOp>(op);
+     return success();
+   }
+ };
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
+index fa40b0ea5e..09f7be1474 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir
+@@ -471,4 +471,4 @@ hal.executable @barrier_test {
+ }
+ 
+ // CHECK-LABEL: llvm.func @global_subgroup_barrier
+-//       CHECK:   nvvm.barrier0
++//       CHECK:   nvvm.barrier
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir
+index b8e00f4975..0b95ecf931 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir
+@@ -326,7 +326,7 @@ func.func @vector_distribute_dispatch() attributes {hal.executable.target = #exe
+ //   CHECK-LABEL: llvm.func @vector_distribute_dispatch
+ // CHECK-COUNT-5:     nvvm.shfl.sync bfly
+ //         CHECK:     llvm.store %{{.*}}, %{{.*}} : vector<1xf32>, !llvm.ptr<3>
+-//         CHECK:     nvvm.barrier0
++//         CHECK:     nvvm.barrier
+ //         CHECK:     llvm.load {{.*}} : !llvm.ptr<3> -> vector<1xf32>
+ // CHECK-COUNT-2:     nvvm.shfl.sync bfly
+ 
+@@ -372,7 +372,7 @@ func.func @vector_distribution_broadcast_dispatch() attributes {hal.executable.t
+ //   CHECK-LABEL: llvm.func @vector_distribution_broadcast_dispatch
+ // CHECK-COUNT-5:     nvvm.shfl.sync bfly
+ //         CHECK:     llvm.store %{{.*}}, %{{.*}} : vector<1xf32>, !llvm.ptr<3>
+-//         CHECK:     nvvm.barrier0
++//         CHECK:     nvvm.barrier
+ //         CHECK:     llvm.load {{.*}} : !llvm.ptr<3> -> vector<1xf32>
+ // CHECK-COUNT-2:     nvvm.shfl.sync bfly
+ //         CHECK:     llvm.fdiv %{{.*}}, %{{.*}}

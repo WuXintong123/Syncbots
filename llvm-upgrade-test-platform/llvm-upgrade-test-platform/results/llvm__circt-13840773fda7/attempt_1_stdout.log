@@ -1,3 +1,0 @@
-Good, no other two-argument `make_absolute` calls in CIRCT's lib directory. The fix is complete.
-
-**Summary:** The `llvm::sys::fs::make_absolute(const Twine &current_directory, SmallVectorImpl<char> &path)` two-argument overload was removed in the new LLVM version. I replaced it in `lib/Dialect/FIRRTL/Transforms/AssignOutputDirs.cpp:43` with equivalent logic using `path::is_absolute` + `path::append` to prepend the base directory when the path is relative.

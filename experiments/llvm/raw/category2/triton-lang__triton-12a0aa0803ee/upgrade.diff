@@ -1,0 +1,68 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index b93a9df832..e98554890e 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-064f02dac0c81c19350a74415b3245f42fed09dc
++0a83e96f6616c79a2ac63588a550ed420798791f
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+index 9e8be13ee6..1e0144da40 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+@@ -1743,7 +1743,7 @@ public:
+   matchAndRewrite_(UnrealizedConversionCastOp castOp, OneToNOpAdaptor adaptor,
+                    ConversionPatternRewriter &rewriter) const override {
+     if (castOp.use_empty()) {
+-      castOp.erase();
++      rewriter.eraseOp(castOp);
+       return success();
+     }
+     ArrayRef<ValueRange> remappedOperands = adaptor.getOperands();
+@@ -1764,8 +1764,7 @@ public:
+     if (auto integerAttr =
+             llvm::dyn_cast_or_null<mlir::IntegerAttr>(maybeAttr)) {
+       if (integerAttr.getValue() == 0) {
+-        rewriter.replaceAllUsesWith(castOp.getResult(0), fatPtrBase);
+-        rewriter.eraseOp(castOp);
++        rewriter.replaceOp(castOp, fatPtrBase);
+         return success();
+       }
+     }
+@@ -1774,8 +1773,7 @@ public:
+         fatPtrs.at({fatPtrBase, fatPtrOffset});
+     auto newPtr = createTensorPointer(rewriter, fatPtrBase, fatPtrOffset,
+                                       castOp.getLoc(), fatPtrAttrs);
+-    rewriter.replaceAllUsesWith(newPtr, fatPtrBase);
+-    rewriter.eraseOp(castOp);
++    rewriter.replaceOp(castOp, newPtr);
+     return success();
+   }
+ };
+diff --git a/third_party/amd/python/triton_amd.cc b/third_party/amd/python/triton_amd.cc
+index 35bf24a7fe..fd428bf9c6 100644
+--- a/third_party/amd/python/triton_amd.cc
++++ b/third_party/amd/python/triton_amd.cc
+@@ -406,11 +406,11 @@ void init_triton_amd(py::module &&m) {
+ 
+         const llvm::MCTargetOptions mcOptions;
+         std::unique_ptr<llvm::MCRegisterInfo> mri(
+-            target->createMCRegInfo(amdTargetTriple));
++            target->createMCRegInfo(triple));
+         std::unique_ptr<llvm::MCAsmInfo> mai(
+-            target->createMCAsmInfo(*mri, amdTargetTriple, mcOptions));
++            target->createMCAsmInfo(*mri, triple, mcOptions));
+         std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-            target->createMCSubtargetInfo(amdTargetTriple, arch, features));
++            target->createMCSubtargetInfo(triple, arch, features));
+ 
+         llvm::MCContext ctx(triple, mai.get(), mri.get(), sti.get(), &srcMgr,
+                             &mcOptions);
+@@ -459,7 +459,7 @@ void init_triton_amd(py::module &&m) {
+     if (!target)
+       throw std::runtime_error("target lookup error: " + error);
+     std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-        target->createMCSubtargetInfo(amdTargetTriple, arch, ""));
++        target->createMCSubtargetInfo(triple, arch, ""));
+     return sti->checkFeatures("+architected-sgprs");
+   });
+ 

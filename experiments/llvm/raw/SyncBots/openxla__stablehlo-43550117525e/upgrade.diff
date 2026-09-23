@@ -1,0 +1,36 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 8da7aebd..d3e86faf 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-01e6245af481dac4604e8a25be6bec0dbe36f99d
++1053047a4be7d1fece3adaf5e7597f838058c947
+diff --git a/stablehlo/transforms/StablehloLegalizeToVhlo.cpp b/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
+index 6b3abd10..2482118d 100644
+--- a/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
++++ b/stablehlo/transforms/StablehloLegalizeToVhlo.cpp
+@@ -18,6 +18,7 @@ limitations under the License.
+ #include <type_traits>
+ #include <utility>
+ 
++#include "llvm/ADT/SmallVector.h"
+ #include "llvm/Support/Casting.h"
+ #include "llvm/Support/Debug.h"
+ #include "llvm/Support/ErrorHandling.h"
+@@ -185,8 +186,14 @@ Attribute convertGeneric(Attribute stablehloAttr,
+     auto vhloType = typeConverter->convertType(attr.getType());
+     LLVM_DEBUG(llvm::dbgs() << "Converted " << vhloType << '\n');
+     if (!vhloType) return {};
+-    return vhlo::TensorV1Attr::get(attr.getContext(), vhloType,
+-                                   attr.getRawData());
++    ArrayRef<char> data = attr.getRawData();
++    if (attr.isSplat() && attr.getElementType().isInteger(1) &&
++        !data.empty() && data.front()) {
++      SmallVector<char> normalizedData(data.begin(), data.end());
++      normalizedData.front() = static_cast<char>(0xFF);
++      data = normalizedData;
++    }
++    return vhlo::TensorV1Attr::get(attr.getContext(), vhloType, data);
+   }
+   if (auto attr = dyn_cast<DenseI64ArrayAttr>(stablehloAttr)) {
+     // Leverage the serialization for DenseElements.

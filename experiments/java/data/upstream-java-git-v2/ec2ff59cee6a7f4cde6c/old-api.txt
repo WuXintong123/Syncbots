@@ -1,0 +1,1112 @@
+
+// src/main/java/javax/validation/BootstrapConfiguration.java
+public interface BootstrapConfiguration
+package javax.validation;
+String getDefaultProviderClassName();
+String getConstraintValidatorFactoryClassName();
+String getMessageInterpolatorClassName();
+String getTraversableResolverClassName();
+String getParameterNameProviderClassName();
+String getClockProviderClassName();
+Set<String> getValueExtractorClassNames();
+Set<String> getConstraintMappingResourcePaths();
+boolean isExecutableValidationEnabled();
+Set<ExecutableType> getDefaultValidatedExecutableTypes();
+Map<String, String> getProperties();
+
+// src/main/java/javax/validation/ClockProvider.java
+public interface ClockProvider
+package javax.validation;
+Clock getClock();
+
+// src/main/java/javax/validation/Configuration.java
+public interface Configuration<T extends Configuration<T>>
+package javax.validation;
+T ignoreXmlConfiguration();
+T messageInterpolator(MessageInterpolator interpolator);
+T traversableResolver(TraversableResolver resolver);
+T constraintValidatorFactory(ConstraintValidatorFactory constraintValidatorFactory);
+T parameterNameProvider(ParameterNameProvider parameterNameProvider);
+T clockProvider(ClockProvider clockProvider);
+T addValueExtractor(ValueExtractor<?> extractor);
+T addMapping(InputStream stream);
+T addProperty(String name, String value);
+MessageInterpolator getDefaultMessageInterpolator();
+TraversableResolver getDefaultTraversableResolver();
+ConstraintValidatorFactory getDefaultConstraintValidatorFactory();
+ParameterNameProvider getDefaultParameterNameProvider();
+ClockProvider getDefaultClockProvider();
+BootstrapConfiguration getBootstrapConfiguration();
+ValidatorFactory buildValidatorFactory();
+
+// src/main/java/javax/validation/Constraint.java
+@Documented
+@Target({ ANNOTATION_TYPE })
+@Retention(RUNTIME)
+public @interface Constraint
+package javax.validation;
+Class<? extends ConstraintValidator<?, ?>>[] validatedBy();
+
+// src/main/java/javax/validation/ConstraintDeclarationException.java
+public class ConstraintDeclarationException extends ValidationException
+package javax.validation;
+public ConstraintDeclarationException(String message)
+public ConstraintDeclarationException()
+public ConstraintDeclarationException(String message, Throwable cause)
+public ConstraintDeclarationException(Throwable cause)
+
+// src/main/java/javax/validation/ConstraintDefinitionException.java
+public class ConstraintDefinitionException extends ValidationException
+package javax.validation;
+public ConstraintDefinitionException(String message)
+public ConstraintDefinitionException()
+public ConstraintDefinitionException(String message, Throwable cause)
+public ConstraintDefinitionException(Throwable cause)
+
+// src/main/java/javax/validation/ConstraintTarget.java
+public enum ConstraintTarget
+package javax.validation;
+IMPLICIT
+RETURN_VALUE
+PARAMETERS
+
+// src/main/java/javax/validation/ConstraintValidator.java
+public interface ConstraintValidator<A extends Annotation, T>
+package javax.validation;
+default void initialize(A constraintAnnotation)
+boolean isValid(T value, ConstraintValidatorContext context);
+
+// src/main/java/javax/validation/ConstraintValidatorContext.java
+public interface ConstraintValidatorContext
+package javax.validation;
+void disableDefaultConstraintViolation();
+String getDefaultConstraintMessageTemplate();
+ClockProvider getClockProvider();
+ConstraintViolationBuilder buildConstraintViolationWithTemplate(String messageTemplate);
+<T> T unwrap(Class<T> type);
+interface ConstraintViolationBuilder
+package javax.validation;
+NodeBuilderDefinedContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(String name,
+				Class<?> containerType, Integer typeArgumentIndex);
+NodeBuilderDefinedContext addParameterNode(int index);
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeBuilderDefinedContext
+package javax.validation;
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeBuilderCustomizableContext
+package javax.validation;
+LeafNodeContextBuilder inIterable();
+LeafNodeBuilderCustomizableContext inContainer(Class<?> containerClass,
+														   Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeContextBuilder
+package javax.validation;
+LeafNodeBuilderDefinedContext atKey(Object key);
+LeafNodeBuilderDefinedContext atIndex(Integer index);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeBuilderDefinedContext
+package javax.validation;
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeBuilderCustomizableContext
+package javax.validation;
+NodeContextBuilder inIterable();
+NodeBuilderCustomizableContext inContainer(Class<?> containerClass,
+													   Integer typeArgumentIndex);
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeContextBuilder
+package javax.validation;
+NodeBuilderDefinedContext atKey(Object key);
+NodeBuilderDefinedContext atIndex(Integer index);
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeBuilderDefinedContext
+package javax.validation;
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeBuilderCustomizableContext
+package javax.validation;
+ContainerElementNodeContextBuilder inIterable();
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeContextBuilder
+package javax.validation;
+ContainerElementNodeBuilderDefinedContext atKey(Object key);
+ContainerElementNodeBuilderDefinedContext atIndex(Integer index);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+
+// src/main/java/javax/validation/ConstraintValidatorFactory.java
+public interface ConstraintValidatorFactory
+package javax.validation;
+<T extends ConstraintValidator<?, ?>> T getInstance(Class<T> key);
+void releaseInstance(ConstraintValidator<?, ?> instance);
+
+// src/main/java/javax/validation/ConstraintViolation.java
+public interface ConstraintViolation<T>
+package javax.validation;
+String getMessage();
+String getMessageTemplate();
+T getRootBean();
+Class<T> getRootBeanClass();
+Object getLeafBean();
+Object[] getExecutableParameters();
+Object getExecutableReturnValue();
+Path getPropertyPath();
+Object getInvalidValue();
+ConstraintDescriptor<?> getConstraintDescriptor();
+<U> U unwrap(Class<U> type);
+
+// src/main/java/javax/validation/ConstraintViolationException.java
+public class ConstraintViolationException extends ValidationException
+package javax.validation;
+public ConstraintViolationException(String message,
+										Set<? extends ConstraintViolation<?>> constraintViolations)
+public ConstraintViolationException(Set<? extends ConstraintViolation<?>> constraintViolations)
+public Set<ConstraintViolation<?>> getConstraintViolations()
+
+// src/main/java/javax/validation/ElementKind.java
+public enum ElementKind
+package javax.validation;
+BEAN
+PROPERTY
+METHOD
+CONSTRUCTOR
+PARAMETER
+CROSS_PARAMETER
+RETURN_VALUE
+CONTAINER_ELEMENT
+
+// src/main/java/javax/validation/GroupDefinitionException.java
+public class GroupDefinitionException extends ValidationException
+package javax.validation;
+public GroupDefinitionException(String message)
+public GroupDefinitionException()
+public GroupDefinitionException(String message, Throwable cause)
+public GroupDefinitionException(Throwable cause)
+
+// src/main/java/javax/validation/GroupSequence.java
+@Target({ TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface GroupSequence
+package javax.validation;
+Class<?>[] value();
+
+// src/main/java/javax/validation/MessageInterpolator.java
+public interface MessageInterpolator
+package javax.validation;
+String interpolate(String messageTemplate, Context context);
+String interpolate(String messageTemplate, Context context,  Locale locale);
+interface Context
+package javax.validation;
+ConstraintDescriptor<?> getConstraintDescriptor();
+Object getValidatedValue();
+<T> T unwrap(Class<T> type);
+
+// src/main/java/javax/validation/NoProviderFoundException.java
+public class NoProviderFoundException extends ValidationException
+package javax.validation;
+public NoProviderFoundException()
+public NoProviderFoundException(String message)
+public NoProviderFoundException(Throwable cause)
+public NoProviderFoundException(String message, Throwable cause)
+
+// src/main/java/javax/validation/OverridesAttribute.java
+@Documented
+@Retention(RUNTIME)
+@Target({ METHOD })
+@Repeatable(List.class)
+public @interface OverridesAttribute
+package javax.validation;
+Class<? extends Annotation> constraint();
+String name() default "";
+int constraintIndex() default -1;
+@Documented
+	@Target({ METHOD })
+	@Retention(RUNTIME)
+	public @interface List
+package javax.validation;
+OverridesAttribute[] value();
+
+// src/main/java/javax/validation/ParameterNameProvider.java
+public interface ParameterNameProvider
+package javax.validation;
+List<String> getParameterNames(Constructor<?> constructor);
+List<String> getParameterNames(Method method);
+
+// src/main/java/javax/validation/Path.java
+public interface Path extends Iterable<Path.Node>
+package javax.validation;
+@Override
+	String toString();
+interface Node
+package javax.validation;
+String getName();
+boolean isInIterable();
+Integer getIndex();
+Object getKey();
+ElementKind getKind();
+<T extends Node> T as(Class<T> nodeType);
+@Override
+		String toString();
+interface MethodNode extends Node
+package javax.validation;
+List<Class<?>> getParameterTypes();
+interface ConstructorNode extends Node
+package javax.validation;
+List<Class<?>> getParameterTypes();
+interface ReturnValueNode extends Node
+package javax.validation;
+interface ParameterNode extends Node
+package javax.validation;
+int getParameterIndex();
+interface CrossParameterNode extends Node
+package javax.validation;
+interface BeanNode extends Node
+package javax.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+interface PropertyNode extends Node
+package javax.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+interface ContainerElementNode extends Node
+package javax.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+
+// src/main/java/javax/validation/Payload.java
+public interface Payload
+package javax.validation;
+
+// src/main/java/javax/validation/ReportAsSingleViolation.java
+@Target({ ANNOTATION_TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface ReportAsSingleViolation
+package javax.validation;
+
+// src/main/java/javax/validation/TraversableResolver.java
+public interface TraversableResolver
+package javax.validation;
+boolean isReachable(Object traversableObject,
+						Node traversableProperty,
+						Class<?> rootBeanType,
+						Path pathToTraversableObject,
+						ElementType elementType);
+boolean isCascadable(Object traversableObject,
+						 Node traversableProperty,
+						 Class<?> rootBeanType,
+						 Path pathToTraversableObject,
+						 ElementType elementType);
+
+// src/main/java/javax/validation/UnexpectedTypeException.java
+public class UnexpectedTypeException extends ConstraintDeclarationException
+package javax.validation;
+public UnexpectedTypeException(String message)
+public UnexpectedTypeException()
+public UnexpectedTypeException(String message, Throwable cause)
+public UnexpectedTypeException(Throwable cause)
+
+// src/main/java/javax/validation/Valid.java
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Documented
+public @interface Valid
+package javax.validation;
+
+// src/main/java/javax/validation/Validation.java
+public class Validation
+package javax.validation;
+public static ValidatorFactory buildDefaultValidatorFactory()
+public static GenericBootstrap byDefaultProvider()
+public static <T extends Configuration<T>, U extends ValidationProvider<T>>
+	ProviderSpecificBootstrap<T> byProvider(Class<U> providerType)
+
+// src/main/java/javax/validation/ValidationException.java
+public class ValidationException extends RuntimeException
+package javax.validation;
+public ValidationException(String message)
+public ValidationException()
+public ValidationException(String message, Throwable cause)
+public ValidationException(Throwable cause)
+
+// src/main/java/javax/validation/ValidationProviderResolver.java
+public interface ValidationProviderResolver
+package javax.validation;
+List<ValidationProvider<?>> getValidationProviders();
+
+// src/main/java/javax/validation/Validator.java
+public interface Validator
+package javax.validation;
+<T> Set<ConstraintViolation<T>> validate(T object, Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateProperty(T object,
+													 String propertyName,
+													 Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateValue(Class<T> beanType,
+												  String propertyName,
+												  Object value,
+												  Class<?>... groups);
+BeanDescriptor getConstraintsForClass(Class<?> clazz);
+<T> T unwrap(Class<T> type);
+ExecutableValidator forExecutables();
+
+// src/main/java/javax/validation/ValidatorContext.java
+public interface ValidatorContext
+package javax.validation;
+ValidatorContext messageInterpolator(MessageInterpolator messageInterpolator);
+ValidatorContext traversableResolver(TraversableResolver traversableResolver);
+ValidatorContext constraintValidatorFactory(ConstraintValidatorFactory factory);
+ValidatorContext parameterNameProvider(ParameterNameProvider parameterNameProvider);
+ValidatorContext clockProvider(ClockProvider clockProvider);
+ValidatorContext addValueExtractor(ValueExtractor<?> extractor);
+Validator getValidator();
+
+// src/main/java/javax/validation/ValidatorFactory.java
+public interface ValidatorFactory extends AutoCloseable
+package javax.validation;
+Validator getValidator();
+ValidatorContext usingContext();
+MessageInterpolator getMessageInterpolator();
+TraversableResolver getTraversableResolver();
+ConstraintValidatorFactory getConstraintValidatorFactory();
+ParameterNameProvider getParameterNameProvider();
+ClockProvider getClockProvider();
+public <T> T unwrap(Class<T> type);
+@Override
+	public void close();
+
+// src/main/java/javax/validation/bootstrap/GenericBootstrap.java
+public interface GenericBootstrap
+package javax.validation.bootstrap;
+GenericBootstrap providerResolver(ValidationProviderResolver resolver);
+Configuration<?> configure();
+
+// src/main/java/javax/validation/bootstrap/ProviderSpecificBootstrap.java
+public interface ProviderSpecificBootstrap<T extends Configuration<T>>
+package javax.validation.bootstrap;
+public ProviderSpecificBootstrap<T> providerResolver(
+			ValidationProviderResolver resolver);
+public T configure();
+
+// src/main/java/javax/validation/constraints/AssertFalse.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface AssertFalse
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.AssertFalse.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+AssertFalse[] value();
+
+// src/main/java/javax/validation/constraints/AssertTrue.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface AssertTrue
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.AssertTrue.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+AssertTrue[] value();
+
+// src/main/java/javax/validation/constraints/DecimalMax.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface DecimalMax
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.DecimalMax.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String value();
+boolean inclusive() default true;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+DecimalMax[] value();
+
+// src/main/java/javax/validation/constraints/DecimalMin.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface DecimalMin
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.DecimalMin.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String value();
+boolean inclusive() default true;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+DecimalMin[] value();
+
+// src/main/java/javax/validation/constraints/Digits.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Digits
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Digits.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+int integer();
+int fraction();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Digits[] value();
+
+// src/main/java/javax/validation/constraints/Email.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface Email
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Email.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String regexp() default ".*";
+Pattern.Flag[] flags() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package javax.validation.constraints;
+Email[] value();
+
+// src/main/java/javax/validation/constraints/Future.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Future
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Future.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Future[] value();
+
+// src/main/java/javax/validation/constraints/FutureOrPresent.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface FutureOrPresent
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.FutureOrPresent.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+FutureOrPresent[] value();
+
+// src/main/java/javax/validation/constraints/Max.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Max
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Max.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+long value();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Max[] value();
+
+// src/main/java/javax/validation/constraints/Min.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Min
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Min.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+long value();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Min[] value();
+
+// src/main/java/javax/validation/constraints/Negative.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Negative
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Negative.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Negative[] value();
+
+// src/main/java/javax/validation/constraints/NegativeOrZero.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface NegativeOrZero
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.NegativeOrZero.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+NegativeOrZero[] value();
+
+// src/main/java/javax/validation/constraints/NotBlank.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface NotBlank
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.NotBlank.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package javax.validation.constraints;
+NotBlank[] value();
+
+// src/main/java/javax/validation/constraints/NotEmpty.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface NotEmpty
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.NotEmpty.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package javax.validation.constraints;
+NotEmpty[] value();
+
+// src/main/java/javax/validation/constraints/NotNull.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface NotNull
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.NotNull.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+NotNull[] value();
+
+// src/main/java/javax/validation/constraints/Null.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Null
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Null.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Null[] value();
+
+// src/main/java/javax/validation/constraints/Past.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Past
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Past.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Past[] value();
+
+// src/main/java/javax/validation/constraints/PastOrPresent.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface PastOrPresent
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.PastOrPresent.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+PastOrPresent[] value();
+
+// src/main/java/javax/validation/constraints/Pattern.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Pattern
+package javax.validation.constraints;
+String regexp();
+Flag[] flags() default { };
+String message() default "{javax.validation.constraints.Pattern.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+public static enum Flag
+package javax.validation.constraints;
+UNIX_LINES( java.util.regex.Pattern.UNIX_LINES )
+CASE_INSENSITIVE( java.util.regex.Pattern.CASE_INSENSITIVE )
+COMMENTS( java.util.regex.Pattern.COMMENTS )
+MULTILINE( java.util.regex.Pattern.MULTILINE )
+DOTALL( java.util.regex.Pattern.DOTALL )
+UNICODE_CASE( java.util.regex.Pattern.UNICODE_CASE )
+CANON_EQ( java.util.regex.Pattern.CANON_EQ )
+public int getValue()
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Pattern[] value();
+
+// src/main/java/javax/validation/constraints/Positive.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Positive
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Positive.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Positive[] value();
+
+// src/main/java/javax/validation/constraints/PositiveOrZero.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface PositiveOrZero
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.PositiveOrZero.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+PositiveOrZero[] value();
+
+// src/main/java/javax/validation/constraints/Size.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Size
+package javax.validation.constraints;
+String message() default "{javax.validation.constraints.Size.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+int min() default 0;
+int max() default Integer.MAX_VALUE;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package javax.validation.constraints;
+Size[] value();
+
+// src/main/java/javax/validation/constraintvalidation/SupportedValidationTarget.java
+@Documented
+@Target({ TYPE })
+@Retention(RUNTIME)
+public @interface SupportedValidationTarget
+package javax.validation.constraintvalidation;
+ValidationTarget[] value();
+
+// src/main/java/javax/validation/constraintvalidation/ValidationTarget.java
+public enum ValidationTarget
+package javax.validation.constraintvalidation;
+ANNOTATED_ELEMENT
+PARAMETERS
+
+// src/main/java/javax/validation/executable/ExecutableType.java
+public enum ExecutableType
+package javax.validation.executable;
+IMPLICIT
+NONE
+CONSTRUCTORS
+NON_GETTER_METHODS
+GETTER_METHODS
+ALL
+
+// src/main/java/javax/validation/executable/ExecutableValidator.java
+public interface ExecutableValidator
+package javax.validation.executable;
+<T> Set<ConstraintViolation<T>> validateParameters(T object,
+													   Method method,
+													   Object[] parameterValues,
+													   Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateReturnValue(T object,
+														Method method,
+														Object returnValue,
+														Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateConstructorParameters(Constructor<? extends T> constructor,
+																  Object[] parameterValues,
+																  Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateConstructorReturnValue(Constructor<? extends T> constructor,
+																   T createdObject,
+																   Class<?>... groups);
+
+// src/main/java/javax/validation/executable/ValidateOnExecution.java
+@Target({ CONSTRUCTOR, METHOD, TYPE, PACKAGE })
+@Retention(RUNTIME)
+@Documented
+public @interface ValidateOnExecution
+package javax.validation.executable;
+ExecutableType[] type() default {ExecutableType.IMPLICIT};
+
+// src/main/java/javax/validation/groups/ConvertGroup.java
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+public @interface ConvertGroup
+package javax.validation.groups;
+Class<?> from() default Default.class;
+Class<?> to();
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package javax.validation.groups;
+ConvertGroup[] value();
+
+// src/main/java/javax/validation/groups/Default.java
+public interface Default
+package javax.validation.groups;
+
+// src/main/java/javax/validation/metadata/BeanDescriptor.java
+public interface BeanDescriptor extends ElementDescriptor
+package javax.validation.metadata;
+boolean isBeanConstrained();
+PropertyDescriptor getConstraintsForProperty(String propertyName);
+Set<PropertyDescriptor> getConstrainedProperties();
+MethodDescriptor getConstraintsForMethod(String methodName, Class<?>... parameterTypes);
+Set<MethodDescriptor> getConstrainedMethods(MethodType methodType,
+												MethodType... methodTypes);
+ConstructorDescriptor getConstraintsForConstructor(Class<?>... parameterTypes);
+Set<ConstructorDescriptor> getConstrainedConstructors();
+
+// src/main/java/javax/validation/metadata/CascadableDescriptor.java
+public interface CascadableDescriptor
+package javax.validation.metadata;
+boolean isCascaded();
+Set<GroupConversionDescriptor> getGroupConversions();
+
+// src/main/java/javax/validation/metadata/ConstraintDescriptor.java
+public interface ConstraintDescriptor<T extends Annotation>
+package javax.validation.metadata;
+T getAnnotation();
+String getMessageTemplate();
+Set<Class<?>> getGroups();
+Set<Class<? extends Payload>> getPayload();
+ConstraintTarget getValidationAppliesTo();
+List<Class<? extends ConstraintValidator<T, ?>>> getConstraintValidatorClasses();
+Map<String, Object> getAttributes();
+Set<ConstraintDescriptor<?>> getComposingConstraints();
+boolean isReportAsSingleViolation();
+ValidateUnwrappedValue getValueUnwrapping();
+<U> U unwrap(Class<U> type);
+
+// src/main/java/javax/validation/metadata/ConstructorDescriptor.java
+public interface ConstructorDescriptor extends ExecutableDescriptor
+package javax.validation.metadata;
+
+// src/main/java/javax/validation/metadata/ContainerDescriptor.java
+public interface ContainerDescriptor
+package javax.validation.metadata;
+Set<ContainerElementTypeDescriptor> getConstrainedContainerElementTypes();
+
+// src/main/java/javax/validation/metadata/ContainerElementTypeDescriptor.java
+public interface ContainerElementTypeDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package javax.validation.metadata;
+Integer getTypeArgumentIndex();
+Class<?> getContainerClass();
+
+// src/main/java/javax/validation/metadata/CrossParameterDescriptor.java
+public interface CrossParameterDescriptor extends ElementDescriptor
+package javax.validation.metadata;
+@Override
+	Class<?> getElementClass();
+
+// src/main/java/javax/validation/metadata/ElementDescriptor.java
+public interface ElementDescriptor
+package javax.validation.metadata;
+boolean hasConstraints();
+Class<?> getElementClass();
+Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+ConstraintFinder findConstraints();
+interface ConstraintFinder
+package javax.validation.metadata;
+ConstraintFinder unorderedAndMatchingGroups(Class<?>... groups);
+ConstraintFinder lookingAt(Scope scope);
+ConstraintFinder declaredOn(ElementType... types);
+Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+boolean hasConstraints();
+
+// src/main/java/javax/validation/metadata/ExecutableDescriptor.java
+public interface ExecutableDescriptor extends ElementDescriptor
+package javax.validation.metadata;
+String getName();
+List<ParameterDescriptor> getParameterDescriptors();
+CrossParameterDescriptor getCrossParameterDescriptor();
+ReturnValueDescriptor getReturnValueDescriptor();
+boolean hasConstrainedParameters();
+boolean hasConstrainedReturnValue();
+@Override
+	boolean hasConstraints();
+@Override
+	Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+@Override
+	ConstraintFinder findConstraints();
+
+// src/main/java/javax/validation/metadata/GroupConversionDescriptor.java
+public interface GroupConversionDescriptor
+package javax.validation.metadata;
+Class<?> getFrom();
+Class<?> getTo();
+
+// src/main/java/javax/validation/metadata/MethodDescriptor.java
+public interface MethodDescriptor extends ExecutableDescriptor
+package javax.validation.metadata;
+
+// src/main/java/javax/validation/metadata/MethodType.java
+public enum MethodType
+package javax.validation.metadata;
+GETTER
+NON_GETTER
+
+// src/main/java/javax/validation/metadata/ParameterDescriptor.java
+public interface ParameterDescriptor extends ElementDescriptor, CascadableDescriptor,
+		ContainerDescriptor
+package javax.validation.metadata;
+int getIndex();
+String getName();
+
+// src/main/java/javax/validation/metadata/PropertyDescriptor.java
+public interface PropertyDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package javax.validation.metadata;
+String getPropertyName();
+
+// src/main/java/javax/validation/metadata/ReturnValueDescriptor.java
+public interface ReturnValueDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package javax.validation.metadata;
+
+// src/main/java/javax/validation/metadata/Scope.java
+public enum Scope
+package javax.validation.metadata;
+LOCAL_ELEMENT
+HIERARCHY
+
+// src/main/java/javax/validation/metadata/ValidateUnwrappedValue.java
+public enum ValidateUnwrappedValue
+package javax.validation.metadata;
+DEFAULT
+UNWRAP
+SKIP
+
+// src/main/java/javax/validation/spi/BootstrapState.java
+public interface BootstrapState
+package javax.validation.spi;
+ValidationProviderResolver getValidationProviderResolver();
+ValidationProviderResolver getDefaultValidationProviderResolver();
+
+// src/main/java/javax/validation/spi/ConfigurationState.java
+public interface ConfigurationState
+package javax.validation.spi;
+boolean isIgnoreXmlConfiguration();
+MessageInterpolator getMessageInterpolator();
+Set<InputStream> getMappingStreams();
+Set<ValueExtractor<?>> getValueExtractors();
+ConstraintValidatorFactory getConstraintValidatorFactory();
+TraversableResolver getTraversableResolver();
+ParameterNameProvider getParameterNameProvider();
+ClockProvider getClockProvider();
+Map<String, String> getProperties();
+
+// src/main/java/javax/validation/spi/ValidationProvider.java
+public interface ValidationProvider<T extends Configuration<T>>
+package javax.validation.spi;
+T createSpecializedConfiguration(BootstrapState state);
+Configuration<?> createGenericConfiguration(BootstrapState state);
+ValidatorFactory buildValidatorFactory(ConfigurationState configurationState);
+
+// src/main/java/javax/validation/valueextraction/ExtractedValue.java
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE_USE)
+@Documented
+public @interface ExtractedValue
+package javax.validation.valueextraction;
+Class<?> type() default void.class;
+
+// src/main/java/javax/validation/valueextraction/UnwrapByDefault.java
+@Target({ TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface UnwrapByDefault
+package javax.validation.valueextraction;
+
+// src/main/java/javax/validation/valueextraction/Unwrapping.java
+public interface Unwrapping
+package javax.validation.valueextraction;
+public interface Unwrap extends Payload
+package javax.validation.valueextraction;
+public interface Skip extends Payload
+package javax.validation.valueextraction;
+
+// src/main/java/javax/validation/valueextraction/ValueExtractor.java
+public interface ValueExtractor<T>
+package javax.validation.valueextraction;
+void extractValues(T originalValue, ValueReceiver receiver);
+interface ValueReceiver
+package javax.validation.valueextraction;
+void value(String nodeName, Object object);
+void iterableValue(String nodeName, Object object);
+void indexedValue(String nodeName, int i, Object object);
+void keyedValue(String nodeName, Object key, Object object);
+
+// src/main/java/javax/validation/valueextraction/ValueExtractorDeclarationException.java
+public class ValueExtractorDeclarationException extends ValidationException
+package javax.validation.valueextraction;
+public ValueExtractorDeclarationException()
+public ValueExtractorDeclarationException(String message)
+public ValueExtractorDeclarationException(Throwable cause)
+public ValueExtractorDeclarationException(String message, Throwable cause)
+
+// src/main/java/javax/validation/valueextraction/ValueExtractorDefinitionException.java
+public class ValueExtractorDefinitionException extends ValidationException
+package javax.validation.valueextraction;
+public ValueExtractorDefinitionException()
+public ValueExtractorDefinitionException(String message)
+public ValueExtractorDefinitionException(Throwable cause)
+public ValueExtractorDefinitionException(String message, Throwable cause)

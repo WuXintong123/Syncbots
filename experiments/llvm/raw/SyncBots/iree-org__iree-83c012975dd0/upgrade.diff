@@ -1,0 +1,83 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp
+index 4520aa6190..7547e0c887 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp
+@@ -37,6 +37,27 @@ getChipsetVersion(MLIRContext *context,
+   return amdgpu::Chipset::parse(gpuTarget.getArch());
+ }
+ 
++static LLVM::DenormalModeKind
++convertDenormalMode(IREE::Codegen::DenormalFpMath mode) {
++  switch (mode) {
++  case IREE::Codegen::DenormalFpMath::None:
++    return LLVM::DenormalModeKind::IEEE;
++  case IREE::Codegen::DenormalFpMath::PreserveSign:
++    return LLVM::DenormalModeKind::PreserveSign;
++  case IREE::Codegen::DenormalFpMath::PositiveZero:
++    return LLVM::DenormalModeKind::PositiveZero;
++  }
++  llvm_unreachable("unknown denormal mode");
++}
++
++static void setDenormalFpMathF32(LLVM::LLVMFuncOp funcOp,
++                                 IREE::Codegen::DenormalFpMath mode) {
++  LLVM::DenormalModeKind llvmMode = convertDenormalMode(mode);
++  funcOp.setDenormalFpenvAttr(LLVM::DenormalFPEnvAttr::get(
++      funcOp.getContext(), LLVM::DenormalModeKind::IEEE,
++      LLVM::DenormalModeKind::IEEE, llvmMode, llvmMode));
++}
++
+ // Set attributes on `funcOp` in order to use upstream's translation of
+ // ROCDL dialect attributes to LLVM. Primarily this is `rocdl.kernel`
+ // (sets the calling convention and workgroup size uniformity) but this will
+@@ -78,8 +99,7 @@ annotateKernelForTranslation(LLVM::LLVMFuncOp funcOp,
+   if (IREE::Codegen::DenormalFpMathAttr attr =
+           getConfigDenormalFpMathF32Attr(targetAttr.getConfiguration());
+       attr && attr.getValue() != IREE::Codegen::DenormalFpMath::None) {
+-    funcOp.setDenormalFpMathF32(
+-        IREE::Codegen::stringifyDenormalFpMath(attr.getValue()));
++    setDenormalFpMathF32(funcOp, attr.getValue());
+   }
+ 
+   // Check if the `denormal_fp_math_f32` dictionary is set and proccess it.
+@@ -88,8 +108,7 @@ annotateKernelForTranslation(LLVM::LLVMFuncOp funcOp,
+           IREE::Codegen::DenormalFpMathAttr::getFP32DictKeyName()));
+   if (denormalFp32) {
+     if (denormalFp32.getValue() != IREE::Codegen::DenormalFpMath::None) {
+-      funcOp.setDenormalFpMathF32(
+-          IREE::Codegen::stringifyDenormalFpMath(denormalFp32.getValue()));
++      setDenormalFpMathF32(funcOp, denormalFp32.getValue());
+     }
+ 
+     // Discard the attribute.
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir
+index 1557366f4f..92fb079c36 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir
+@@ -142,7 +142,7 @@ builtin.module {
+       } attributes {subgroup_size = 64 : index, workgroup_size = [128 : index, 2 : index, 1 : index]}
+       builtin.module {
+         // CHECK-LABEL: llvm.func @test_rocdl_attrs
+-        // CHECK: denormal_fp_math_f32 = "preserve-sign"
++        // CHECK: denormal_fpenv = #llvm.denormal_fpenv<default_output_mode = ieee, default_input_mode = ieee, float_output_mode = preservesign, float_input_mode = preservesign>
+         llvm.func @test_rocdl_attrs(%arg0: i32) {
+           llvm.return
+         }
+@@ -178,7 +178,7 @@ builtin.module {
+       } attributes {subgroup_size = 64 : index, workgroup_size = [128 : index, 2 : index, 1 : index]}
+       builtin.module {
+         // CHECK-LABEL: llvm.func @test_rocdl_attrs
+-        // CHECK: denormal_fp_math_f32 = "positive-zero"
++        // CHECK: denormal_fpenv = #llvm.denormal_fpenv<default_output_mode = ieee, default_input_mode = ieee, float_output_mode = positivezero, float_input_mode = positivezero>
+         llvm.func @test_rocdl_attrs(%arg0: i32) {
+           llvm.return
+         }
+@@ -225,7 +225,7 @@ builtin.module {
+ }
+ 
+ // CHECK-LABEL: llvm.func @test_kern_arg
+-// CHECK:       denormal_fp_math_f32 = "preserve-sign"
++// CHECK:       denormal_fpenv = #llvm.denormal_fpenv<default_output_mode = ieee, default_input_mode = ieee, float_output_mode = preservesign, float_input_mode = preservesign>
+ // CHECK-NOT:   iree_codegen.denormal_fp_math_f32
+ // CHECK:       llvm_func_attrs = {check_attr
+ 

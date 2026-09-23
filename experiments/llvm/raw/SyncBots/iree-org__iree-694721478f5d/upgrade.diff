@@ -1,0 +1,111 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp
+index 4a24d1e33e..89543e12a8 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp
+@@ -53,10 +53,6 @@ namespace {
+ 
+ /// Helper structure to track partially accumulated values while unrolling.
+ struct OffsetMapInfo {
+-  static SmallVector<int64_t> getEmptyKey() { return {int64_t(-1)}; }
+-
+-  static SmallVector<int64_t> getTombstoneKey() { return {int64_t(-2)}; }
+-
+   static unsigned getHashValue(const SmallVector<int64_t> &v) {
+     return static_cast<unsigned>(llvm::hash_combine_range(v.begin(), v.end()));
+   }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp
+index c0dd43a261..ba1cbe464b 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp
+@@ -950,8 +950,8 @@ insertBarriersInRange(RewriterBase &rewriter, Location loc,
+       if (addSchedBarrier) {
+         amdgpu::SchedBarrierOp::create(
+             rewriter, loc,
+-            amdgpu::sched_barrier_opt_enumAttr::get(
+-                rewriter.getContext(), amdgpu::sched_barrier_opt_enum::none));
++            ROCDL::SchedGroupMaskAttr::get(rewriter.getContext(),
++                                           ROCDL::SchedGroupMask::none));
+       }
+       state.needBarrierBeforeWrite = false;
+     }
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+index 3d26589dd4..bd07933ca2 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+@@ -10,12 +10,16 @@ namespace mlir::iree_compiler {
+ 
+ // static
+ const Position Position::EmptyKey(ENC_BLOCK,
+-                                  llvm::DenseMapInfo<void *>::getEmptyKey(), 0);
++                                  reinterpret_cast<void *>(
++                                      static_cast<uintptr_t>(-4)),
++                                  0);
+ 
+ // static
+ const Position
+     Position::TombstoneKey(ENC_BLOCK,
+-                           llvm::DenseMapInfo<void *>::getTombstoneKey(), 0);
++                           reinterpret_cast<void *>(
++                               static_cast<uintptr_t>(-8)),
++                           0);
+ 
+ void Position::print(llvm::raw_ostream &os) const {
+   if (*this == Position::EmptyKey) {
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h
+index ae6f8f450d..2a8ed5ecf6 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h
+@@ -7,6 +7,8 @@
+ #ifndef IREE_COMPILER_DIALECT_UTIL_ANALYSIS_POSITION_H_
+ #define IREE_COMPILER_DIALECT_UTIL_ANALYSIS_POSITION_H_
+ 
++#include <cstdint>
++
+ #include "llvm/ADT/DenseMapInfo.h"
+ #include "llvm/ADT/PointerIntPair.h"
+ #include "llvm/ADT/STLExtras.h"
+@@ -30,7 +32,8 @@ public:
+   static const Position TombstoneKey;
+ 
+   Position()
+-      : Position(ENC_BLOCK, llvm::DenseMapInfo<void *>::getEmptyKey(), 0) {}
++      : Position(ENC_BLOCK,
++                 reinterpret_cast<void *>(static_cast<uintptr_t>(-4)), 0) {}
+ 
+   static const Position forValue(Value value) {
+     return Position(ENC_VALUE, value.getAsOpaquePointer(), 0);
+diff --git a/compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp b/compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp
+index 75f65c11cc..e3526ee878 100644
+--- a/compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp
++++ b/compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp
+@@ -78,7 +78,8 @@ struct TensorLikeTypeExternalModel
+       return emitError() << "could not infer memory space";
+     }
+     return cast<bufferization::BufferLikeType>(
+-        getMemRefType(tensorType, options, /*layout=*/{}, *memSpace));
++        bufferization::getMemRefTypeWithStaticIdentityLayout(tensorType,
++                                                             *memSpace));
+   }
+ 
+   LogicalResult verifyCompatibleBufferType(
+diff --git a/compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h b/compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h
+index 11a7daa3c0..77dd432eba 100644
+--- a/compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h
++++ b/compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h
+@@ -62,16 +62,6 @@ using Chunk = mlir::iree_compiler::Reducer::Chunk;
+ 
+ template <>
+ struct DenseMapInfo<Chunk> {
+-  static inline Chunk getEmptyKey() {
+-    return Chunk(DenseMapInfo<unsigned>::getEmptyKey(),
+-                 DenseMapInfo<unsigned>::getEmptyKey());
+-  }
+-
+-  static inline Chunk getTombstoneKey() {
+-    return Chunk(DenseMapInfo<unsigned>::getTombstoneKey(),
+-                 DenseMapInfo<unsigned>::getTombstoneKey());
+-  }
+-
+   static unsigned getHashValue(const Chunk &val) {
+     std::pair<unsigned, unsigned> pair(val.getBegin(), val.getEnd());
+     return DenseMapInfo<std::pair<unsigned, unsigned>>::getHashValue(pair);

@@ -1,0 +1,222 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp b/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
+index 1abfea0814..e948e272c3 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
+@@ -291,7 +291,8 @@ static LogicalResult
+ blockDynamicDimensions(RewriterBase &rewriter,
+                        const TensorDynamicDimAnalysis &dynamicDimAnalysis,
+                        linalg::LinalgOp linalgOp) {
+-  if (isa<linalg::GenericOp>(linalgOp) && linalgOp.isAllParallelLoops()) {
++  if (isa<linalg::GenericOp>(linalgOp.getOperation()) &&
++      linalgOp.isAllParallelLoops()) {
+     return blockDynamicDimensionsOfAllTensorOperandsAndResults(
+         rewriter, dynamicDimAnalysis, linalgOp);
+   }
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
+index e9578c390d..d53f5a2f7a 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
+@@ -55,7 +55,7 @@ struct GPUGeneralizeNamedOpsPass final
+     funcOp.walk([&](linalg::LinalgOp linalgOp) {
+       if (isa<linalg::BatchMatmulTransposeBOp, linalg::MatmulTransposeBOp,
+               linalg::VecmatOp, linalg::MatvecOp, linalg::TransposeOp>(
+-              linalgOp))
++              linalgOp.getOperation()))
+         namedOpCandidates.push_back(linalgOp);
+     });
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+index da54abde32..58486b58c1 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+@@ -1595,7 +1595,8 @@ getMatmulAArch64SMEVectorSizes(linalg::LinalgOp op,
+                                SmallVectorImpl<int64_t> &sizes,
+                                SmallVectorImpl<bool> &scalableSizeFlags) {
+   // Double-check the operation is one that is supported for lowering to ArmSME.
+-  if (!llvm::isa<linalg::MatmulOp, linalg::MatmulTransposeAOp>(op))
++  if (!llvm::isa<linalg::MatmulOp, linalg::MatmulTransposeAOp>(
++          op.getOperation()))
+     return;
+ 
+   auto elementType = nonWideningLinalgElementType(op);
+@@ -1655,7 +1656,8 @@ getMatmulVectorSizes(mlir::FunctionOpInterface entryPointFn,
+       hasAnyVFeature(targetAttr.getConfiguration())) {
+     // Use default tile size for matmul_transpose_b &
+     // batch_matmul_transpose_b to avoid performance drop.
+-    if (!isa<linalg::MatmulTransposeBOp, linalg::BatchMatmulTransposeBOp>(op)) {
++    if (!isa<linalg::MatmulTransposeBOp, linalg::BatchMatmulTransposeBOp>(
++            op.getOperation())) {
+       // Try to maximize the vector register utilization rate for matmul.
+       getMatmulRISCVVectorSizes(entryPointFn, op, vectorSize, matmulTileSizes,
+                                 matmulScalableFlags);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
+index 4012aa2d8b..9d1e4b3ac7 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
+@@ -613,7 +613,8 @@ populateConfigInfo(const llvm::SetVector<linalg::LinalgOp> &computeOps,
+   auto shouldAttachLoweringConfig = [&](linalg::LinalgOp linalgOp) -> bool {
+     // If the operation has a gather, we want to fuse it with the
+     // reduction.
+-    if (hasExternalCapture(cast<linalg::GenericOp>(linalgOp))) {
++    if (hasExternalCapture(
++            cast<linalg::GenericOp>(linalgOp.getOperation()))) {
+       return false;
+     }
+     // If some of the users are in computeOps and some are outside of
+@@ -2865,7 +2866,8 @@ static LogicalResult setTransposeConfig(mlir::FunctionOpInterface entryPoint,
+ 
+   // Checks preconditions for shared mem transpose.
+   if (!opInfo.isTranspose() || opInfo.isDynamic() || opInfo.isReduction() ||
+-      !isa<linalg::GenericOp>(linalgOp) || !hasTwoOrThreeLoopsInfo(linalgOp)) {
++      !isa<linalg::GenericOp>(linalgOp.getOperation()) ||
++      !hasTwoOrThreeLoopsInfo(linalgOp)) {
+     return failure();
+   }
+ 
+@@ -3058,7 +3060,8 @@ static bool distributeToSquare(const int64_t oh, const int64_t ow,
+ static LogicalResult setConvolutionConfig(
+     IREE::GPU::TargetAttr target, mlir::FunctionOpInterface entryPointFn,
+     linalg::LinalgOp linalgOp, const int64_t bestTilingFactor) {
+-  if (!isa<linalg::Conv2DNhwcHwcfOp, linalg::Conv2DNchwFchwOp>(linalgOp)) {
++  if (!isa<linalg::Conv2DNhwcHwcfOp, linalg::Conv2DNchwFchwOp>(
++          linalgOp.getOperation())) {
+     return failure();
+   }
+   if (clGPUUseTileAndFuseConvolution) {
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
+index b602099d95..5d11b51dac 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
+@@ -67,7 +67,7 @@ static bool fusedOpMayUseExtraSharedMemory(linalg::LinalgOp matmul) {
+   bool fusedWithOp = false;
+   entryPoint.walk([&](linalg::LinalgOp linalgOp) {
+     if (linalgOp == matmul || isMatmulOrBatchMatmul(linalgOp) ||
+-        isa<linalg::FillOp>(linalgOp)) {
++        isa<linalg::FillOp>(linalgOp.getOperation())) {
+       return WalkResult::advance();
+     }
+ 
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp b/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
+index 9193db615e..07c535b808 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
+@@ -78,7 +78,8 @@ struct DemoteContractionInputsToBF16Pattern
+                     })
+                 ->getResults()[0]);
+       }
+-      auto namedOp = cast<std::remove_pointer_t<decltype(typePtr)>>(linalgOp);
++      auto namedOp = cast<std::remove_pointer_t<decltype(typePtr)>>(
++          linalgOp.getOperation());
+       rewriter.replaceOpWithNewOp<std::remove_pointer_t<decltype(typePtr)>>(
+           linalgOp, demotedInputs, linalgOp.getDpsInits(),
+           linalg::getPrunedAttributeList(namedOp));
+@@ -90,37 +91,53 @@ struct DemoteContractionInputsToBF16Pattern
+     bool demoteConv = (demoteOption == DemotionOption::All) ||
+                       (demoteOption == DemotionOption::Conv);
+ 
+-    if (demoteMatmul && isa<linalg::MatmulOp>(linalgOp)) {
++    if (demoteMatmul &&
++        isa<linalg::MatmulOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatmulOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatvecOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::MatvecOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatvecOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::VecmatOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::VecmatOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::VecmatOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::BatchMatmulOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatmulOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatvecOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::BatchMatvecOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatvecOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchVecmatOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::BatchVecmatOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchVecmatOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatmulTransposeAOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::MatmulTransposeAOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatmulTransposeAOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatmulTransposeBOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::MatmulTransposeBOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatmulTransposeBOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeAOp>(linalgOp)) {
++    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeAOp>(
++                                   linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatmulTransposeAOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeBOp>(linalgOp)) {
++    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeBOp>(
++                                   linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatmulTransposeBOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNchwFchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNchwFchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNchwFchwOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNhwcHwcfOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNhwcHwcfOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNhwcHwcfOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNhwcFhwcOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNhwcFhwcOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNhwcFhwcOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNgchwFgchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNgchwFgchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNgchwFgchwOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNgchwGfchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNgchwGfchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNgchwGfchwOp *>(nullptr));
+     } else {
+       return failure();
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp b/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
+index f51fb1a32b..562e6dfc1e 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
+@@ -84,7 +84,7 @@ void GeneralizeLinalgNamedOpsPass::runOnOperation() {
+   SmallVector<linalg::LinalgOp> namedOpCandidates;
+   funcOp.walk([&](linalg::LinalgOp linalgOp) {
+     if (!IREE::Flow::isNonNullAndOutsideDispatch(linalgOp) ||
+-        isa<linalg::GenericOp>(linalgOp)) {
++        isa<linalg::GenericOp>(linalgOp.getOperation())) {
+       return;
+     }
+     if (enableGeneralizeMatmul && linalg::isaContractionOpInterface(linalgOp)) {
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp b/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
+index 7e370d573a..01b0ded325 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
+@@ -150,7 +150,7 @@ getAllowedGenericOpOrGeneralizeNamedOp(RewriterBase &rewriter, Operation *op,
+     return failure();
+   }
+ 
+-  if (!isa<linalg::GenericOp>(linalgOp) &&
++  if (!isa<linalg::GenericOp>(linalgOp.getOperation()) &&
+       !(allowGeneralizing && linalg::isaContractionOpInterface(linalgOp)) &&
+       !(convProp && linalg::isaConvolutionOpInterface(linalgOp))) {
+     return failure();
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp b/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
+index a533339875..fad72a428a 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
++++ b/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
+@@ -32,7 +32,8 @@ struct GeneralizeLinalgMatMulPass
+       }
+       if (isa_and_nonnull<linalg::MatmulOp, linalg::MatmulTransposeBOp,
+                           linalg::BatchMatmulOp,
+-                          linalg::BatchMatmulTransposeBOp>(linalgOp)) {
++                          linalg::BatchMatmulTransposeBOp>(
++              linalgOp.getOperation())) {
+         namedOpCandidates.push_back(linalgOp);
+       }
+     });

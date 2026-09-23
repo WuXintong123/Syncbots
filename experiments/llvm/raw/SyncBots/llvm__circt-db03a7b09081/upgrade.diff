@@ -1,0 +1,852 @@
+diff --git a/include/circt/Dialect/Comb/Combinational.td b/include/circt/Dialect/Comb/Combinational.td
+index 7c2bb52a2..cb6e2b1eb 100644
+--- a/include/circt/Dialect/Comb/Combinational.td
++++ b/include/circt/Dialect/Comb/Combinational.td
+@@ -242,7 +242,7 @@ def ConcatOp : CombOp<"concat",
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/ESI/ESIChannels.td b/include/circt/Dialect/ESI/ESIChannels.td
+index e9f242dcc..0006fcac4 100644
+--- a/include/circt/Dialect/ESI/ESIChannels.td
++++ b/include/circt/Dialect/ESI/ESIChannels.td
+@@ -133,7 +133,7 @@ def SnoopValidReadyOp : ESI_Physical_Op<"snoop.vr", [InferTypeOpInterface]> {
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+@@ -163,7 +163,7 @@ def SnoopTransactionOp : ESI_Physical_Op<"snoop.xact", [InferTypeOpInterface]> {
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/FIRRTL/CHIRRTLOps.td b/include/circt/Dialect/FIRRTL/CHIRRTLOps.td
+index 1abab8c6b..3ccb87928 100644
+--- a/include/circt/Dialect/FIRRTL/CHIRRTLOps.td
++++ b/include/circt/Dialect/FIRRTL/CHIRRTLOps.td
+@@ -121,7 +121,7 @@ def MemoryPortOp : CHIRRTLOp<"memoryport", [InferTypeOpInterface,
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+@@ -178,7 +178,7 @@ def MemoryDebugPortOp : CHIRRTLOp<"debugport", [InferTypeOpInterface,
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/FIRRTL/FIRRTLExpressions.td b/include/circt/Dialect/FIRRTL/FIRRTLExpressions.td
+index 85848946b..99becff63 100644
+--- a/include/circt/Dialect/FIRRTL/FIRRTLExpressions.td
++++ b/include/circt/Dialect/FIRRTL/FIRRTLExpressions.td
+@@ -39,7 +39,7 @@ class FIRRTLExprOp<string mnemonic, list<Trait> traits = []> :
+     /// Infer the return type of this operation.
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc);
+   }];
+@@ -59,7 +59,7 @@ class FIRRTLExprOp<string mnemonic, list<Trait> traits = []> :
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results) {
+       auto type = inferReturnType(operands, attrs, properties, regions, loc);
+@@ -282,7 +282,7 @@ class BaseSubfieldOp<string name, Type btype, Type rtype> : FIRRTLExprOp<name> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -343,7 +343,7 @@ def SubindexOp : FIRRTLExprOp<"subindex"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -385,7 +385,7 @@ def OpenSubindexOp : FIRRTLExprOp<"opensubindex"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -427,7 +427,7 @@ def SubaccessOp : FIRRTLExprOp<"subaccess"> {
+                                       std::optional<Location> loc);
+ 
+     static FIRRTLType inferReturnType(ValueRange operands, DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -535,7 +535,7 @@ def TagExtractOp : FIRRTLExprOp<"tagextract", [InferTypeOpInterface]> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -608,7 +608,7 @@ class BinaryPrimOp<string mnemonic, Type lhsType, Type rhsType, Type resultType,
+     /// Infer the return type of this operation.
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc
+                                       ) {
+@@ -740,7 +740,7 @@ class UnaryPrimOp<string mnemonic, Type srcType, Type resultType,
+     /// Infer the return type of this operation.
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc
+                                       ) {
+@@ -817,7 +817,7 @@ def BitsPrimOp : PrimOp<"bits"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -843,7 +843,7 @@ def HeadPrimOp : PrimOp<"head"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -870,7 +870,7 @@ def MuxPrimOp : PrimOp<"mux"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -903,7 +903,7 @@ def PadPrimOp : PrimOp<"pad"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -927,7 +927,7 @@ class ShiftPrimOp<string mnemonic> : PrimOp<mnemonic> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -975,7 +975,7 @@ def TailPrimOp : PrimOp<"tail"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -1203,7 +1203,7 @@ def ObjectSubfieldOp : FIRRTLOp<"object.subfield",
+ 
+     static Type inferReturnType(ValueRange operands,
+                                 mlir::DictionaryAttr attrs,
+-                                mlir::OpaqueProperties properties,
++                                mlir::PropertyRef properties,
+                                 mlir::RegionRange regions,
+                                 std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -1592,7 +1592,7 @@ def RefSubOp : FIRRTLExprOp<"ref.sub"> {
+ 
+     static FIRRTLType inferReturnType(ValueRange operands,
+                                       mlir::DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+@@ -1857,7 +1857,7 @@ def DomainSubfieldOp : FIRRTLOp<"domain.subfield", [
+ 
+     static Type inferReturnType(ValueRange operands,
+                                 mlir::DictionaryAttr attrs,
+-                                mlir::OpaqueProperties properties,
++                                mlir::PropertyRef properties,
+                                 mlir::RegionRange regions,
+                                 std::optional<Location> loc);
+ 
+diff --git a/include/circt/Dialect/HWArith/HWArithOps.td b/include/circt/Dialect/HWArith/HWArithOps.td
+index 3425350d2..cc437bfd8 100644
+--- a/include/circt/Dialect/HWArith/HWArithOps.td
++++ b/include/circt/Dialect/HWArith/HWArithOps.td
+@@ -58,7 +58,7 @@ class BinOp<string mnemonic, list<Trait> traits = []> :
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/Kanagawa/KanagawaOps.td b/include/circt/Dialect/Kanagawa/KanagawaOps.td
+index 743c9ddfc..032107dbe 100644
+--- a/include/circt/Dialect/Kanagawa/KanagawaOps.td
++++ b/include/circt/Dialect/Kanagawa/KanagawaOps.td
+@@ -537,7 +537,7 @@ def PathOp : KanagawaOp<"path", [
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+ 
+@@ -738,7 +738,7 @@ class PortLikeOp<string mnemonic, list<Trait> traits = []> :
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results) {
+       Adaptor adaptor(operands, attrs, properties, regions);
+diff --git a/include/circt/Dialect/SV/SVExpressions.td b/include/circt/Dialect/SV/SVExpressions.td
+index 37bccc09f..98cbc845e 100644
+--- a/include/circt/Dialect/SV/SVExpressions.td
++++ b/include/circt/Dialect/SV/SVExpressions.td
+@@ -256,7 +256,7 @@ def IndexedPartSelectOp
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/SV/SVInOutOps.td b/include/circt/Dialect/SV/SVInOutOps.td
+index db8dbd013..fe9d084a8 100644
+--- a/include/circt/Dialect/SV/SVInOutOps.td
++++ b/include/circt/Dialect/SV/SVInOutOps.td
+@@ -196,7 +196,7 @@ def IndexedPartSelectInOutOp : SVOp<"indexed_part_select_inout",
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+@@ -227,7 +227,7 @@ def StructFieldInOutOp : SVOp<"struct_field_inout",
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results);
+   }];
+diff --git a/include/circt/Dialect/SystemC/SystemCExpressions.td b/include/circt/Dialect/SystemC/SystemCExpressions.td
+index 555f3bf0a..0fac2d0f9 100644
+--- a/include/circt/Dialect/SystemC/SystemCExpressions.td
++++ b/include/circt/Dialect/SystemC/SystemCExpressions.td
+@@ -31,7 +31,7 @@ def SignalReadOp : SystemCOp<"signal.read", [Pure,
+                                           std::optional<Location> loc,
+                                           ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          mlir::OpaqueProperties properties,
++                                          mlir::PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           SmallVectorImpl<Type> &results) {
+       results.push_back(systemc::getSignalBaseType(operands[0].getType()));
+diff --git a/include/circt/Support/LLVM.h b/include/circt/Support/LLVM.h
+index 5582f4d59..0ccd06123 100644
+--- a/include/circt/Support/LLVM.h
++++ b/include/circt/Support/LLVM.h
+@@ -140,7 +140,7 @@ class NoneType;
+ class OpAsmDialectInterface;
+ class OpAsmParser;
+ class OpAsmPrinter;
+-class OpaqueProperties;
++class PropertyRef;
+ class OpBuilder;
+ class OperandRange;
+ class Operation;
+@@ -247,7 +247,7 @@ using mlir::MutableOperandRange;       // NOLINT(misc-unused-using-decls)
+ using mlir::NamedAttribute;            // NOLINT(misc-unused-using-decls)
+ using mlir::NamedAttrList;             // NOLINT(misc-unused-using-decls)
+ using mlir::NoneType;                  // NOLINT(misc-unused-using-decls)
+-using mlir::OpaqueProperties;          // NOLINT(misc-unused-using-decls)
++using mlir::PropertyRef;               // NOLINT(misc-unused-using-decls)
+ using mlir::OpAsmDialectInterface;     // NOLINT(misc-unused-using-decls)
+ using mlir::OpAsmParser;               // NOLINT(misc-unused-using-decls)
+ using mlir::OpAsmPrinter;              // NOLINT(misc-unused-using-decls)
+diff --git a/lib/Dialect/Comb/CombOps.cpp b/lib/Dialect/Comb/CombOps.cpp
+index c5cf0316f..e3b97baa8 100644
+--- a/lib/Dialect/Comb/CombOps.cpp
++++ b/lib/Dialect/Comb/CombOps.cpp
+@@ -496,7 +496,7 @@ void ConcatOp::build(OpBuilder &builder, OperationState &result, Value hd,
+ 
+ LogicalResult ConcatOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   unsigned resultWidth = getTotalWidth(operands);
+   results.push_back(IntegerType::get(context, resultWidth));
+diff --git a/lib/Dialect/DC/DCOps.cpp b/lib/Dialect/DC/DCOps.cpp
+index 714ba79fb..fe6862522 100644
+--- a/lib/Dialect/DC/DCOps.cpp
++++ b/lib/Dialect/DC/DCOps.cpp
+@@ -347,7 +347,7 @@ LogicalResult UnpackOp::fold(FoldAdaptor adaptor,
+ 
+ LogicalResult UnpackOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto inputType = cast<ValueType>(operands.front().getType());
+   results.push_back(TokenType::get(context));
+@@ -372,7 +372,7 @@ OpFoldResult PackOp::fold(FoldAdaptor adaptor) {
+ 
+ LogicalResult PackOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   llvm::SmallVector<Type> inputTypes;
+   Type inputType = operands.back().getType();
+@@ -465,7 +465,7 @@ LogicalResult BufferOp::verify() {
+ 
+ LogicalResult ToESIOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Type channelEltType;
+   if (auto valueType = dyn_cast<ValueType>(operands.front().getType()))
+@@ -485,7 +485,7 @@ LogicalResult ToESIOp::inferReturnTypes(
+ 
+ LogicalResult FromESIOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto innerType =
+       cast<esi::ChannelType>(operands.front().getType()).getInner();
+diff --git a/lib/Dialect/ESI/ESIOps.cpp b/lib/Dialect/ESI/ESIOps.cpp
+index 389fa6b6e..f876e6982 100644
+--- a/lib/Dialect/ESI/ESIOps.cpp
++++ b/lib/Dialect/ESI/ESIOps.cpp
+@@ -56,7 +56,7 @@ LogicalResult SnoopValidReadyOp::verify() {
+ 
+ LogicalResult SnoopValidReadyOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto i1 = IntegerType::get(context, 1);
+   results.push_back(i1);
+@@ -74,7 +74,7 @@ LogicalResult SnoopTransactionOp::verify() {
+ 
+ LogicalResult SnoopTransactionOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto i1 = IntegerType::get(context, 1);
+   results.push_back(i1);
+@@ -236,7 +236,7 @@ LogicalResult UnwrapFIFOOp::verify() {
+ LogicalResult
+ UnwrapFIFOOp::inferReturnTypes(MLIRContext *context, std::optional<Location>,
+                                ValueRange operands, DictionaryAttr,
+-                               mlir::OpaqueProperties, mlir::RegionRange,
++                               mlir::PropertyRef, mlir::RegionRange,
+                                SmallVectorImpl<Type> &inferredResulTypes) {
+   inferredResulTypes.push_back(
+       cast<ChannelType>(operands[0].getType()).getInner());
+@@ -256,7 +256,7 @@ circt::esi::ChannelType WrapValidOnlyOp::channelType() {
+ LogicalResult
+ WrapValidOnlyOp::inferReturnTypes(MLIRContext *context, std::optional<Location>,
+                                   ValueRange operands, DictionaryAttr,
+-                                  mlir::OpaqueProperties, mlir::RegionRange,
++                                  mlir::PropertyRef, mlir::RegionRange,
+                                   SmallVectorImpl<Type> &inferredResulTypes) {
+   auto chanType = ChannelType::get(context, operands[0].getType(),
+                                    ChannelSignaling::ValidOnly, 0);
+@@ -276,7 +276,7 @@ LogicalResult UnwrapValidOnlyOp::verify() {
+ 
+ LogicalResult UnwrapValidOnlyOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location>, ValueRange operands,
+-    DictionaryAttr, mlir::OpaqueProperties, mlir::RegionRange,
++    DictionaryAttr, mlir::PropertyRef, mlir::RegionRange,
+     SmallVectorImpl<Type> &inferredResulTypes) {
+   inferredResulTypes.push_back(
+       cast<ChannelType>(operands[0].getType()).getInner());
+@@ -352,7 +352,7 @@ LogicalResult WrapWindow::verify() {
+ LogicalResult
+ UnwrapWindow::inferReturnTypes(MLIRContext *, std::optional<Location>,
+                                ValueRange operands, DictionaryAttr,
+-                               mlir::OpaqueProperties, mlir::RegionRange,
++                               mlir::PropertyRef, mlir::RegionRange,
+                                SmallVectorImpl<Type> &inferredReturnTypes) {
+   auto windowType = cast<WindowType>(operands.front().getType());
+   inferredReturnTypes.push_back(windowType.getLoweredType());
+diff --git a/lib/Dialect/FIRRTL/CHIRRTLDialect.cpp b/lib/Dialect/FIRRTL/CHIRRTLDialect.cpp
+index 14ee5f0e9..b4743f4c0 100644
+--- a/lib/Dialect/FIRRTL/CHIRRTLDialect.cpp
++++ b/lib/Dialect/FIRRTL/CHIRRTLDialect.cpp
+@@ -120,7 +120,7 @@ void MemoryPortOp::build(OpBuilder &builder, OperationState &result,
+ 
+ LogicalResult MemoryPortOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto inType = operands[0].getType();
+   auto memType = type_dyn_cast<CMemoryType>(inType);
+@@ -192,7 +192,7 @@ void MemoryDebugPortOp::build(OpBuilder &builder, OperationState &result,
+ 
+ LogicalResult MemoryDebugPortOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   auto inType = operands[0].getType();
+   auto memType = type_dyn_cast<CMemoryType>(inType);
+diff --git a/lib/Dialect/FIRRTL/FIRRTLOps.cpp b/lib/Dialect/FIRRTL/FIRRTLOps.cpp
+index 84a07e533..91c48fc2f 100644
+--- a/lib/Dialect/FIRRTL/FIRRTLOps.cpp
++++ b/lib/Dialect/FIRRTL/FIRRTLOps.cpp
+@@ -2296,7 +2296,7 @@ void ExtClassOp::build(OpBuilder &builder, OperationState &result,
+       llvm::all_of(ports,
+                    [](const auto &port) { return port.annotations.empty(); }) &&
+       "class ports may not have annotations");
+-  buildClass<ClassOp>(builder, result, name, ports);
++  buildClass<ExtClassOp>(builder, result, name, ports);
+ }
+ 
+ void ExtClassOp::print(OpAsmPrinter &p) {
+@@ -3774,7 +3774,7 @@ void NodeOp::getAsmResultNames(OpAsmSetValueNameFn setNameFn) {
+ LogicalResult NodeOp::inferReturnTypes(
+     mlir::MLIRContext *context, std::optional<mlir::Location> location,
+     ::mlir::ValueRange operands, ::mlir::DictionaryAttr attributes,
+-    ::mlir::OpaqueProperties properties, ::mlir::RegionRange regions,
++    ::mlir::PropertyRef properties, ::mlir::RegionRange regions,
+     ::llvm::SmallVectorImpl<::mlir::Type> &inferredReturnTypes) {
+   if (operands.empty())
+     return failure();
+@@ -5141,7 +5141,7 @@ ParseResult IsTagOp::parse(OpAsmParser &parser, OperationState &result) {
+ }
+ 
+ FIRRTLType IsTagOp::inferReturnType(ValueRange operands, DictionaryAttr attrs,
+-                                    OpaqueProperties properties,
++                                    PropertyRef properties,
+                                     mlir::RegionRange regions,
+                                     std::optional<Location> loc) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+@@ -5395,7 +5395,7 @@ FIRRTLType OpenSubindexOp::inferReturnType(Type type, uint32_t fieldIndex,
+ }
+ 
+ FIRRTLType SubtagOp::inferReturnType(ValueRange operands, DictionaryAttr attrs,
+-                                     OpaqueProperties properties,
++                                     PropertyRef properties,
+                                      mlir::RegionRange regions,
+                                      std::optional<Location> loc) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+@@ -5464,7 +5464,7 @@ void MultibitMuxOp::print(OpAsmPrinter &p) {
+ 
+ FIRRTLType MultibitMuxOp::inferReturnType(ValueRange operands,
+                                           DictionaryAttr attrs,
+-                                          OpaqueProperties properties,
++                                          PropertyRef properties,
+                                           mlir::RegionRange regions,
+                                           std::optional<Location> loc) {
+   if (operands.size() < 2)
+@@ -5485,7 +5485,7 @@ FIRRTLType MultibitMuxOp::inferReturnType(ValueRange operands,
+ 
+ LogicalResult ObjectSubfieldOp::inferReturnTypes(
+     MLIRContext *context, std::optional<mlir::Location> location,
+-    ValueRange operands, DictionaryAttr attributes, OpaqueProperties properties,
++    ValueRange operands, DictionaryAttr attributes, PropertyRef properties,
+     RegionRange regions, llvm::SmallVectorImpl<Type> &inferredReturnTypes) {
+   auto type =
+       inferReturnType(operands, attributes, properties, regions, location);
+@@ -5703,7 +5703,7 @@ FIRRTLType impl::inferComparisonResult(FIRRTLType lhs, FIRRTLType rhs,
+ }
+ 
+ FIRRTLType CatPrimOp::inferReturnType(ValueRange operands, DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+   // If no operands, return a 0-bit UInt
+@@ -6073,7 +6073,7 @@ FIRRTLType MuxPrimOp::inferReturnType(FIRRTLType sel, FIRRTLType high,
+ 
+ FIRRTLType Mux2CellIntrinsicOp::inferReturnType(ValueRange operands,
+                                                 DictionaryAttr attrs,
+-                                                OpaqueProperties properties,
++                                                PropertyRef properties,
+                                                 mlir::RegionRange regions,
+                                                 std::optional<Location> loc) {
+   auto highType = type_dyn_cast<FIRRTLBaseType>(operands[1].getType());
+@@ -6086,7 +6086,7 @@ FIRRTLType Mux2CellIntrinsicOp::inferReturnType(ValueRange operands,
+ 
+ FIRRTLType Mux4CellIntrinsicOp::inferReturnType(ValueRange operands,
+                                                 DictionaryAttr attrs,
+-                                                OpaqueProperties properties,
++                                                PropertyRef properties,
+                                                 mlir::RegionRange regions,
+                                                 std::optional<Location> loc) {
+   SmallVector<FIRRTLBaseType> types;
+@@ -6831,7 +6831,7 @@ void RWProbeOp::getAsmResultNames(OpAsmSetValueNameFn setNameFn) {
+ 
+ FIRRTLType RefResolveOp::inferReturnType(ValueRange operands,
+                                          DictionaryAttr attrs,
+-                                         OpaqueProperties properties,
++                                         PropertyRef properties,
+                                          mlir::RegionRange regions,
+                                          std::optional<Location> loc) {
+   Type inType = operands[0].getType();
+@@ -6843,7 +6843,7 @@ FIRRTLType RefResolveOp::inferReturnType(ValueRange operands,
+ }
+ 
+ FIRRTLType RefSendOp::inferReturnType(ValueRange operands, DictionaryAttr attrs,
+-                                      OpaqueProperties properties,
++                                      PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       std::optional<Location> loc) {
+   Type inType = operands[0].getType();
+@@ -7394,7 +7394,7 @@ Type DomainSubfieldOp::inferReturnType(Type inType, uint32_t fieldIndex,
+ 
+ Type DomainSubfieldOp::inferReturnType(ValueRange operands,
+                                        mlir::DictionaryAttr attrs,
+-                                       mlir::OpaqueProperties properties,
++                                       mlir::PropertyRef properties,
+                                        mlir::RegionRange regions,
+                                        std::optional<Location> loc) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+@@ -7414,7 +7414,7 @@ DomainSubfieldOp DomainSubfieldOp::create(OpBuilder &builder, Type resultType,
+ 
+ LogicalResult DomainSubfieldOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   Adaptor adaptor(operands, attributes, properties, regions);
+   auto resultType = inferReturnType(adaptor.getInput().getType(),
+diff --git a/lib/Dialect/HW/HWOps.cpp b/lib/Dialect/HW/HWOps.cpp
+index dcce85022..a56611788 100644
+--- a/lib/Dialect/HW/HWOps.cpp
++++ b/lib/Dialect/HW/HWOps.cpp
+@@ -2683,7 +2683,7 @@ void UnionExtractOp::print(OpAsmPrinter &printer) {
+ 
+ LogicalResult UnionExtractOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+   auto unionElements =
+diff --git a/lib/Dialect/HWArith/HWArithOps.cpp b/lib/Dialect/HWArith/HWArithOps.cpp
+index db8557d2d..0c4e5e971 100644
+--- a/lib/Dialect/HWArith/HWArithOps.cpp
++++ b/lib/Dialect/HWArith/HWArithOps.cpp
+@@ -91,7 +91,7 @@ ParseResult ConstantOp::parse(OpAsmParser &parser, OperationState &result) {
+ LogicalResult AddOp::inferReturnTypes(MLIRContext *context,
+                                       std::optional<Location> loc,
+                                       ValueRange operands, DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       SmallVectorImpl<Type> &results) {
+   auto lhs = cast<IntegerType>(operands[0].getType());
+@@ -110,7 +110,7 @@ LogicalResult AddOp::inferReturnTypes(MLIRContext *context,
+ LogicalResult SubOp::inferReturnTypes(MLIRContext *context,
+                                       std::optional<Location> loc,
+                                       ValueRange operands, DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       SmallVectorImpl<Type> &results) {
+   auto lhs = cast<IntegerType>(operands[0].getType());
+@@ -144,7 +144,7 @@ getSignedInheritedSignedness(IntegerType lhs, IntegerType rhs) {
+ LogicalResult MulOp::inferReturnTypes(MLIRContext *context,
+                                       std::optional<Location> loc,
+                                       ValueRange operands, DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       SmallVectorImpl<Type> &results) {
+   auto lhs = cast<IntegerType>(operands[0].getType());
+@@ -165,7 +165,7 @@ LogicalResult MulOp::inferReturnTypes(MLIRContext *context,
+ LogicalResult DivOp::inferReturnTypes(MLIRContext *context,
+                                       std::optional<Location> loc,
+                                       ValueRange operands, DictionaryAttr attrs,
+-                                      mlir::OpaqueProperties properties,
++                                      mlir::PropertyRef properties,
+                                       mlir::RegionRange regions,
+                                       SmallVectorImpl<Type> &results) {
+   auto lhs = cast<IntegerType>(operands[0].getType());
+diff --git a/lib/Dialect/Handshake/HandshakeOps.cpp b/lib/Dialect/Handshake/HandshakeOps.cpp
+index 04b0daf33..f3c886d5c 100644
+--- a/lib/Dialect/Handshake/HandshakeOps.cpp
++++ b/lib/Dialect/Handshake/HandshakeOps.cpp
+@@ -382,7 +382,7 @@ void MuxOp::getCanonicalizationPatterns(RewritePatternSet &results,
+ LogicalResult
+ MuxOp::inferReturnTypes(MLIRContext *context, std::optional<Location> location,
+                         ValueRange operands, DictionaryAttr attributes,
+-                        mlir::OpaqueProperties properties,
++                        mlir::PropertyRef properties,
+                         mlir::RegionRange regions,
+                         SmallVectorImpl<mlir::Type> &inferredReturnTypes) {
+   // MuxOp must have at least one data operand (in addition to the select
+diff --git a/lib/Dialect/Kanagawa/KanagawaOps.cpp b/lib/Dialect/Kanagawa/KanagawaOps.cpp
+index 1b66cb94f..ffc35d2d2 100644
+--- a/lib/Dialect/Kanagawa/KanagawaOps.cpp
++++ b/lib/Dialect/Kanagawa/KanagawaOps.cpp
+@@ -355,7 +355,7 @@ LogicalResult CallOp::verifyInnerRefs(hw::InnerRefNamespace &ns) {
+ /// Infer the return types of this operation.
+ LogicalResult PathOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+   auto path = adaptor.getPathAttr();
+diff --git a/lib/Dialect/LLHD/IR/LLHDOps.cpp b/lib/Dialect/LLHD/IR/LLHDOps.cpp
+index 3b0c6ec3e..b1c6755b1 100644
+--- a/lib/Dialect/LLHD/IR/LLHDOps.cpp
++++ b/lib/Dialect/LLHD/IR/LLHDOps.cpp
+@@ -472,7 +472,7 @@ LogicalResult SigArrayGetOp::ensureOnlySafeAccesses(
+ 
+ LogicalResult llhd::SigStructExtractOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   typename SigStructExtractOp::Adaptor adaptor(operands, attrs, properties,
+                                                regions);
+diff --git a/lib/Dialect/LTL/LTLOps.cpp b/lib/Dialect/LTL/LTLOps.cpp
+index 1114de512..90fc144c2 100644
+--- a/lib/Dialect/LTL/LTLOps.cpp
++++ b/lib/Dialect/LTL/LTLOps.cpp
+@@ -46,7 +46,7 @@ static LogicalResult inferAndLikeReturnTypes(MLIRContext *context,
+ LogicalResult
+ AndOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                         ValueRange operands, DictionaryAttr attributes,
+-                        OpaqueProperties properties, RegionRange regions,
++                        PropertyRef properties, RegionRange regions,
+                         SmallVectorImpl<Type> &inferredReturnTypes) {
+   return inferAndLikeReturnTypes(context, operands, inferredReturnTypes);
+ }
+@@ -54,7 +54,7 @@ AndOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+ LogicalResult
+ OrOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                        ValueRange operands, DictionaryAttr attributes,
+-                       OpaqueProperties properties, RegionRange regions,
++                       PropertyRef properties, RegionRange regions,
+                        SmallVectorImpl<Type> &inferredReturnTypes) {
+   return inferAndLikeReturnTypes(context, operands, inferredReturnTypes);
+ }
+@@ -62,7 +62,7 @@ OrOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+ LogicalResult
+ IntersectOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                               ValueRange operands, DictionaryAttr attributes,
+-                              OpaqueProperties properties, RegionRange regions,
++                              PropertyRef properties, RegionRange regions,
+                               SmallVectorImpl<Type> &inferredReturnTypes) {
+   return inferAndLikeReturnTypes(context, operands, inferredReturnTypes);
+ }
+@@ -74,7 +74,7 @@ IntersectOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+ LogicalResult
+ ClockOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                           ValueRange operands, DictionaryAttr attributes,
+-                          OpaqueProperties properties, RegionRange regions,
++                          PropertyRef properties, RegionRange regions,
+                           SmallVectorImpl<Type> &inferredReturnTypes) {
+   if (isa<PropertyType>(operands[0].getType())) {
+     inferredReturnTypes.push_back(PropertyType::get(context));
+diff --git a/lib/Dialect/Moore/MooreOps.cpp b/lib/Dialect/Moore/MooreOps.cpp
+index 737ed858b..3cd3bc72d 100644
+--- a/lib/Dialect/Moore/MooreOps.cpp
++++ b/lib/Dialect/Moore/MooreOps.cpp
+@@ -767,7 +767,7 @@ OpFoldResult ConstantTimeOp::fold(FoldAdaptor adaptor) {
+ 
+ LogicalResult ConstantRealOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   ConstantRealOp::Adaptor adaptor(operands, attrs, properties);
+   results.push_back(RealType::get(
+@@ -782,7 +782,7 @@ LogicalResult ConstantRealOp::inferReturnTypes(
+ 
+ LogicalResult ConcatOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Domain domain = Domain::TwoValued;
+   unsigned width = 0;
+@@ -802,7 +802,7 @@ LogicalResult ConcatOp::inferReturnTypes(
+ 
+ LogicalResult ConcatRefOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Domain domain = Domain::TwoValued;
+   unsigned width = 0;
+diff --git a/lib/Dialect/RTG/IR/RTGOps.cpp b/lib/Dialect/RTG/IR/RTGOps.cpp
+index 711333b3e..b4b8abf93 100644
+--- a/lib/Dialect/RTG/IR/RTGOps.cpp
++++ b/lib/Dialect/RTG/IR/RTGOps.cpp
+@@ -30,7 +30,7 @@ using namespace rtg;
+ LogicalResult
+ ConstantOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                              ValueRange operands, DictionaryAttr attributes,
+-                             OpaqueProperties properties, RegionRange regions,
++                             PropertyRef properties, RegionRange regions,
+                              SmallVectorImpl<Type> &inferredReturnTypes) {
+   inferredReturnTypes.push_back(
+       properties.as<Properties *>()->getValue().getType());
+@@ -169,7 +169,7 @@ LogicalResult SubstituteSequenceOp::verify() {
+ 
+ LogicalResult SubstituteSequenceOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   ArrayRef<Type> argTypes =
+       cast<SequenceType>(operands[0].getType()).getElementTypes();
+@@ -292,7 +292,7 @@ LogicalResult SetCreateOp::verify() {
+ 
+ LogicalResult SetCartesianProductOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   if (operands.empty()) {
+     if (loc)
+@@ -386,7 +386,7 @@ LogicalResult BagCreateOp::verify() {
+ 
+ LogicalResult TupleCreateOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   SmallVector<Type> elementTypes;
+   for (auto operand : operands)
+@@ -401,7 +401,7 @@ LogicalResult TupleCreateOp::inferReturnTypes(
+ 
+ LogicalResult TupleExtractOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   assert(operands.size() == 1 && "must have exactly one operand");
+ 
+@@ -446,7 +446,7 @@ LogicalResult ConstraintOp::canonicalize(ConstraintOp op,
+ 
+ LogicalResult VirtualRegisterOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   auto allowedRegs = properties.as<Properties *>()->getAllowedRegs();
+   inferredReturnTypes.push_back(allowedRegs.getType());
+@@ -878,7 +878,7 @@ void MemoryBlockDeclareOp::print(OpAsmPrinter &p) {
+ 
+ LogicalResult MemoryBaseAddressOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   if (operands.empty())
+     return failure();
+@@ -896,7 +896,7 @@ LogicalResult MemoryBaseAddressOp::inferReturnTypes(
+ 
+ LogicalResult ConcatImmediateOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   if (operands.empty()) {
+     if (loc)
+diff --git a/lib/Dialect/SV/SVOps.cpp b/lib/Dialect/SV/SVOps.cpp
+index d240b6561..12d1288ab 100644
+--- a/lib/Dialect/SV/SVOps.cpp
++++ b/lib/Dialect/SV/SVOps.cpp
+@@ -1859,7 +1859,7 @@ static Type getElementTypeOfWidth(Type type, int32_t width) {
+ 
+ LogicalResult IndexedPartSelectInOutOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+   auto width = adaptor.getWidthAttr();
+@@ -1912,7 +1912,7 @@ OpFoldResult IndexedPartSelectInOutOp::fold(FoldAdaptor) {
+ 
+ LogicalResult IndexedPartSelectOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+   auto width = adaptor.getWidthAttr();
+@@ -1942,7 +1942,7 @@ LogicalResult IndexedPartSelectOp::verify() {
+ 
+ LogicalResult StructFieldInOutOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attrs, mlir::OpaqueProperties properties,
++    DictionaryAttr attrs, mlir::PropertyRef properties,
+     mlir::RegionRange regions, SmallVectorImpl<Type> &results) {
+   Adaptor adaptor(operands, attrs, properties, regions);
+   auto field = adaptor.getFieldAttr();

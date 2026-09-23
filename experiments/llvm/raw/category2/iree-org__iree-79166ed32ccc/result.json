@@ -1,0 +1,84 @@
+{
+  "instance_id": "iree-org__iree-79166ed32ccc",
+  "repo": "iree-org/iree",
+  "commit_hash": "79166ed32ccc5b28e2aa5d65cc13b9d8a0d59236",
+  "parent_commit": "24af12644325f4254259e9a972835926afbb7c4a",
+  "llvm_hash_before": "b24bd7161ca7eb6e9652c34b92e200ac16af3628",
+  "llvm_hash_after": "d949434e34beaef54f0ff28552a05dc9ca6290a7",
+  "tool": "codex",
+  "test_category": "category2",
+  "prompt_profile": "minimal-no-skill-v1",
+  "skill_enabled": false,
+  "disabled_skills": [
+    "skills/upgrade-llvm-dependencies/SKILL.md"
+  ],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "no_knowledge_compile_driver",
+  "knowledge_enabled": false,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "none",
+  "knowledge_mcp_server": "",
+  "knowledge_mcp_tool": "",
+  "knowledge_mcp_calls": 0,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "wall_clock_timeout",
+  "validation_budget": {
+    "reason": "wall_clock_timeout",
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 2,
+    "build_attempts": 2,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-79166ed32ccc/validation_events.jsonl",
+    "wrapper_build_attempts": 2
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-79166ed32ccc/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 2,
+  "max_validations": 4,
+  "validation_attempts": 2,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp",
+    "compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-79166ed32ccc",
+  "diff_stat": {
+    "total": {
+      "insertions": 40,
+      "deletions": 1,
+      "files_changed": 2
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp": {
+        "insertions": 37,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp": {
+        "insertions": 3,
+        "deletions": 0
+      }
+    }
+  },
+  "error_message": "FAILED: [code=1] tests/e2e/linalg/check_vmvx_local-task_pack_i8.mlir_module.vmfb external/repos/iree/build/tests/e2e/linalg/check_vmvx_local-task_pack_i8.mlir_module.vmfb \ncd external/repos/iree/build/tests/e2e/linalg && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=vmvx external/repos/iree/tests/e2e/linalg/pack_i8.mlir -o check_vmvx_local-task_pack_i8.mlir_module.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\"\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:78:11: error: failed to legalize unresolved materialization from ('memref<16384xi8, strided<[1], offset: ?>, #hal.descriptor_type<storage_buffer>>') to ('memref<8x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>') that remained live after conversion\n  %pack = linalg.pack %source padding_value(%c0_i8 : i8)\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:78:11: note: see existing live user here: linalg.pack %9 padding_value(%c0_i8 : i8) outer_dims_perm = [0, 1] inner_dims_pos = [0, 1] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<127x?xi8, strided<[255, 1], offset: ?>, #hal.descriptor_type<storage_buffer>> -> memref<8x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>\n...\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:78:11: note: see existing live user here: linalg.pack %9 padding_value(%c0_i8 : i8) outer_dims_perm = [0, 1] inner_dims_pos = [0, 1] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<127x?xi8, strided<[255, 1], offset: ?>, #hal.descriptor_type<storage_buffer>> -> memref<8x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:78:11: error: failed to run translation of source executable to target executable for backend #hal.executable.target<\"vmvx\", \"vmvx-bytecode-fb\", {iree.encoding.resolver = #iree_cpu.vmvx_encoding_resolver<>, ukernels = \"none\"}>\n  %pack = linalg.pack %source padding_value(%c0_i8 : i8)\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:55:11: error: failed to legalize unresolved materialization from ('memref<65536xi8, strided<[1], offset: ?>, #hal.descriptor_type<storage_buffer>>') to ('memref<32x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>') that remained live after conversion\n...\n  %pack = linalg.pack %source padding_value(%c0_i8 : i8)\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:55:11: error: failed to legalize unresolved materialization from ('memref<65536xi8, strided<[1], offset: ?>, #hal.descriptor_type<storage_buffer>>') to ('memref<32x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>') that remained live after conversion\n  %pack = linalg.pack %source\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:55:11: note: see existing live user here: linalg.pack %7 outer_dims_perm = [1, 0] inner_dims_pos = [1, 0] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<128x512xi8, strided<[512, 1], offset: ?>, #hal.descriptor_type<storage_buffer>> -> memref<32x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>\n...\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:55:11: note: see existing live user here: linalg.pack %7 outer_dims_perm = [1, 0] inner_dims_pos = [1, 0] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<128x512xi8, strided<[512, 1], offset: ?>, #hal.descriptor_type<storage_buffer>> -> memref<32x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:55:11: error: failed to run translation of source executable to target executable for backend #hal.executable.target<\"vmvx\", \"vmvx-bytecode-fb\", {iree.encoding.resolver = #iree_cpu.vmvx_encoding_resolver<>, ukernels = \"none\"}>\n  %pack = linalg.pack %source\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:33:11: error: failed to legalize unresolved materialization from ('memref<16384xi8, strided<[1], offset: ?>, #hal.descriptor_type<storage_buffer>>') to ('memref<128x128xi8, strided<[256, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>') that remained live after conversion\n...\n  %pack = linalg.pack %source\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:33:11: error: failed to legalize unresolved materialization from ('memref<16384xi8, strided<[1], offset: ?>, #hal.descriptor_type<storage_buffer>>') to ('memref<128x128xi8, strided<[256, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>') that remained live after conversion\n  %pack = linalg.pack %source\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:33:11: note: see existing live user here: linalg.pack %7 outer_dims_perm = [0, 1] inner_dims_pos = [0, 1] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<128x128xi8, strided<[256, 1], offset: ?>, #hal.descriptor_type<storage_buffer>> -> memref<8x64x16x2xi8, strided<[4096, 32, 2, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>\n...\n          ^\nexternal/repos/iree/tests/e2e/linalg/pack_i8.mlir:33:11: note: see existing live user here: linalg.pack %7 outer_dims_perm = [0, 1] inner_dims_pos = [0, 1] inner_tiles = [16, 2] into %4 {lowering_config = #iree_cpu.lowering_config<distribution = [64, 64]>} : memref<128x128xi8, strided<[256, 1], offset: ?>, #hal.descriptor_type<storage_buffer",
+  "start_time": "2026-09-20T13:30:40.799660+08:00",
+  "end_time": "2026-09-20T15:03:24.285416+08:00",
+  "duration_sec": 5563.49
+}

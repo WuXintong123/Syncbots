@@ -1,0 +1,99 @@
+{
+  "instance_id": "llvm__torch-mlir-b0b70577610e",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "b0b70577610ec65606b27ec8992ef0350e78a6a8",
+  "parent_commit": "a786a0f02311f42b6c5ceff30dc9401dc38cbcd3",
+  "llvm_hash_before": "5d6d982df61d16b6d498e6d59dd91c059679d3d8",
+  "llvm_hash_after": "a854c266b98468ad4479a7d3c56a3fa76437e30d",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 4,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build 2>&1 | tee /tmp/torch-mlir-build-4.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-b0b70577610e/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-b0b70577610e/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h",
+    "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+    "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-b0b70577610e",
+  "diff_stat": {
+    "total": {
+      "insertions": 126,
+      "deletions": 125,
+      "files_changed": 5
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Conversion/TorchToTosa/TorchToTosa.cpp": {
+        "insertions": 107,
+        "deletions": 105
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": {
+        "insertions": 17,
+        "deletions": 17
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": " 2595 |                                                    op3RsqrtOp2.getResult(), 0);\n      |                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: invalid conversion from ‘int’ to ‘mlir::detail::ValueImpl*’ [-fpermissive]\n  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);\n      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                |\n...\n 2598 |       op->getLoc(), outType, op4MulOp1Op3.getResult(), weight, 0);\n      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: invalid conversion from ‘int’ to ‘mlir::detail::ValueImpl*’ [-fpermissive]\n  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);\n      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                |\n...\n 2828 |                                                  squareSumSub, squareSumSub, 0);\n      |                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:507:16: error: invalid conversion from ‘int’ to ‘mlir::detail::ValueImpl*’ [-fpermissive]\n  507 |     OpTy::build(*this, state, std::forward<Args>(args)...);\n      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                |\n...\n[4/12] Building CXX object tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TorchToTosa.cpp.o\nFAILED: tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TorchToTosa.cpp.o \n/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -DTORCH_MLIR_ENABLE_TOSA -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/lib/Conversion/TorchToTosa -Iexternal/repos/torch-mlir/lib/Conversion/TorchToTosa -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=c++17  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TorchToTosa.cpp.o -MF tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TorchToTosa.cpp.o.d -o tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TorchToTosa.cpp.o -c external/repos/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp\nIn file included from external/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Rewrite/FrozenRewritePatternSet.h:12,\n...\n      |                                                          ^~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/PatternMatch.h:856:17:   required from ‘mlir::RewritePatternSet& mlir::RewritePatternSet::add(ConstructorArg&&, ConstructorArgs&& ...) [with Ts = {{anonymous}::ConvertAtenCloneOp<mlir::torch::Torch::AtenCloneOp>}; ConstructorArg = mlir::TypeConverter&; ConstructorArgs = {mlir::MLIRContext*&}; <template-parameter-1-4> = void]’\n  856 |     (addImpl<Ts>(/*debugLabels=*/std::nullopt,\n      |      ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  857 |                  std::forward<ConstructorArg>(arg),\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  858 |                  std::forward<ConstructorArgs>(args)...),\n      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TorchToTosa.cpp:9149:3:   required from here\n 9148 |   patterns.add<ConvertAtenCloneOp<AtenOp>>(typeConverter, context);\n      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/PatternMatch.h:255:16: warning: ‘virtual void mlir::RewritePattern::rewrite(mlir::Operation*, mlir::PatternRewriter&) const’ was hidden [-Woverloaded-virtual=]\n  255 |   virtual void rewrite(Operation *op, PatternRewriter &rewriter) const;\n      |                ^~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Transforms/DialectConversion.h:669:16: note:   by ‘mlir::OpConversionPattern<mlir::torch::Torch::AtenCloneOp>::rewrite’\n  669 |   virtual void rewrite(SourceOp op, OneToNOpAdaptor adaptor,\n      |                ^~~~~~~\nninja: build stopped: subcommand failed.\n\n",
+  "start_time": "2026-09-16T04:21:28.106232+08:00",
+  "end_time": "2026-09-16T04:40:35.152497+08:00",
+  "duration_sec": 1147.05
+}

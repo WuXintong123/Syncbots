@@ -1,0 +1,127 @@
+{
+  "instance_id": "iree-org__iree-6c6d175d5215",
+  "repo": "iree-org/iree",
+  "commit_hash": "6c6d175d52155c0567e1aa6b323aff0f57442bfe",
+  "parent_commit": "2294bb85e56c126084a61fd9dee95f50bad4eaaa",
+  "llvm_hash_before": "bc379765b4ef444973a5fea52816e01ceca7bb01",
+  "llvm_hash_after": "bab2b5e4b414eadaa1454e7f6c5f6c88f458d3b9",
+  "tool": "codex",
+  "test_category": "category3",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 6,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail; cmake --build build 2>&1 | tee /tmp/iree-llvm-upgrade-build-3.log && cmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps-final.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6c6d175d5215/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6c6d175d5215/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir",
+    "compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp",
+    "compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6c6d175d5215",
+  "diff_stat": {
+    "total": {
+      "insertions": 105,
+      "deletions": 123,
+      "files_changed": 10
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir": {
+        "insertions": 14,
+        "deletions": 22
+      },
+      "compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir": {
+        "insertions": 10,
+        "deletions": 18
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir": {
+        "insertions": 3,
+        "deletions": 3
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir": {
+        "insertions": 23,
+        "deletions": 23
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir": {
+        "insertions": 16,
+        "deletions": 16
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir": {
+        "insertions": 19,
+        "deletions": 22
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir": {
+        "insertions": 11,
+        "deletions": 11
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir": {
+        "insertions": 6,
+        "deletions": 6
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-18T14:48:16.423319+08:00",
+  "end_time": "2026-09-18T15:43:12.178226+08:00",
+  "duration_sec": 3295.75
+}

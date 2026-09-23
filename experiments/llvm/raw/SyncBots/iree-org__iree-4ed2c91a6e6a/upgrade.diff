@@ -1,0 +1,41 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/decompose_conv2d.mlir b/compiler/src/iree/compiler/Codegen/Common/test/decompose_conv2d.mlir
+index a8795438b5..be99966b60 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/decompose_conv2d.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/decompose_conv2d.mlir
+@@ -1,7 +1,7 @@
+-// RUN: iree-opt --pass-pipeline="builtin.module(func.func(iree-codegen-decompose-convolution-to-lower-dim-ops))" --split-input-file %s | FileCheck %s
++// RUN: iree-opt --pass-pipeline="builtin.module(func.func(iree-codegen-decompose-convolution-to-lower-dim-ops))" --split-input-file %s | FileCheck %s --check-prefixes=COMMON,NAMED
+ // Test the same patterns on generic convolution ops by first generalizing the
+ // named ops. This ensures decomposition works on both named and generic convs.
+-// RUN: iree-opt --pass-pipeline="builtin.module(func.func(linalg-generalize-named-ops,iree-codegen-decompose-convolution-to-lower-dim-ops))" --split-input-file %s | FileCheck %s
++// RUN: iree-opt --pass-pipeline="builtin.module(func.func(linalg-generalize-named-ops,iree-codegen-decompose-convolution-to-lower-dim-ops))" --split-input-file %s | FileCheck %s --check-prefixes=COMMON,GENERIC
+ 
+ #config = #iree_codegen.lowering_config<tile_sizes = [[0, 0, 0, 0, 0, 0], [1, 1, 1, 4, 0, 0], [0, 0, 0, 0, 1, 4], [0, 0, 0, 0, 0, 0]]>
+ module {
+@@ -18,12 +18,17 @@ module {
+ // Verify that depthwise_conv_2d is decomposed to depthwise_conv_1d with updated tile sizes.
+ // The height dimension is collapsed, reducing tile sizes from 6D to 4D.
+ 
+-// CHECK: #[[CONFIG:.+]] = #iree_codegen.lowering_config<tile_sizes = {{\[}}[0, 0, 0, 0], [1, 1, 4, 0], [0, 0, 0, 4], [0, 0, 0, 0]]>
+-// CHECK-LABEL: func.func @restrict_num_workgroups
+-// CHECK-SAME:    %[[INPUT:.+]]: tensor<1x1x4x4xf32>
+-// CHECK-SAME:    %[[FILTER:.+]]: tensor<1x4x4xf32>
+-// CHECK-DAG:   %[[INPUT_SLICE:.+]] = tensor.extract_slice %[[INPUT]]{{.+}} : tensor<1x1x4x4xf32> to tensor<1x4x4xf32>
+-// CHECK-DAG:   %[[FILTER_SLICE:.+]] = tensor.extract_slice %[[FILTER]]{{.+}} : tensor<1x4x4xf32> to tensor<4x4xf32>
+-// CHECK:       linalg.depthwise_conv_1d_nwc_wc
+-// CHECK-SAME:    ins(%[[INPUT_SLICE]], %[[FILTER_SLICE]] : tensor<1x4x4xf32>, tensor<4x4xf32>)
+-// CHECK-SAME:    outs({{.+}} : tensor<1x1x4xf32>) -> tensor<1x1x4xf32>
++// COMMON: #[[$CONFIG:.+]] = #iree_codegen.lowering_config<tile_sizes = {{\[}}[0, 0, 0, 0], [1, 1, 4, 0], [0, 0, 0, 4], [0, 0, 0, 0]]>
++// COMMON-LABEL: func.func @restrict_num_workgroups
++// COMMON-SAME:    %[[INPUT:.+]]: tensor<1x1x4x4xf32>
++// COMMON-SAME:    %[[FILTER:.+]]: tensor<1x4x4xf32>
++// COMMON-DAG:   %[[INPUT_SLICE:.+]] = tensor.extract_slice %[[INPUT]]{{.+}} : tensor<1x1x4x4xf32> to tensor<1x4x4xf32>
++// COMMON-DAG:   %[[FILTER_SLICE:.+]] = tensor.extract_slice %[[FILTER]]{{.+}} : tensor<1x4x4xf32> to tensor<4x4xf32>
++// NAMED:       linalg.depthwise_conv_1d_nwc_wc
++// NAMED-SAME:    ins(%[[INPUT_SLICE]], %[[FILTER_SLICE]] : tensor<1x4x4xf32>, tensor<4x4xf32>)
++// NAMED-SAME:    outs({{.+}} : tensor<1x1x4xf32>) -> tensor<1x1x4xf32>
++// GENERIC:     linalg.generic
++// GENERIC-SAME:  iterator_types = ["parallel", "parallel", "parallel", "reduction"]
++// GENERIC-SAME:  ins(%[[INPUT_SLICE]], %[[FILTER_SLICE]] : tensor<1x4x4xf32>, tensor<4x4xf32>)
++// GENERIC-SAME:  outs({{.+}} : tensor<1x1x4xf32>)
++// GENERIC-SAME:  lowering_config = #[[$CONFIG]]

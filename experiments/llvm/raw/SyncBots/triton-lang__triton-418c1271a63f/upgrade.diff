@@ -1,0 +1,274 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index af3c4032f0..20726f76e5 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-e12cbd8339b89563059c2bb2a312579b652560d0
++8957e64a20fc7f4277565c6cfe3e555c119783ce
+diff --git a/lib/Analysis/Utility.cpp b/lib/Analysis/Utility.cpp
+index 0800530c83..aa6dd167c6 100644
+--- a/lib/Analysis/Utility.cpp
++++ b/lib/Analysis/Utility.cpp
+@@ -953,7 +953,9 @@ SetVector<Operation *> multiRootGetSlice(Operation *op,
+     BackwardSliceOptions opt;
+     opt.omitBlockArguments = true;
+     opt.filter = backwardFilter;
+-    getBackwardSlice(currentOp, &backwardSlice, opt);
++    auto sliceResult = getBackwardSlice(currentOp, &backwardSlice, opt);
++    assert(succeeded(sliceResult));
++    (void)sliceResult;
+     slice.insert(backwardSlice.begin(), backwardSlice.end());
+ 
+     // Compute and insert the forwardSlice starting from currentOp.
+diff --git a/lib/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVM.cpp b/lib/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVM.cpp
+index 4155bccf99..6c05c7e7fa 100644
+--- a/lib/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVM.cpp
++++ b/lib/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVM.cpp
+@@ -299,6 +299,7 @@ struct ElementwiseInlineAsmOpConversion
+                 /*constraints=*/op.getConstraints(),
+                 /*has_side_effects=*/!op.getPure(),
+                 /*is_align_stack=*/false,
++                /*tail_call_kind=*/LLVM::tailcallkind::TailCallKind::None,
+                 /*asm_dialect=*/
+                 LLVM::AsmDialectAttr::get(rewriter.getContext(),
+                                           LLVM::AsmDialect::AD_ATT),
+diff --git a/lib/Dialect/TritonGPU/Transforms/AccelerateMatmul.cpp b/lib/Dialect/TritonGPU/Transforms/AccelerateMatmul.cpp
+index fafb582313..35383acc65 100644
+--- a/lib/Dialect/TritonGPU/Transforms/AccelerateMatmul.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/AccelerateMatmul.cpp
+@@ -257,7 +257,9 @@ static int computeOrigBitWidth(Value x) {
+   mlir::BackwardSliceOptions opt;
+   opt.omitBlockArguments = true;
+   opt.filter = bwdFilter;
+-  getBackwardSlice(x, &slice, opt);
++  auto sliceResult = getBackwardSlice(x, &slice, opt);
++  assert(succeeded(sliceResult));
++  (void)sliceResult;
+ 
+   // TODO: This heuristic may be a bit too coarse and may need improving
+   // If the chain contains a fp4 to fp16/bf16 conversion, then the original
+diff --git a/lib/Dialect/TritonGPU/Transforms/Pipeliner/ScheduleLoops.cpp b/lib/Dialect/TritonGPU/Transforms/Pipeliner/ScheduleLoops.cpp
+index c3a159b485..bbcf602924 100644
+--- a/lib/Dialect/TritonGPU/Transforms/Pipeliner/ScheduleLoops.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/Pipeliner/ScheduleLoops.cpp
+@@ -271,7 +271,10 @@ CoarseSchedule::Cluster schedulePrologueAndEpilogue(scf::ForOp forOp,
+       BackwardSliceOptions opt;
+       opt.omitBlockArguments = true;
+       opt.omitUsesFromAbove = false;
+-      getBackwardSlice((Operation *)op, &backwardSlice, opt);
++      auto sliceResult =
++          getBackwardSlice((Operation *)op, &backwardSlice, opt);
++      assert(succeeded(sliceResult));
++      (void)sliceResult;
+ 
+       for (auto op : backwardSlice) {
+         if (auto ifOp = dyn_cast<scf::IfOp>(op)) {
+diff --git a/lib/Dialect/TritonGPU/Transforms/Pipeliner/WGMMAPipeline.cpp b/lib/Dialect/TritonGPU/Transforms/Pipeliner/WGMMAPipeline.cpp
+index 5aefa9f5e5..d6f9f6f344 100644
+--- a/lib/Dialect/TritonGPU/Transforms/Pipeliner/WGMMAPipeline.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/Pipeliner/WGMMAPipeline.cpp
+@@ -197,7 +197,9 @@ static void threadValuesThroughWait(ttng::WarpGroupDotWaitOp wait,
+       return op->getBlock() == wait->getBlock();
+     };
+     SetVector<Operation *> slice;
+-    getBackwardSlice(v, &slice, options);
++    auto sliceResult = getBackwardSlice(v, &slice, options);
++    assert(succeeded(sliceResult));
++    (void)sliceResult;
+   }
+ 
+   for (ttng::WarpGroupDotOp dot : asyncDots) {
+diff --git a/test/Triton/reproducer.mlir b/test/Triton/reproducer.mlir
+index 5a6747d217..75d26f8b37 100644
+--- a/test/Triton/reproducer.mlir
++++ b/test/Triton/reproducer.mlir
+@@ -17,4 +17,6 @@ module attributes {"ttg.target" = "cuda:90", "ttg.num-ctas" = 1 : i32, "ttg.num-
+ #-}
+ 
+ // CHECK: Pass Manager with
+-// CHECK-NEXT: convert-triton-gpu-to-llvm
++// CHECK-NEXT: builtin.module(
++// CHECK-NEXT: any(
++// CHECK: convert-triton-gpu-to-llvm
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp
+index f77abbf667..3131e2f3b0 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/ElementwiseOpToLLVM.cpp
+@@ -37,27 +37,23 @@ cvtScalePkUpcastFromFp8(Location loc, ConversionPatternRewriter &rewriter,
+   fp8x4Vec = b.insert_element(fp8x4VecTy, fp8x4Vec, v1, idx1);
+   auto i32v = b.bitcast(fp8x4Vec, i32_ty);
+ 
+-  auto resType = i32_ty;
+   auto dstType = f32_ty;
+   if constexpr (std::is_same_v<ConvertOp, ROCDL::CvtScaleF32PkF32Fp8Op> ||
+                 std::is_same_v<ConvertOp, ROCDL::CvtScaleF32PkF32Bf8Op>) {
+-    resType = i64_ty;
+     dstType = f32_ty;
+   } else if constexpr (std::is_same_v<ConvertOp,
+                                       ROCDL::CvtScaleF32PkF16Fp8Op> ||
+                        std::is_same_v<ConvertOp,
+                                       ROCDL::CvtScaleF32PkF16Bf8Op>) {
+-    resType = i32_ty;
+     dstType = f16_ty;
+   } else {
+-    resType = i32_ty;
+     dstType = bf16_ty;
+   }
+   Value scale = b.f32_val(1);
+-  Value select = b.false_val();
+-  auto result = rewriter.create<ConvertOp>(loc, resType, i32v, scale, select);
++  bool select = false;
+   auto retVecTy = vec_ty(dstType, 2);
+-  auto retVec = b.bitcast(result, retVecTy);
++  auto retVec =
++      rewriter.create<ConvertOp>(loc, retVecTy, i32v, scale, select).getRes();
+   SmallVector<Value> ret(2);
+   ret[0] = b.extract_element(dstType, retVec, idx0);
+   ret[1] = b.extract_element(dstType, retVec, idx1);
+@@ -73,7 +69,7 @@ cvtScalePkDowncastToFp8(Location loc, ConversionPatternRewriter &rewriter,
+   Type v2I16Ty = vec_ty(i16_ty, 2);
+   Value v2I16Vec = b.undef(v2I16Ty);
+   Value scale = b.f32_val(1);
+-  Value select = b.false_val();
++  bool select = false;
+ 
+   Value result;
+   if constexpr (std::is_same_v<ConvertOp, ROCDL::CvtScaleF32PkFp8F32Op> ||
+@@ -312,7 +308,7 @@ static SmallVector<Value> cvtPkF8ToFp32(Location loc,
+   auto resType = i64_ty;
+   auto dstType = f32_ty;
+ 
+-  Value select = b.false_val();
++  bool select = false;
+   auto result = rewriter.create<ConvertOp>(loc, resType, i32v, select);
+   auto f32x2VecTy = vec_ty(dstType, 2);
+   auto retVec = b.bitcast(result, f32x2VecTy);
+@@ -330,7 +326,7 @@ static SmallVector<Value> cvtPkFp32ToF8(Location loc,
+   auto b = TritonLLVMOpBuilder(loc, rewriter);
+   Type v2I16Ty = vec_ty(i16_ty, 2);
+   Value old = b.undef(i32_ty);
+-  Value select = b.false_val();
++  bool select = false;
+ 
+   Value result;
+   result = rewriter.create<ConvertOp>(loc, v2I16Ty, v0, v1, old, select);
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/GCNAsmFormat.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/GCNAsmFormat.cpp
+index 2de1c0f3d2..79f60ac487 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/GCNAsmFormat.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/GCNAsmFormat.cpp
+@@ -82,6 +82,7 @@ mlir::Value GCNBuilder::launch(RewriterBase &rewriter, Location loc, Type resTy,
+       getConstraints(),             // constraints
+       hasSideEffect,                // has_side_effects
+       isAlignStack,                 // is_align_stack
++      LLVM::tailcallkind::TailCallKind::None, // tail_call_kind
+       LLVM::AsmDialectAttr::get(ctx,
+                                 LLVM::AsmDialect::AD_ATT), // asm_dialect
+       ArrayAttr::get(ctx, attrs)                           // operand_attrs
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/Utility.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/Utility.cpp
+index a72c5d6398..b1cbd7ad1c 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/Utility.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/Utility.cpp
+@@ -691,7 +691,9 @@ bool isChainDotTail(tt::DotOpInterface dotOp) {
+   Operation *opA = dotOp.getA().getDefiningOp();
+   if (!opA)
+     return false;
+-  getBackwardSlice(opA, &bwdSlices, bwdOpt);
++  auto sliceResult = getBackwardSlice(opA, &bwdSlices, bwdOpt);
++  assert(succeeded(sliceResult));
++  (void)sliceResult;
+   if (llvm::find_if(bwdSlices, [](Operation *op) {
+         return isa<tt::DotOpInterface>(op);
+       }) != bwdSlices.end())
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/BlockPingpong.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/BlockPingpong.cpp
+index f04d3b0928..a893c9408b 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/BlockPingpong.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/BlockPingpong.cpp
+@@ -131,7 +131,9 @@ void Pingponger::moveOpAndPredecessorsUpSameBlock(Operation *op) {
+       return op->getBlock() == checkedOp->getBlock() &&
+              checkedOp->isBeforeInBlock(op);
+     };
+-    getBackwardSlice(op, &backwardSlice, opt);
++    auto sliceResult = getBackwardSlice(op, &backwardSlice, opt);
++    assert(succeeded(sliceResult));
++    (void)sliceResult;
+     for (auto predOp : backwardSlice)
+       appendOp(predOp);
+     appendOp(op);
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/ReorderInstructions.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/ReorderInstructions.cpp
+index 9a728e32f9..5cc6e496c9 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/ReorderInstructions.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/ReorderInstructions.cpp
+@@ -190,7 +190,10 @@ static void moveUpGlobalLoadInPrologue(triton::FuncOp funcOp) {
+       // Only move ops residing in the same block.
+       return defBlock == block;
+     };
+-    mlir::getBackwardSlice(op.getOperation(), &backwardSet, options);
++    auto sliceResult =
++        mlir::getBackwardSlice(op.getOperation(), &backwardSet, options);
++    assert(succeeded(sliceResult));
++    (void)sliceResult;
+     backwardSet.insert(op);
+ 
+     auto ipoint = findEarlyInsertionPoint(block, op);
+diff --git a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSCodePartition.cpp b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSCodePartition.cpp
+index bda1530c43..bf1af8045b 100644
+--- a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSCodePartition.cpp
++++ b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSCodePartition.cpp
+@@ -479,7 +479,10 @@ void reorderProducerOps(SmallVector<Channel *> &channels) {
+       BackwardSliceOptions opt;
+       opt.omitBlockArguments = true;
+       SetVector<Operation *> backwardSlice;
+-      getBackwardSlice(channel->getSrcOp(), &backwardSlice, opt);
++      auto sliceResult =
++          getBackwardSlice(channel->getSrcOp(), &backwardSlice, opt);
++      assert(succeeded(sliceResult));
++      (void)sliceResult;
+       for (auto &op : backwardSlice) {
+         if (op->getBlock() == block)
+           op->moveBefore(channel->getSrcOp());
+diff --git a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSDataPartition.cpp b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSDataPartition.cpp
+index 910f496f4e..55462fe2fb 100644
+--- a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSDataPartition.cpp
++++ b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSDataPartition.cpp
+@@ -219,7 +219,9 @@ static bool rematerializeOp(Operation *op, DataPartitionScheme &partitionScheme,
+     SetVector<Operation *> slice;
+     BackwardSliceOptions opt;
+     opt.omitBlockArguments = true;
+-    getBackwardSlice(op, &slice);
++    auto sliceResult = getBackwardSlice(op, &slice);
++    assert(succeeded(sliceResult));
++    (void)sliceResult;
+     for (auto depOp : slice)
+       partitionScheme.undoPartition(depOp);
+     return true;
+diff --git a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSTaskPartition.cpp b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSTaskPartition.cpp
+index 5f14d50eea..dcb99d4d4f 100644
+--- a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSTaskPartition.cpp
++++ b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/WSTaskPartition.cpp
+@@ -80,8 +80,12 @@ void doTaskPartition(triton::FuncOp &funcOp, unsigned numWarpGroups) {
+     if (!dotOp)
+       continue;
+     SetVector<Operation *> backwardSlice;
+-    getBackwardSlice(dotOp.getA(), &backwardSlice, opt);
+-    getBackwardSlice(dotOp.getB(), &backwardSlice, opt);
++    auto lhsSliceResult = getBackwardSlice(dotOp.getA(), &backwardSlice, opt);
++    assert(succeeded(lhsSliceResult));
++    (void)lhsSliceResult;
++    auto rhsSliceResult = getBackwardSlice(dotOp.getB(), &backwardSlice, opt);
++    assert(succeeded(rhsSliceResult));
++    (void)rhsSliceResult;
+     for (auto depOp : backwardSlice) {
+       if (isa<tt::DescriptorLoadOp>(depOp)) {
+         producerOps.insert(depOp);
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/PTXAsmFormat.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/PTXAsmFormat.cpp
+index 2f4f03007a..94c5b92674 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/PTXAsmFormat.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/PTXAsmFormat.cpp
+@@ -105,6 +105,7 @@ mlir::Value PTXBuilder::launch(OpBuilder &rewriter, Location loc, Type resTy,
+       getConstraints(),             // constraints
+       hasSideEffect,                // has_side_effects
+       isAlignStack,                 // is_align_stack
++      LLVM::tailcallkind::TailCallKind::None, // tail_call_kind
+       LLVM::AsmDialectAttr::get(ctx,
+                                 LLVM::AsmDialect::AD_ATT), // asm_dialect
+       ArrayAttr::get(ctx, attrs)                           // operand_attrs

@@ -1,0 +1,117 @@
+{
+  "scope": "Upstream LLVM monorepo; MLIR paths only; no benchmark or card inputs",
+  "repository": "${SYNCBOTS_WORKSPACE}/llvm-project",
+  "head": "33cc998157406abe5c1319e1532bd401dd0aafb6",
+  "head_commit_date": "2026-09-17T09:51:50-05:00",
+  "window_since": "2024-09-18T00:00:00+08:00",
+  "window_until": "2026-09-17T23:59:59+08:00",
+  "source_definitions": {
+    "in_repo_docs": "Files tracked under mlir/docs at the frozen upstream revision; commits touching that path",
+    "release_notes": "mlir/docs/ReleaseNotes.md at the frozen upstream revision; commits touching it",
+    "project_events": "Git commits touching mlir/; issues and PR content excluded",
+    "external": "Websites and wikis excluded from this repository-local audit"
+  },
+  "in_repo_docs": {
+    "tracked_files": 99,
+    "markdown_files": 87,
+    "migration_changelog_deprecation_or_breaking_named_files": [],
+    "commits_touching_docs": 215,
+    "documents_with_migration_deprecation_cues": 7,
+    "candidate_paragraphs": 18,
+    "document_cue_pattern": "\\b(?:breaking changes?|migrat\\w*|backward[- ]incompatib\\w*|deprecat\\w*)\\b",
+    "content_candidates": [
+      {
+        "path": "mlir/docs/Bufferization.md",
+        "paragraphs": [
+          "## Deprecated Passes",
+          "The buffer deallocation pass has been deprecated in favor of the ownership-based\nbuffer deallocation pipeline. The deprecated pass has some limitations that may\ncause memory leaks in the resulting IR."
+        ]
+      },
+      {
+        "path": "mlir/docs/DefiningDialects/Operations.md",
+        "paragraphs": [
+          "For operations with non-empty properties, the aggregate builder that takes a\nmixed `attributes` array is deprecated. Use the overload that takes a typed\n`Properties` structure and a separate `discardableAttributes` array instead.\nThe deprecated overload remains available for compatibility: it partitions the\nmixed array using the operation's statically known inherent-attribute and\nproperty names, converts that subset into `Properties`, and places only the\nremaining discardable attributes in `OperationState::attributes`. Defaults and\nresult-type inference therefore observe the populated properties before the\noperation is created. Operations with empty properties retain the ordinary\naggregate attribute builder without a deprecation.",
+          "This applies to all aggregate builder variants, including builders with\nexplicit or inferred result types and builders that derive result types from\noperands or the first attribute. The overload taking `Properties` and\n`discardableAttributes` is not deprecated.",
+          "### Reporting deprecation in TableGen",
+          "Classes/defs can be marked as deprecated by using the `Deprecate` helper class,\ne.g.,",
+          "```tablegen\ndef OpTraitA : NativeOpTrait<\"OpTraitA\">, Deprecated<\"use `bar` instead\">;\n```",
+          "would result in marking `OpTraitA` as deprecated and mlir-tblgen can emit a\nwarning (default) or error (depending on `-on-deprecated` flag) to make\ndeprecated state known.",
+          "### Reporting deprecation in C++",
+          "TableGen generated C++ entities, such as classes, functions or methods, can be\nmarked as deprecated using the `CppDeprecated` mixin:",
+          "This differs to the deprecation mechanic for TableGen, in that no warning is\nemitted by mlir-tblgen. Rather, a warning with the given reason is emitted by\nthe C++ compiler on use of the given entity.",
+          "* `DeprecatedOpBuilder`: Can be used in place of `OpBuilder` with the same\n  arguments except taking the reason as first argument, e.g.\n  `DeprecatedOpBuilder<\"use 'build' with foo instead\", (ins \"int\":$bar)>`"
+        ]
+      },
+      {
+        "path": "mlir/docs/Dialects/Linalg/OpDSL.md",
+        "paragraphs": [
+          "**_Warning: Linalg's OpDSL is currently being [deprecated](https://discourse.llvm.org/t/how-to-add-custom-linalg-named-ops-using-opdsl/83200/2),\nwith its operations slowly [being moved](https://github.com/llvm/llvm-project/pull/115319) into TableGen's ODS format.\nPlease refer to the [MLIR Restructuring discussion](https://discourse.llvm.org/t/rfc-mlir-project-charter-and-restructuring/82896)\nfor more in-depth information._**"
+        ]
+      },
+      {
+        "path": "mlir/docs/Dialects/Linalg/_index.md",
+        "paragraphs": [
+          "Most of the above documentation roughly applies to this path and will be ported\nas migration continues."
+        ]
+      },
+      {
+        "path": "mlir/docs/Rationale/MLIRForGraphAlgorithms.md",
+        "paragraphs": [
+          "In *addition* to the isomorphic mapping, we are actively working on efforts to\nraise the abstraction level for working with TensorFlow graphs in MLIR. Doing so\nwould make it even easier to write TensorFlow transformations than it is today,\nand would provide a path to migrating TF 1.x graphs forward into the TF 2.x\nworld. For example, because MLIR has an extensible type system, we can directly\nmodel whether it is impossible for a Tensor value to be a \"dead\" value - similar\nto the use of optional types in modern programming languages.",
+          "*   What are the current semantics of TensorFlow graphs, and what invariants can\n    we rely on?\n*   What should the semantics be in TensorFlow 2.0?\n*   What do programs rely on in practice, and if it is unfriendly, can we\n    migrate it?\n*   Can we find a way to make it so transforms don't have to worry about the\n    complexities of Switch/Merge, by using higher level control flow\n    representations? (tentative answer: yes)\n*   How should MLIR represent async vs sync operations, what invariants are\n    provided, how does this dovetail with control flow?\n*   When is it safe and beneficial to perform optimizations that might reduce\n    parallelism?"
+        ]
+      },
+      {
+        "path": "mlir/docs/ReleaseNotes.md",
+        "paragraphs": [
+          "See also the [deprecations and refactoring](https://mlir.llvm.org/deprecation/) doc."
+        ]
+      },
+      {
+        "path": "mlir/docs/Tools/mlir-rewrite.md",
+        "paragraphs": [
+          "Note: This is still in very early stage. Its so early its less a tool than a\ngrowing collection of useful functions: to use its best to do what's needed on\na brance by just hacking it (dialects registered, rewrites etc) to say help\nease a rename, upstream useful utility functions, point to ease others\nmigrating, and then bin eventually. Once there are actually useful parts it\nshould be refactored same as mlir-opt."
+        ]
+      }
+    ]
+  },
+  "release_notes": {
+    "tracked_files": [
+      "mlir/docs/ReleaseNotes.md"
+    ],
+    "commits_touching_release_notes": 2,
+    "release_section_headings": [
+      "## LLVM 21",
+      "## LLVM 20",
+      "## LLVM 18",
+      "## LLVM 17"
+    ],
+    "edit_commits": [
+      {
+        "commit": "243f011577193c99358ccc4142b296d4fa80ea11",
+        "subject": "[mlir][GPU|NVVM] Update the default SM to 7.5  (#177469)"
+      },
+      {
+        "commit": "eb206e9ea84eff0a0596fed2de8316d924f946d1",
+        "subject": "[mlir] Rename mlir-cpu-runner to mlir-runner (#123776)"
+      }
+    ]
+  },
+  "project_events": {
+    "commits_touching_mlir": 7479,
+    "commit_subjects_with_broad_change_words": 892,
+    "conventional_breaking_markers": 0,
+    "messages_mentioning_breaking_change": 14,
+    "subject_keyword_pattern": "\\b(?:breaking|major|remov\\w*|renam\\w*|mov(?:e|es|ed|ing)|inlin\\w*|deprecat\\w*|replac\\w*|backward[- ]incompatible|drop\\w*|migrat\\w*|refactor\\w*)\\b",
+    "keyword_source": "BDUpdater Section 3.1 footnote 1, with word inflections",
+    "keyword_subjects_are_not_verified_migration_records": true
+  },
+  "external": {
+    "audited": false
+  },
+  "limits": [
+    "A commit title keyword is only a candidate, not verified client migration guidance",
+    "GitHub issue and pull-request bodies and external websites are outside a local Git audit",
+    "Counts for one LLVM repository cannot be compared as percentages with BDUpdater's 1,000 npm repositories"
+  ]
+}

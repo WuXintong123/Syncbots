@@ -1,0 +1,51 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp b/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
+index 19b753eb92..25ced123d9 100644
+--- a/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
++++ b/compiler/src/iree/compiler/Dialect/Flow/Conversion/ShardToFlow/Patterns.cpp
+@@ -241,7 +241,7 @@ struct ShardAllGatherToFlow
+   LogicalResult matchAndRewrite(shard::AllGatherOp op,
+                                 PatternRewriter &rewriter) const override {
+     if (!cast<RankedTensorType>(op.getOperand().getType()).hasStaticShape() ||
+-        !op.getResult().getType().hasStaticShape()) {
++        !cast<RankedTensorType>(op.getResult().getType()).hasStaticShape()) {
+       // TODO: add dynamic support.
+       return rewriter.notifyMatchFailure(op->getLoc(),
+                                          "Dynamic tensor case is unsupported.");
+@@ -262,7 +262,8 @@ struct ShardAllGatherToFlow
+         cast<RankedTensorType>(op.getResult().getType()), 0, gatherAxis);
+     Value target =
+         tensor::EmptyOp::create(builder, flowAllGatherResultType.getShape(),
+-                                op.getResult().getType().getElementType());
++                                cast<RankedTensorType>(op.getResult().getType())
++                                    .getElementType());
+     auto flowAllGather = IREE::Flow::CollectiveAllGatherOp::create(
+         builder, getCollectiveElementTypeAttr(flowAllGatherResultType), target,
+         flowAllGatherOperand, channel);
+@@ -282,7 +283,7 @@ struct ShardAllToAllToFlow
+   LogicalResult matchAndRewrite(shard::AllToAllOp op,
+                                 PatternRewriter &rewriter) const override {
+     if (!cast<RankedTensorType>(op.getOperand().getType()).hasStaticShape() ||
+-        !op.getResult().getType().hasStaticShape()) {
++        !cast<RankedTensorType>(op.getResult().getType()).hasStaticShape()) {
+       // TODO: add dynamic support.
+       return rewriter.notifyMatchFailure(op->getLoc(),
+                                          "Dynamic tensor case is unsupported.");
+@@ -353,7 +354,7 @@ struct ShardReduceScatterToFlow
+   LogicalResult matchAndRewrite(shard::ReduceScatterOp op,
+                                 PatternRewriter &rewriter) const override {
+     if (!cast<RankedTensorType>(op.getOperand().getType()).hasStaticShape() ||
+-        !op.getResult().getType().hasStaticShape()) {
++        !cast<RankedTensorType>(op.getResult().getType()).hasStaticShape()) {
+       // TODO: add dynamic support.
+       return rewriter.notifyMatchFailure(op->getLoc(),
+                                          "Dynamic tensor case is unsupported.");
+@@ -374,7 +375,8 @@ struct ShardReduceScatterToFlow
+ 
+     Value target =
+         tensor::EmptyOp::create(builder, flowReduceScatterResultType.getShape(),
+-                                op.getResult().getType().getElementType());
++                                cast<RankedTensorType>(op.getResult().getType())
++                                    .getElementType());
+     auto flowReduceScatter = IREE::Flow::CollectiveReduceScatterOp::create(
+         builder, convertReductionKind(op.getReductionAttr()),
+         getCollectiveElementTypeAttr(flowReduceScatterResultType), target,

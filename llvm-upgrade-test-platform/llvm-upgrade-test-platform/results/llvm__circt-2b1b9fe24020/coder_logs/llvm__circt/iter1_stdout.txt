@@ -1,3 +1,0 @@
-Only those two. The HandshakeToDC one uses `(int, size_t)` matching the `(int64_t value, unsigned width)` overload — that's fine.
-
-The fix is complete. The `arith::ConstantIntOp::build` signature changed from `(value, type)` to `(type, value)`, and I swapped the arguments at the single affected call site in `SCFToCalyx.cpp:1257`.

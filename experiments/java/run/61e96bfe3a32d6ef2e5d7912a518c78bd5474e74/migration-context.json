@@ -1,0 +1,4206 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2017-03-01T20:29:42+01:00",
+    "until": "2021-12-16T21:36:37+01:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 4752,
+    "repository_components": [],
+    "candidate_cards": 19,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 0,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 19,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-290732b0bc301e82",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.EncoderBase",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 5.401,
+      "matched_symbols": [
+        "EncoderBase",
+        "outputStream"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "EncoderBase",
+          "outputStream"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "outputStream"
+        ],
+        "strong_symbol_matches": [
+          "EncoderBase",
+          "outputStream"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 72,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 76,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 77,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.EncoderBase; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `protected OutputStream outputStream;`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected OutputStream outputStream;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java",
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "outputStream"
+          ]
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java",
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected OutputStream outputStream;",
+          "new_text": "",
+          "hunk_header": "old declaration line 25; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java"
+          ],
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "outputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 27; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java"
+          ],
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4c1c6678ae44df3f",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.Encoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.308,
+      "matched_symbols": [
+        "Encoder",
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Encoder",
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.65,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.Encoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `byte[] close() throws IOException;` to `byte[] footerBytes();`.",
+      "contract_evidence": [
+        {
+          "old_text": "byte[] close() throws IOException;",
+          "new_text": "byte[] footerBytes();",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "byte[] doEncode(E event) throws IOException;",
+          "new_text": "byte[] encode(E event);",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "byte[] init() throws IOException;",
+          "new_text": "byte[] headerBytes();",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "byte[] close() throws IOException;",
+          "new_text": "byte[] footerBytes();",
+          "hunk_header": "old declaration line 67; new 53",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "byte[] doEncode(E event) throws IOException;",
+          "new_text": "byte[] encode(E event);",
+          "hunk_header": "old declaration line 58; new 45",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "byte[] init() throws IOException;",
+          "new_text": "byte[] headerBytes();",
+          "hunk_header": "old declaration line 48; new 38",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-79301ed72ccd27c9",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.273,
+      "matched_symbols": [
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "Override",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.LayoutWrappingEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public byte[] close() throws IOException` to `@Override\n    public byte[] footerBytes()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "@Override\n    public byte[] footerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "public byte[] init() throws IOException",
+          "new_text": "@Override\n    public byte[] headerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "@Override\n    public byte[] footerBytes()",
+          "hunk_header": "old declaration line 98; new 95",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "hunk_header": "old declaration line 120; new 114",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] init() throws IOException",
+          "new_text": "@Override\n    public byte[] headerBytes()",
+          "hunk_header": "old declaration line 78; new 77",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-624c7947e4f84175",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.EchoEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.973,
+      "matched_symbols": [
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.EchoEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public byte[] close() throws IOException` to `public byte[] footerBytes()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "public byte[] footerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "public byte[] init()",
+          "new_text": "public byte[] headerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "public byte[] footerBytes()",
+          "hunk_header": "old declaration line 30; new 28",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "hunk_header": "old declaration line 25; new 23",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] init()",
+          "new_text": "public byte[] headerBytes()",
+          "hunk_header": "old declaration line 37; new 35",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d09de29e001b7440",
+      "title": "fix issue outlined by Rob Eden at https://github.com/qos-ch/logback/commit/32a2047a1adfcee9d357b1ecc421be2b5435ecca#commitcomment-20791176",
+      "component": "ch.qos.logback.core.util.COWArrayList",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-08T14:47:48+01:00",
+        "end": "2017-02-08T14:47:48+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.711,
+      "matched_symbols": [
+        "addAll",
+        "removeAll",
+        "retainAll"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "contract_tokens": [
+          "Collection",
+          "Override",
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "strong_symbol_matches": [
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "evidence_quality": 0.595,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/kubernetes/KubeService.java",
+          "line": 223,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogDirectoriesScanner.java",
+          "line": 68,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1310,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1313,
+          "symbol": "removeAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1312,
+          "symbol": "retainAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 42,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "fix issue outlined by Rob Eden at https://github.com/qos-ch/logback/commit/32a2047a1adfcee9d357b1ecc421be2b5435ecca#commitcomment-20791176 (ch.qos.logback.core.util.COWArrayList; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public boolean addAll(int index, Collection<? extends E> c)` to `@Override\n    public boolean addAll(int index, Collection<? extends E> col)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> c)",
+          "new_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "addAll",
+            "ch.qos.logback.core.util.COWArrayList"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public boolean removeAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean removeAll(Collection<?> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "removeAll"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public boolean retainAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean retainAll(Collection<?> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "retainAll"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> c)",
+          "new_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> col)",
+          "hunk_header": "old declaration line 141; new 149",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "addAll",
+            "ch.qos.logback.core.util.COWArrayList"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public boolean removeAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean removeAll(Collection<?> col)",
+          "hunk_header": "old declaration line 147; new 156",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "removeAll"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public boolean retainAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean retainAll(Collection<?> col)",
+          "hunk_header": "old declaration line 153; new 163",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "retainAll"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-752615823fc06c0f",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.EventObjectInputStream",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.572,
+      "matched_symbols": [
+        "available",
+        "close"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "available",
+          "close"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "InputStream",
+          "Override",
+          "available",
+          "encoder",
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/Decider.java",
+          "line": 252,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/kubernetes/KubeService.java",
+          "line": 377,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 48,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.EventObjectInputStream; removed_contract; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public int read() throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public int read() throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "read"
+          ]
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream"
+          ]
+        },
+        {
+          "old_text": "public E readEvent() throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "readEvent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public int read() throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 44; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "read"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public E readEvent() throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 56; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "readEvent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fcf438913fb7a334",
+      "title": "remove JMS related code",
+      "component": "ch.qos.logback.core.net.JMSAppenderBase",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-23T21:22:24+01:00",
+        "end": "2017-02-23T21:22:24+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.132,
+      "matched_symbols": [
+        "password"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "password"
+        ],
+        "contract_tokens": [
+          "Context",
+          "Properties",
+          "logback",
+          "package",
+          "password"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 291,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 293,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 297,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogStreamManager.java",
+          "line": 599,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 21,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 97,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove JMS related code (ch.qos.logback.core.net.JMSAppenderBase; removed_contract; 26 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `package ch.qos.logback.core.net;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package ch.qos.logback.core.net;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase"
+          ]
+        },
+        {
+          "old_text": "protected Object lookup(Context ctx, String name) throws NamingException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "lookup"
+          ]
+        },
+        {
+          "old_text": "protected String initialContextFactoryName;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "initialContextFactoryName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package ch.qos.logback.core.net;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected Object lookup(Context ctx, String name) throws NamingException",
+          "new_text": "",
+          "hunk_header": "old declaration line 46; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "lookup"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected String initialContextFactoryName;",
+          "new_text": "",
+          "hunk_header": "old declaration line 40; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "initialContextFactoryName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5007453372223435",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.Encoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.782,
+      "matched_symbols": [
+        "Encoder",
+        "close",
+        "doEncode"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Encoder",
+          "close",
+          "doEncode"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "doEncode"
+        ],
+        "strong_symbol_matches": [
+          "doEncode"
+        ],
+        "evidence_quality": 0.445,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.Encoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `void close() throws IOException;` to `byte[] close() throws IOException;`.",
+      "contract_evidence": [
+        {
+          "old_text": "void close() throws IOException;",
+          "new_text": "byte[] close() throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close"
+          ]
+        },
+        {
+          "old_text": "void doEncode(E event) throws IOException;",
+          "new_text": "byte[] doEncode(E event) throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode"
+          ]
+        },
+        {
+          "old_text": "void init(OutputStream os) throws IOException;",
+          "new_text": "byte[] init() throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "void close() throws IOException;",
+          "new_text": "byte[] close() throws IOException;",
+          "hunk_header": "old declaration line 67; new 67",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void doEncode(E event) throws IOException;",
+          "new_text": "byte[] doEncode(E event) throws IOException;",
+          "hunk_header": "old declaration line 58; new 58",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void init(OutputStream os) throws IOException;",
+          "new_text": "byte[] init() throws IOException;",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-290732b0bc301e82",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.EncoderBase",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 5.401,
+      "matched_symbols": [
+        "EncoderBase",
+        "outputStream"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "EncoderBase",
+          "outputStream"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "outputStream"
+        ],
+        "strong_symbol_matches": [
+          "EncoderBase",
+          "outputStream"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 72,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 76,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/WatermarkUtils.java",
+          "line": 77,
+          "symbol": "outputStream",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.EncoderBase; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `protected OutputStream outputStream;`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected OutputStream outputStream;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java",
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "outputStream"
+          ]
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java",
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected OutputStream outputStream;",
+          "new_text": "",
+          "hunk_header": "old declaration line 25; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java"
+          ],
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "outputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 27; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EncoderBase.java"
+          ],
+          "symbols": [
+            "EncoderBase",
+            "ch.qos.logback.core.encoder.EncoderBase",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4c1c6678ae44df3f",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.Encoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.308,
+      "matched_symbols": [
+        "Encoder",
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Encoder",
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.65,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.Encoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `byte[] close() throws IOException;` to `byte[] footerBytes();`.",
+      "contract_evidence": [
+        {
+          "old_text": "byte[] close() throws IOException;",
+          "new_text": "byte[] footerBytes();",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "byte[] doEncode(E event) throws IOException;",
+          "new_text": "byte[] encode(E event);",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "byte[] init() throws IOException;",
+          "new_text": "byte[] headerBytes();",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "byte[] close() throws IOException;",
+          "new_text": "byte[] footerBytes();",
+          "hunk_header": "old declaration line 67; new 53",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "byte[] doEncode(E event) throws IOException;",
+          "new_text": "byte[] encode(E event);",
+          "hunk_header": "old declaration line 58; new 45",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "byte[] init() throws IOException;",
+          "new_text": "byte[] headerBytes();",
+          "hunk_header": "old declaration line 48; new 38",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-79301ed72ccd27c9",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.273,
+      "matched_symbols": [
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "Override",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.LayoutWrappingEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public byte[] close() throws IOException` to `@Override\n    public byte[] footerBytes()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "@Override\n    public byte[] footerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "public byte[] init() throws IOException",
+          "new_text": "@Override\n    public byte[] headerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "@Override\n    public byte[] footerBytes()",
+          "hunk_header": "old declaration line 98; new 95",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "hunk_header": "old declaration line 120; new 114",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] init() throws IOException",
+          "new_text": "@Override\n    public byte[] headerBytes()",
+          "hunk_header": "old declaration line 78; new 77",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-624c7947e4f84175",
+      "title": "rename methods",
+      "component": "ch.qos.logback.core.encoder.EchoEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.973,
+      "matched_symbols": [
+        "close",
+        "doEncode",
+        "headerBytes"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode",
+          "headerBytes"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "doEncode",
+          "headerBytes"
+        ],
+        "strong_symbol_matches": [
+          "doEncode",
+          "headerBytes"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (ch.qos.logback.core.encoder.EchoEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public byte[] close() throws IOException` to `public byte[] footerBytes()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "public byte[] footerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close",
+            "footerBytes"
+          ]
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode",
+            "encode"
+          ]
+        },
+        {
+          "old_text": "public byte[] init()",
+          "new_text": "public byte[] headerBytes()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "headerBytes",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public byte[] close() throws IOException",
+          "new_text": "public byte[] footerBytes()",
+          "hunk_header": "old declaration line 30; new 28",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close",
+            "footerBytes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] doEncode(E event) throws IOException",
+          "new_text": "public byte[] encode(E event)",
+          "hunk_header": "old declaration line 25; new 23",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode",
+            "encode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public byte[] init()",
+          "new_text": "public byte[] headerBytes()",
+          "hunk_header": "old declaration line 37; new 35",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "headerBytes",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d09de29e001b7440",
+      "title": "fix issue outlined by Rob Eden at https://github.com/qos-ch/logback/commit/32a2047a1adfcee9d357b1ecc421be2b5435ecca#commitcomment-20791176",
+      "component": "ch.qos.logback.core.util.COWArrayList",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-08T14:47:48+01:00",
+        "end": "2017-02-08T14:47:48+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.711,
+      "matched_symbols": [
+        "addAll",
+        "removeAll",
+        "retainAll"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "contract_tokens": [
+          "Collection",
+          "Override",
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "strong_symbol_matches": [
+          "addAll",
+          "removeAll",
+          "retainAll"
+        ],
+        "evidence_quality": 0.595,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/kubernetes/KubeService.java",
+          "line": 223,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogDirectoriesScanner.java",
+          "line": 68,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1310,
+          "symbol": "addAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1313,
+          "symbol": "removeAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/utils/LogConfigUtils.java",
+          "line": 1312,
+          "symbol": "retainAll",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 42,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "fix issue outlined by Rob Eden at https://github.com/qos-ch/logback/commit/32a2047a1adfcee9d357b1ecc421be2b5435ecca#commitcomment-20791176 (ch.qos.logback.core.util.COWArrayList; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public boolean addAll(int index, Collection<? extends E> c)` to `@Override\n    public boolean addAll(int index, Collection<? extends E> col)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> c)",
+          "new_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "addAll",
+            "ch.qos.logback.core.util.COWArrayList"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public boolean removeAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean removeAll(Collection<?> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "removeAll"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public boolean retainAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean retainAll(Collection<?> col)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java",
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "retainAll"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> c)",
+          "new_text": "@Override\n    public boolean addAll(int index, Collection<? extends E> col)",
+          "hunk_header": "old declaration line 141; new 149",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "addAll",
+            "ch.qos.logback.core.util.COWArrayList"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public boolean removeAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean removeAll(Collection<?> col)",
+          "hunk_header": "old declaration line 147; new 156",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "removeAll"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public boolean retainAll(Collection<?> c)",
+          "new_text": "@Override\n    public boolean retainAll(Collection<?> col)",
+          "hunk_header": "old declaration line 153; new 163",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/util/COWArrayList.java"
+          ],
+          "symbols": [
+            "COWArrayList",
+            "ch.qos.logback.core.util.COWArrayList",
+            "retainAll"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-752615823fc06c0f",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.EventObjectInputStream",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.572,
+      "matched_symbols": [
+        "available",
+        "close"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "available",
+          "close"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "InputStream",
+          "Override",
+          "available",
+          "encoder",
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/config/Decider.java",
+          "line": 252,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/kubernetes/KubeService.java",
+          "line": 377,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/reader/mapped/MappedFileTBinaryProtocol.java",
+          "line": 48,
+          "symbol": "available",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.EventObjectInputStream; removed_contract; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public int read() throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public int read() throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "read"
+          ]
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream"
+          ]
+        },
+        {
+          "old_text": "public E readEvent() throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java",
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "readEvent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public int read() throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 44; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "read"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public E readEvent() throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 56; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EventObjectInputStream.java"
+          ],
+          "symbols": [
+            "EventObjectInputStream",
+            "ch.qos.logback.core.encoder.EventObjectInputStream",
+            "readEvent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fcf438913fb7a334",
+      "title": "remove JMS related code",
+      "component": "ch.qos.logback.core.net.JMSAppenderBase",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-23T21:22:24+01:00",
+        "end": "2017-02-23T21:22:24+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.132,
+      "matched_symbols": [
+        "password"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "password"
+        ],
+        "contract_tokens": [
+          "Context",
+          "Properties",
+          "logback",
+          "package",
+          "password"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 291,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 293,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/SingerTestBase.java",
+          "line": 297,
+          "symbol": "password",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/monitor/LogStreamManager.java",
+          "line": 599,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 21,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 97,
+          "symbol": "Context",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove JMS related code (ch.qos.logback.core.net.JMSAppenderBase; removed_contract; 26 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `package ch.qos.logback.core.net;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package ch.qos.logback.core.net;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase"
+          ]
+        },
+        {
+          "old_text": "protected Object lookup(Context ctx, String name) throws NamingException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "lookup"
+          ]
+        },
+        {
+          "old_text": "protected String initialContextFactoryName;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java",
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "initialContextFactoryName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package ch.qos.logback.core.net;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected Object lookup(Context ctx, String name) throws NamingException",
+          "new_text": "",
+          "hunk_header": "old declaration line 46; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "lookup"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected String initialContextFactoryName;",
+          "new_text": "",
+          "hunk_header": "old declaration line 40; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/net/JMSAppenderBase.java"
+          ],
+          "symbols": [
+            "JMSAppenderBase",
+            "ch.qos.logback.core.net.JMSAppenderBase",
+            "initialContextFactoryName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5007453372223435",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.Encoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.782,
+      "matched_symbols": [
+        "Encoder",
+        "close",
+        "doEncode"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Encoder",
+          "close",
+          "doEncode"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "doEncode"
+        ],
+        "strong_symbol_matches": [
+          "doEncode"
+        ],
+        "evidence_quality": 0.445,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.Encoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `void close() throws IOException;` to `byte[] close() throws IOException;`.",
+      "contract_evidence": [
+        {
+          "old_text": "void close() throws IOException;",
+          "new_text": "byte[] close() throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close"
+          ]
+        },
+        {
+          "old_text": "void doEncode(E event) throws IOException;",
+          "new_text": "byte[] doEncode(E event) throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode"
+          ]
+        },
+        {
+          "old_text": "void init(OutputStream os) throws IOException;",
+          "new_text": "byte[] init() throws IOException;",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java",
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "void close() throws IOException;",
+          "new_text": "byte[] close() throws IOException;",
+          "hunk_header": "old declaration line 67; new 67",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "close"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void doEncode(E event) throws IOException;",
+          "new_text": "byte[] doEncode(E event) throws IOException;",
+          "hunk_header": "old declaration line 58; new 58",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "doEncode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void init(OutputStream os) throws IOException;",
+          "new_text": "byte[] init() throws IOException;",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/Encoder.java"
+          ],
+          "symbols": [
+            "Encoder",
+            "ch.qos.logback.core.encoder.Encoder",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2daf22f5c19f6839",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.ObjectStreamEncoder",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.694,
+      "matched_symbols": [
+        "close",
+        "doEncode"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode"
+        ],
+        "contract_tokens": [
+          "EncoderBase",
+          "IOException",
+          "OutputStream",
+          "Override",
+          "doEncode",
+          "encoder",
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "doEncode"
+        ],
+        "evidence_quality": 0.275,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 22,
+          "symbol": "EncoderBase",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 51,
+          "symbol": "EncoderBase",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.ObjectStreamEncoder; removed_contract; 7 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public void init(OutputStream os) throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java",
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder",
+            "init"
+          ]
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java",
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder"
+          ]
+        },
+        {
+          "old_text": "public class ObjectStreamEncoder<E> extends EncoderBase<E>",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java",
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public void init(OutputStream os) throws IOException",
+          "new_text": "",
+          "hunk_header": "old declaration line 86; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java"
+          ],
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package ch.qos.logback.core.encoder;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java"
+          ],
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public class ObjectStreamEncoder<E> extends EncoderBase<E>",
+          "new_text": "",
+          "hunk_header": "old declaration line 32; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/ObjectStreamEncoder.java"
+          ],
+          "symbols": [
+            "ObjectStreamEncoder",
+            "ch.qos.logback.core.encoder.ObjectStreamEncoder"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b3e6fdf60fccad3e",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.447,
+      "matched_symbols": [
+        "close",
+        "doEncode"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "doEncode"
+        ],
+        "strong_symbol_matches": [
+          "doEncode"
+        ],
+        "evidence_quality": 0.495,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.LayoutWrappingEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void close() throws IOException` to `public byte[] close() throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void close() throws IOException",
+          "new_text": "public byte[] close() throws IOException",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close"
+          ]
+        },
+        {
+          "old_text": "public void doEncode(E event) throws IOException",
+          "new_text": "public byte[] doEncode(E event) throws IOException",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode"
+          ]
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "public byte[] init() throws IOException",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void close() throws IOException",
+          "new_text": "public byte[] close() throws IOException",
+          "hunk_header": "old declaration line 106; new 98",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "close"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void doEncode(E event) throws IOException",
+          "new_text": "public byte[] doEncode(E event) throws IOException",
+          "hunk_header": "old declaration line 139; new 120",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "doEncode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "public byte[] init() throws IOException",
+          "hunk_header": "old declaration line 85; new 78",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bd111c68f77f740f",
+      "title": "split locks - changes to Encode interface",
+      "component": "ch.qos.logback.core.encoder.EchoEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-04T12:12:56+01:00",
+        "end": "2017-02-04T12:12:56+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.447,
+      "matched_symbols": [
+        "close",
+        "doEncode"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "close",
+          "doEncode"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "OutputStream",
+          "doEncode"
+        ],
+        "strong_symbol_matches": [
+          "doEncode"
+        ],
+        "evidence_quality": 0.495,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 127,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 69,
+          "symbol": "doEncode",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 33,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 54,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 101,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "split locks - changes to Encode interface (ch.qos.logback.core.encoder.EchoEncoder; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void close() throws IOException` to `public byte[] close() throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void close() throws IOException",
+          "new_text": "public byte[] close() throws IOException",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close"
+          ]
+        },
+        {
+          "old_text": "public void doEncode(E event) throws IOException",
+          "new_text": "public byte[] doEncode(E event) throws IOException",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode"
+          ]
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "public byte[] init()",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java",
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "init"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void close() throws IOException",
+          "new_text": "public byte[] close() throws IOException",
+          "hunk_header": "old declaration line 33; new 30",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "close"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void doEncode(E event) throws IOException",
+          "new_text": "public byte[] doEncode(E event) throws IOException",
+          "hunk_header": "old declaration line 26; new 25",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "doEncode"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void init(OutputStream os) throws IOException",
+          "new_text": "public byte[] init()",
+          "hunk_header": "old declaration line 40; new 37",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/EchoEncoder.java"
+          ],
+          "symbols": [
+            "EchoEncoder",
+            "ch.qos.logback.core.encoder.EchoEncoder",
+            "init"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0ed1ebd8af13328b",
+      "title": "LOGBACK-1591",
+      "component": "ch.qos.logback.core.db.DBAppenderBase",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2021-12-14T12:31:41+01:00",
+        "end": "2021-12-14T12:31:41+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.459,
+      "matched_symbols": [
+        "append"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "append"
+        ],
+        "contract_tokens": [
+          "Connection",
+          "InvocationTargetException",
+          "Override",
+          "Throwable",
+          "connection",
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.375,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 135,
+          "symbol": "Connection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 39,
+          "symbol": "InvocationTargetException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/SingerSettings.java",
+          "line": 111,
+          "symbol": "InvocationTargetException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/kubernetes/TestPodLogCycle.java",
+          "line": 24,
+          "symbol": "InvocationTargetException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "LOGBACK-1591 (ch.qos.logback.core.db.DBAppenderBase; removed_contract; 16 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public void append(E eventObject)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public void append(E eventObject)",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java",
+          "symbols": [
+            "DBAppenderBase",
+            "append",
+            "ch.qos.logback.core.db.DBAppenderBase"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void start()",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java",
+          "symbols": [
+            "DBAppenderBase",
+            "ch.qos.logback.core.db.DBAppenderBase",
+            "start"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void stop()",
+          "new_text": "",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java",
+          "symbols": [
+            "DBAppenderBase",
+            "ch.qos.logback.core.db.DBAppenderBase",
+            "stop"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public void append(E eventObject)",
+          "new_text": "",
+          "hunk_header": "old declaration line 83; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java"
+          ],
+          "symbols": [
+            "DBAppenderBase",
+            "append",
+            "ch.qos.logback.core.db.DBAppenderBase"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void start()",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java"
+          ],
+          "symbols": [
+            "DBAppenderBase",
+            "ch.qos.logback.core.db.DBAppenderBase",
+            "start"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void stop()",
+          "new_text": "",
+          "hunk_header": "old declaration line 166; new absent",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/db/DBAppenderBase.java"
+          ],
+          "symbols": [
+            "DBAppenderBase",
+            "ch.qos.logback.core.db.DBAppenderBase",
+            "stop"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0251dfaf73194590",
+      "title": "remove JMS related code",
+      "component": "ch.qos.logback.classic.net.JMSQueueAppender",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-23T21:22:24+01:00",
+        "end": "2017-02-23T21:22:24+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.016,
+      "matched_symbols": [
+        "append"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "append"
+        ],
+        "contract_tokens": [
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 19,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 18,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 24,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/HeartbeatWriter.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove JMS related code (ch.qos.logback.classic.net.JMSQueueAppender; removed_contract; 12 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `package ch.qos.logback.classic.net;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package ch.qos.logback.classic.net;",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java",
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender"
+          ]
+        },
+        {
+          "old_text": "protected QueueConnection getQueueConnection()",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java",
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender",
+            "getQueueConnection"
+          ]
+        },
+        {
+          "old_text": "protected QueueSender getQueueSender()",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java",
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender",
+            "getQueueSender"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package ch.qos.logback.classic.net;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java"
+          ],
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected QueueConnection getQueueConnection()",
+          "new_text": "",
+          "hunk_header": "old declaration line 187; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java"
+          ],
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender",
+            "getQueueConnection"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected QueueSender getQueueSender()",
+          "new_text": "",
+          "hunk_header": "old declaration line 203; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSQueueAppender.java"
+          ],
+          "symbols": [
+            "JMSQueueAppender",
+            "ch.qos.logback.classic.net.JMSQueueAppender",
+            "getQueueSender"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-44ee29186e0ef502",
+      "title": "remove JMS related code",
+      "component": "ch.qos.logback.classic.net.JMSTopicAppender",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-23T21:22:24+01:00",
+        "end": "2017-02-23T21:22:24+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.016,
+      "matched_symbols": [
+        "append"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "append"
+        ],
+        "contract_tokens": [
+          "logback",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 19,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 18,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 24,
+          "symbol": "logback",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/common/HeartbeatWriter.java",
+          "line": 16,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove JMS related code (ch.qos.logback.classic.net.JMSTopicAppender; removed_contract; 12 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `package ch.qos.logback.classic.net;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package ch.qos.logback.classic.net;",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java",
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender"
+          ]
+        },
+        {
+          "old_text": "protected TopicConnection getTopicConnection()",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java",
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender",
+            "getTopicConnection"
+          ]
+        },
+        {
+          "old_text": "protected TopicPublisher getTopicPublisher()",
+          "new_text": "",
+          "path": "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java",
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender",
+            "getTopicPublisher"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package ch.qos.logback.classic.net;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java"
+          ],
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected TopicConnection getTopicConnection()",
+          "new_text": "",
+          "hunk_header": "old declaration line 186; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java"
+          ],
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender",
+            "getTopicConnection"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected TopicPublisher getTopicPublisher()",
+          "new_text": "",
+          "hunk_header": "old declaration line 202; new absent",
+          "paths": [
+            "logback-classic/src/main/java/ch/qos/logback/classic/net/JMSTopicAppender.java"
+          ],
+          "symbols": [
+            "JMSTopicAppender",
+            "ch.qos.logback.classic.net.JMSTopicAppender",
+            "getTopicPublisher"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-53dffb2b47fbb775",
+      "title": "rename methods",
+      "component": "chapters.appenders.CountingConsoleAppender",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.994,
+      "matched_symbols": [
+        "setEncoder"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setEncoder"
+        ],
+        "contract_tokens": [
+          "encoder",
+          "setEncoder"
+        ],
+        "strong_symbol_matches": [
+          "setEncoder"
+        ],
+        "evidence_quality": 0.67,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 105,
+          "symbol": "setEncoder",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 88,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 89,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (chapters.appenders.CountingConsoleAppender; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public PatternLayoutEncoder getEncoder()` to `public Layout<ILoggingEvent> getLayout()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public PatternLayoutEncoder getEncoder()",
+          "new_text": "public Layout<ILoggingEvent> getLayout()",
+          "path": "logback-examples/src/main/java/chapters/appenders/CountingConsoleAppender.java",
+          "symbols": [
+            "CountingConsoleAppender",
+            "chapters.appenders.CountingConsoleAppender",
+            "getEncoder",
+            "getLayout"
+          ]
+        },
+        {
+          "old_text": "public void setEncoder(PatternLayoutEncoder encoder)",
+          "new_text": "public void setLayout(Layout<ILoggingEvent> layout)",
+          "path": "logback-examples/src/main/java/chapters/appenders/CountingConsoleAppender.java",
+          "symbols": [
+            "CountingConsoleAppender",
+            "chapters.appenders.CountingConsoleAppender",
+            "setEncoder",
+            "setLayout"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public PatternLayoutEncoder getEncoder()",
+          "new_text": "public Layout<ILoggingEvent> getLayout()",
+          "hunk_header": "old declaration line 65; new 60",
+          "paths": [
+            "logback-examples/src/main/java/chapters/appenders/CountingConsoleAppender.java"
+          ],
+          "symbols": [
+            "CountingConsoleAppender",
+            "chapters.appenders.CountingConsoleAppender",
+            "getEncoder",
+            "getLayout"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void setEncoder(PatternLayoutEncoder encoder)",
+          "new_text": "public void setLayout(Layout<ILoggingEvent> layout)",
+          "hunk_header": "old declaration line 69; new 64",
+          "paths": [
+            "logback-examples/src/main/java/chapters/appenders/CountingConsoleAppender.java"
+          ],
+          "symbols": [
+            "CountingConsoleAppender",
+            "chapters.appenders.CountingConsoleAppender",
+            "setEncoder",
+            "setLayout"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c999f9625142247d",
+      "title": "rename methods",
+      "component": "chapters.migrationFromLog4j.TrivialLogbackAppender",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2017-02-07T20:06:30+01:00",
+        "end": "2017-02-07T20:06:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.913,
+      "matched_symbols": [
+        "setEncoder"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setEncoder"
+        ],
+        "contract_tokens": [
+          "encoder",
+          "setEncoder"
+        ],
+        "strong_symbol_matches": [
+          "setEncoder"
+        ],
+        "evidence_quality": 0.33,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 105,
+          "symbol": "setEncoder",
+          "evidence": "symbol"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 88,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 89,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/test/java/com/pinterest/singer/reader/LogMessageEncoderTest.java",
+          "line": 95,
+          "symbol": "encoder",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "rename methods (chapters.migrationFromLog4j.TrivialLogbackAppender; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public PatternLayoutEncoder getEncoder()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public PatternLayoutEncoder getEncoder()",
+          "new_text": "",
+          "path": "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java",
+          "symbols": [
+            "TrivialLogbackAppender",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender",
+            "getEncoder"
+          ]
+        },
+        {
+          "old_text": "public void setEncoder(PatternLayoutEncoder encoder)",
+          "new_text": "",
+          "path": "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java",
+          "symbols": [
+            "TrivialLogbackAppender",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender",
+            "setEncoder"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public PatternLayoutEncoder getEncoder()",
+          "new_text": "",
+          "hunk_header": "old declaration line 26; new absent",
+          "paths": [
+            "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java"
+          ],
+          "symbols": [
+            "TrivialLogbackAppender",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender",
+            "getEncoder"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void setEncoder(PatternLayoutEncoder encoder)",
+          "new_text": "",
+          "hunk_header": "old declaration line 30; new absent",
+          "paths": [
+            "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java"
+          ],
+          "symbols": [
+            "TrivialLogbackAppender",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender",
+            "setEncoder"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-04ee20eee6db0960",
+      "title": "LOGBACK-1287 fix II",
+      "component": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-03-23T17:07:30+01:00",
+        "end": "2017-03-23T17:07:30+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.782,
+      "matched_symbols": [
+        "setParent"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setParent"
+        ],
+        "contract_tokens": [
+          "Appender",
+          "setParent"
+        ],
+        "strong_symbol_matches": [
+          "setParent"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 113,
+          "symbol": "setParent",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 24,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 92,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/LogbackThriftLogger.java",
+          "line": 21,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "LOGBACK-1287 fix II (ch.qos.logback.core.encoder.LayoutWrappingEncoder; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void setParent(OutputStreamAppender<?> parent)` to `public void setParent(Appender<?> parent)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void setParent(OutputStreamAppender<?> parent)",
+          "new_text": "public void setParent(Appender<?> parent)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "setParent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void setParent(OutputStreamAppender<?> parent)",
+          "new_text": "public void setParent(Appender<?> parent)",
+          "hunk_header": "old declaration line 153; new 153",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "setParent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c189f0deb212f7c8",
+      "title": "fix LOGBACK-1326",
+      "component": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2021-07-26T17:31:52+02:00",
+        "end": "2021-07-26T17:31:52+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.782,
+      "matched_symbols": [
+        "setParent"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setParent"
+        ],
+        "contract_tokens": [
+          "Appender",
+          "setParent"
+        ],
+        "strong_symbol_matches": [
+          "setParent"
+        ],
+        "evidence_quality": 0.335,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+          "line": 113,
+          "symbol": "setParent",
+          "evidence": "symbol"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 24,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/AuditableLogbackThriftLogger.java",
+          "line": 92,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "thrift-logger/src/main/java/com/pinterest/singer/client/LogbackThriftLogger.java",
+          "line": 21,
+          "symbol": "Appender",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "fix LOGBACK-1326 (ch.qos.logback.core.encoder.LayoutWrappingEncoder; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void setParent(Appender<?> parent)` to `public void setParent(ContextAware parent)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void setParent(Appender<?> parent)",
+          "new_text": "public void setParent(ContextAware parent)",
+          "path": "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java",
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "setParent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void setParent(Appender<?> parent)",
+          "new_text": "public void setParent(ContextAware parent)",
+          "hunk_header": "old declaration line 153; new 154",
+          "paths": [
+            "logback-core/src/main/java/ch/qos/logback/core/encoder/LayoutWrappingEncoder.java"
+          ],
+          "symbols": [
+            "LayoutWrappingEncoder",
+            "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+            "setParent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4f70ef9af97c5205",
+      "title": "Fixing some coding style, spelling issues",
+      "component": "chapters.migrationFromLog4j.TrivialLogbackAppender",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2017-02-27T02:56:09+08:00",
+        "end": "2017-02-27T02:56:09+08:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.537,
+      "matched_symbols": [
+        "append"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "append"
+        ],
+        "contract_tokens": [
+          "Override"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/SingerMain.java",
+          "line": 46,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 69,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "singer/src/main/java/com/pinterest/singer/admin/AdminServer.java",
+          "line": 75,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Fixing some coding style, spelling issues (chapters.migrationFromLog4j.TrivialLogbackAppender; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    protected void append(ILoggingEvent loggingevent)` to `@Override\n    protected void append(ILoggingEvent loggingEvent)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    protected void append(ILoggingEvent loggingevent)",
+          "new_text": "@Override\n    protected void append(ILoggingEvent loggingEvent)",
+          "path": "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java",
+          "symbols": [
+            "TrivialLogbackAppender",
+            "append",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    protected void append(ILoggingEvent loggingevent)",
+          "new_text": "@Override\n    protected void append(ILoggingEvent loggingEvent)",
+          "hunk_header": "old declaration line 35; new 35",
+          "paths": [
+            "logback-examples/src/main/java/chapters/migrationFromLog4j/TrivialLogbackAppender.java"
+          ],
+          "symbols": [
+            "TrivialLogbackAppender",
+            "append",
+            "chapters.migrationFromLog4j.TrivialLogbackAppender"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/92cc8f863035b5a8e62b/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/61e96bfe3a32d6ef2e5d7912a518c78bd5474e74/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/61e96bfe3a32d6ef2e5d7912a518c78bd5474e74/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/61e96bfe3a32d6ef2e5d7912a518c78bd5474e74/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "ch.qos.logback",
+    "dependencyArtifactID": "logback-core",
+    "previousVersion": "1.1.11",
+    "newVersion": "1.2.9"
+  }
+}

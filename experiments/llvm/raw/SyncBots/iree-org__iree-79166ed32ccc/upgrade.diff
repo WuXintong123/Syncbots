@@ -1,0 +1,52 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir b/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
+index d57ebddf4d..3eac0af629 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
+@@ -2498,7 +2498,7 @@ func.func @tensor_pack() {
+ // CHECK-DAG:  %[[PAD:.+]] = arith.constant 0 : i32
+ // CHECK-DAG:  %[[IN:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0) alignment(64) offset(%c0) : memref<4x4xi32, #hal.descriptor_type<storage_buffer>>
+ // CHECK-DAG:  %[[OUT:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(1) alignment(64) offset(%c0) : memref<2x2x3x3xi32, #hal.descriptor_type<storage_buffer>>
+-// CHECK:      iree_linalg_ext.pack %[[IN]]
++// CHECK:      linalg.pack %[[IN]]
+ // CHECK-SAME:   padding_value(%[[PAD]] : i32)
+ // CHECK-SAME:   inner_dims_pos = [0, 1] inner_tiles = [3, 3] into %[[OUT]]
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
+index 24059dc9fd..01c00a2b99 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
+@@ -64,6 +64,25 @@ static LogicalResult lowerToLoops(OpBuilder &builder,
+ 
+ /// Pattern rewriter hook to lower a `TiledOpInterface` to loops.
+ namespace {
++struct LinalgPackToLinalgExtPackPattern
++    : public OpRewritePattern<linalg::PackOp> {
++  using OpRewritePattern::OpRewritePattern;
++
++  LogicalResult matchAndRewrite(linalg::PackOp packOp,
++                                PatternRewriter &rewriter) const override {
++    if (!packOp.hasPureBufferSemantics()) {
++      return rewriter.notifyMatchFailure(packOp,
++                                         "expected buffer semantics");
++    }
++    IREE::LinalgExt::PackOp::create(
++        rewriter, packOp.getLoc(), packOp.getSource(), packOp.getDest(),
++        packOp.getInnerDimsPos(), packOp.getMixedTiles(),
++        packOp.getPaddingValue(), packOp.getOuterDimsPerm());
++    rewriter.eraseOp(packOp);
++    return success();
++  }
++};
++
+ struct TilingInterfaceLowerToLoopsPattern : public RewritePattern {
+   TilingInterfaceLowerToLoopsPattern(MLIRContext *context,
+                                      PatternBenefit benefit = 1)
+@@ -112,6 +131,8 @@ struct LinalgExtToLoopsPass final
+     MLIRContext *context = &getContext();
+ 
+     RewritePatternSet patterns(context);
++    patterns.insert<LinalgPackToLinalgExtPackPattern>(context,
++                                                      PatternBenefit(2));
+     patterns.insert<TilingInterfaceLowerToLoopsPattern>(context);
+     if (failed(applyPatternsGreedily(getOperation(), std::move(patterns)))) {
+       return signalPassFailure();

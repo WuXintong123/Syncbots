@@ -1,0 +1,205 @@
+diff --git a/WORKSPACE.bazel b/WORKSPACE.bazel
+index 6e43f34f..af41bfc8 100644
+--- a/WORKSPACE.bazel
++++ b/WORKSPACE.bazel
+@@ -17,9 +17,9 @@ workspace(name = "stablehlo")
+ 
+ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+ 
+-LLVM_COMMIT = "7a33569510535f0b917a2e50f644bf57490aee24"
++LLVM_COMMIT = "f8cb7987c64dcffb72414a40560055cb717dbf74"
+ 
+-LLVM_SHA256 = "e5b78a6368e1f3af078f3a138aac20af55aa300c793e6019ca38e1cb86f20adc"
++LLVM_SHA256 = "2fb69c816106c22518a9b677d5daa7fed900187a84ad0be26453f5763ee88424"
+ 
+ http_archive(
+     name = "llvm-raw",
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index da010586..7abf05a7 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-7a33569510535f0b917a2e50f644bf57490aee24
++f8cb7987c64dcffb72414a40560055cb717dbf74
+diff --git a/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h b/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h
+index 19019002..1b0c314e 100644
+--- a/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h
++++ b/stablehlo/conversions/linalg/transforms/MapStablehloToScalarOp.h
+@@ -207,7 +207,7 @@ struct MapStablehloOpToScalarOpImpl<StdScalarOp> {
+   Value operator()(Location loc, ArrayRef<Type> resultTypes,
+                    ArrayRef<Type> /*argTypes*/, ValueRange args, OpBuilder *b) {
+     return b->template create<StdScalarOp>(loc, resultTypes, args,
+-                                           std::nullopt);
++                                           ArrayRef<NamedAttribute>());
+   }
+ };
+ 
+@@ -218,7 +218,7 @@ struct MapStablehloOpToScalarOpImpl<SupportedType, StdScalarOp, Args...> {
+     Type elementType = getElementTypeOrSelf(argTypes.front());
+     if (SupportedType{}(elementType)) {
+       return b->template create<StdScalarOp>(loc, resultTypes, args,
+-                                             std::nullopt);
++                                             ArrayRef<NamedAttribute>());
+     }
+     return MapStablehloOpToScalarOpImpl<Args...>{}(loc, resultTypes, argTypes,
+                                                    args, b);
+@@ -499,7 +499,7 @@ inline Value mapStablehloOpToStdScalarOp<stablehlo::ReducePrecisionOp>(
+   expBitsMask = ((expBitsMask << srcExponentBits) - 1) << srcMantissaBits;
+ 
+   auto createConstant = [&](const APInt &v) {
+-    return b.create<arith::ConstantIntOp>(v.getZExtValue(), intType)
++    return b.create<arith::ConstantIntOp>(intType, v.getZExtValue())
+         .getResult();
+   };
+ 
+@@ -520,7 +520,7 @@ inline Value mapStablehloOpToStdScalarOp<stablehlo::ReducePrecisionOp>(
+     APInt baseRoundingBias = lastMantissaBitMask.lshr(1) - 1;
+ 
+     Value mantissaDiff = b.create<arith::ConstantIntOp>(
+-        srcMantissaBits - destMantissaBits, intType);
++        intType, srcMantissaBits - destMantissaBits);
+     Value highestMantissaMaskVal = createConstant(lastMantissaBitMask);
+     Value baseRoundingBiasVal = createConstant(baseRoundingBias);
+     Value xLastMantissaBit = b.create<arith::ShRUIOp>(
+@@ -693,22 +693,22 @@ inline Value mapConvertOpToStdScalarOp(Location loc, ArrayRef<Type> targetTypes,
+       mlir::arith::UIToFPOp::areCastCompatible(convertedSourceType,
+                                                targetType)) {
+     return b->create<mlir::arith::UIToFPOp>(loc, resultTypes, args,
+-                                            std::nullopt);
++                                            ArrayRef<NamedAttribute>());
+   }
+   if (mlir::arith::SIToFPOp::areCastCompatible(sourceType, targetType)) {
+     return b->create<mlir::arith::SIToFPOp>(loc, resultTypes, args,
+-                                            std::nullopt);
++                                            ArrayRef<NamedAttribute>());
+   }
+   if (isa<FloatType>(sourceType) && isa<FloatType>(targetType)) {
+     auto src = cast<FloatType>(sourceType);
+     auto res = cast<FloatType>(targetType);
+     if (src.getWidth() > res.getWidth()) {
+       return b->create<mlir::arith::TruncFOp>(loc, resultTypes, args,
+-                                              std::nullopt);
++                                              ArrayRef<NamedAttribute>());
+     }
+     if (src.getWidth() < res.getWidth()) {
+       return b->create<mlir::arith::ExtFOp>(loc, resultTypes, args,
+-                                            std::nullopt);
++                                            ArrayRef<NamedAttribute>());
+     }
+     // There's no direct conversion between different 16 bit floating point
+     // types, so go through 32 bit float.
+@@ -741,16 +741,16 @@ inline Value mapConvertOpToStdScalarOp(Location loc, ArrayRef<Type> targetTypes,
+     auto res = cast<IntegerType>(targetType);
+     if (src.getWidth() > res.getWidth()) {
+       return b->create<mlir::arith::TruncIOp>(loc, resultTypes, args,
+-                                              std::nullopt);
++                                              ArrayRef<NamedAttribute>());
+     }
+     if (src.getWidth() < res.getWidth()) {
+       // Special case boolean values, so they get casted to `1` instead of `-1`.
+       if (IsUnsignedIntegerType{}(src)) {
+         return b->create<mlir::arith::ExtUIOp>(loc, resultTypes, args,
+-                                               std::nullopt);
++                                               ArrayRef<NamedAttribute>());
+       }
+       return b->create<mlir::arith::ExtSIOp>(loc, resultTypes, args,
+-                                             std::nullopt);
++                                             ArrayRef<NamedAttribute>());
+     }
+     // No conversion is needed for the same width integers
+     return args.front();
+@@ -759,12 +759,12 @@ inline Value mapConvertOpToStdScalarOp(Location loc, ArrayRef<Type> targetTypes,
+       mlir::arith::FPToUIOp::areCastCompatible(convertedSourceType,
+                                                targetType)) {
+     return b->create<mlir::arith::FPToUIOp>(loc, resultTypes, args,
+-                                            std::nullopt);
++                                            ArrayRef<NamedAttribute>());
+   }
+   if (mlir::arith::FPToSIOp::areCastCompatible(convertedSourceType,
+                                                targetType)) {
+     return b->create<mlir::arith::FPToSIOp>(loc, resultTypes, args,
+-                                            std::nullopt);
++                                            ArrayRef<NamedAttribute>());
+   }
+   if (isa<ComplexType>(targetType)) {
+     Type targetElementType = cast<ComplexType>(targetType).getElementType();
+diff --git a/stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp b/stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp
+index b2462271..6d9ea7a0 100644
+--- a/stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp
++++ b/stablehlo/conversions/linalg/transforms/StablehloToLinalgConvolution.cpp
+@@ -579,8 +579,9 @@ struct ConvolutionOpGeneralConversion final
+                 /*bodyBuild=*/
+                 [&](OpBuilder &nestedBuilder, Location nestedLoc, ValueRange) {
+                   ImplicitLocOpBuilder builder(nestedLoc, nestedBuilder);
+-                  linalg::Conv2DOp::regionBuilder(
+-                      builder, *builder.getInsertionBlock(), {});
++                  linalg::Conv2DOp::regionBuilder(builder,
++                                                  *builder.getInsertionBlock(),
++                                                  {}, /*emitError=*/{});
+                 },
+                 linalg::getPrunedAttributeList(op))
+             .getResult(0);
+diff --git a/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp b/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp
+index e6ba988b..559c8450 100644
+--- a/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp
++++ b/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp
+@@ -299,7 +299,8 @@ struct DotGeneralOpConversion final
+             /*nReduction=*/numContracting),
+         [](OpBuilder &b, Location loc, ValueRange) {
+           ImplicitLocOpBuilder builder(loc, b);
+-          linalg::MatmulOp::regionBuilder(builder, *b.getInsertionBlock(), {});
++          linalg::MatmulOp::regionBuilder(builder, *b.getInsertionBlock(), {},
++                                          /*emitError=*/{});
+         },
+         linalg::getPrunedAttributeList(op));
+ 
+diff --git a/stablehlo/dialect/StablehloOps.cpp b/stablehlo/dialect/StablehloOps.cpp
+index d760a408..5ccc13c1 100644
+--- a/stablehlo/dialect/StablehloOps.cpp
++++ b/stablehlo/dialect/StablehloOps.cpp
+@@ -2201,14 +2201,12 @@ void ReduceWindowOp::build(
+   locs.reserve(numValues);
+   for (auto i : inputs) {
+     auto iType = cast<ShapedType>(i.getType());
+-    blockArgTypes.push_back(iType.cloneWith(
+-        llvm::ArrayRef<int64_t>(std::nullopt), iType.getElementType()));
++    blockArgTypes.push_back(iType.cloneWith({}, iType.getElementType()));
+     locs.push_back(i.getLoc());
+   }
+   for (auto i : init_values) {
+     auto iType = cast<ShapedType>(i.getType());
+-    blockArgTypes.push_back(iType.cloneWith(
+-        llvm::ArrayRef<int64_t>(std::nullopt), iType.getElementType()));
++    blockArgTypes.push_back(iType.cloneWith({}, iType.getElementType()));
+     locs.push_back(i.getLoc());
+   }
+ 
+@@ -3086,6 +3084,7 @@ StablehloDialect::StablehloDialect(MLIRContext* context)
+   addOperations<
+ #define GET_OP_LIST
+ #include "stablehlo/dialect/StablehloOps.cpp.inc"
++
+       >();
+   addInterfaces<StablehloDialectInlinerInterface>();
+   addInterfaces<StablehloHloDialectInterface>();
+@@ -3094,6 +3093,7 @@ StablehloDialect::StablehloDialect(MLIRContext* context)
+   addAttributes<
+ #define GET_ATTRDEF_LIST
+ #include "stablehlo/dialect/StablehloAttrs.cpp.inc"
++
+       >();
+ }
+ 
+diff --git a/stablehlo/dialect/TypeInference.cpp b/stablehlo/dialect/TypeInference.cpp
+index ce1a6b67..70dee249 100644
+--- a/stablehlo/dialect/TypeInference.cpp
++++ b/stablehlo/dialect/TypeInference.cpp
+@@ -1147,7 +1147,7 @@ LogicalResult verifyReduceWindowOpInputsAndInferWindow(
+       *paddingOrErr,
+       /*lhsDilation=*/baseDilations.value_or(SmallVector<int64_t, 0>{}),
+       /*rhsDilation=*/windowDilations.value_or(SmallVector<int64_t, 0>{}),
+-      /*windowReversal=*/std::nullopt, location);
++      /*windowReversal=*/{}, location);
+   if (failed(windowOrErr)) return failure();
+ 
+   windowDims.append(windowDimensions.begin(), windowDimensions.end());

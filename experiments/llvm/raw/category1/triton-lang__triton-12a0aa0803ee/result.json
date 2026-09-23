@@ -1,0 +1,81 @@
+{
+  "instance_id": "triton-lang__triton-12a0aa0803ee",
+  "repo": "triton-lang/triton",
+  "commit_hash": "12a0aa0803eec2d9f92797b7867954f3439e63ca",
+  "parent_commit": "11b19e47751fde19ceec1bda86b3d51833a2c7b4",
+  "llvm_hash_before": "064f02dac0c81c19350a74415b3245f42fed09dc",
+  "llvm_hash_after": "0a83e96f6616c79a2ac63588a550ed420798791f",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"printf '%s\\\\n' '--- git status ---'; git status --short; printf '%s\\\\n' '--- active git operation ---'; for p in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do test -e .git/\"'$p && echo \"$p\"; done; printf '\"'%s\\\\n' '--- AGENTS files ---'; find .. -name AGENTS.md -print; printf '%s\\\\n' '--- repository conventions ---'; sed -n '1,240p' skills/upgrade-llvm-dependencies/references/repository-conventions.md; printf '%s\\\\n' '--- root listing ---'; ls -la | sed -n '1,120p'\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "cmake/llvm-hash.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/triton-lang__triton/three-way-mcp-v3/category1/triton-lang__triton-12a0aa0803ee",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 1,
+      "files_changed": 1
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "  FAILED: [code=1] third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o\n  /usr/bin/clang++  -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd -Iexternal/repos/triton/third_party/amd -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/include -Iexternal/repos/triton/llvm-project/lld/include -Iexternal/repos/triton/.llvm-project/build/tools/lld/include -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/include/python3.11 -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/lib/python3.11/site-packages/pybind11/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -MD -MT third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o -MF third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o.d -o third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o -c external/repos/triton/third_party/amd/python/triton_amd.cc\n  external/repos/triton/third_party/amd/python/triton_amd.cc:409:21: error: 'createMCRegInfo' is deprecated: Use overload accepting Triple instead [-Werror,-Wdeprecated-declarations]\n    409 |             target->createMCRegInfo(amdTargetTriple));\n        |                     ^\n  external/repos/triton/llvm-project/llvm/include/llvm/MC/TargetRegistry.h:443:5: note: 'createMCRegInfo' has been explicitly marked deprecated here\n...\n    443 |   [[deprecated(\"Use overload accepting Triple instead\")]]\n        |     ^\n  external/repos/triton/third_party/amd/python/triton_amd.cc:411:21: error: 'createMCAsmInfo' is deprecated: Use overload accepting Triple instead [-Werror,-Wdeprecated-declarations]\n    411 |             target->createMCAsmInfo(*mri, amdTargetTriple, mcOptions));\n        |                     ^\n  external/repos/triton/llvm-project/llvm/include/llvm/MC/TargetRegistry.h:392:5: note: 'createMCAsmInfo' has been explicitly marked deprecated here\n...\n    392 |   [[deprecated(\"Use overload accepting Triple instead\")]]\n        |     ^\n  external/repos/triton/third_party/amd/python/triton_amd.cc:413:21: error: 'createMCSubtargetInfo' is deprecated: Use overload accepting Triple instead [-Werror,-Wdeprecated-declarations]\n    413 |             target->createMCSubtargetInfo(amdTargetTriple, arch, features));\n        |                     ^\n  external/repos/triton/llvm-project/llvm/include/llvm/MC/TargetRegistry.h:457:5: note: 'createMCSubtargetInfo' has been explicitly marked deprecated here\n...\n    457 |   [[deprecated(\"Use overload accepting Triple instead\")]]\n        |     ^\n  external/repos/triton/third_party/amd/python/triton_amd.cc:462:17: error: 'createMCSubtargetInfo' is deprecated: Use overload accepting Triple instead [-Werror,-Wdeprecated-declarations]\n    462 |         target->createMCSubtargetInfo(amdTargetTriple, arch, \"\"));\n        |                 ^\n  external/repos/triton/llvm-project/llvm/include/llvm/MC/TargetRegistry.h:457:5: note: 'createMCSubtargetInfo' has been explicitly marked deprecated here\n...\n  FAILED: [code=1] third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o\n  /usr/bin/clang++  -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd -Iexternal/repos/triton/third_party/amd -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/include -Iexternal/repos/triton/llvm-project/lld/include -Iexternal/repos/triton/.llvm-project/build/tools/lld/include -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUTransforms/../../include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUTransforms/../../include -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/include/python3.11 -isystem ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/lib/python3.11/site-packages/pybind11/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17 -MD -MT third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o -MF third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o.d -o third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o -c external/repos/triton/third_party/amd/python/triton_amd.cc\n  ${SYNCBOTS_WORKSPACE}/SyncB",
+  "start_time": "2026-09-20T18:58:59.167278+08:00",
+  "end_time": "2026-09-20T19:09:24.522264+08:00",
+  "duration_sec": 625.35
+}

@@ -1,5 +1,0 @@
-Both fixes are applied. Summary of changes:
-
-1. **`lib/Transforms/FlattenMemRefs.cpp:304`** - Fixed `cf::CondBranchOp` builder call to use new argument order: `(condition, trueDest, trueOperands, falseDest, falseOperands)` instead of old `(condition, trueOperands, falseOperands, trueDest, falseDest)`.
-
-2. **`lib/Conversion/MooreToCore/MooreToCore.cpp:1224`** - Same fix: reordered arguments to match the new `CondBranchOp::build` signature that was changed when `WeightedBranchOpInterface` was added to `CondBranchOp`.

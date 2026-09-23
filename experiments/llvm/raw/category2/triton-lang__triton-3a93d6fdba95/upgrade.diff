@@ -1,0 +1,199 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index b93a9df832..8516e80da2 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-064f02dac0c81c19350a74415b3245f42fed09dc
++f6ded0be897e2878612dd903f7e8bb85448269e5
+diff --git a/test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir b/test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir
+index 5379099ae0..25a63f4ff4 100644
+--- a/test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir
++++ b/test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir
+@@ -28,6 +28,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32} {
+   llvm.func @add_kernel(%arg0: !llvm.ptr<1>, %arg1: !llvm.ptr<1>,
+                         %arg2: !llvm.ptr<1>, %arg3: i32, %arg4: !llvm.ptr<1>) {
+     %constant_i32 = llvm.mlir.constant(9 : i32) : i32
++    %constant_i64 = llvm.mlir.constant(9 : i64) : i64
+     %constant_i16 = llvm.mlir.constant(0 : i16) : i16
+ 
+     // CHECK: !DILocalVariable(name: "pid", scope:
+@@ -49,14 +50,14 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32} {
+ 
+     // CHECK: !DILocalVariable(name: "x", scope:
+     %x_ptr = llvm.getelementptr %arg0[%block_start] : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>, f32
+-    %x_buffer_ptr = rocdl.make.buffer.rsrc %x_ptr, %constant_i16, %constant_i32, %constant_i32 : <1> to <8> loc(#loc18)
++    %x_buffer_ptr = rocdl.make.buffer.rsrc %x_ptr, %constant_i16, %constant_i64, %constant_i32 : <1> to <8> loc(#loc18)
+     llvm.intr.dbg.value #di_local_variable4 = %x_buffer_ptr : !llvm.ptr<8> loc(#loc8)
+     %x_val = rocdl.raw.ptr.buffer.load %x_buffer_ptr, %mask_i1, %constant_i32, %constant_i32 : vector<4xf32> loc(#loc18)
+     %x_scalar = llvm.extractelement %x_val[%constant_i32 : i32] : vector<4xf32> loc(#loc18)
+ 
+     // CHECK: !DILocalVariable(name: "y", scope:
+     %y_ptr = llvm.getelementptr %arg1[%block_start] : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>, f32
+-    %y_buffer_ptr = rocdl.make.buffer.rsrc %y_ptr, %constant_i16, %constant_i32, %constant_i32 : <1> to <8> loc(#loc19)
++    %y_buffer_ptr = rocdl.make.buffer.rsrc %y_ptr, %constant_i16, %constant_i64, %constant_i32 : <1> to <8> loc(#loc19)
+     llvm.intr.dbg.value #di_local_variable5 = %y_buffer_ptr : !llvm.ptr<8> loc(#loc10)
+     %y_val = rocdl.raw.ptr.buffer.load %y_buffer_ptr, %mask_i1, %constant_i32, %constant_i32 : vector<4xf32> loc(#loc19)
+     %y_scalar = llvm.extractelement %y_val[%constant_i32 : i32] : vector<4xf32> loc(#loc19)
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp
+index d520edd207..482aeb8579 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp
+@@ -86,7 +86,7 @@ Value BufferEmitter::createResourceDescriptor(Value basePtr,
+ 
+   Value flagsConst = b.int_val(32, flags);
+   Type rsrcType = LLVM::LLVMPointerType::get(rewriter.getContext(), 8);
+-  Value numRecordsByte = b.int_val(32, std::numeric_limits<int>::max() - 1);
++  Value numRecordsByte = b.int_val(64, std::numeric_limits<int>::max() - 1);
+ 
+   Value resource = rewriter.createOrFold<ROCDL::MakeBufferRsrcOp>(
+       loc, rsrcType, basePtr, stride, numRecordsByte, flagsConst);
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
+index 724fc11b5c..bfc2f1d9d2 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
+@@ -36,6 +36,16 @@ using namespace mlir;
+ 
+ namespace {
+ 
++static void eraseDeadUnrealizedConversionCasts(ModuleOp mod) {
++  SmallVector<UnrealizedConversionCastOp> deadCasts;
++  mod.walk([&](UnrealizedConversionCastOp castOp) {
++    if (castOp->use_empty())
++      deadCasts.push_back(castOp);
++  });
++  for (UnrealizedConversionCastOp castOp : deadCasts)
++    castOp.erase();
++}
++
+ class TritonLLVMFunctionConversionTarget : public ConversionTarget {
+ public:
+   explicit TritonLLVMFunctionConversionTarget(MLIRContext &ctx)
+@@ -234,6 +244,8 @@ struct ConvertTritonAMDGPUToLLVM
+       return signalPassFailure();
+     }
+ 
++    eraseDeadUnrealizedConversionCasts(mod);
++
+     fixUpLoopAnnotation(mod);
+   }
+ 
+@@ -254,7 +266,7 @@ private:
+         loc, arrayTy, /*isConstant=*/false, LLVM::Linkage::External,
+         "global_smem", /*value=*/Attribute(), /*alignment=*/16,
+         // Add ROCm support.
+-        static_cast<unsigned>(NVVM::NVVMMemorySpace::kSharedMemorySpace));
++        static_cast<unsigned>(NVVM::NVVMMemorySpace::Shared));
+   }
+ };
+ 
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+index f2e3dd405f..176f7374d0 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+@@ -1782,8 +1782,7 @@ public:
+     if (auto integerAttr =
+             llvm::dyn_cast_or_null<mlir::IntegerAttr>(maybeAttr)) {
+       if (integerAttr.getValue() == 0) {
+-        rewriter.replaceAllUsesWith(castOp.getResult(0), fatPtrBase);
+-        rewriter.eraseOp(castOp);
++        rewriter.replaceOp(castOp, fatPtrBase);
+         return success();
+       }
+     }
+@@ -1792,8 +1791,7 @@ public:
+         fatPtrs.at({fatPtrBase, fatPtrOffset});
+     auto newPtr = createTensorPointer(rewriter, fatPtrBase, fatPtrOffset,
+                                       castOp.getLoc(), fatPtrAttrs);
+-    rewriter.replaceAllUsesWith(newPtr, fatPtrBase);
+-    rewriter.eraseOp(castOp);
++    rewriter.replaceOp(castOp, newPtr);
+     return success();
+   }
+ };
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp
+index f5abb52f3a..88d4d8d881 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp
+@@ -24,11 +24,10 @@ int deduceMinCountBetweeOps(Operation *beginOp, Operation *endOp,
+           deduceMinCountInBlock(ifOp.getElseRegion().front(), countFunc);
+       count += std::min(minThen, minElse);
+     } else if (auto forOp = llvm::dyn_cast<scf::ForOp>(op)) {
+-      auto tripCount = constantTripCount(forOp.getLowerBound(),
+-                                         forOp.getUpperBound(), forOp.getStep())
+-                           .value_or(0);
+-      if (tripCount > 0) {
+-        count += tripCount * deduceMinCountInBlock(*forOp.getBody(), countFunc);
++      auto tripCount = forOp.getStaticTripCount();
++      if (tripCount && tripCount->isStrictlyPositive()) {
++        count += tripCount->getSExtValue() *
++                 deduceMinCountInBlock(*forOp.getBody(), countFunc);
+       }
+     } else {
+       count += countFunc(op);
+diff --git a/third_party/amd/python/triton_amd.cc b/third_party/amd/python/triton_amd.cc
+index c20454241c..d963fba4d1 100644
+--- a/third_party/amd/python/triton_amd.cc
++++ b/third_party/amd/python/triton_amd.cc
+@@ -419,11 +419,11 @@ void init_triton_amd(py::module &&m) {
+ 
+         const llvm::MCTargetOptions mcOptions;
+         std::unique_ptr<llvm::MCRegisterInfo> mri(
+-            target->createMCRegInfo(amdTargetTriple));
++            target->createMCRegInfo(triple));
+         std::unique_ptr<llvm::MCAsmInfo> mai(
+-            target->createMCAsmInfo(*mri, amdTargetTriple, mcOptions));
++            target->createMCAsmInfo(*mri, triple, mcOptions));
+         std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-            target->createMCSubtargetInfo(amdTargetTriple, arch, features));
++            target->createMCSubtargetInfo(triple, arch, features));
+ 
+         llvm::MCContext ctx(triple, mai.get(), mri.get(), sti.get(), &srcMgr,
+                             &mcOptions);
+@@ -472,7 +472,7 @@ void init_triton_amd(py::module &&m) {
+     if (!target)
+       throw std::runtime_error("target lookup error: " + error);
+     std::unique_ptr<llvm::MCSubtargetInfo> sti(
+-        target->createMCSubtargetInfo(amdTargetTriple, arch, ""));
++        target->createMCSubtargetInfo(triple, arch, ""));
+     return sti->checkFeatures("+architected-sgprs");
+   });
+ 
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp
+index 3bb71f809d..779d30c238 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp
+@@ -36,6 +36,16 @@ using namespace mlir::triton::NVIDIA;
+ 
+ namespace {
+ 
++static void eraseDeadUnrealizedConversionCasts(ModuleOp mod) {
++  SmallVector<UnrealizedConversionCastOp> deadCasts;
++  mod.walk([&](UnrealizedConversionCastOp castOp) {
++    if (castOp->use_empty())
++      deadCasts.push_back(castOp);
++  });
++  for (UnrealizedConversionCastOp castOp : deadCasts)
++    castOp.erase();
++}
++
+ class TritonLLVMFunctionConversionTarget : public ConversionTarget {
+ public:
+   explicit TritonLLVMFunctionConversionTarget(MLIRContext &ctx)
+@@ -188,6 +198,8 @@ struct ConvertTritonGPUToLLVM
+     if (failed(applyPartialConversion(mod, cfTarget, std::move(cfPatterns))))
+       return signalPassFailure();
+ 
++    eraseDeadUnrealizedConversionCasts(mod);
++
+     // Fold CTAId when there is only 1 CTA.
+     int numCTAs = triton::gpu::TritonGPUDialect::getNumCTAs(mod);
+     if (numCTAs == 1) {
+@@ -219,7 +231,7 @@ private:
+         loc, arrayTy, /*isConstant=*/false, LLVM::Linkage::External,
+         "global_smem", /*value=*/Attribute(), /*alignment=*/16,
+         // Add ROCm support.
+-        static_cast<unsigned>(NVVM::NVVMMemorySpace::kSharedMemorySpace));
++        static_cast<unsigned>(NVVM::NVVMMemorySpace::Shared));
+   }
+ };
+ 

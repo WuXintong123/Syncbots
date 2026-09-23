@@ -1,0 +1,12 @@
+diff --git a/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp b/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
+index 8377ec5834..7d72242dc5 100644
+--- a/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
++++ b/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
+@@ -60,6 +60,7 @@ buildVectorVMVXTransformPassPipeline(OpPassManager &modulePassManager) {
+         arith::ArithExpandOpsPassOptions options;
+         options.includeBf16 = true;
+         options.includeF8E8M0 = true;
++        options.includeMinMaxF = true;
+         return arith::createArithExpandOpsPass(options);
+       })
+       .addPass(createConvertUnsupportedFloatArithPass)

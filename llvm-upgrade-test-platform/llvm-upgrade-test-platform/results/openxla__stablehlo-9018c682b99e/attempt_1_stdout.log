@@ -1,8 +1,0 @@
-So `ConstantOp`, `ConvertOp`, `AllReduceOp`, `AllToAllOp`, `CollectiveBroadcastOp`, `CollectivePermuteOp`, `ReduceOp`, `CompareOp`, `SortOp`, and `ReduceWindowOp` all have implementations. Only `RecvOp` and `SendOp` were missing implementations. My fix of removing those two unimplemented custom builder declarations is correct.
-
-The fix is complete. The two changes I made:
-
-1. **Removed the unused custom `builders` declaration from `StableHLO_SendOp`** (lines 1248-1252 in the original)
-2. **Removed the unused custom `builders` declaration from `StableHLO_RecvOp`** (lines 1282-1286 in the original)
-
-**Root cause**: LLVM commit `2eb733b5a6ab` added concrete `create` static methods to all ops. These `create` methods call the corresponding `build` methods directly. The `SendOp` and `RecvOp` had custom builder signatures declared in the `.td` file but never implemented in any `.cpp` file. Previously this was harmless because no code ever called those specific `build` overloads. With the new `create` methods, tblgen generates `create` wrappers that reference these unimplemented `build` methods, causing linker errors.

@@ -1,0 +1,73 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp b/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
+index 8e160b8fc4..502086be94 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
+@@ -40,10 +40,12 @@
+ #include "llvm/Support/Debug.h"
+ #include "mlir/Dialect/Affine/IR/AffineOps.h"
+ #include "mlir/Dialect/Arith/Utils/Utils.h"
++#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
+ #include "mlir/Dialect/GPU/IR/GPUDialect.h"
+ #include "mlir/Dialect/MemRef/IR/MemRef.h"
+ #include "mlir/Dialect/MemRef/Transforms/Transforms.h"
+ #include "mlir/Dialect/Utils/StaticValueUtils.h"
++#include "mlir/Dialect/Utils/ReshapeOpsUtils.h"
+ #include "mlir/Dialect/Vector/IR/VectorOps.h"
+ #include "mlir/IR/AffineExpr.h"
+ #include "mlir/IR/AffineMap.h"
+@@ -111,6 +113,46 @@ struct FlattenMemRefTypeConverter final : public TypeConverter {
+       return MemRefType::get(staticShape, type.getElementType(), layoutAttr,
+                              type.getMemorySpace());
+     });
++
++    addTargetMaterialization(
++        [](OpBuilder &builder, MemRefType resultType, ValueRange inputs,
++           Location loc, Type originalType) -> Value {
++          if (inputs.size() != 1 || !isa<MemRefType>(originalType) ||
++              resultType.getRank() != 1 || !resultType.hasStaticShape()) {
++            return nullptr;
++          }
++          auto toBufferOp =
++              inputs.front().getDefiningOp<bufferization::ToBufferOp>();
++          auto constantOp = toBufferOp
++                                ? toBufferOp.getTensor()
++                                      .getDefiningOp<arith::ConstantOp>()
++                                : arith::ConstantOp();
++          if (!toBufferOp || !constantOp) {
++            return nullptr;
++          }
++          auto tensorType =
++              dyn_cast<RankedTensorType>(toBufferOp.getTensor().getType());
++          auto originalMemRefType = cast<MemRefType>(originalType);
++          if (!tensorType || !originalMemRefType.getLayout().isIdentity() ||
++              !tensorType.hasStaticShape() || tensorType.getEncoding() ||
++              tensorType.getNumElements() != resultType.getNumElements()) {
++            return nullptr;
++          }
++          SmallVector<int64_t> resultShape = {resultType.getNumElements()};
++          auto reassociation = getReassociationIndicesForCollapse(
++              tensorType.getShape(), resultShape);
++          if (!reassociation) {
++            return nullptr;
++          }
++          auto collapsedTensorType =
++              RankedTensorType::get(resultShape, tensorType.getElementType());
++          Value collapsedTensor = tensor::CollapseShapeOp::create(
++              builder, loc, collapsedTensorType, toBufferOp.getTensor(),
++              reassociation.value());
++          return bufferization::ToBufferOp::create(builder, loc, resultType,
++                                                   collapsedTensor,
++                                                   builder.getUnitAttr());
++        });
+   }
+ };
+ 
+@@ -893,6 +935,8 @@ struct FlattenMemRefSubspanPass final
+ 
+     // Fold subviews if any new oportuinity has been created.
+     RewritePatternSet foldSubviewPatterns(context);
++    bufferization::ToBufferOp::getCanonicalizationPatterns(
++        foldSubviewPatterns, context);
+     memref::populateFoldMemRefAliasOpPatterns(foldSubviewPatterns);
+     if (failed(applyPatternsGreedily(getOperation(),
+                                      std::move(foldSubviewPatterns)))) {

@@ -1,9 +1,0 @@
-The diff between these two LLVM versions (`2c440232e261` → `af65cb68f553`) contains only additive or non-breaking changes from stablehlo's perspective:
-
-1. **`Constraints.td`** - `AttrConstraint` gained an optional 3rd parameter `cppFunctionNameParam`. Existing 2-arg uses are unaffected.
-2. **`tensor::createPadHighOp`** - signature changed from `SmallVector<Value>` to `ValueRange`, but stablehlo doesn't use this function.
-3. **Query/Matcher** - New variadic matcher infrastructure added, but stablehlo doesn't use the MLIR query matcher APIs.
-4. **NVVM `TargettAttr` → `TargetAttr`** typo fix - stablehlo doesn't use NVVM.
-5. **Other changes** (SPIRV, EmitC, LLVM func AffineScope, etc.) - none are used by stablehlo.
-
-No downstream code changes are needed in stablehlo for this LLVM version bump. The `build_tools/llvm_version.txt` update is sufficient.

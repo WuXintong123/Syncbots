@@ -1,5 +1,0 @@
-The fix updates the test expectation for the `arith.select` inside the loop body at line 1443 of `amd-range-analysis.mlir`.
-
-**Root cause:** LLVM commit `377efc730beb` ([mlir][arith] Fix SelectOp unsafe int range inference with uninitialized range case) changed `arith::SelectOp::inferResultRangesFromOptional` so that when either the true or false case has an uninitialized range, it returns the maximum range instead of joining (which previously would silently ignore the uninitialized operand).
-
-In this test, the `arith.select` is inside a loop with trip count 0. The loop iter_args never receive propagated values, so the true-case operand (`%41`, derived from an uninitialized iter_arg) remains uninitialized. Previously, `select(uninitialized, uninitialized, [0,0])` would return `[0,0]` by joining bottom with `[0,0]`. Now it correctly returns max range for i32, and the "non-neg" remark is no longer emitted since the signed range includes negative values.

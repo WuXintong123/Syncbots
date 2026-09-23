@@ -1,0 +1,24 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+index fd5fac4d3d..fc2faa8b6a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+@@ -63,7 +63,7 @@ builtin.module {
+ // CHECK:  llvm.intr.vector.reduce.fmax({{.*}})  : (vector<2xf32>) -> f32
+ 
+ // -----
+-// Test that gpu barriers be lowered to `s_waitcnt lgkmcnt(0)\0As_barrier` on rocm
++// Test that gpu barriers are lowered to fences around `s_barrier` on rocm.
+ #pipeline_layout = #hal.pipeline.layout<bindings = [
+   #hal.pipeline.binding<storage_buffer>
+ ]>
+@@ -74,7 +74,9 @@ builtin.module {
+   }
+ }
+ // CHECK-LABEL: llvm.func @simple_barrier
+-// CHECK: llvm.inline_asm has_side_effects asm_dialect = att ";;;WARNING: BREAKS DEBUG WATCHES\0As_waitcnt lgkmcnt(0)\0As_barrier", ""  : () -> ()
++// CHECK: llvm.fence syncscope("workgroup") release
++// CHECK: llvm.inline_asm has_side_effects asm_dialect = att ";;;WARNING: BREAKS DEBUG WATCHES\0As_barrier", "" : () -> ()
++// CHECK: llvm.fence syncscope("workgroup") acquire
+ 
+ // -----
+ #pipeline_layout = #hal.pipeline.layout<bindings = [

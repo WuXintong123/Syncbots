@@ -1,0 +1,95 @@
+{
+  "instance_id": "iree-org__iree-bd3af49f8337",
+  "repo": "iree-org/iree",
+  "commit_hash": "bd3af49f8337bd964ed5a9ef2ab03deb68f188d6",
+  "parent_commit": "b35735f3552e7770b9eb8c627849425eafabb795",
+  "llvm_hash_before": "90a67589b3e15f4375df85dea64cf0d3940a4d5f",
+  "llvm_hash_after": "7dde788d3f9c2948c0f5b60d78b193885fc10378",
+  "tool": "codex",
+  "test_category": "category2",
+  "prompt_profile": "minimal-no-skill-v1",
+  "skill_enabled": false,
+  "disabled_skills": [
+    "skills/upgrade-llvm-dependencies/SKILL.md"
+  ],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "no_knowledge_compile_driver",
+  "knowledge_enabled": false,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "none",
+  "knowledge_mcp_server": "",
+  "knowledge_mcp_tool": "",
+  "knowledge_mcp_calls": 0,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc \"cmake --build build --target iree-test-deps > /tmp/test-deps.log 2>&1 || true\nrg -n -A16 -B4 \\\"FAILED:|error:|Assertion|assert|SIGABRT|Aborted|ninja: build stopped\\\" /tmp/test-deps.log | head -400\nprintf '\\\\n--- tail ---\\\\n'\ntail -60 /tmp/test-deps.log\"",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-bd3af49f8337/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-bd3af49f8337/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp",
+    "third_party/llvm-project",
+    "third_party/torch-mlir"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-bd3af49f8337",
+  "diff_stat": {
+    "total": {
+      "insertions": 19,
+      "deletions": 17,
+      "files_changed": 3
+    },
+    "files": {
+      "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp": {
+        "insertions": 10,
+        "deletions": 9
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp": {
+        "insertions": 8,
+        "deletions": 7
+      }
+    }
+  },
+  "error_message": "[2427/2593] Generating simple_mul.h, simple_mul.o, simple_mul.vmfb\nFAILED: [code=134] samples/static_library/simple_mul.h samples/static_library/simple_mul.o samples/static_library/simple_mul.vmfb external/repos/iree/build/samples/static_library/simple_mul.h external/repos/iree/build/samples/static_library/simple_mul.o external/repos/iree/build/samples/static_library/simple_mul.vmfb \ncd external/repos/iree/build/samples/static_library && external/repos/iree/build/tools/iree-compile --iree-hal-target-device=local --iree-hal-local-target-device-backends=llvm-cpu --iree-llvmcpu-target-cpu=generic --iree-llvmcpu-link-embedded=false --iree-llvmcpu-link-static --iree-llvmcpu-static-library-output-path=simple_mul.o --iree-vm-target-index-bits=32 external/repos/iree/samples/static_library/simple_mul.mlir -o simple_mul.vmfb\niree-compile: iree/third_party/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:199: mlir::RegionSuccessor::RegionSuccessor(Region *, Block::BlockArgListType): Assertion `region && \"Region must not be null\"' failed.\n...\n[2428/2593] Generating check_failure_llvm-cpu_local-task_generic_failure.mlir_module.vmfb from failure.mlir\nFAILED: [code=134] runtime/src/iree/modules/check/test/check_failure_llvm-cpu_local-task_generic_failure.mlir_module.vmfb external/repos/iree/build/runtime/src/iree/modules/check/test/check_failure_llvm-cpu_local-task_generic_failure.mlir_module.vmfb \ncd external/repos/iree/build/runtime/src/iree/modules/check/test && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-input-demote-f64-to-f32=false --iree-llvmcpu-target-cpu=generic external/repos/iree/runtime/src/iree/modules/check/test/failure.mlir -o check_failure_llvm-cpu_local-task_generic_failure.mlir_module.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\" --iree-llvmcpu-embedded-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\" --iree-llvmcpu-wasm-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\"\niree-compile: iree/third_party/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:199: mlir::RegionSuccessor::RegionSuccessor(Region *, Block::BlockArgListType): Assertion `region && \"Region must not be null\"' failed.\n...\n[2429/2593] Generating simple_embedding_test_bytecode_module_vmvx.vmfb from simple_embedding_test.mlir\nFAILED: [code=134] samples/simple_embedding/simple_embedding_test_bytecode_module_vmvx.vmfb external/repos/iree/build/samples/simple_embedding/simple_embedding_test_bytecode_module_vmvx.vmfb \ncd external/repos/iree/build/samples/simple_embedding && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-device=local --iree-hal-local-target-device-backends=vmvx external/repos/iree/samples/simple_embedding/simple_embedding_test.mlir -o simple_embedding_test_bytecode_module_vmvx.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\"\niree-compile: iree/third_party/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:199: mlir::RegionSuccessor::RegionSuccessor(Region *, Block::BlockArgListType): Assertion `region && \"Region must not be null\"' failed.\n...\n[2430/2593] Generating add_static.vmfb from add_static.mlir\nFAILED: [code=134] runtime/bindings/tflite/testdata/add_static.vmfb external/repos/iree/build/runtime/bindings/tflite/testdata/add_static.vmfb \ncd external/repos/iree/build/runtime/bindings/tflite/testdata && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-native-bindings-support=false --iree-tflite-bindings-support --iree-hal-target-device=local --iree-hal-local-target-device-backends=vmvx external/repos/iree/runtime/bindings/tflite/testdata/add_static.mlir -o add_static.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\"\niree-compile: iree/third_party/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:199: mlir::RegionSuccessor::RegionSuccessor(Region *, Block::BlockArgListType): Assertion `region && \"Region must not be null\"' failed.\n...\n[2435/2593] Generating add_multi.vmfb from add_multi.mlir\nFAILED: [code=134] runtime/bindings/tflite/testdata/add_multi.vmfb external/repos/iree/build/runtime/bindings/tflite/testdata/add_multi.vmfb \ncd external/repos/iree/build/runtime/bindings/tflite/testdata && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-native-bindings-support=false --iree-tflite-bindings-support --iree-hal-target-device=local --iree-hal-local-target-device-backends=vmvx external/repos/iree/runtime/bindings/tflite/testdata/add_multi.mlir -o add_multi.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\"\niree-compile: iree/third_party/llvm-project/mlir/include/mlir/Interfaces/ControlFlowInterfaces.h:199: mlir::RegionSuccessor::RegionSuccessor(Region *, Block::BlockArgListType): Assertion `region && \"Region must not be null\"' failed.\n...\n[2450/2593] Generating check_vulkan-spirv_vulkan_success.mlir_module.vmfb from success.mlir\nFAILED: [code=134] runtime/src/iree/modules/check/test/check_vulkan-spirv_vulkan_success.mlir_module.vmfb external/repos/iree/build/runtime/src/iree/modules/check/test/check_vulkan-spirv_vulkan_success.mlir_module.vmfb \ncd external/repos/iree/build/runtime/src/iree/modules/check/test && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=vulkan-spirv --iree-input-demote-f64-to-f32=false /",
+  "start_time": "2026-09-21T09:36:03.539648+08:00",
+  "end_time": "2026-09-21T10:05:49.115731+08:00",
+  "duration_sec": 1785.58
+}

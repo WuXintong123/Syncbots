@@ -1,0 +1,1180 @@
+diff --git a/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/test/apply_builtin_pdl_patterns.mlir b/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/test/apply_builtin_pdl_patterns.mlir
+index 0b3473c22d..42924e5850 100644
+--- a/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/test/apply_builtin_pdl_patterns.mlir
++++ b/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/test/apply_builtin_pdl_patterns.mlir
+@@ -3,13 +3,13 @@
+ 
+ func.func @transpose_matmul_f16(%lhs : tensor<10x20xf16>, %rhs : tensor<40x20xf16>,
+     %outs : tensor<10x40xf32>) -> tensor<10x40xf32> {
+-  %matmul = linalg.matmul_transpose_b ins(%lhs, %rhs : tensor<10x20xf16>, tensor<40x20xf16>)
++  %matmul = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%lhs, %rhs : tensor<10x20xf16>, tensor<40x20xf16>)
+       outs(%outs : tensor<10x40xf32>) -> tensor<10x40xf32>
+   return %matmul : tensor<10x40xf32>
+ }
+ func.func @transpose_matmul_f8E4M3FNUZ(%lhs : tensor<10x20xf8E4M3FNUZ>, %rhs : tensor<40x20xf8E4M3FNUZ>,
+     %outs : tensor<10x40xf32>) -> tensor<10x40xf32> {
+-  %matmul = linalg.matmul_transpose_b ins(%lhs, %rhs : tensor<10x20xf8E4M3FNUZ>, tensor<40x20xf8E4M3FNUZ>)
++  %matmul = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%lhs, %rhs : tensor<10x20xf8E4M3FNUZ>, tensor<40x20xf8E4M3FNUZ>)
+       outs(%outs : tensor<10x40xf32>) -> tensor<10x40xf32>
+   return %matmul : tensor<10x40xf32>
+ }
+@@ -21,17 +21,17 @@ func.func @normal_matmul(%lhs : tensor<10x20xf16>, %rhs : tensor<20x40xf16>,
+ }
+ func.func @transpose_matmul_f32(%lhs : tensor<10x20xf32>, %rhs : tensor<40x20xf32>,
+     %outs : tensor<10x40xf32>) -> tensor<10x40xf32> {
+-  %matmul = linalg.matmul_transpose_b ins(%lhs, %rhs : tensor<10x20xf32>, tensor<40x20xf32>)
++  %matmul = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%lhs, %rhs : tensor<10x20xf32>, tensor<40x20xf32>)
+       outs(%outs : tensor<10x40xf32>) -> tensor<10x40xf32>
+   return %matmul : tensor<10x40xf32>
+ }
+ // CHECK-LABEL: func @transpose_matmul_f16
+-//       CHECK:   linalg.matmul_transpose_b
++//       CHECK:   linalg.matmul
+ //  CHECK-SAME:     iree_codegen.specialization_ranges
+ //  CHECK-SAME:       [<umin = 2048, udiv = 256>, <umin = 2048, udiv = 256>, <udiv = 64>]
+ //  CHECK-SAME:       [<umin = 1024, udiv = 128>, <umin = 1024, udiv = 128>, <udiv = 64>]
+ // CHECK-LABEL: func @transpose_matmul_f8E4M3FNUZ
+-//       CHECK:   linalg.matmul_transpose_b
++//       CHECK:   linalg.matmul
+ //  CHECK-SAME:     iree_codegen.specialization_ranges
+ //  CHECK-SAME:       [<umin = 2048, udiv = 256>, <umin = 2048, udiv = 256>, <udiv = 128>]
+ //  CHECK-SAME:       [<umin = 1024, udiv = 128>, <umin = 1024, udiv = 128>, <udiv = 128>]
+diff --git a/compiler/plugins/target/ROCM/builtins/tuning/test/spec_gfx942.mlir b/compiler/plugins/target/ROCM/builtins/tuning/test/spec_gfx942.mlir
+index 9fc26e1540..b776d9dcad 100644
+--- a/compiler/plugins/target/ROCM/builtins/tuning/test/spec_gfx942.mlir
++++ b/compiler/plugins/target/ROCM/builtins/tuning/test/spec_gfx942.mlir
+@@ -11,7 +11,7 @@
+ // RUN:   --verify-diagnostics %s | FileCheck %s --check-prefix=MI300X
+ 
+ // Check that the default configuration for mmt_2048x1280x5120_f16_f16_f32
+-// applies to the `linalg.matmul_transpose_b` below.
++// applies to the `linalg.matmul` below.
+ 
+ // CHECK-LABEL:  func.func @mmt_2048x1280x5120_f16_f16_f32
+ // CHECK:          linalg.generic
+@@ -46,7 +46,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [1280, 5120], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1280x5120xf16>> -> tensor<1280x5120xf16>
+         %5 = tensor.empty() : tensor<2048x1280xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x1280xf32>) -> tensor<2048x1280xf32>
+-        %7 = linalg.matmul_transpose_b
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]
+           ins(%3, %4 : tensor<2048x5120xf16>, tensor<1280x5120xf16>)
+           outs(%6 : tensor<2048x1280xf32>) -> tensor<2048x1280xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 1280], strides = [1, 1] : tensor<2048x1280xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x1280xf32>>
+diff --git a/compiler/plugins/target/ROCM/test/lowering_strategy_from_tuning_spec.mlir b/compiler/plugins/target/ROCM/test/lowering_strategy_from_tuning_spec.mlir
+index 4fdd4d1078..adf2b2036c 100644
+--- a/compiler/plugins/target/ROCM/test/lowering_strategy_from_tuning_spec.mlir
++++ b/compiler/plugins/target/ROCM/test/lowering_strategy_from_tuning_spec.mlir
+@@ -43,7 +43,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+-        %7 = linalg.matmul_transpose_b
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]
+           ins(%3, %4 : tensor<2048x1280xf16>, tensor<10240x1280xf16>)
+           outs(%6 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240xf32>>
+diff --git a/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp b/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
+index 1abfea0814..e948e272c3 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp
+@@ -291,7 +291,8 @@ static LogicalResult
+ blockDynamicDimensions(RewriterBase &rewriter,
+                        const TensorDynamicDimAnalysis &dynamicDimAnalysis,
+                        linalg::LinalgOp linalgOp) {
+-  if (isa<linalg::GenericOp>(linalgOp) && linalgOp.isAllParallelLoops()) {
++  if (isa<linalg::GenericOp>(linalgOp.getOperation()) &&
++      linalgOp.isAllParallelLoops()) {
+     return blockDynamicDimensionsOfAllTensorOperandsAndResults(
+         rewriter, dynamicDimAnalysis, linalgOp);
+   }
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
+index e9578c390d..d53f5a2f7a 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp
+@@ -55,7 +55,7 @@ struct GPUGeneralizeNamedOpsPass final
+     funcOp.walk([&](linalg::LinalgOp linalgOp) {
+       if (isa<linalg::BatchMatmulTransposeBOp, linalg::MatmulTransposeBOp,
+               linalg::VecmatOp, linalg::MatvecOp, linalg::TransposeOp>(
+-              linalgOp))
++              linalgOp.getOperation()))
+         namedOpCandidates.push_back(linalgOp);
+     });
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
+index 63b7c98999..f3b044fcd5 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_apply_tiling_level.mlir
+@@ -82,7 +82,7 @@ func.func @matmul_transpose_b(%5: tensor<64x64xf32>, %6: tensor<64x1280xf16>, %7
+     %extracted_slice_1 = tensor.extract_slice %7[0, %arg0] [64, 4] [1, 1] : tensor<64x1280xf16> to tensor<64x4xf16>
+     %extracted_slice_2 = tensor.extract_slice %10[0, %arg0] [64, 4] [1, 1] : tensor<64x1280xf16> to tensor<64x4xf16>
+     %13 = linalg.copy {lowering_config = #iree_gpu.lowering_config<{thread = [1, 1]}>} ins(%extracted_slice_1 : tensor<64x4xf16>) outs(%extracted_slice_2 : tensor<64x4xf16>) -> tensor<64x4xf16>
+-    %14 = linalg.matmul_transpose_b {lowering_config = #iree_gpu.lowering_config<{thread = [4, 4]}>} ins(%12, %13 : tensor<64x4xf16>, tensor<64x4xf16>) outs(%arg1 : tensor<64x64xf32>) -> tensor<64x64xf32>
++    %14 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #iree_gpu.lowering_config<{thread = [4, 4]}>} ins(%12, %13 : tensor<64x4xf16>, tensor<64x4xf16>) outs(%arg1 : tensor<64x64xf32>) -> tensor<64x64xf32>
+     scf.yield %14 : tensor<64x64xf32>
+   }
+   return %11 : tensor<64x64xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_generalize_named_ops.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_generalize_named_ops.mlir
+index e9fd29c388..76e09e5d2d 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_generalize_named_ops.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_generalize_named_ops.mlir
+@@ -4,7 +4,7 @@ func.func @transpose_matmul(%arg0: tensor<1x4096xf32>, %arg1: tensor<32000x4096x
+   %cst = arith.constant 0.000000e+00 : f32
+   %0 = tensor.empty() : tensor<1x32000xf32>
+   %1 = linalg.fill ins(%cst : f32) outs(%0 : tensor<1x32000xf32>) -> tensor<1x32000xf32>
+-  %2 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<1x4096xf32>, tensor<32000x4096xf32>) outs(%1 : tensor<1x32000xf32>) -> tensor<1x32000xf32>
++  %2 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<1x4096xf32>, tensor<32000x4096xf32>) outs(%1 : tensor<1x32000xf32>) -> tensor<1x32000xf32>
+   return %2 : tensor<1x32000xf32>
+ }
+ 
+@@ -76,7 +76,7 @@ func.func @transpose_batch_matmul(%arg0: tensor<32x1x128xf16>, %arg1: tensor<32x
+   %f0 = arith.constant 0.0 : f16
+   %empty = tensor.empty(%dim) : tensor<32x1x?xf16>
+   %fill = linalg.fill ins(%f0 : f16) outs(%empty : tensor<32x1x?xf16>) -> tensor<32x1x?xf16>
+-  %2 = linalg.batch_matmul_transpose_b ins(%arg0, %arg1 : tensor<32x1x128xf16>, tensor<32x?x128xf16>) outs(%fill : tensor<32x1x?xf16>) -> tensor<32x1x?xf16>
++  %2 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<32x1x128xf16>, tensor<32x?x128xf16>) outs(%fill : tensor<32x1x?xf16>) -> tensor<32x1x?xf16>
+   return %2 : tensor<32x1x?xf16>
+ }
+ 
+@@ -99,7 +99,7 @@ func.func @lowering_config(%arg0: tensor<512x128xf16>, %arg1: tensor<512x128xf16
+   %cst = arith.constant 0.000000e+00 : f32
+   %0 = tensor.empty() : tensor<512x512xf32>
+   %1 = linalg.fill ins(%cst : f32) outs(%0 : tensor<512x512xf32>) -> tensor<512x512xf32>
+-  %2 = linalg.matmul_transpose_b {lowering_config = #iree_codegen.lowering_config<tile_sizes = [[16, 16, 16]]>}
++  %2 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #iree_codegen.lowering_config<tile_sizes = [[16, 16, 16]]>}
+          ins(%arg0, %arg1 : tensor<512x128xf16>, tensor<512x128xf16>)
+          outs(%1 : tensor<512x512xf32>) -> tensor<512x512xf32>
+   return %2 : tensor<512x512xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir b/compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir
+index 02cdadc003..63dbbfb3c0 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/block_dynamic_dims.mlir
+@@ -201,7 +201,7 @@ func.func @reshape_propagation_test(%rhs : tensor<2048x4096xf16>, %m : index)
+   %init = tensor.empty(%0) : tensor<?x2048xf32>
+   %init2 = tensor.empty(%0) : tensor<?x2048xf16>
+   %fill = linalg.fill ins(%cst : f32) outs(%init : tensor<?x2048xf32>) -> tensor<?x2048xf32>
+-  %1 = linalg.matmul_transpose_b
++  %1 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]
+       ins(%lhs, %rhs : tensor<?x4096xf16>, tensor<2048x4096xf16>)
+       outs(%fill : tensor<?x2048xf32>) -> tensor<?x2048xf32>
+   %2 = linalg.generic {
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/convert_accgemm_to_gemm.mlir b/compiler/src/iree/compiler/Codegen/Common/test/convert_accgemm_to_gemm.mlir
+index 8d7860222d..a3bf1b3f9b 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/convert_accgemm_to_gemm.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/convert_accgemm_to_gemm.mlir
+@@ -99,12 +99,12 @@ func.func @nonacc_gemm(%1 : tensor<512x128xi8>, %2 : tensor<512x128xi8>) {
+   %3 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : !iree_tensor_ext.dispatch.tensor<writeonly:tensor<512x512xi32>>
+   %empty = tensor.empty() : tensor<512x512xi32>
+   %fill = linalg.fill ins(%c0_i32 : i32) outs(%empty : tensor<512x512xi32>) -> tensor<512x512xi32>
+-  %5 = linalg.matmul_transpose_b
++  %5 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]
+     ins(%1, %2 : tensor<512x128xi8>, tensor<512x128xi8>) outs(%fill : tensor<512x512xi32>) -> tensor<512x512xi32>
+   iree_tensor_ext.dispatch.tensor.store %5, %3, offsets = [0, 0], sizes = [512, 512], strides = [1, 1] : tensor<512x512xi32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<512x512xi32>>
+   return
+ }
+ 
+ // CHECK-LABEL: func.func @nonacc_gemm
+-//       CHECK: linalg.matmul_transpose_b
++//       CHECK: linalg.matmul
+ //   CHECK-NOT: linalg.generic
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/materialize_encoding_x86_64.mlir b/compiler/src/iree/compiler/Codegen/Common/test/materialize_encoding_x86_64.mlir
+index 90931a8b43..52055cafdf 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/materialize_encoding_x86_64.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/materialize_encoding_x86_64.mlir
+@@ -1668,7 +1668,7 @@ func.func @matmul_transpose_a_f32f32f32(%arg0: tensor<256x128xf32>, %arg1: tenso
+   %6 = iree_encoding.set_encoding %arg0 : tensor<256x128xf32> -> tensor<256x128xf32, #encoding_lhs>
+   %10 = iree_encoding.set_encoding %arg1 : tensor<256x512xf32> -> tensor<256x512xf32, #encoding_rhs>
+   %14 = iree_encoding.set_encoding %arg2 : tensor<128x512xf32> -> tensor<128x512xf32, #encoding_result>
+-  %15 = linalg.matmul_transpose_a ins(%6, %10 : tensor<256x128xf32, #encoding_lhs>, tensor<256x512xf32, #encoding_rhs>) outs(%14 : tensor<128x512xf32, #encoding_result>) -> tensor<128x512xf32, #encoding_result>
++  %15 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d2, d0)>, affine_map<(d0, d1, d2) -> (d2, d1)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%6, %10 : tensor<256x128xf32, #encoding_lhs>, tensor<256x512xf32, #encoding_rhs>) outs(%14 : tensor<128x512xf32, #encoding_result>) -> tensor<128x512xf32, #encoding_result>
+   %16 = iree_encoding.unset_encoding %15 : tensor<128x512xf32, #encoding_result> -> tensor<128x512xf32>
+   return %16 : tensor<128x512xf32>
+ }
+@@ -1707,7 +1707,7 @@ func.func @matmul_transpose_b_f32f32f32(%arg0: tensor<128x256xf32>, %arg1: tenso
+   %6 = iree_encoding.set_encoding %arg0 : tensor<128x256xf32> -> tensor<128x256xf32, #encoding_lhs>
+   %10 = iree_encoding.set_encoding %arg1 : tensor<512x256xf32> -> tensor<512x256xf32, #encoding_rhs>
+   %14 = iree_encoding.set_encoding %arg2 : tensor<128x512xf32> -> tensor<128x512xf32, #encoding_result>
+-  %15 = linalg.matmul_transpose_b ins(%6, %10 : tensor<128x256xf32, #encoding_lhs>, tensor<512x256xf32, #encoding_rhs>) outs(%14 : tensor<128x512xf32, #encoding_result>) -> tensor<128x512xf32, #encoding_result>
++  %15 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%6, %10 : tensor<128x256xf32, #encoding_lhs>, tensor<512x256xf32, #encoding_rhs>) outs(%14 : tensor<128x512xf32, #encoding_result>) -> tensor<128x512xf32, #encoding_result>
+   %16 = iree_encoding.unset_encoding %15 : tensor<128x512xf32, #encoding_result> -> tensor<128x512xf32>
+   return %16 : tensor<128x512xf32>
+ }
+@@ -1746,7 +1746,7 @@ func.func @batch_matmul_transpose_a_f32f32f32(%arg0: tensor<2x256x128xf32>, %arg
+   %7 = iree_encoding.set_encoding %arg0 : tensor<2x256x128xf32> -> tensor<2x256x128xf32, #encoding_lhs>
+   %12 = iree_encoding.set_encoding %arg1 : tensor<2x256x512xf32> -> tensor<2x256x512xf32, #encoding_rhs>
+   %17 = iree_encoding.set_encoding %arg2 : tensor<2x128x512xf32> -> tensor<2x128x512xf32, #encoding_result>
+-  %18 = linalg.batch_matmul_transpose_a ins(%7, %12 : tensor<2x256x128xf32, #encoding_lhs>, tensor<2x256x512xf32, #encoding_rhs>) outs(%17 : tensor<2x128x512xf32, #encoding_result>) -> tensor<2x128x512xf32, #encoding_result>
++  %18 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d3, d1)>, affine_map<(d0, d1, d2, d3) -> (d0, d3, d2)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%7, %12 : tensor<2x256x128xf32, #encoding_lhs>, tensor<2x256x512xf32, #encoding_rhs>) outs(%17 : tensor<2x128x512xf32, #encoding_result>) -> tensor<2x128x512xf32, #encoding_result>
+   %19 = iree_encoding.unset_encoding %18 : tensor<2x128x512xf32, #encoding_result> -> tensor<2x128x512xf32>
+   return %19 : tensor<2x128x512xf32>
+ }
+@@ -1785,7 +1785,7 @@ func.func @batch_matmul_transpose_b_f32f32f32(%arg0: tensor<2x128x256xf32>, %arg
+   %7 = iree_encoding.set_encoding %arg0 : tensor<2x128x256xf32> -> tensor<2x128x256xf32, #encoding_lhs>
+   %12 = iree_encoding.set_encoding %arg1 : tensor<2x512x256xf32> -> tensor<2x512x256xf32, #encoding_rhs>
+   %17 = iree_encoding.set_encoding %arg2 : tensor<2x128x512xf32> -> tensor<2x128x512xf32, #encoding_result>
+-  %18 = linalg.batch_matmul_transpose_b ins(%7, %12 : tensor<2x128x256xf32, #encoding_lhs>, tensor<2x512x256xf32, #encoding_rhs>) outs(%17 : tensor<2x128x512xf32, #encoding_result>) -> tensor<2x128x512xf32, #encoding_result>
++  %18 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%7, %12 : tensor<2x128x256xf32, #encoding_lhs>, tensor<2x512x256xf32, #encoding_rhs>) outs(%17 : tensor<2x128x512xf32, #encoding_result>) -> tensor<2x128x512xf32, #encoding_result>
+   %19 = iree_encoding.unset_encoding %18 : tensor<2x128x512xf32, #encoding_result> -> tensor<2x128x512xf32>
+   return %19 : tensor<2x128x512xf32>
+ }
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/specialize_exports.mlir b/compiler/src/iree/compiler/Codegen/Common/test/specialize_exports.mlir
+index 1019853309..565ec966f5 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/specialize_exports.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/specialize_exports.mlir
+@@ -28,7 +28,7 @@ hal.executable private @single_specialization_executable {
+         %8 = iree_tensor_ext.dispatch.tensor.load %3, offsets = [0, 0], sizes = [1024, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1024x4096xf16>> -> tensor<1024x4096xf16>
+         %9 = tensor.empty(%4) : tensor<?x1024xf32>
+         %10 = linalg.fill ins(%cst : f32) outs(%9 : tensor<?x1024xf32>) -> tensor<?x1024xf32>
+-        %11 = linalg.matmul_transpose_b {
++        %11 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {
+           iree_codegen.specialization_ranges = #util<int.assumption.multi_array[
+             [<umin = 128, umax = 4096, udiv = 128>, <umin = 128, umax = 4096, udiv = 128>, <umin = 64, udiv = 64>],
+             [<umin = 4096, udiv = 256>, <umin = 4096, udiv = 256>, <udiv = 64>]]>}
+@@ -97,7 +97,7 @@ hal.executable private @multiple_specialization_executable {
+         %8 = iree_tensor_ext.dispatch.tensor.load %3, offsets = [0, 0], sizes = [1024, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1024x4096xf16>> -> tensor<1024x4096xf16>
+         %9 = tensor.empty(%4) : tensor<?x1024xf32>
+         %10 = linalg.fill ins(%cst : f32) outs(%9 : tensor<?x1024xf32>) -> tensor<?x1024xf32>
+-        %11 = linalg.matmul_transpose_b {
++        %11 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {
+           iree_codegen.specialization_ranges = #util<int.assumption.multi_array[
+             [<umin = 128, umax = 4096, udiv = 128>, <umin = 128, umax = 4096, udiv = 128>, <umin = 64, udiv = 64>],
+             [<umin = 0, udiv = 512>, <umin = 0, udiv = 512>, <udiv = 64>], [<udiv = 16>, <udiv = 16>, <udiv = 64>],
+@@ -165,7 +165,7 @@ hal.executable private @multiple_dimension_assume {
+         %11 = iree_tensor_ext.dispatch.tensor.load %8, offsets = [0, 0], sizes = [%5, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<?x4096xf16>>{%5} -> tensor<?x4096xf16>
+         %12 = tensor.empty(%6, %5) : tensor<?x?xf32>
+         %13 = linalg.fill ins(%cst : f32) outs(%12 : tensor<?x?xf32>) -> tensor<?x?xf32>
+-        %14 = linalg.matmul_transpose_b {
++        %14 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {
+           iree_codegen.specialization_ranges = #util<int.assumption.multi_array[
+             [<umin = 128, umax = 4096, udiv = 128>, <umin = 128, umax = 4096, udiv = 128>, <umin = 64, udiv = 64>],
+             [<umin = 4096, udiv = 256>, <umin = 4096, udiv = 256>, <udiv = 64>]]>}
+@@ -265,7 +265,7 @@ hal.executable private @unrelated_int_assume {
+         %8 = iree_tensor_ext.dispatch.tensor.load %3, offsets = [0, 0], sizes = [1024, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1024x4096xf16>> -> tensor<1024x4096xf16>
+         %9 = tensor.empty(%4) : tensor<?x1024xf32>
+         %10 = linalg.fill ins(%cst : f32) outs(%9 : tensor<?x1024xf32>) -> tensor<?x1024xf32>
+-        %11 = linalg.matmul_transpose_b {
++        %11 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {
+           iree_codegen.specialization_ranges = #util<int.assumption.multi_array[
+             [<umin = 4096, udiv = 256>, <udiv = 256>, <udiv = 64>]]>}
+           ins(%7, %8 : tensor<?x4096xf16>, tensor<1024x4096xf16>) outs(%10 : tensor<?x1024xf32>) -> tensor<?x1024xf32>
+@@ -327,7 +327,7 @@ hal.executable private @no_assume {
+         %11 = iree_tensor_ext.dispatch.tensor.load %8, offsets = [0, 0], sizes = [%5, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<?x4096xf16>>{%5} -> tensor<?x4096xf16>
+         %12 = tensor.empty(%6, %5) : tensor<?x?xf32>
+         %13 = linalg.fill ins(%cst : f32) outs(%12 : tensor<?x?xf32>) -> tensor<?x?xf32>
+-        %14 = linalg.matmul_transpose_b {
++        %14 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {
+           iree_codegen.specialization_ranges = #util<int.assumption.multi_array[
+             [<umin = 128, umax = 4096, udiv = 128>, <umin = 128, umax = 4096, udiv = 128>, <umin = 64, udiv = 64>],
+             [<umin = 4096, udiv = 256>, <umin = 4096, udiv = 256>, <udiv = 64>]]>}
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+index da54abde32..58486b58c1 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+@@ -1595,7 +1595,8 @@ getMatmulAArch64SMEVectorSizes(linalg::LinalgOp op,
+                                SmallVectorImpl<int64_t> &sizes,
+                                SmallVectorImpl<bool> &scalableSizeFlags) {
+   // Double-check the operation is one that is supported for lowering to ArmSME.
+-  if (!llvm::isa<linalg::MatmulOp, linalg::MatmulTransposeAOp>(op))
++  if (!llvm::isa<linalg::MatmulOp, linalg::MatmulTransposeAOp>(
++          op.getOperation()))
+     return;
+ 
+   auto elementType = nonWideningLinalgElementType(op);
+@@ -1655,7 +1656,8 @@ getMatmulVectorSizes(mlir::FunctionOpInterface entryPointFn,
+       hasAnyVFeature(targetAttr.getConfiguration())) {
+     // Use default tile size for matmul_transpose_b &
+     // batch_matmul_transpose_b to avoid performance drop.
+-    if (!isa<linalg::MatmulTransposeBOp, linalg::BatchMatmulTransposeBOp>(op)) {
++    if (!isa<linalg::MatmulTransposeBOp, linalg::BatchMatmulTransposeBOp>(
++            op.getOperation())) {
+       // Try to maximize the vector register utilization rate for matmul.
+       getMatmulRISCVVectorSizes(entryPointFn, op, vectorSize, matmulTileSizes,
+                                 matmulScalableFlags);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
+index 4012aa2d8b..9d1e4b3ac7 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp
+@@ -613,7 +613,8 @@ populateConfigInfo(const llvm::SetVector<linalg::LinalgOp> &computeOps,
+   auto shouldAttachLoweringConfig = [&](linalg::LinalgOp linalgOp) -> bool {
+     // If the operation has a gather, we want to fuse it with the
+     // reduction.
+-    if (hasExternalCapture(cast<linalg::GenericOp>(linalgOp))) {
++    if (hasExternalCapture(
++            cast<linalg::GenericOp>(linalgOp.getOperation()))) {
+       return false;
+     }
+     // If some of the users are in computeOps and some are outside of
+@@ -2865,7 +2866,8 @@ static LogicalResult setTransposeConfig(mlir::FunctionOpInterface entryPoint,
+ 
+   // Checks preconditions for shared mem transpose.
+   if (!opInfo.isTranspose() || opInfo.isDynamic() || opInfo.isReduction() ||
+-      !isa<linalg::GenericOp>(linalgOp) || !hasTwoOrThreeLoopsInfo(linalgOp)) {
++      !isa<linalg::GenericOp>(linalgOp.getOperation()) ||
++      !hasTwoOrThreeLoopsInfo(linalgOp)) {
+     return failure();
+   }
+ 
+@@ -3058,7 +3060,8 @@ static bool distributeToSquare(const int64_t oh, const int64_t ow,
+ static LogicalResult setConvolutionConfig(
+     IREE::GPU::TargetAttr target, mlir::FunctionOpInterface entryPointFn,
+     linalg::LinalgOp linalgOp, const int64_t bestTilingFactor) {
+-  if (!isa<linalg::Conv2DNhwcHwcfOp, linalg::Conv2DNchwFchwOp>(linalgOp)) {
++  if (!isa<linalg::Conv2DNhwcHwcfOp, linalg::Conv2DNchwFchwOp>(
++          linalgOp.getOperation())) {
+     return failure();
+   }
+   if (clGPUUseTileAndFuseConvolution) {
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+index a8e5695299..8f220d19a4 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+@@ -30,7 +30,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280xf16>, tensor<10240x1280xf16>)
+           outs(%6 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240xf32>>
+@@ -102,7 +102,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280xf16>, tensor<10240x1280xf16>)
+           outs(%6 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240xf32>>
+@@ -174,7 +174,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280xf16>, tensor<10240x1280xf16>)
+           outs(%6 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240xf32>>
+@@ -250,7 +250,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280x!eltype>, tensor<10240x1280x!eltype>)
+           outs(%6 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240x!aeltype> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240x!aeltype>>
+@@ -305,7 +305,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280x!eltype>, tensor<10240x1280x!eltype>)
+           outs(%6 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240x!aeltype> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240x!aeltype>>
+@@ -360,7 +360,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280x!eltype>, tensor<10240x1280x!eltype>)
+           outs(%6 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240x!aeltype> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240x!aeltype>>
+@@ -415,7 +415,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280x!eltype>> -> tensor<10240x1280x!eltype>
+         %5 = tensor.empty() : tensor<2048x10240x!aeltype>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280x!eltype>, tensor<10240x1280x!eltype>)
+           outs(%6 : tensor<2048x10240x!aeltype>) -> tensor<2048x10240x!aeltype>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240x!aeltype> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240x!aeltype>>
+@@ -1066,7 +1066,7 @@ hal.executable public @main {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [10240, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<10240x1280xf16>> -> tensor<10240x1280xf16>
+         %5 = tensor.empty() : tensor<2048x10240xf32>
+         %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+-        %7 = linalg.matmul_transpose_b {lowering_config = #config}
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config}
+           ins(%3, %4 : tensor<2048x1280xf16>, tensor<10240x1280xf16>)
+           outs(%6 : tensor<2048x10240xf32>) -> tensor<2048x10240xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2048, 10240], strides = [1, 1] : tensor<2048x10240xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2048x10240xf32>>
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
+index 56cf46e714..a1afa9e19c 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
+@@ -373,7 +373,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+       %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [256, 256], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<256x256xi8>> -> tensor<256x256xi8>
+       %5 = tensor.empty() : tensor<256x256xi32>
+       %6 = linalg.fill ins(%cst : i32) outs(%5 : tensor<256x256xi32>) -> tensor<256x256xi32>
+-      %7 = linalg.matmul_transpose_b {lowering_config = #config} ins(%3, %4 : tensor<256x256xi8>, tensor<256x256xi8>) outs(%6 : tensor<256x256xi32>) -> tensor<256x256xi32>
++      %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config} ins(%3, %4 : tensor<256x256xi8>, tensor<256x256xi8>) outs(%6 : tensor<256x256xi32>) -> tensor<256x256xi32>
+       iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [256, 256], strides = [1, 1] : tensor<256x256xi32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<256x256xi32>>
+       return
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
+index ca93cf0388..94ce443552 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
+@@ -373,7 +373,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+       %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [256, 256], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<256x256xi8>> -> tensor<256x256xi8>
+       %5 = tensor.empty() : tensor<256x256xi32>
+       %6 = linalg.fill ins(%cst : i32) outs(%5 : tensor<256x256xi32>) -> tensor<256x256xi32>
+-      %7 = linalg.matmul_transpose_b {lowering_config = #config} ins(%3, %4 : tensor<256x256xi8>, tensor<256x256xi8>) outs(%6 : tensor<256x256xi32>) -> tensor<256x256xi32>
++      %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {lowering_config = #config} ins(%3, %4 : tensor<256x256xi8>, tensor<256x256xi8>) outs(%6 : tensor<256x256xi32>) -> tensor<256x256xi32>
+       iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [256, 256], strides = [1, 1] : tensor<256x256xi32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<256x256xi32>>
+       return
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_warp_reduction.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_warp_reduction.mlir
+index 1a000ae398..2195f4f091 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_warp_reduction.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_warp_reduction.mlir
+@@ -63,7 +63,7 @@ hal.executable public @main_dispatch_517 {
+         %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [1280, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1280x1280xf32>> -> tensor<1280x1280xf32>
+         %5 = tensor.empty() : tensor<1x1280xf32>
+         %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
+-        %7 = linalg.matmul_transpose_b ins(%3, %4 : tensor<1x1280xf32>, tensor<1280x1280xf32>) outs(%6 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
++        %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%3, %4 : tensor<1x1280xf32>, tensor<1280x1280xf32>) outs(%6 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
+         iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [1, 1280], strides = [1, 1] : tensor<1x1280xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<1x1280xf32>>
+         return
+       }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/config_matvec.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/config_matvec.mlir
+index 1f3770dd92..3169bbc629 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/config_matvec.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/config_matvec.mlir
+@@ -335,7 +335,7 @@ func.func @skinny_mmt() {
+   %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [32000, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<32000x4096xf16>> -> tensor<32000x4096xf16>
+   %5 = tensor.empty() : tensor<2x32000xf16>
+   %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<2x32000xf16>) -> tensor<2x32000xf16>
+-  %7 = linalg.matmul_transpose_b ins(%3, %4 : tensor<2x4096xf16>, tensor<32000x4096xf16>) outs(%6 : tensor<2x32000xf16>) -> tensor<2x32000xf16>
++  %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%3, %4 : tensor<2x4096xf16>, tensor<32000x4096xf16>) outs(%6 : tensor<2x32000xf16>) -> tensor<2x32000xf16>
+   iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [2, 32000], strides = [1, 1] : tensor<2x32000xf16> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<2x32000xf16>>
+   return
+ }
+@@ -344,7 +344,7 @@ func.func @skinny_mmt() {
+ //       CHECK: #[[$TRANSLATION:.+]] = #iree_codegen.translation_info<pipeline = LLVMGPUWarpReduction workgroup_size = [64, 1, 1] subgroup_size = 64>
+ //       CHECK: func.func @skinny_mmt()
+ //  CHECK-SAME:     translation_info = #[[$TRANSLATION]]
+-//       CHECK:   linalg.matmul_transpose_b
++//       CHECK:   linalg.matmul
+ //  CHECK-SAME:       lowering_config = #[[$CONFIG]]
+ 
+ // -----
+@@ -366,7 +366,7 @@ func.func @skinny_mmt() {
+   %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [32000, 4096], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<32000x4096xf16>> -> tensor<32000x4096xf16>
+   %5 = tensor.empty() : tensor<32000x2xf16>
+   %6 = linalg.fill ins(%cst : f16) outs(%5 : tensor<32000x2xf16>) -> tensor<32000x2xf16>
+-  %7 = linalg.matmul_transpose_b ins(%4, %3 : tensor<32000x4096xf16>, tensor<2x4096xf16>) outs(%6 : tensor<32000x2xf16>) -> tensor<32000x2xf16>
++  %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%4, %3 : tensor<32000x4096xf16>, tensor<2x4096xf16>) outs(%6 : tensor<32000x2xf16>) -> tensor<32000x2xf16>
+   iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [32000, 2], strides = [1, 1] : tensor<32000x2xf16> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<32000x2xf16>>
+   return
+ }
+@@ -375,7 +375,7 @@ func.func @skinny_mmt() {
+ //       CHECK: #[[$TRANSLATION:.+]] = #iree_codegen.translation_info<pipeline = LLVMGPUWarpReduction workgroup_size = [64, 1, 1] subgroup_size = 64>
+ //       CHECK: func.func @skinny_mmt()
+ //  CHECK-SAME:     translation_info = #[[$TRANSLATION]]
+-//       CHECK:   linalg.matmul_transpose_b
++//       CHECK:   linalg.matmul
+ //  CHECK-SAME:       lowering_config = #[[$CONFIG]]
+ 
+ // -----
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_generalize_named_ops.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_generalize_named_ops.mlir
+index c5498e8d2d..5ab1b4ca2b 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_generalize_named_ops.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_generalize_named_ops.mlir
+@@ -4,11 +4,11 @@
+ // RUN: iree-opt --pass-pipeline="builtin.module(iree-codegen-rocdl-configuration-pipeline)" --iree-gpu-test-target=gfx942 \
+ // RUN:   --split-input-file %s | FileCheck %s
+ 
+-// Make sure that the GPU configuration pipelines generalize named ops, e.g., linalg.matmul_transpose_b to linalg.generic.
++// Make sure that the GPU configuration pipelines generalize named ops, e.g., linalg.matmul to linalg.generic.
+ 
+ // CHECK:      linalg.fill
+ // CHECK-NEXT: linalg.generic
+-// CHECK-NOT:  linalg.matmul_transpose_b
++// CHECK-NOT:  linalg.matmul
+ 
+ #pipeline_layout = #hal.pipeline.layout<bindings = [
+   #hal.pipeline.binding<storage_buffer>,
+@@ -27,7 +27,7 @@ func.func @warp_reduction_large_vector() {
+   %4 = iree_tensor_ext.dispatch.tensor.load %1, offsets = [0, 0], sizes = [1280, 1280], strides = [1, 1] : !iree_tensor_ext.dispatch.tensor<readonly:tensor<1280x1280xf32>> -> tensor<1280x1280xf32>
+   %5 = tensor.empty() : tensor<1x1280xf32>
+   %6 = linalg.fill ins(%cst : f32) outs(%5 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
+-  %7 = linalg.matmul_transpose_b ins(%3, %4 : tensor<1x1280xf32>, tensor<1280x1280xf32>) outs(%6 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
++  %7 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%3, %4 : tensor<1x1280xf32>, tensor<1280x1280xf32>) outs(%6 : tensor<1x1280xf32>) -> tensor<1x1280xf32>
+   iree_tensor_ext.dispatch.tensor.store %7, %2, offsets = [0, 0], sizes = [1, 1280], strides = [1, 1] : tensor<1x1280xf32> -> !iree_tensor_ext.dispatch.tensor<writeonly:tensor<1x1280xf32>>
+   return
+ }
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
+index b602099d95..5d11b51dac 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp
+@@ -67,7 +67,7 @@ static bool fusedOpMayUseExtraSharedMemory(linalg::LinalgOp matmul) {
+   bool fusedWithOp = false;
+   entryPoint.walk([&](linalg::LinalgOp linalgOp) {
+     if (linalgOp == matmul || isMatmulOrBatchMatmul(linalgOp) ||
+-        isa<linalg::FillOp>(linalgOp)) {
++        isa<linalg::FillOp>(linalgOp.getOperation())) {
+       return WalkResult::advance();
+     }
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingAttrs.td b/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingAttrs.td
+index bd24e90ded..6d03c37419 100644
+--- a/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingAttrs.td
++++ b/compiler/src/iree/compiler/Dialect/Encoding/IR/EncodingAttrs.td
+@@ -215,7 +215,8 @@ def MatmulKAttr : IREEEncoding_Attr<"MatmulK", [
+     The encoding for the rhs is iree_encoding.matmul_k<k_dims = [0]>.
+     The encoding for the acc is iree_encoding.matmul_k<k_dims = []>.
+ 
+-    Example: linalg.matmul_transpose_b ins(%lhs, %rhs) outs(%acc), where the
++    Example: linalg.matmul with transpose-B indexing maps ins(%lhs, %rhs)
++             outs(%acc), where the
+              indexing maps are:
+ 
+       lhs: (M, N, K) -> (M, K)
+diff --git a/compiler/src/iree/compiler/DispatchCreation/test/form_dispatch_regions.mlir b/compiler/src/iree/compiler/DispatchCreation/test/form_dispatch_regions.mlir
+index f1e1f841db..032f1453b7 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/test/form_dispatch_regions.mlir
++++ b/compiler/src/iree/compiler/DispatchCreation/test/form_dispatch_regions.mlir
+@@ -603,7 +603,7 @@ util.func public @broadcasting_dequant_op(%arg0 : tensor<?x?xi8>,
+       %12 = arith.extui %in : i8 to i32
+       linalg.yield %12 : i32
+     } -> tensor<?x?x?xi32>
+-  %op = linalg.batch_matmul_transpose_b
++  %op = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>]
+       ins(%dequant, %rhs : tensor<?x?x?xi32>, tensor<?x?x?xi32>)
+       outs(%init : tensor<?x?x?xi32>) -> tensor<?x?x?xi32>
+   util.return %op : tensor<?x?x?xi32>
+@@ -614,7 +614,7 @@ util.func public @broadcasting_dequant_op(%arg0 : tensor<?x?xi8>,
+ //       CHECK:   %[[GENERIC:.+]] = linalg.generic
+ //  CHECK-SAME:       ins(%[[ARG0]] :
+ //       CHECK:   %[[RETURN:.+]] = flow.dispatch.region
+-//       CHECK:     %[[MATMUL:.+]] = linalg.batch_matmul_transpose_b
++//       CHECK:     %[[MATMUL:.+]] = linalg.batch_matmul
+ //  CHECK-SAME:         ins(%[[GENERIC]],
+ //       CHECK:     flow.return %[[MATMUL]]
+ //       CHECK:   return %[[RETURN]]
+diff --git a/compiler/src/iree/compiler/DispatchCreation/test/fuse_horizontal_contractions.mlir b/compiler/src/iree/compiler/DispatchCreation/test/fuse_horizontal_contractions.mlir
+index 10ee965329..1aedc8c3b8 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/test/fuse_horizontal_contractions.mlir
++++ b/compiler/src/iree/compiler/DispatchCreation/test/fuse_horizontal_contractions.mlir
+@@ -142,7 +142,7 @@ util.func @horizontal_fusion_i8(%arg0: tensor<2x4096x640xi8>,
+     ^bb0(%in: i8, %out: i8):
+       linalg.yield %in : i8
+   } -> tensor<2x640x640xi8>
+-  %5 = linalg.batch_matmul_transpose_b
++  %5 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>]
+       ins(%arg0, %rhs0 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>)
+       outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+   %6 = linalg.generic {
+@@ -182,7 +182,7 @@ util.func @horizontal_fusion_i8(%arg0: tensor<2x4096x640xi8>,
+     ^bb0(%in: i8, %out: i8):
+       linalg.yield %in : i8
+   } -> tensor<2x640x640xi8>
+-  %8 = linalg.batch_matmul_transpose_b
++  %8 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>]
+       ins(%arg0, %rhs1 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>)
+       outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+   %9 = linalg.generic {
+@@ -234,8 +234,8 @@ util.func public @fusion_same_trunc_op(%arg0: tensor<2x4096x640xi8>, %arg1: tens
+   %0 = tensor.empty() : tensor<2x4096x640xf16>
+   %1 = tensor.empty() : tensor<2x4096x640xi32>
+   %2 = linalg.fill ins(%c0_i32 : i32) outs(%1 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+-  %3 = linalg.batch_matmul_transpose_b ins(%arg0, %arg1 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>) outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+-  %4 = linalg.batch_matmul_transpose_b ins(%arg0, %arg4 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>) outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
++  %3 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>) outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
++  %4 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg4 : tensor<2x4096x640xi8>, tensor<2x640x640xi8>) outs(%2 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+   %5 = linalg.generic {indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1, d2)>], iterator_types = ["parallel", "parallel", "parallel"]} ins(%4, %3 : tensor<2x4096x640xi32>, tensor<2x4096x640xi32>) outs(%0 : tensor<2x4096x640xf16>) {
+   ^bb0(%in: i32, %in_0: i32, %out: f16):
+     %6 = arith.sitofp %in : i32 to f32
+diff --git a/compiler/src/iree/compiler/DispatchCreation/test/pipeline_tests.mlir b/compiler/src/iree/compiler/DispatchCreation/test/pipeline_tests.mlir
+index 26950440b0..867c03ba4c 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/test/pipeline_tests.mlir
++++ b/compiler/src/iree/compiler/DispatchCreation/test/pipeline_tests.mlir
+@@ -330,13 +330,13 @@ util.func public @gather_matmul(%source : tensor<20x20x100xi32>, %indices : tens
+   %result = iree_linalg_ext.gather dimension_map = [1, 0]
+                           ins(%source, %indices : tensor<20x20x100xi32>, tensor<100x2xi32>)
+                           outs(%empty: tensor<100x100xi32>) -> tensor<100x100xi32>
+-  %mm = linalg.matmul_transpose_b ins(%result, %arg2 : tensor<100x100xi32>, tensor<100x100xi32>) outs(%arg3 : tensor<100x100xi32>) -> tensor<100x100xi32>
++  %mm = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%result, %arg2 : tensor<100x100xi32>, tensor<100x100xi32>) outs(%arg3 : tensor<100x100xi32>) -> tensor<100x100xi32>
+   util.return %mm : tensor<100x100xi32>
+ }
+ // CHECK-LABEL: util.func public @gather_matmul
+ //       CHECK:   %[[DISPATCH:.+]] = flow.dispatch.workgroups
+ //       CHECK:     %[[GATHER:.+]] = iree_linalg_ext.gather
+-//       CHECK:     %[[MATMUL:.+]] = linalg.matmul_transpose_b
++//       CHECK:     %[[MATMUL:.+]] = linalg.matmul
+ //  CHECK-SAME:       ins(%[[GATHER]]
+ //       CHECK:     iree_tensor_ext.dispatch.tensor.store %[[MATMUL]]
+ //       CHECK:   util.return %[[DISPATCH]]
+diff --git a/compiler/src/iree/compiler/DispatchCreation/test/set_encoding.mlir b/compiler/src/iree/compiler/DispatchCreation/test/set_encoding.mlir
+index 3a777cddaf..21dd9dcf0f 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/test/set_encoding.mlir
++++ b/compiler/src/iree/compiler/DispatchCreation/test/set_encoding.mlir
+@@ -811,7 +811,7 @@ util.func public @batch_matmul_f32f32f32_narrow_MN(%arg0 : tensor<64x4x250xf32>,
+ 
+ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg1 : tensor<250x500xf32>,
+     %arg2 : tensor<100x500xf32>) -> tensor<100x500xf32> {
+-  %0 = linalg.matmul_transpose_a ins(%arg0, %arg1 : tensor<250x100xf32>, tensor<250x500xf32>)
++  %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d2, d0)>, affine_map<(d0, d1, d2) -> (d2, d1)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<250x100xf32>, tensor<250x500xf32>)
+       outs(%arg2 : tensor<100x500xf32>) -> tensor<100x500xf32>
+   util.return %0 : tensor<100x500xf32>
+ }
+@@ -832,7 +832,7 @@ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg
+ // CHECK-SAME:       tensor<250x500xf32, #[[RHS_ENCODING]]>
+ //      CHECK:   %[[OUTS:.+]] = iree_encoding.set_encoding %[[ARG2]]
+ // CHECK-SAME:       tensor<100x500xf32, #[[OUT_ENCODING]]>
+-//      CHECK:   %[[MATMUL:.+]] = linalg.matmul_transpose_a
++//      CHECK:   %[[MATMUL:.+]] = linalg.matmul
+ // CHECK-SAME:       ins(%[[LHS]], %[[RHS]] :
+ // CHECK-SAME:       outs(%[[OUTS]] :
+ //      CHECK:   %[[RESULT:.+]] = iree_encoding.unset_encoding %[[MATMUL]]
+@@ -842,7 +842,7 @@ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg
+ 
+ util.func public @matmul_transpose_b_f32f32f32(%arg0 : tensor<100x250xf32>, %arg1 : tensor<500x250xf32>,
+     %arg2 : tensor<100x500xf32>) -> tensor<100x500xf32> {
+-  %0 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<100x250xf32>, tensor<500x250xf32>)
++  %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<100x250xf32>, tensor<500x250xf32>)
+       outs(%arg2 : tensor<100x500xf32>) -> tensor<100x500xf32>
+   util.return %0 : tensor<100x500xf32>
+ }
+@@ -862,7 +862,7 @@ util.func public @matmul_transpose_b_f32f32f32(%arg0 : tensor<100x250xf32>, %arg
+ // CHECK-SAME:       tensor<500x250xf32, #[[RHS_ENCODING]]>
+ //      CHECK:   %[[OUTS:.+]] = iree_encoding.set_encoding %[[ARG2]]
+ // CHECK-SAME:       tensor<100x500xf32, #[[OUT_ENCODING]]>
+-//      CHECK:   %[[MATMUL:.+]] = linalg.matmul_transpose_b
++//      CHECK:   %[[MATMUL:.+]] = linalg.matmul
+ // CHECK-SAME:       ins(%[[LHS]], %[[RHS]] :
+ // CHECK-SAME:       outs(%[[OUTS]] :
+ //      CHECK:   %[[RESULT:.+]] = iree_encoding.unset_encoding %[[MATMUL]]
+@@ -872,7 +872,7 @@ util.func public @matmul_transpose_b_f32f32f32(%arg0 : tensor<100x250xf32>, %arg
+ 
+ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<2x250x100xf32>, %arg1 : tensor<2x250x500xf32>,
+     %arg2 : tensor<2x100x500xf32>) -> tensor<2x100x500xf32> {
+-  %0 = linalg.batch_matmul_transpose_a ins(%arg0, %arg1 : tensor<2x250x100xf32>, tensor<2x250x500xf32>)
++  %0 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d3, d1)>, affine_map<(d0, d1, d2, d3) -> (d0, d3, d2)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<2x250x100xf32>, tensor<2x250x500xf32>)
+       outs(%arg2 : tensor<2x100x500xf32>) -> tensor<2x100x500xf32>
+   util.return %0 : tensor<2x100x500xf32>
+ }
+@@ -892,7 +892,7 @@ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<2x250x100xf3
+ // CHECK-SAME:       tensor<2x250x500xf32, #[[RHS_ENCODING]]>
+ //      CHECK:   %[[OUTS:.+]] = iree_encoding.set_encoding %[[ARG2]]
+ // CHECK-SAME:       tensor<2x100x500xf32, #[[OUT_ENCODING]]>
+-//      CHECK:   %[[BATCH_MATMUL:.+]] = linalg.batch_matmul_transpose_a
++//      CHECK:   %[[BATCH_MATMUL:.+]] = linalg.batch_matmul
+ // CHECK-SAME:       ins(%[[LHS]], %[[RHS]] :
+ // CHECK-SAME:       outs(%[[OUTS]] :
+ //      CHECK:   %[[RESULT:.+]] = iree_encoding.unset_encoding %[[BATCH_MATMUL]]
+@@ -902,7 +902,7 @@ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<2x250x100xf3
+ 
+ util.func public @batch_matmul_transpose_b_f32f32f32(%arg0 : tensor<2x100x250xf32>, %arg1 : tensor<2x500x250xf32>,
+     %arg2 : tensor<2x100x500xf32>) -> tensor<2x100x500xf32> {
+-  %0 = linalg.batch_matmul_transpose_b ins(%arg0, %arg1 : tensor<2x100x250xf32>, tensor<2x500x250xf32>)
++  %0 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<2x100x250xf32>, tensor<2x500x250xf32>)
+       outs(%arg2 : tensor<2x100x500xf32>) -> tensor<2x100x500xf32>
+   util.return %0 : tensor<2x100x500xf32>
+ }
+@@ -922,7 +922,7 @@ util.func public @batch_matmul_transpose_b_f32f32f32(%arg0 : tensor<2x100x250xf3
+ // CHECK-SAME:       tensor<2x500x250xf32, #[[RHS_ENCODING]]>
+ //      CHECK:   %[[OUTS:.+]] = iree_encoding.set_encoding %[[ARG2]]
+ // CHECK-SAME:       tensor<2x100x500xf32, #[[OUT_ENCODING]]>
+-//      CHECK:   %[[BATCH_MATMUL:.+]] = linalg.batch_matmul_transpose_b
++//      CHECK:   %[[BATCH_MATMUL:.+]] = linalg.batch_matmul
+ // CHECK-SAME:       ins(%[[LHS]], %[[RHS]] :
+ // CHECK-SAME:       outs(%[[OUTS]] :
+ //      CHECK:   %[[RESULT:.+]] = iree_encoding.unset_encoding %[[BATCH_MATMUL]]
+@@ -1092,7 +1092,7 @@ util.func public @broadcasting_dequant_op(%arg0: !hal.buffer_view, %arg1: !hal.b
+       linalg.yield %14 : i32
+     } -> tensor<?x?x?xi32>
+     %12 = linalg.fill ins(%c0_i32_0 : i32) outs(%9 : tensor<?x?x?xi32>) -> tensor<?x?x?xi32>
+-    %13 = linalg.batch_matmul_transpose_b ins(%11, %6 : tensor<?x?x?xi32>, tensor<?x?x?xi32>) outs(%12 : tensor<?x?x?xi32>) -> tensor<?x?x?xi32>
++    %13 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%11, %6 : tensor<?x?x?xi32>, tensor<?x?x?xi32>) outs(%12 : tensor<?x?x?xi32>) -> tensor<?x?x?xi32>
+     flow.return %13 : tensor<?x?x?xi32>
+   }
+   util.return %7 : tensor<?x?x?xi32>
+@@ -1121,7 +1121,7 @@ util.func public @broadcasting_dequant_op(%arg0: !hal.buffer_view, %arg1: !hal.b
+ // CHECK-SAME:     -> tensor<?x?x?xi32, #[[RHS_ENCODING]]>
+ // CHECK:        %[[INIT:.+]] = tensor.empty({{.+}}) :  tensor<?x?x?xi32, #[[OUT_ENCODING]]>
+ // CHECK:        %[[FILL:.+]] = linalg.fill ins({{.+}}) outs(%[[INIT]]
+-// CHECK:        %[[GEMM:.+]] = linalg.batch_matmul_transpose_b
++// CHECK:        %[[GEMM:.+]] = linalg.batch_matmul
+ // CHECK-SAME:     ins(%[[LHS]], %[[RHS]]
+ // CHECK-SAME:    outs(%[[FILL]]
+ // CHECK:        %[[UNSET:.+]] = iree_encoding.unset_encoding %[[GEMM]]{{.+}} -> tensor<?x?x?xi32>{%[[ARG1_D0]], %[[ARG0_D0]], %[[ARG1_D1]]}
+diff --git a/compiler/src/iree/compiler/DispatchCreation/test/sink_reshapes.mlir b/compiler/src/iree/compiler/DispatchCreation/test/sink_reshapes.mlir
+index f91ddac9f6..652a8e935b 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/test/sink_reshapes.mlir
++++ b/compiler/src/iree/compiler/DispatchCreation/test/sink_reshapes.mlir
+@@ -17,7 +17,7 @@ func.func @do_not_sink_across_already_fusable_ops(
+   %0 = tensor.empty(%m, %n) : tensor<?x?xf32>
+   %m_by_2 = arith.divsi %m, %c2 : index
+   %1 = linalg.fill ins(%cst : f32) outs(%0 : tensor<?x?xf32>) -> tensor<?x?xf32>
+-  %2 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<?x?xf16>, tensor<?x?xf16>)
++  %2 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<?x?xf16>, tensor<?x?xf16>)
+       outs(%1 : tensor<?x?xf32>) -> tensor<?x?xf32>
+   %3 = tensor.expand_shape %2 [[0, 1], [2]] output_shape [2, %m, %n]: tensor<?x?xf32> into tensor<2x?x?xf32>
+   %4 = tensor.empty(%m_by_2, %n) : tensor<2x?x?xf16>
+@@ -60,7 +60,7 @@ func.func @do_not_sink_across_already_fusable_ops(
+ }
+ 
+ // CHECK-LABEL: func @do_not_sink_across_already_fusable_ops
+-//       CHECK:   %[[GEMM:.+]] = linalg.matmul_transpose_b
++//       CHECK:   %[[GEMM:.+]] = linalg.matmul
+ //       CHECK:   %[[GENERIC1:.+]] = linalg.generic
+ //  CHECK-SAME:       ins(%[[GEMM]],
+ //       CHECK:   %[[EXPAND:.+]] = tensor.expand_shape %[[GENERIC1]]
+@@ -134,7 +134,7 @@ func.func @do_not_sink_across_dequantize_ops(%arg0: tensor<?x?xf32>) -> tensor<2
+ // -> consumer are fusable.
+ func.func @better_producer_estimate(%lhs : tensor<2x4096x640xi32>, %rhs : tensor<2x640x640xi32>,
+     %fill0 : tensor<2x4096x640xi32>, %fill1 : tensor<2x4096xi32>) -> tensor<2x4096x640x1xf16> {
+-  %bmm = linalg.batch_matmul_transpose_b ins(%lhs, %rhs : tensor<2x4096x640xi32>, tensor<2x640x640xi32>)
++  %bmm = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%lhs, %rhs : tensor<2x4096x640xi32>, tensor<2x640x640xi32>)
+       outs(%fill0 : tensor<2x4096x640xi32>) -> tensor<2x4096x640xi32>
+   %reduction = linalg.generic {
+       indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>],
+@@ -163,7 +163,7 @@ func.func @better_producer_estimate(%lhs : tensor<2x4096x640xi32>, %rhs : tensor
+   return %quant : tensor<2x4096x640x1xf16>
+ }
+ // CHECK-LABEL: func @better_producer_estimate(
+-//       CHECK:   %[[BMM:.+]] = linalg.batch_matmul_transpose_b
++//       CHECK:   %[[BMM:.+]] = linalg.batch_matmul
+ //       CHECK:   %[[REDUCTION:.+]] = linalg.generic
+ //  CHECK-SAME:       iterator_types = ["parallel", "parallel", "reduction"]
+ //       CHECK:   %[[GENERIC:.+]] = linalg.generic
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp b/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
+index 9193db615e..7dd665161b 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp
+@@ -78,7 +78,8 @@ struct DemoteContractionInputsToBF16Pattern
+                     })
+                 ->getResults()[0]);
+       }
+-      auto namedOp = cast<std::remove_pointer_t<decltype(typePtr)>>(linalgOp);
++      auto namedOp = cast<std::remove_pointer_t<decltype(typePtr)>>(
++          linalgOp.getOperation());
+       rewriter.replaceOpWithNewOp<std::remove_pointer_t<decltype(typePtr)>>(
+           linalgOp, demotedInputs, linalgOp.getDpsInits(),
+           linalg::getPrunedAttributeList(namedOp));
+@@ -90,37 +91,49 @@ struct DemoteContractionInputsToBF16Pattern
+     bool demoteConv = (demoteOption == DemotionOption::All) ||
+                       (demoteOption == DemotionOption::Conv);
+ 
+-    if (demoteMatmul && isa<linalg::MatmulOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::MatmulOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatvecOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::MatvecOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::VecmatOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::VecmatOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::BatchMatmulOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatvecOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::BatchMatvecOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchVecmatOp>(linalgOp)) {
+-      replaceOpInputs(static_cast<linalg::BatchVecmatOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatmulTransposeAOp>(linalgOp)) {
++    if (demoteMatmul &&
++        isa<linalg::MatmulTransposeAOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatmulTransposeAOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::MatmulTransposeBOp>(linalgOp)) {
++    } else if (demoteMatmul &&
++               isa<linalg::MatmulTransposeBOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::MatmulTransposeBOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeAOp>(linalgOp)) {
++    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeAOp>(
++                                  linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatmulTransposeAOp *>(nullptr));
+-    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeBOp>(linalgOp)) {
++    } else if (demoteMatmul && isa<linalg::BatchMatmulTransposeBOp>(
++                                  linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::BatchMatmulTransposeBOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DOp>(linalgOp)) {
++    } else if (demoteMatmul && isa<linalg::MatvecOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::MatvecOp *>(nullptr));
++    } else if (demoteMatmul && isa<linalg::VecmatOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::VecmatOp *>(nullptr));
++    } else if (demoteMatmul &&
++               isa<linalg::BatchMatvecOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::BatchMatvecOp *>(nullptr));
++    } else if (demoteMatmul &&
++               isa<linalg::BatchVecmatOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::BatchVecmatOp *>(nullptr));
++    } else if (demoteMatmul && isa<linalg::MatmulOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::MatmulOp *>(nullptr));
++    } else if (demoteMatmul &&
++               isa<linalg::BatchMatmulOp>(linalgOp.getOperation())) {
++      replaceOpInputs(static_cast<linalg::BatchMatmulOp *>(nullptr));
++    } else if (demoteConv && isa<linalg::Conv2DOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNchwFchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNchwFchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNchwFchwOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNhwcHwcfOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNhwcHwcfOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNhwcHwcfOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNhwcFhwcOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNhwcFhwcOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNhwcFhwcOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNgchwFgchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNgchwFgchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNgchwFgchwOp *>(nullptr));
+-    } else if (demoteConv && isa<linalg::Conv2DNgchwGfchwOp>(linalgOp)) {
++    } else if (demoteConv &&
++               isa<linalg::Conv2DNgchwGfchwOp>(linalgOp.getOperation())) {
+       replaceOpInputs(static_cast<linalg::Conv2DNgchwGfchwOp *>(nullptr));
+     } else {
+       return failure();
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp b/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
+index f51fb1a32b..562e6dfc1e 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp
+@@ -84,7 +84,7 @@ void GeneralizeLinalgNamedOpsPass::runOnOperation() {
+   SmallVector<linalg::LinalgOp> namedOpCandidates;
+   funcOp.walk([&](linalg::LinalgOp linalgOp) {
+     if (!IREE::Flow::isNonNullAndOutsideDispatch(linalgOp) ||
+-        isa<linalg::GenericOp>(linalgOp)) {
++        isa<linalg::GenericOp>(linalgOp.getOperation())) {
+       return;
+     }
+     if (enableGeneralizeMatmul && linalg::isaContractionOpInterface(linalgOp)) {
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp b/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
+index 7e370d573a..fb541e9f3d 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
++++ b/compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp
+@@ -150,7 +150,7 @@ getAllowedGenericOpOrGeneralizeNamedOp(RewriterBase &rewriter, Operation *op,
+     return failure();
+   }
+ 
+-  if (!isa<linalg::GenericOp>(linalgOp) &&
++  if (!isa<linalg::GenericOp>(linalgOp.getOperation()) &&
+       !(allowGeneralizing && linalg::isaContractionOpInterface(linalgOp)) &&
+       !(convProp && linalg::isaConvolutionOpInterface(linalgOp))) {
+     return failure();
+@@ -893,15 +893,18 @@ public:
+ namespace {
+ 
+ template <typename OpTy, typename ReplTy, int64_t inputIdx>
+-class NamedOpConversion : public OpRewritePattern<OpTy> {
++class NamedOpConversion : public RewritePattern {
+ public:
+-  using OpRewritePattern<OpTy>::OpRewritePattern;
+   NamedOpConversion(MLIRContext *ctx, SmallVector<int64_t> perm,
+                     PatternBenefit b = 1)
+-      : OpRewritePattern<OpTy>(ctx, b), permutation(perm) {}
++      : RewritePattern(MatchAnyOpTypeTag(), b, ctx), permutation(perm) {}
+ 
+-  LogicalResult matchAndRewrite(OpTy namedOp,
++  LogicalResult matchAndRewrite(Operation *op,
+                                 PatternRewriter &rewriter) const override {
++    auto namedOp = dyn_cast<OpTy>(op);
++    if (!namedOp) {
++      return failure();
++    }
+     if (!IREE::Flow::isNonNullAndOutsideDispatch(namedOp)) {
+       return failure();
+     }
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/test/demote_contraction_inputs_to_bf16.mlir b/compiler/src/iree/compiler/GlobalOptimization/test/demote_contraction_inputs_to_bf16.mlir
+index 387c8a0b1d..5c0dba6b1e 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/test/demote_contraction_inputs_to_bf16.mlir
++++ b/compiler/src/iree/compiler/GlobalOptimization/test/demote_contraction_inputs_to_bf16.mlir
+@@ -133,7 +133,7 @@ util.func public @nonmatch_matmul_f32f32f64(%arg0 : tensor<100x250xf32>, %arg1 :
+ 
+ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<4x250x100xf32>, %arg1 : tensor<4x250x500xf32>,
+     %arg2 : tensor<4x100x500xf32>) -> tensor<4x100x500xf32> {
+-  %0 = linalg.batch_matmul_transpose_a ins(%arg0, %arg1 : tensor<4x250x100xf32>, tensor<4x250x500xf32>)
++  %0 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d3, d1)>, affine_map<(d0, d1, d2, d3) -> (d0, d3, d2)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<4x250x100xf32>, tensor<4x250x500xf32>)
+       outs(%arg2 : tensor<4x100x500xf32>) -> tensor<4x100x500xf32>
+   util.return %0 : tensor<4x100x500xf32>
+ }
+@@ -148,7 +148,7 @@ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<4x250x100xf3
+ // MATMUL: %[[DEMOTED1:.+]] = linalg.generic
+ // MATMUL-SAME: ins(%[[ARG1]] : tensor<4x250x500xf32>)
+ // MATMUL: arith.truncf {{.*}} : f32 to bf16
+-// MATMUL: linalg.batch_matmul_transpose_a
++// MATMUL: linalg.batch_matmul
+ // MATMUL-SAME: ins(%[[DEMOTED0]], %[[DEMOTED1]] : tensor<4x250x100xbf16>, tensor<4x250x500xbf16>)
+ // MATMUL-SAME: outs(%[[ARG2]] : tensor<4x100x500xf32>)
+ 
+@@ -156,7 +156,7 @@ util.func public @batch_matmul_transpose_a_f32f32f32(%arg0 : tensor<4x250x100xf3
+ 
+ util.func public @batch_matmul_transpose_b_f32f32f32(%arg0 : tensor<4x100x250xf32>, %arg1 : tensor<4x500x250xf32>,
+     %arg2 : tensor<4x100x500xf32>) -> tensor<4x100x500xf32> {
+-  %0 = linalg.batch_matmul_transpose_b ins(%arg0, %arg1 : tensor<4x100x250xf32>, tensor<4x500x250xf32>)
++  %0 = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%arg0, %arg1 : tensor<4x100x250xf32>, tensor<4x500x250xf32>)
+       outs(%arg2 : tensor<4x100x500xf32>) -> tensor<4x100x500xf32>
+   util.return %0 : tensor<4x100x500xf32>
+ }
+@@ -171,7 +171,7 @@ util.func public @batch_matmul_transpose_b_f32f32f32(%arg0 : tensor<4x100x250xf3
+ // MATMUL: %[[DEMOTED1:.+]] = linalg.generic
+ // MATMUL-SAME: ins(%[[ARG1]] : tensor<4x500x250xf32>)
+ // MATMUL: arith.truncf {{.*}} : f32 to bf16
+-// MATMUL: linalg.batch_matmul_transpose_b
++// MATMUL: linalg.batch_matmul
+ // MATMUL-SAME: ins(%[[DEMOTED0]], %[[DEMOTED1]] : tensor<4x100x250xbf16>, tensor<4x500x250xbf16>)
+ // MATMUL-SAME: outs(%[[ARG2]] : tensor<4x100x500xf32>)
+ 
+@@ -179,7 +179,7 @@ util.func public @batch_matmul_transpose_b_f32f32f32(%arg0 : tensor<4x100x250xf3
+ 
+ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg1 : tensor<250x500xf32>,
+     %arg2 : tensor<100x500xf32>) -> tensor<100x500xf32> {
+-  %0 = linalg.matmul_transpose_a ins(%arg0, %arg1 : tensor<250x100xf32>, tensor<250x500xf32>)
++  %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d2, d0)>, affine_map<(d0, d1, d2) -> (d2, d1)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<250x100xf32>, tensor<250x500xf32>)
+       outs(%arg2 : tensor<100x500xf32>) -> tensor<100x500xf32>
+   util.return %0 : tensor<100x500xf32>
+ }
+@@ -194,7 +194,7 @@ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg
+ // MATMUL: %[[DEMOTED1:.+]] = linalg.generic
+ // MATMUL-SAME: ins(%[[ARG1]] : tensor<250x500xf32>)
+ // MATMUL: arith.truncf {{.*}} : f32 to bf16
+-// MATMUL: linalg.matmul_transpose_a
++// MATMUL: linalg.matmul
+ // MATMUL-SAME: ins(%[[DEMOTED0]], %[[DEMOTED1]] : tensor<250x100xbf16>, tensor<250x500xbf16>)
+ // MATMUL-SAME: outs(%[[ARG2]] : tensor<100x500xf32>)
+ 
+@@ -202,7 +202,7 @@ util.func public @matmul_transpose_a_f32f32f32(%arg0 : tensor<250x100xf32>, %arg
+ 
+ util.func public @matmul_transpose_b_f32f32f32(%arg0 : tensor<100x250xf32>, %arg1 : tensor<500x250xf32>,
+     %arg2 : tensor<100x500xf32>) -> tensor<100x500xf32> {
+-  %0 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<100x250xf32>, tensor<500x250xf32>)
++  %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<100x250xf32>, tensor<500x250xf32>)
+       outs(%arg2 : tensor<100x500xf32>) -> tensor<100x500xf32>
+   util.return %0 : tensor<100x500xf32>
+ }
+@@ -217,7 +217,7 @@ util.func public @matmul_transpose_b_f32f32f32(%arg0 : tensor<100x250xf32>, %arg
+ // MATMUL: %[[DEMOTED1:.+]] = linalg.generic
+ // MATMUL-SAME: ins(%[[ARG1]] : tensor<500x250xf32>)
+ // MATMUL: arith.truncf {{.*}} : f32 to bf16
+-// MATMUL: linalg.matmul_transpose_b
++// MATMUL: linalg.matmul
+ // MATMUL-SAME: ins(%[[DEMOTED0]], %[[DEMOTED1]] : tensor<100x250xbf16>, tensor<500x250xbf16>)
+ // MATMUL-SAME: outs(%[[ARG2]] : tensor<100x500xf32>)
+ 
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/test/propagate_linalg_transpose.mlir b/compiler/src/iree/compiler/GlobalOptimization/test/propagate_linalg_transpose.mlir
+index ba373f0069..3989a10933 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/test/propagate_linalg_transpose.mlir
++++ b/compiler/src/iree/compiler/GlobalOptimization/test/propagate_linalg_transpose.mlir
+@@ -124,8 +124,8 @@ util.func public @propagate_to_matmul_ops(%lhs: tensor<16x16xf32>,
+   util.return %second_mm : tensor<16x16xf32>
+ }
+ // CHECK-LABEL: util.func public @propagate_to_matmul_ops
+-//       CHECK:   linalg.matmul_transpose_b
+-//       CHECK:   %[[SECOND_MM:.+]] = linalg.matmul_transpose_a
++//       CHECK:   linalg.matmul
++//       CHECK:   %[[SECOND_MM:.+]] = linalg.matmul
+ //       CHECK:   util.return %[[SECOND_MM]]
+ 
+ // -----
+@@ -136,18 +136,18 @@ util.func public @propagate_to_transposed_matmul_ops(%lhs: tensor<16x16xf32>,
+   %empty = tensor.empty(): tensor<16x16xf32>
+   %transpose_b = linalg.transpose ins(%rhs : tensor<16x16xf32>)
+       outs(%empty : tensor<16x16xf32>) permutation = [1, 0]
+-  %first_mm = linalg.matmul_transpose_b ins(%lhs, %transpose_b : tensor<16x16xf32>, tensor<16x16xf32>)
++  %first_mm = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%lhs, %transpose_b : tensor<16x16xf32>, tensor<16x16xf32>)
+                                         outs(%empty : tensor<16x16xf32>) -> tensor<16x16xf32>
+ 
+   %transpose_a = linalg.transpose ins(%second_lhs : tensor<16x16xf32>)
+       outs(%empty : tensor<16x16xf32>) permutation = [1, 0]
+-  %second_mm = linalg.matmul_transpose_a ins(%transpose_a, %first_mm : tensor<16x16xf32>, tensor<16x16xf32>)
++  %second_mm = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d2, d0)>, affine_map<(d0, d1, d2) -> (d2, d1)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%transpose_a, %first_mm : tensor<16x16xf32>, tensor<16x16xf32>)
+                                          outs(%empty : tensor<16x16xf32>) -> tensor<16x16xf32>
+   util.return %second_mm : tensor<16x16xf32>
+ }
+ // CHECK-LABEL: util.func public @propagate_to_transposed_matmul_ops
+-//       CHECK:   linalg.matmul ins
+-//       CHECK:   %[[SECOND_MM:.+]] = linalg.matmul ins
++//       CHECK:   linalg.matmul{{.*}}ins
++//       CHECK:   %[[SECOND_MM:.+]] = linalg.matmul{{.*}}ins
+ //       CHECK:   util.return %[[SECOND_MM]]
+ 
+ // -----
+@@ -168,8 +168,8 @@ util.func public @propagate_to_bmm_ops(%lhs: tensor<2x16x16xf32>,
+   util.return %second_bmm : tensor<2x16x16xf32>
+ }
+ // CHECK-LABEL: util.func public @propagate_to_bmm_ops
+-//       CHECK:   linalg.batch_matmul_transpose_b
+-//       CHECK:   %[[SECOND_MM:.+]] = linalg.batch_matmul_transpose_a
++//       CHECK:   linalg.batch_matmul
++//       CHECK:   %[[SECOND_MM:.+]] = linalg.batch_matmul
+ //       CHECK:   util.return %[[SECOND_MM]]
+ 
+ // -----
+@@ -180,18 +180,18 @@ util.func public @propagate_to_transposed_bmm_ops(%lhs: tensor<2x16x16xf32>,
+   %empty = tensor.empty(): tensor<2x16x16xf32>
+   %transpose_b = linalg.transpose ins(%rhs : tensor<2x16x16xf32>)
+       outs(%empty : tensor<2x16x16xf32>) permutation = [0, 2, 1]
+-  %first_bmm = linalg.batch_matmul_transpose_b ins(%lhs, %transpose_b : tensor<2x16x16xf32>, tensor<2x16x16xf32>)
++  %first_bmm = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d2, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%lhs, %transpose_b : tensor<2x16x16xf32>, tensor<2x16x16xf32>)
+                                         outs(%empty : tensor<2x16x16xf32>) -> tensor<2x16x16xf32>
+ 
+   %transpose_a = linalg.transpose ins(%second_lhs : tensor<2x16x16xf32>)
+       outs(%empty : tensor<2x16x16xf32>) permutation = [0, 2, 1]
+-  %second_bmm = linalg.batch_matmul_transpose_a ins(%transpose_a, %first_bmm : tensor<2x16x16xf32>, tensor<2x16x16xf32>)
++  %second_bmm = linalg.batch_matmul indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d3, d1)>, affine_map<(d0, d1, d2, d3) -> (d0, d3, d2)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>] ins(%transpose_a, %first_bmm : tensor<2x16x16xf32>, tensor<2x16x16xf32>)
+                                          outs(%empty : tensor<2x16x16xf32>) -> tensor<2x16x16xf32>
+   util.return %second_bmm : tensor<2x16x16xf32>
+ }
+ // CHECK-LABEL: util.func public @propagate_to_transposed_bmm_ops
+-//       CHECK:   linalg.batch_matmul ins
+-//       CHECK:   %[[SECOND_MM:.+]] = linalg.batch_matmul ins
++//       CHECK:   linalg.batch_matmul{{.*}}ins
++//       CHECK:   %[[SECOND_MM:.+]] = linalg.batch_matmul{{.*}}ins
+ //       CHECK:   util.return %[[SECOND_MM]]
+ 
+ // -----
+diff --git a/compiler/src/iree/compiler/GlobalOptimization/test/raise_special_ops.mlir b/compiler/src/iree/compiler/GlobalOptimization/test/raise_special_ops.mlir
+index 60cdd3150b..eb0abba69b 100644
+--- a/compiler/src/iree/compiler/GlobalOptimization/test/raise_special_ops.mlir
++++ b/compiler/src/iree/compiler/GlobalOptimization/test/raise_special_ops.mlir
+@@ -188,7 +188,7 @@ util.func public @aTransposeBMatmul(%arg0 : tensor<10x20xf32>,
+ // CHECK-LABEL: util.func public @aTransposeBMatmul
+ //  CHECK-SAME:     %[[ARG0:.+]]: tensor<10x20xf32>
+ //  CHECK-SAME:     %[[ARG1:.+]]: tensor<40x20xf32>
+-//       CHECK:   %[[RESULT:.+]] = linalg.matmul_transpose_b
++//       CHECK:   %[[RESULT:.+]] = linalg.matmul
+ //  CHECK-SAME:       ins(%[[ARG0]], %[[ARG1]] :
+ //       CHECK:   util.return %[[RESULT]]
+ 
+@@ -214,7 +214,7 @@ util.func public @aTransposeBBatchMatmul(%arg0 : tensor<5x10x20xf32>,
+ // CHECK-LABEL: util.func public @aTransposeBBatchMatmul
+ //  CHECK-SAME:     %[[ARG0:.+]]: tensor<5x10x20xf32>
+ //  CHECK-SAME:     %[[ARG1:.+]]: tensor<5x40x20xf32>
+-//       CHECK:   %[[RESULT:.+]] = linalg.batch_matmul_transpose_b
++//       CHECK:   %[[RESULT:.+]] = linalg.batch_matmul
+ //  CHECK-SAME:       ins(%[[ARG0]], %[[ARG1]] :
+ //       CHECK:   util.return %[[RESULT]]
+ 
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp b/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
+index a533339875..fad72a428a 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
++++ b/compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp
+@@ -32,7 +32,8 @@ struct GeneralizeLinalgMatMulPass
+       }
+       if (isa_and_nonnull<linalg::MatmulOp, linalg::MatmulTransposeBOp,
+                           linalg::BatchMatmulOp,
+-                          linalg::BatchMatmulTransposeBOp>(linalgOp)) {
++                          linalg::BatchMatmulTransposeBOp>(
++              linalgOp.getOperation())) {
+         namedOpCandidates.push_back(linalgOp);
+       }
+     });
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/test/conv_to_channels_last.mlir b/compiler/src/iree/compiler/Preprocessing/Common/test/conv_to_channels_last.mlir
+index 813952d505..9c6c07e8da 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/test/conv_to_channels_last.mlir
++++ b/compiler/src/iree/compiler/Preprocessing/Common/test/conv_to_channels_last.mlir
+@@ -125,18 +125,18 @@ util.func @mmt_no_transpose(%arg0: tensor<2048x1280xf16>, %arg1: tensor<1280x128
+   %zero = arith.constant 0.0 : f32
+   %empty = tensor.empty() : tensor<2048x1280xf32>
+   %filled = linalg.fill ins(%zero : f32) outs(%empty : tensor<2048x1280xf32>) -> tensor<2048x1280xf32>
+-  %res = linalg.matmul_transpose_b
++  %res = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]
+     ins(%arg0, %arg1 : tensor<2048x1280xf16>, tensor<1280x1280xf16>)
+     outs(%filled : tensor<2048x1280xf32>) -> tensor<2048x1280xf32>
+   util.return %res : tensor<2048x1280xf32>
+ }
+ // CHECK-LABEL: @mmt_no_transpose
+ // CHECK-NOT:     linalg.generic
+-// CHECK:         linalg.matmul_transpose_b
++// CHECK:         linalg.matmul
+ 
+ // TILE16-LABEL: @mmt_no_transpose
+ // TILE16-NOT:     linalg.generic
+-// TILE16:         linalg.matmul_transpose_b
++// TILE16:         linalg.matmul
+ 
+ 
+ // -----
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_mfma.mlir b/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_mfma.mlir
+index efa4a30197..0909ac9661 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_mfma.mlir
++++ b/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_mfma.mlir
+@@ -236,7 +236,7 @@ func.func @skip_skinny_m_matmul(%arg0 : tensor<2x20xf16>, %arg1 : tensor<20x30xf
+ //  CHECK-SAME:    %[[ARG2:.+]]: tensor<10x4xf16>)
+ func.func @skip_skinny_n_mmtb(%arg0 : tensor<10x20xf16>, %arg1 : tensor<4x20xf16>, %arg2 : tensor<10x4xf16>) -> tensor<10x4xf16>
+     attributes {hal.device.targets = [#hal.device.target<"rocm", [#rocm_executable_target]>]} {
+-    %0 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<10x20xf16>, tensor<4x20xf16>)
++    %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<10x20xf16>, tensor<4x20xf16>)
+         outs(%arg2 : tensor<10x4xf16>) -> tensor<10x4xf16>
+     return %0 : tensor<10x4xf16>
+ }
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_wmma.mlir b/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_wmma.mlir
+index ece028330d..7d238795d2 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_wmma.mlir
++++ b/compiler/src/iree/compiler/Preprocessing/Common/test/pad_to_intrinsics_wmma.mlir
+@@ -43,7 +43,7 @@ func.func @matmul_static(%arg0 : tensor<10x20xf16>, %arg1 : tensor<20x30xf16>, %
+ //  CHECK-SAME:    %[[ARG1:.+]]: tensor<?x?xf16>,
+ //  CHECK-SAME:    %[[ARG2:.+]]: tensor<10x?xf16>)
+ func.func @mmtb_dynamic_k_n(%arg0 : tensor<10x?xf16>, %arg1 : tensor<?x?xf16>, %arg2 : tensor<10x?xf16>) -> tensor<10x?xf16> {
+-    %0 = linalg.matmul_transpose_b ins(%arg0, %arg1 : tensor<10x?xf16>, tensor<?x?xf16>)
++    %0 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] ins(%arg0, %arg1 : tensor<10x?xf16>, tensor<?x?xf16>)
+         outs(%arg2 : tensor<10x?xf16>) -> tensor<10x?xf16>
+     return %0 : tensor<10x?xf16>
+ }
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/test/preprocessing_match_ops.mlir b/compiler/src/iree/compiler/Preprocessing/Common/test/preprocessing_match_ops.mlir
+index 49728ced4a..0879425e04 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/test/preprocessing_match_ops.mlir
++++ b/compiler/src/iree/compiler/Preprocessing/Common/test/preprocessing_match_ops.mlir
+@@ -221,9 +221,9 @@ module attributes {transform.with_named_sequence} {
+ 
+   // CHECK: func.func @matmul_repeated_operand
+   func.func @matmul_repeated_operand(%input: tensor<32x64xi8>, %dest: tensor<32x32xi32>) -> tensor<32x32xi32> {
+-    // CHECK-NEXT: linalg.matmul_transpose_b
++    // CHECK-NEXT: linalg.matmul
+     // CHECK-SAME:   match_status = "matched"
+-    %res = linalg.matmul_transpose_b {match_status = "unmatched"}
++    %res = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {match_status = "unmatched"}
+           ins(%input, %input : tensor<32x64xi8>, tensor<32x64xi8>)
+           outs(%dest : tensor<32x32xi32>) -> tensor<32x32xi32>
+     return %res : tensor<32x32xi32>
+@@ -231,9 +231,9 @@ module attributes {transform.with_named_sequence} {
+ 
+   // CHECK: func.func @matmul_non_repeated_operand
+   func.func @matmul_non_repeated_operand(%input0: tensor<32x64xi8>, %input1: tensor<32x64xi8>, %dest: tensor<32x32xi32>) -> tensor<32x32xi32> {
+-    // CHECK-NEXT: linalg.matmul_transpose_b
++    // CHECK-NEXT: linalg.matmul
+     // CHECK-SAME:   match_status = "unmatched"
+-    %res = linalg.matmul_transpose_b {match_status = "unmatched"}
++    %res = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {match_status = "unmatched"}
+           ins(%input0, %input1 : tensor<32x64xi8>, tensor<32x64xi8>)
+           outs(%dest : tensor<32x32xi32>) -> tensor<32x32xi32>
+     return %res : tensor<32x32xi32>
+@@ -242,7 +242,7 @@ module attributes {transform.with_named_sequence} {
+   transform.named_sequence @match_matmul_repeated_operand(%arg0: !transform.any_op {transform.readonly}) -> !transform.any_op {
+     %inputs, %outputs = transform.iree.match.cast_compatible_dag_from_root %arg0 {
+     ^bb0(%arg1: tensor<32x64xi8>, %arg2: tensor<32x32xi32>):
+-      %1 = linalg.matmul_transpose_b {match_status = "unmatched"}
++      %1 = linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>] {match_status = "unmatched"}
+           ins(%arg1, %arg1 : tensor<32x64xi8>, tensor<32x64xi8>)
+           outs(%arg2 : tensor<32x32xi32>) -> tensor<32x32xi32>
+     } : (!transform.any_op) -> (!transform.any_value, !transform.any_value)
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/test/transpose_matmul.mlir b/compiler/src/iree/compiler/Preprocessing/Common/test/transpose_matmul.mlir
+index 8f62db508a..28c8f6be44 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/test/transpose_matmul.mlir
++++ b/compiler/src/iree/compiler/Preprocessing/Common/test/transpose_matmul.mlir
+@@ -2,8 +2,8 @@
+ // RUN: iree-opt --pass-pipeline="builtin.module(func.func(iree-preprocessing-transpose-matmul-pass{input=rhs}))" %s | FileCheck %s --check-prefixes=CHECK,RHS
+ 
+ // CHECK-LABEL: @matmul
+-// LHS: linalg.matmul_transpose_a
+-// RHS: linalg.matmul_transpose_b
++// LHS: linalg.matmul
++// RHS: linalg.matmul
+ func.func @matmul(%A: tensor<16x8xf32>, %B: tensor<8x16xf32>) -> (tensor<16x16xf32>) {
+   %cst = arith.constant 0.0 : f32
+   %init = tensor.empty() : tensor<16x16xf32>
+diff --git a/tests/e2e/matmul/generate_e2e_matmul_tests.py b/tests/e2e/matmul/generate_e2e_matmul_tests.py
+index 95d990a3f4..253c97b7af 100755
+--- a/tests/e2e/matmul/generate_e2e_matmul_tests.py
++++ b/tests/e2e/matmul/generate_e2e_matmul_tests.py
+@@ -719,7 +719,7 @@ def generate_function(
+     acc_tensor_type = f"tensor<{acc_r}x{acc_c}x{acc_type.value}>"
+ 
+     if transpose_rhs:
+-        op_name = "linalg.matmul_transpose_b"
++        op_name = "linalg.matmul indexing_maps = [affine_map<(d0, d1, d2) -> (d0, d2)>, affine_map<(d0, d1, d2) -> (d1, d2)>, affine_map<(d0, d1, d2) -> (d0, d1)>]"
+     else:
+         op_name = "linalg.matmul"
+ 

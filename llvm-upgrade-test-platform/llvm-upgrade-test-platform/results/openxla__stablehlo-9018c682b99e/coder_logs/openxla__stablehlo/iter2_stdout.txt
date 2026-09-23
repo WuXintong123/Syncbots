@@ -1,8 +1,0 @@
-## Summary of Fix (Iteration 2)
-
-**Root cause:** In the new LLVM, the `registerAllDialects()`, `registerAllExtensions()`, and `registerAllPasses()` functions are no longer transitively pulled in by the `MLIR_DIALECT_LIBS`, `MLIR_CONVERSION_LIBS`, or `MLIR_EXTENSION_LIBS` CMake global properties. They now live in separate libraries: `MLIRRegisterAllDialects`, `MLIRRegisterAllExtensions`, and `MLIRRegisterAllPasses`.
-
-**Fix applied to `stablehlo/tools/CMakeLists.txt`:**
-1. **stablehlo-opt**: Added `MLIRRegisterAllDialects`, `MLIRRegisterAllExtensions`, `MLIRRegisterAllPasses`
-2. **stablehlo-translate**: Added `MLIRRegisterAllDialects`
-3. **stablehlo-lsp-server**: Added `MLIRRegisterAllDialects`, `MLIRRegisterAllExtensions`

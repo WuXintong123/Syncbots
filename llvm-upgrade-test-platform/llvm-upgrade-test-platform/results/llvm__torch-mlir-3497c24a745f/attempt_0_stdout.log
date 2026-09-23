@@ -1,8 +1,0 @@
-Patched the downstream MLIR API fallout from the LLVM bump in three code paths:
-
-- [lib/RefBackend/RefBackend.cpp:282](/home/wuxintong/SyncBots/torch-mlir/lib/RefBackend/RefBackend.cpp#L282) and [lib/Dialect/TMTensor/Transforms/Bufferize.cpp:180](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/Transforms/Bufferize.cpp#L180) now use `bufferization::ToBufferOp`, matching the `to_memref` → `to_buffer` rename in MLIR.
-- [lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp:252](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp#L252) now handles `getBackwardSlice(...)` returning `LogicalResult`; on slice-computation failure it conservatively treats the value as not safe to inline.
-
-I also updated affected IR tests to the new op spelling in [test/RefBackend/mlprogram-bufferize.mlir:12](/home/wuxintong/SyncBots/torch-mlir/test/RefBackend/mlprogram-bufferize.mlir#L12), [test/Dialect/TMTensor/bufferize.mlir:7](/home/wuxintong/SyncBots/torch-mlir/test/Dialect/TMTensor/bufferize.mlir#L7), and [externals/stablehlo/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir:12](/home/wuxintong/SyncBots/torch-mlir/externals/stablehlo/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir#L12). The `externals/stablehlo` submodule working tree is now dirty because of that test-file edit; its pointer was not changed.
-
-No build or tests were run.

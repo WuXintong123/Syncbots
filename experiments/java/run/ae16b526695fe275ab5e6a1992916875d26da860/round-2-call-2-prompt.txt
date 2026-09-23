@@ -1,0 +1,590 @@
+FIRST ACTION: invoke this exact MCP CLIENT command and read the returned migration cards.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/codex_kb_runner/mcp_client.py --server ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_mcp.py --context ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/migration-context.json --audit ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/knowledge-calls.jsonl
+The client sends initialize and tools/call(get_migration_context) to the real MCP server. Do not run the --server script on its own: that delivers no cards. Only strongly diagnostic-related cards are returned. An empty MCP result is valid; do not request unrelated cards merely to obtain a nonempty response.
+
+Repair this Java repository after the pinned dependency upgrade.
+Versions: {"dependencyGroupID": "org.eclipse.jetty", "dependencyArtifactID": "jetty-server", "previousVersion": "8.1.11.v20130520", "newVersion": "9.4.41.v20210516"}
+Use the supplied get_migration_context MCP tool before editing and after independent
+build failures. This is the SyncBots upstream evidence/retrieval workflow adapted to Java.
+Inspect downstream uses, verify exact target declarations, make minimal compatibility
+edits preserving behavior. The host handles validation between repair rounds.
+Read the actual source before editing. Use real file edits (the patch tool or Python
+file replacement). Writing a patch file or printing "patch applied" is not an edit.
+Do not pass the patch tool's special format to the system patch program. Verify the
+actual source diff before validation. Never simulate a tool or a successful result.
+Migration cards are hypotheses, not proof. Never delete behavior because an API vanished.
+Exact upstream source is available at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/a605dc674bdf33ddedac/new-source and declarations at
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/a605dc674bdf33ddedac/new-api.txt. Old declarations are at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/a605dc674bdf33ddedac/old-api.txt.
+Only inspect/edit this checkout and these upstream source/API files. Do not inspect
+historical downstream commits, other experiments, vendor results, answer patches,
+home configuration, credentials, knowledge construction code or validation implementation.
+Do not change dependency versions, POMs, build settings, or remove/disable tests.
+Do not reintroduce removed upstream types in dependency-owned namespaces or vendor
+old upstream declarations to make compilation pass. Do not commit or stage changes.
+The host schedules TWO repair rounds around ONE intermediate build.
+You only inspect, retrieve evidence and edit source. NEVER compile or run tests yourself.
+Do not invoke Maven, wrappers, javac, or any validation helper.
+Round 1 uses the initial errors; round 2 receives the actual intermediate build failure.
+After round 2 the platform validates the delivered snapshot once, without returning feedback.
+Requests and model output have no explicit cap. Do not call other agents or use external search/network.
+INITIAL DIAGNOSTIC:
+[ERROR] COMPILATION ERROR : 
+[ERROR] To suppress warnings about obsolete options, use -Xlint:-options.
+[ERROR]   symbol:   class SelectChannelConnector
+[ERROR]   symbol:   method setSendServerVersion(boolean)
+[ERROR]   symbol:   method setSendDateHeader(boolean)
+[ERROR]   symbol:   class SelectChannelConnector
+[ERROR]   symbol:   method setPort(int)
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:2.5.1:compile (default-compile) on project jadler-jetty: Compilation failure: Compilation failure: 
+[ERROR] To suppress warnings about obsolete options, use -Xlint:-options.
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[14,35] error: cannot find symbol
+[ERROR]   symbol:   class SelectChannelConnector
+[ERROR]   location: package org.eclipse.jetty.server.nio
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[33,19] error: cannot find symbol
+[ERROR]   symbol:   method setSendServerVersion(boolean)
+[ERROR]   location: variable server of type Server
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[34,19] error: cannot find symbol
+[ERROR]   symbol:   method setSendDateHeader(boolean)
+[ERROR]   location: variable server of type Server
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[36,33] error: cannot find symbol
+[ERROR]   symbol:   class SelectChannelConnector
+[ERROR]   location: class JettyStubHttpServer
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[37,26] error: cannot find symbol
+[ERROR]   symbol:   method setPort(int)
+[ERROR]   location: variable httpConnector of type Connector
+[ERROR] jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[80,28] error: cannot find symbol
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :jadler-jetty
+
+INITIAL FAILING FILES (read their complete contents before editing):
+- jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java
+Full initial file copies and diagnostics are also supplied at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/initial-input. You may read these files; edit only the checkout.
+
+MCP ACCESS FOR THIS RUNTIME: invoke the real read-only MCP service with the shell command below. Do not attempt native discovery or simulate its response. Execute it before editing; after failures append --query followed by the quoted diagnostic. This command is an explicitly allowed read-only host tool.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/codex_kb_runner/mcp_client.py --server ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_mcp.py --context ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/migration-context.json --audit ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/knowledge-calls.jsonl
+
+SOURCE EDIT HELPER: this explicitly allowed host tool immediately updates actual Java files.
+Pass a JSON list on stdin: [{"path":"relative/path/File.java","old":"exact existing text","new":"replacement text"}]. Each old text must match exactly once. Read the source first.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_source_edit.py --repo ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout <<'JSON'
+[YOUR_EXACT_REPLACEMENTS]
+JSON
+Use native file editing or Python if preferred. Do not only save a patch file.
+
+REPAIR ROUND 2 OF 2. Edit the real Java source files now. Do not compile or run tests: the host owns all validation. Before finishing inspect git diff and the changed source. A saved patch file or a patch in your final response is not a delivery.
+The one intermediate build has been consumed. Use the feedback below to make your second repair. There will be no further compiler feedback.
+
+ACTUAL INTERMEDIATE BUILD RESULT:
+{"attempt": 1, "status": "compilation_failure", "fingerprint": "58b0c268479764cd3f1fc9de1338cbf9999f1a4972ebe68b0db45fb5c1987d95", "passed": false, "exit_code": 1, "diagnostics": [["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java", "35", "26", "error: cannot find symbol"], ["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java", "78", "28", "error: cannot find symbol"]], "diagnostic_count": 2, "duration_sec": 5.2237036526203156, "diagnostic_metric": "observed only; not a semantic error-fix rate", "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/validation-1.log", "fingerprint_after": "58b0c268479764cd3f1fc9de1338cbf9999f1a4972ebe68b0db45fb5c1987d95"}
+ACTUAL INTERMEDIATE BUILD LOG:
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] jadler-pom                                                         [pom]
+[INFO] jadler-core                                                        [jar]
+[INFO] jadler-jetty                                                       [jar]
+[INFO] jadler-junit                                                       [jar]
+[INFO] jadler-jdk                                                         [jar]
+[INFO] jadler-all                                                         [jar]
+[INFO] 
+[INFO] -----------------------< net.jadler:jadler-pom >------------------------
+[INFO] Building jadler-pom 1.3.1-SNAPSHOT                                 [1/6]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ jadler-pom ---
+[INFO] 
+[INFO] --- maven-enforcer-plugin:1.0:enforce (enforce-maven) @ jadler-pom ---
+[INFO] 
+[INFO] -----------------------< net.jadler:jadler-core >-----------------------
+[INFO] Building jadler-core 1.3.1-SNAPSHOT                                [2/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ jadler-core ---
+[INFO] 
+[INFO] --- maven-enforcer-plugin:1.0:enforce (enforce-maven) @ jadler-core ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ jadler-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:2.5.1:compile (default-compile) @ jadler-core ---
+[INFO] Compiling 32 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/target/classes
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/main/java/net/jadler/Jadler.java:[783,41] [deprecation] newInstance() in Class has been deprecated
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ jadler-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:2.5.1:testCompile (default-testCompile) @ jadler-core ---
+[INFO] Compiling 18 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/target/test-classes
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[31,25] [deprecation] Matchers in org.mockito has been deprecated
+[WARNING] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[167,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[168,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[170,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[171,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[199,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[200,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[202,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[203,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[208,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[209,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/AbstractRequestMatchingTest.java:[211,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StaticResponderTest.java:[46,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StaticResponderTest.java:[47,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StaticResponderTest.java:[49,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StaticResponderTest.java:[60,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/matchers/ParameterRequestMatcherTest.java:[42,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/matchers/ParameterRequestMatcherTest.java:[52,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/matchers/ParameterRequestMatcherTest.java:[60,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/matchers/ParameterRequestMatcherTest.java:[67,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[56,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[57,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[59,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[60,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[62,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[63,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[65,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[66,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[102,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[113,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[127,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[165,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[189,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[202,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[214,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[235,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[255,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[266,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[279,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[291,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[303,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[315,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[327,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[339,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[352,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[365,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[377,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[388,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[400,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[411,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[423,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[439,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/RequestTest.java:[454,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[53,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[54,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[63,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[64,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[74,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[75,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[85,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[86,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[87,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[101,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[102,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[115,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[116,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[117,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[132,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[158,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[159,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[160,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[161,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[162,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/MutableStubResponseTest.java:[172,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[58,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[66,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[80,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[81,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[91,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[102,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[126,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[137,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[164,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[167,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[177,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[186,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[195,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[204,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[211,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[212,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[214,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[215,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[216,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[221,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[222,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[WARNING]   where T is a type-variable:
+    T extends Object declared in method <T>assertThat(T,Matcher<? super T>)
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/src/test/java/net/jadler/stubbing/StubbingTest.java:[224,8] [deprecation] <T>assertThat(T,Matcher<? super T>) in Assert has been deprecated
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ jadler-core ---
+[INFO] Surefire report directory: ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-core/target/surefire-reports
+
+-------------------------------------------------------
+ T E S T S
+-------------------------------------------------------
+Running net.jadler.matchers.HeaderRequestMatcherTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 sec
+Running net.jadler.matchers.PathRequestMatcherTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 sec
+Running net.jadler.matchers.RawBodyRequestMatcherTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+Running net.jadler.matchers.MethodRequestMatcherTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 sec
+Running net.jadler.matchers.BodyRequestMatcherTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+Running net.jadler.matchers.ParameterRequestMatcherTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+Running net.jadler.matchers.RequestMatcherTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 sec
+Running net.jadler.matchers.QueryStringRequestMatcherTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+Running net.jadler.AbstractRequestMatchingTest
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 sec
+Running net.jadler.mocking.VerifyingTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 sec
+Running net.jadler.stubbing.StaticResponderTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 sec
+Running net.jadler.stubbing.MutableStubResponseTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+Running net.jadler.stubbing.StubbingTest
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by org.mockito.internal.util.reflection.ReflectionMemberAccessor (file:${SYNCBOTS_WORKSPACE}/.m2/repository/org/mockito/mockito-core/3.12.4/mockito-core-3.12.4.jar) to field java.io.ByteArrayInputStream.buf
+WARNING: Please consider reporting this to the maintainers of org.mockito.internal.util.reflection.ReflectionMemberAccessor
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 sec
+Running net.jadler.stubbing.StubResponseTest
+Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 sec
+Running net.jadler.stubbing.HttpStubTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 sec
+Running net.jadler.RequestTest
+Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 sec
+Running net.jadler.JadlerMockerTest
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(264) net.jadler.JadlerMocker: No suitable rule found. Reason:
+
+[main] [INFO] JadlerMocker.java(454) net.jadler.JadlerMocker: Verification failed, here is a list of requests received so far:
+Request #1: {method=GET, URI=/r1, parameters=[], headers=[], encoding=<none>, body=<empty>}
+  matching predicates: <none>
+  clashing predicates: <none>
+Request #2: {method=GET, URI=/r2, parameters=[], headers=[], encoding=<none>, body=<empty>}
+  matching predicates: <none>
+  clashing predicates: <none>
+Request #3: {method=GET, URI=/r3, parameters=[], headers=[], encoding=<none>, body=<empty>}
+  matching predicates: <none>
+  clashing predicates: <none>
+Request #4: {method=GET, URI=/r4, parameters=[], headers=[], encoding=<none>, body=<empty>}
+  matching predicates: <none>
+  clashing predicates: <none>
+Request #5: {method=GET, URI=/r5, parameters=[], headers=[], encoding=<none>, body=<empty>}
+  matching predicates: <none>
+  clashing predicates: <none>
+log4j:WARN No appenders could be found for logger (net.jadler.JadlerMocker).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+Tests run: 54, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.123 sec
+Running net.jadler.KeyValuesTest
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 sec
+
+Results :
+
+Tests run: 235, Failures: 0, Errors: 0, Skipped: 0
+
+[INFO] 
+[INFO] ----------------------< net.jadler:jadler-jetty >-----------------------
+[INFO] Building jadler-jetty 1.3.1-SNAPSHOT                               [3/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ jadler-jetty ---
+[INFO] 
+[INFO] --- maven-enforcer-plugin:1.0:enforce (enforce-maven) @ jadler-jetty ---
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ jadler-jetty ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:2.5.1:compile (default-compile) @ jadler-jetty ---
+[INFO] Compiling 3 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/target/classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] To suppress warnings about obsolete options, use -Xlint:-options.
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[35,26] error: cannot find symbol
+[ERROR]   symbol:   method setPort(int)
+  location: variable httpConnector of type Connector
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[78,28] error: cannot find symbol
+[INFO] 2 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for jadler-pom 1.3.1-SNAPSHOT:
+[INFO] 
+[INFO] jadler-pom ......................................... SUCCESS [  0.229 s]
+[INFO] jadler-core ........................................ SUCCESS [  2.752 s]
+[INFO] jadler-jetty ....................................... FAILURE [  0.576 s]
+[INFO] jadler-junit ....................................... SKIPPED
+[INFO] jadler-jdk ......................................... SKIPPED
+[INFO] jadler-all ......................................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.640 s
+[INFO] Finished at: 2026-09-23T19:58:16+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:2.5.1:compile (default-compile) on project jadler-jetty: Compilation failure: Compilation failure: 
+[ERROR] To suppress warnings about obsolete options, use -Xlint:-options.
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[35,26] error: cannot find symbol
+[ERROR]   symbol:   method setPort(int)
+[ERROR]   location: variable httpConnector of type Connector
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/checkout/jadler-jetty/src/main/java/net/jadler/stubbing/server/jetty/JettyStubHttpServer.java:[78,28] error: cannot find symbol
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :jadler-jetty
+
+
+Your previous final response is reproduced below for continuity. The workspace is preserved; inspect what was actually applied.
+I’ve executed the MCP client command and applied the following source updates to the file:
+- Removed the calls to setSendServerVersion and setSendDateHeader.
+- Replaced the instantiation of SelectChannelConnector with ServerConnector.
+- Updated the import accordingly.
+
+These changes align with the migration cards. Let me know if you want further actions.If you cannot make a safe repair, explicitly include UNRESOLVED_NO_SAFE_EDIT in your final response with the reason; do not pretend to have applied changes.

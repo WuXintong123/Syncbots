@@ -1,0 +1,1985 @@
+
+// src/main/java/de/gwdg/metadataqa/api/abbreviation/AbbreviationManager.java
+public class AbbreviationManager implements Serializable
+package de.gwdg.metadataqa.api.abbreviation;
+public AbbreviationManager()
+protected void initialize(String pFileName)
+protected void initialize(String pFileName, boolean parse)
+public void processLine(String line, int i, boolean parse) throws NumberFormatException
+public Integer lookup(String entry)
+public void save(String fileName)
+      throws FileNotFoundException, UnsupportedEncodingException
+public String searchById(Integer id)
+public Map<String, Integer> getData()
+public Integer getOrDefault(String key, Integer defaultValue)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/AnnotationCalculator.java
+public class AnnotationCalculator implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "annotation";
+public AnnotationCalculator(Map<String, Object> annotaionColumns)
+@Override
+  public List<MetricResult> measure(PathCache cache)
+@Override
+  public List<String> getHeader()
+@Override
+  public String getCalculatorName()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/BaseCalculator.java
+public abstract class BaseCalculator<T> implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+protected FieldCounter<T> resultMap;
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/BaseLanguageCalculator.java
+public abstract class BaseLanguageCalculator implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+protected String extractLanguages(Map<String, BasicCounter> languages)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/CalculatorFacade.java
+public class CalculatorFacade implements Serializable
+package de.gwdg.metadataqa.api.calculator;
+protected MeasurementConfiguration configuration;
+protected boolean isFirstRecord = true;
+protected CompressionLevel compressionLevel = CompressionLevel.NORMAL;
+protected List<Calculator> calculators = new ArrayList<>();
+protected CompletenessCalculator completenessCalculator;
+protected TfIdfCalculator tfidfCalculator;
+protected PathCache<? extends XmlFieldInstance> cache;
+protected Schema schema;
+protected CsvReader csvReader;
+public CalculatorFacade()
+public CalculatorFacade(MeasurementConfiguration configuration)
+protected void conditionalConfiguration()
+public void configure()
+public String measure(String inputRecord) throws InvalidJsonException
+public String measure(List<String> inputRecord) throws InvalidJsonException
+public List<String> measureAsList(String inputRecord) throws InvalidJsonException
+public List<String> measureAsList(List<String> inputRecord) throws InvalidJsonException
+public List<Object> measureAsListOfObjects(String inputRecord) throws InvalidJsonException
+public List<Object> measureAsListOfObjects(List<String> inputRecord) throws InvalidJsonException
+public Map<String, Object> measureAsMap(String inputRecord) throws InvalidJsonException
+public Map<String, Object> measureAsMap(List<String> inputRecord) throws InvalidJsonException
+public String measureAsJson(String inputRecord) throws InvalidJsonException
+public String measureAsJson(List<String> inputRecord) throws InvalidJsonException
+public Map<String, List<MetricResult>> measureAsMetricResult(String inputRecord) throws InvalidJsonException
+public Map<String, List<MetricResult>> measureAsMetricResult(List<String> inputRecord) throws InvalidJsonException
+protected <T extends XmlFieldInstance> Object measureWithGenerics(String content)
+    throws InvalidJsonException
+protected <T extends XmlFieldInstance> Object measureWithGenerics(String content,
+                                                                    OutputCollector.TYPE type)
+      throws InvalidJsonException
+protected <T extends XmlFieldInstance> Object measureCsvWithGenerics(List<String> content,
+                                                                       OutputCollector.TYPE type)
+      throws InvalidJsonException
+public List<Calculator> getCalculators()
+public List<String> getExistingFields()
+public List<String> getEmptyFields()
+public List<String> getMissingFields()
+public Map<String, List<TfIdf>> getTermsCollection()
+public List<String> getHeader()
+public CompressionLevel getCompressionLevel()
+public CalculatorFacade setCompressionLevel(CompressionLevel compressionLevel)
+public PathCache<? extends XmlFieldInstance> getCache()
+public Schema getSchema()
+public CalculatorFacade setSchema(Schema schema)
+public CalculatorFacade setCsvReader()
+public CalculatorFacade setCsvReader(boolean headerAware)
+public CalculatorFacade setCsvReader(CsvReader csvReader)
+public void shutDown()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/CalculatorFactory.java
+public class CalculatorFactory
+package de.gwdg.metadataqa.api.calculator;
+public static List<Calculator> create(MeasurementConfiguration configuration, Schema schema)
+public List<Calculator> getCalculators()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java
+public class CompletenessCalculator<T extends XmlFieldInstance>
+      implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "completeness";
+public CompletenessCalculator()
+public CompletenessCalculator(Schema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+      throws InvalidJsonException
+public void initializeCounters()
+public void handleEmptyFragment(DataElement collection)
+public void evaluateDataElement(DataElement dataElement,
+                                  PathCache cache,
+                                  CompletenessCounter completenessCounter,
+                                  String address,
+                                  Object jsonFragment)
+public void collectFields(boolean collectFields)
+public List<String> getMissingFields()
+public List<String> getEmptyFields()
+public List<String> getExistingFields()
+public void setInputFileName(String inputFileName)
+public String getInputFileName()
+public Map<String, ? extends Object> getResultMap()
+public Map<String, Map<String, ? extends Object>> getLabelledResultMap()
+public String getCsv(boolean withLabel, CompressionLevel compressionLevel)
+public List<Object> getCsv()
+public List<String> getList(boolean withLabel, CompressionLevel compressionLevel)
+@Override
+  public List<String> getHeader()
+public Map<String, Boolean> getExistenceMap()
+public Map<String, Integer> getCardinalityMap()
+public CompletenessCounter getCompletenessCounter()
+public FieldCounter<Boolean> getExistenceCounter()
+public FieldCounter<Integer> getCardinalityCounter()
+public boolean isCompleteness()
+public void setCompleteness(boolean completeness)
+public boolean isExistence()
+public void setExistence(boolean existence)
+public boolean isCardinality()
+public void setCardinality(boolean cardinality)
+public Schema getSchema()
+public SkippedEntryChecker getSkippedEntryChecker()
+public void setSkippedEntryChecker(SkippedEntryChecker skippedEntryChecker)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/FieldExtractor.java
+public class FieldExtractor implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "fieldExtractor";
+public static final String FIELD_NAME = "recordId";
+protected String nullValue = "";
+protected Schema schema;
+public FieldExtractor()
+public FieldExtractor(Schema schema)
+public FieldExtractor(String idPath)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+      throws InvalidJsonException
+public String getIdPath()
+public void setIdPath(String idPath)
+@Override
+  public List<String> getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/Indexer.java
+public class Indexer extends QaSolrClient implements Calculator, Shutdownable, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "indexer";
+public Indexer(SolrClient solrClient, Schema schema)
+@Override
+  public List<MetricResult> measure(PathCache cache)
+@Override
+  public List<String> getHeader()
+@Override
+  public String getCalculatorName()
+@Override
+  public void shutDown()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/LanguageCalculator.java
+public class LanguageCalculator extends BaseLanguageCalculator
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "languages";
+public LanguageCalculator(Schema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<String> getHeader()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+      throws InvalidJsonException
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/MultilingualitySaturationCalculator.java
+public class MultilingualitySaturationCalculator extends BaseLanguageCalculator
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "multilingualitySaturation";
+public enum ResultTypes
+package de.gwdg.metadataqa.api.calculator;
+NORMAL(0)
+EXTENDED(1)
+public int value()
+public MultilingualitySaturationCalculator()
+public MultilingualitySaturationCalculator(Schema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<String> getHeader()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+      throws InvalidJsonException
+public ResultTypes getResultType()
+public void setResultType(ResultTypes resultType)
+public SkippedEntryChecker getSkippedEntryChecker()
+public void setSkippedEntryChecker(SkippedEntryChecker skippedEntryChecker)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/SkippedEntryChecker.java
+public interface SkippedEntryChecker extends Serializable
+package de.gwdg.metadataqa.api.calculator;
+List<String> getSkippableCollectionIds(PathCache cache);
+<T extends XmlFieldInstance> String extractId(T value);
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/TfIdfCalculator.java
+public class TfIdfCalculator implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "uniqueness";
+public TfIdfCalculator()
+public TfIdfCalculator(Schema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+public Map<String, List<TfIdf>> getTermsCollection()
+public void enableTermCollection(boolean enableTermCollection)
+public boolean isTermCollectionEnabled()
+@Override
+  public List<String> getHeader()
+public void setSolrConfiguration(final SolrConfiguration pSolrConfiguration)
+public String getSolrSearchPath()
+public void setSolrClient(SolrClient solrClient)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/UniquenessCalculator.java
+public class UniquenessCalculator extends QaSolrClient implements Calculator, Serializable
+package de.gwdg.metadataqa.api.calculator;
+public static final String CALCULATOR_NAME = "uniqueness";
+public UniquenessCalculator(SolrClient solrClient, Schema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public List<MetricResult> measure(PathCache cache)
+public String getTotals()
+@Override
+  public List<String> getHeader()
+public List<UniquenessField> getSolrFields()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/edm/EnhancementIdExtractor.java
+public final class EnhancementIdExtractor implements Serializable
+package de.gwdg.metadataqa.api.calculator.edm;
+public static List<String> extractIds(PathCache cache, Schema schema)
+public static void processXml(PathCache cache, Schema schema, List<String> enhancementIds, List<Object> jsonFragments)
+public static void processJson(List<String> enhancementIds, List<Object> jsonFragments)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/language/Language.java
+public class Language
+package de.gwdg.metadataqa.api.calculator.language;
+public Language(Schema schema, PathCache cache)
+public FieldCounter<String> measure()
+protected String extractLanguagesFromRaw(Map<String, Integer> languages)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/language/Multilinguality.java
+public class Multilinguality
+package de.gwdg.metadataqa.api.calculator.language;
+public static final double NORMALIZED_LOW = 0.0;
+public static final double NORMALIZED_MIDDLE = 0.3;
+public static final double NORMALIZED_HIGH = 0.6;
+public static final int MIDDLE_FROM = 4;
+public static final int MIDDLE_TO = 9;
+public static final int LOW_FROM = 2;
+public static final int LOW_TO = 3;
+public static final double TRANSLATION_MODIFIER = -0.2;
+public static final String SUM = MultilingualitySaturationCalculator.CALCULATOR_NAME + ":sum";
+public static final String AVERAGE = MultilingualitySaturationCalculator.CALCULATOR_NAME + ":average";
+public static final String NORMALIZED = MultilingualitySaturationCalculator.CALCULATOR_NAME + ":normalized";
+public Multilinguality(Schema schema,
+                         PathCache cache,
+                         MultilingualitySaturationCalculator.ResultTypes resultType,
+                         SkippedEntryChecker skippedEntryChecker,
+                         SkippedEntitySelector skippedEntitySelector)
+public FieldCounter<Double> measure()
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/output/MetricCollector.java
+public class MetricCollector implements OutputCollector
+package de.gwdg.metadataqa.api.calculator.output;
+@Override
+  public void addResult(Calculator calculator, List<MetricResult> metricResults, CompressionLevel compressionLevel)
+@Override
+  public Object getResults()
+public Object createOutput(OutputCollector.TYPE type, CompressionLevel compressionLevel)
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/output/OutputCollector.java
+public interface OutputCollector
+package de.gwdg.metadataqa.api.calculator.output;
+enum TYPE
+package de.gwdg.metadataqa.api.calculator.output;
+STRING
+STRING_LIST
+OBJECT_LIST
+MAP
+METRIC
+JSON
+void addResult(Calculator calculator, List<MetricResult> metricResults, CompressionLevel compressionLevel);
+Object getResults();
+
+// src/main/java/de/gwdg/metadataqa/api/calculator/solr/QaSolrClient.java
+public class QaSolrClient
+package de.gwdg.metadataqa.api.calculator.solr;
+public static final String SUFFIX = "_ss";
+protected List<UniquenessField> solrFields;
+protected final SolrClient solrClient;
+protected UniquenessExtractor extractor = new UniquenessExtractor();
+protected final Schema schema;
+public QaSolrClient(SolrClient solrClient, Schema schema)
+public static String getSolrField(DataElement dataElement)
+
+// src/main/java/de/gwdg/metadataqa/api/cli/App.java
+public class App
+package de.gwdg.metadataqa.api.cli;
+public static final String NDJSON = "ndjson";
+public static final String CSVJSON = "csvjson";
+public static final String CSV = "csv";
+public static final String JSON = "json";
+public static final String YAML = "yaml";
+public App(CommandLine cmd) throws IOException, CsvValidationException
+public static void main(String[] args)
+
+// src/main/java/de/gwdg/metadataqa/api/cli/RecordFactory.java
+public class RecordFactory
+package de.gwdg.metadataqa.api.cli;
+public static RecordReader getRecordReader(String inputFile,
+                                             CalculatorFacade calculator,
+                                             boolean gzip)
+      throws CsvValidationException, IOException
+public static ResultWriter getResultWriter(String outputFormat, String outputFile) throws IOException
+public static ResultWriter getResultWriter(String outputFormat) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/cli/Version.java
+public class Version
+package de.gwdg.metadataqa.api.cli;
+public static void main(String[] args)
+public static String getVersion()
+public static String readVersionFromPropertyFile()
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/ConfigurationReader.java
+public class ConfigurationReader
+package de.gwdg.metadataqa.api.configuration;
+public static SchemaConfiguration readSchemaJson(String fileName) throws FileNotFoundException
+public static MeasurementConfiguration readMeasurementJson(String fileName) throws FileNotFoundException
+public static SchemaConfiguration readSchemaYaml(String fileName) throws FileNotFoundException
+public static MeasurementConfiguration readMeasurementYaml(String fileName) throws FileNotFoundException
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/MeasurementConfiguration.java
+public class MeasurementConfiguration
+package de.gwdg.metadataqa.api.configuration;
+protected boolean fieldExistenceMeasurementEnabled = true;
+protected boolean fieldCardinalityMeasurementEnabled = true;
+protected boolean completenessMeasurementEnabled = true;
+protected boolean tfIdfMeasurementEnabled = false;
+protected boolean problemCatalogMeasurementEnabled = false;
+protected boolean ruleCatalogMeasurementEnabled = false;
+protected boolean languageMeasurementEnabled = false;
+protected boolean multilingualSaturationMeasurementEnabled = false;
+protected boolean collectTfIdfTerms = false;
+protected boolean uniquenessMeasurementEnabled = false;
+protected boolean indexingEnabled = false;
+protected boolean completenessCollectFields = false;
+protected boolean saturationExtendedResult = false;
+protected boolean checkSkippableCollections = false;
+protected boolean onlyIdInHeader = false;
+protected String solrHost;
+protected String solrPort;
+protected String solrPath;
+protected SolrClient solrClient;
+public MeasurementConfiguration()
+public MeasurementConfiguration(final boolean runFieldExistence,
+                          final boolean runFieldCardinality,
+                          final boolean runCompleteness,
+                          final boolean runTfIdf,
+                          final boolean runProblemCatalog)
+public MeasurementConfiguration enableFieldExtractor()
+public MeasurementConfiguration disableFieldExtractor()
+public MeasurementConfiguration enableFieldExtractor(boolean flag)
+public void setFieldExtractorEnabled(boolean fieldExtractorEnabled)
+public boolean isFieldExtractorEnabled()
+public boolean isFieldExistenceMeasurementEnabled()
+public MeasurementConfiguration enableFieldExistenceMeasurement()
+public MeasurementConfiguration disableFieldExistenceMeasurement()
+public void setFieldExistenceMeasurementEnabled(boolean fieldExistenceMeasurementEnabled)
+public MeasurementConfiguration enableFieldExistenceMeasurement(boolean runFieldExistence)
+public boolean isFieldCardinalityMeasurementEnabled()
+public void setFieldCardinalityMeasurementEnabled(boolean fieldCardinalityMeasurementEnabled)
+public MeasurementConfiguration enableFieldCardinalityMeasurement()
+public MeasurementConfiguration disableFieldCardinalityMeasurement()
+public MeasurementConfiguration enableFieldCardinalityMeasurement(boolean runFieldCardinality)
+public boolean isCompletenessMeasurementEnabled()
+public void setCompletenessMeasurementEnabled(boolean completenessMeasurementEnabled)
+public MeasurementConfiguration enableCompletenessMeasurement()
+public MeasurementConfiguration disableCompletenessMeasurement()
+public MeasurementConfiguration enableCompletenessMeasurement(boolean runCompleteness)
+public boolean isLanguageMeasurementEnabled()
+public void setLanguageMeasurementEnabled(boolean languageMeasurementEnabled)
+public MeasurementConfiguration enableLanguageMeasurement()
+public MeasurementConfiguration disableLanguageMeasurement()
+public MeasurementConfiguration enableLanguageMeasurement(boolean runLanguage)
+public boolean isMultilingualSaturationMeasurementEnabled()
+public void setMultilingualSaturationMeasurementEnabled(boolean multilingualSaturationMeasurementEnabled)
+public MeasurementConfiguration enableMultilingualSaturationMeasurement()
+public MeasurementConfiguration disableMultilingualSaturationMeasurement()
+public MeasurementConfiguration enableMultilingualSaturationMeasurement(boolean runMultilingualSaturation)
+public boolean isTfIdfMeasurementEnabled()
+public void setTfIdfMeasurementEnabled(boolean tfIdfMeasurementEnabled)
+public MeasurementConfiguration enableTfIdfMeasurement()
+public MeasurementConfiguration disableTfIdfMeasurement()
+public MeasurementConfiguration enableTfIdfMeasurement(boolean runTfIdf)
+public boolean isProblemCatalogMeasurementEnabled()
+public void setProblemCatalogMeasurementEnabled(boolean problemCatalogMeasurementEnabled)
+public MeasurementConfiguration enableProblemCatalogMeasurement()
+public MeasurementConfiguration disableProblemCatalogMeasurement()
+public MeasurementConfiguration enableProblemCatalogMeasurement(boolean runProblemCatalog)
+public boolean isRuleCatalogMeasurementEnabled()
+public void setRuleCatalogMeasurementEnabled(boolean ruleCatalogMeasurementEnabled)
+public MeasurementConfiguration enableRuleCatalogMeasurement()
+public MeasurementConfiguration disableRuleCatalogMeasurement()
+public MeasurementConfiguration enableRuleCatalogMeasurement(boolean run)
+public boolean isUniquenessMeasurementEnabled()
+public void setUniquenessMeasurementEnabled(boolean uniquenessMeasurementEnabled)
+public MeasurementConfiguration enableUniquenessMeasurement()
+public MeasurementConfiguration disableUniquenessMeasurement()
+public MeasurementConfiguration enableUniquenessMeasurement(boolean uniquenessMeasurementEnabled)
+public boolean isIndexingEnabled()
+public void setIndexingEnabled(boolean indexingEnabled)
+public MeasurementConfiguration enableIndexing()
+public MeasurementConfiguration disableIndexing()
+public MeasurementConfiguration enableIndexing(boolean indexingEnabled)
+public boolean collectTfIdfTerms()
+public void setCollectTfIdfTerms(boolean collectTfIdfTerms)
+public MeasurementConfiguration collectTfIdfTerms(boolean collectTfIdfTerms)
+public boolean isCompletenessFieldCollectingEnabled()
+public void setCompletenessCollectFields(boolean completenessCollectFields)
+public MeasurementConfiguration enableCompletenessFieldCollecting(boolean completenessCollectFields)
+public boolean isSaturationExtendedResult()
+public void setSaturationExtendedResult(boolean saturationExtendedResult)
+public MeasurementConfiguration enableSaturationExtendedResult(boolean saturationExtendedResult)
+public boolean isCheckSkippableCollections()
+public void setCheckSkippableCollections(boolean checkSkippableCollections)
+public MeasurementConfiguration enableCheckSkippableCollections(boolean checkSkippableCollections)
+public String getSolrHost()
+public void setSolrHost(String solrHost)
+public MeasurementConfiguration withSolrHost(String solrHost)
+public String getSolrPort()
+public void setSolrPort(String solrPort)
+public MeasurementConfiguration withSolrPort(String solrPort)
+public boolean isOnlyIdInHeader()
+public void setOnlyIdInHeader(boolean onlyIdInHeader)
+public MeasurementConfiguration withOnlyIdInHeader(boolean onlyIdInHeader)
+public RuleCheckingOutputType getRuleCheckingOutputType()
+public void setRuleCheckingOutputType(RuleCheckingOutputType ruleCheckingOutputType)
+public MeasurementConfiguration withRuleCheckingOutputType(RuleCheckingOutputType ruleCheckingOutputType)
+public String getSolrPath()
+public void setSolrPath(String solrPath)
+public MeasurementConfiguration withSolrPath(String solrPath)
+public SolrConfiguration getSolrConfiguration()
+public SolrClient getSolrClient()
+public void setSolrClient(SolrClient solrClient)
+public MeasurementConfiguration withSolrClient(SolrClient solrClient)
+public MeasurementConfiguration withSolrConfiguration(String solrHost, String solrPort, String solrPath)
+public void setAnnotationColumns(Map<String, Object> annotationColumns)
+public MeasurementConfiguration withAnnotationColumns(Map<String, Object> annotationColumns)
+public void setAnnotationColumns(String jsonString)
+public MeasurementConfiguration withAnnotationColumns(String jsonString)
+public Map<String, Object> getAnnottaionColumns()
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/SchemaConfiguration.java
+public class SchemaConfiguration
+package de.gwdg.metadataqa.api.configuration;
+public String getFormat()
+public void setFormat(String format)
+public List<Field> getFields()
+public void setFields(List<Field> fields)
+public List<Group> getGroups()
+public void setGroups(List<Group> groups)
+public List<String> getCategories()
+public boolean hasCategories()
+public void setCategories(List<String> categories)
+public Schema asSchema()
+public Map<String, String> getNamespaces()
+public void setNamespaces(Map<String, String> namespaces)
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/schema/Field.java
+public class Field
+package de.gwdg.metadataqa.api.configuration.schema;
+public String getName()
+public void setName(String name)
+public String getPath()
+public void setPath(String path)
+public List<String> getCategories()
+public void setCategories(List<String> categories)
+public boolean isExtractable()
+public void setExtractable(boolean extractable)
+public List<Rule> getRules()
+public void setRules(List<Rule> rules)
+public String getIndexField()
+public void setIndexField(String indexField)
+public boolean isInactive()
+public void setInactive(boolean inactive)
+public boolean isIdentifierField()
+public void setIdentifierField(boolean isRecordId)
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/schema/Group.java
+public class Group
+package de.gwdg.metadataqa.api.configuration.schema;
+public List<String> getFields()
+public void setFields(List<String> fields)
+public List<String> getCategories()
+public void setCategories(List<String> categories)
+
+// src/main/java/de/gwdg/metadataqa/api/configuration/schema/Rule.java
+public class Rule implements Serializable
+package de.gwdg.metadataqa.api.configuration.schema;
+public String getId()
+public void setId(String id)
+public String getDescription()
+public void setDescription(String description)
+public Rule withDescription(String description)
+public String getPattern()
+public void setPattern(String pattern)
+public Rule withPattern(String pattern)
+public String getEquals()
+public void setEquals(String equals)
+public Rule withEquals(String equals)
+public String getDisjoint()
+public void setDisjoint(String disjoint)
+public Rule withDisjoint(String disjoint)
+public List<String> getIn()
+public void setIn(List<String> in)
+public Rule withIn(List<String> in)
+public List<Rule> getAnd()
+public void setAnd(List<Rule> and)
+public Rule withAnd(List<Rule> and)
+public List<Rule> getOr()
+public void setOr(List<Rule> or)
+public Rule withOr(List<Rule> or)
+public List<Rule> getNot()
+public void setNot(List<Rule> not)
+public Rule withNot(List<Rule> not)
+public Integer getMinCount()
+public void setMinCount(Integer minCount)
+public void setMinCount(int minCount)
+public Rule withMinCount(int minCount)
+public Integer getMaxCount()
+public void setMaxCount(Integer maxCount)
+public void setMaxCount(int maxCount)
+public Rule withMaxCount(int maxCount)
+public Double getMinExclusive()
+public void setMinExclusive(Double minExclusive)
+public Rule withMinExclusive(Double minExclusive)
+public Rule withMinExclusive(Integer minExclusive)
+public Double getMinInclusive()
+public void setMinInclusive(Double minInclusive)
+public Rule withMinInclusive(Double minInclusive)
+public Rule withMinInclusive(Integer minInclusive)
+public Double getMaxExclusive()
+public void setMaxExclusive(Double maxExclusive)
+public Rule withMaxExclusive(Double maxExclusive)
+public Rule withMaxExclusive(Integer maxExclusive)
+public Double getMaxInclusive()
+public void setMaxInclusive(Double maxInclusive)
+public Rule withMaxInclusive(Double maxInclusive)
+public Rule withMaxInclusive(Integer maxInclusive)
+public Integer getMinLength()
+public void setMinLength(Integer minLength)
+public void setMinLength(int minLength)
+public Rule withMinLength(int minLength)
+public Integer getMaxLength()
+public void setMaxLength(Integer maxLength)
+public void setMaxLength(int maxLength)
+public Rule withMaxLength(int maxLength)
+public String getLessThan()
+public void setLessThan(String lessThan)
+public Rule withLessThan(String lessThan)
+public String getLessThanOrEquals()
+public void setLessThanOrEquals(String lessThanOrEquals)
+public Rule withLessThanOrEquals(String lessThanOrEquals)
+public String getHasValue()
+public void setHasValue(String hasValue)
+public Rule withHasValue(String hasValue)
+public Integer getFailureScore()
+public void setFailureScore(Integer failureScore)
+public Rule withFailureScore(Integer failureScore)
+public Integer getSuccessScore()
+public void setSuccessScore(Integer successScore)
+public Rule withSuccessScore(Integer successScore)
+public Boolean getUnique()
+public void setUnique(Boolean unique)
+public Rule withUnique(Boolean unique)
+public List<String> getContentType()
+public void setContentType(List<String> contentType)
+public Rule withContentType(List<String> contentType)
+public Integer getMaxWords()
+public void setMaxWords(Integer maxWords)
+public void setMaxWords(int maxWords)
+public Rule withMaxWords(int maxWords)
+public Integer getMinWords()
+public void setMinWords(Integer minWords)
+public void setMinWords(int minWords)
+public Rule withMinWords(int minWords)
+public Dimension getDimension()
+public void setDimension(Dimension dimension)
+public Rule withDimension(Dimension dimension)
+public Boolean getHidden()
+public void setHidden(Boolean hidden)
+public Rule withHidden(Boolean hidden)
+public List<String> getDependencies()
+public void setDependencies(List<String> dependencies)
+public Rule withRulesAlreadyPassed(List<String> dependencies)
+public Boolean getSkip()
+public void setSkip(Boolean skip)
+public Rule withSkip(Boolean skip)
+public Boolean getDebug()
+public void setDebug(Boolean debug)
+public Rule withDebug(Boolean debug)
+public Boolean getAllowEmptyInstances()
+public void setAllowEmptyInstances(Boolean allowEmptyInstances)
+public Rule withAllowEmptyInstances(Boolean allowEmptyInstances)
+
+// src/main/java/de/gwdg/metadataqa/api/counter/BasicCounter.java
+public class BasicCounter implements Serializable
+package de.gwdg.metadataqa.api.counter;
+public BasicCounter()
+public BasicCounter(double total)
+public void increaseTotal()
+public void increaseInstance()
+public void calculate()
+public double getTotal()
+public int getTotalAsInt()
+public double getInstance()
+public double getResult()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/counter/CompletenessCounter.java
+public class CompletenessCounter implements Serializable
+package de.gwdg.metadataqa.api.counter;
+public static final String TOTAL = "TOTAL";
+public CompletenessCounter(Schema schema)
+public BasicCounter get(String key)
+public FieldCounter<Double> getFieldCounter()
+public void calculateResults()
+public void increaseInstance(List<String> categories)
+public void increaseInstance(String category, boolean increase)
+public void increaseTotal(List<String> categories)
+public static List<String> getHeaders(Schema schema)
+public BasicCounter getStatComponent(Category category)
+
+// src/main/java/de/gwdg/metadataqa/api/counter/FieldCounter.java
+public class FieldCounter<T> implements Serializable
+package de.gwdg.metadataqa.api.counter;
+public FieldCounter()
+public boolean has(String key)
+public T get(String key)
+public void put(String key, T value)
+public void remove(String key)
+public void putAll(Map<String, T> map)
+public int size()
+public void putAll(FieldCounter<T> other)
+public Map<String, T> getMap()
+public String getCsv(boolean withLabel)
+public String getCsv(boolean withLabel, CompressionLevel compressionLevel)
+public List<String> getList(boolean withLabel, CompressionLevel compressionLevel)
+public List<Object> getCsv()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/interfaces/Calculator.java
+public interface Calculator extends Serializable
+package de.gwdg.metadataqa.api.interfaces;
+List<MetricResult> measure(PathCache cache);
+List<String> getHeader();
+String getCalculatorName();
+
+// src/main/java/de/gwdg/metadataqa/api/interfaces/MetricResult.java
+public interface MetricResult
+package de.gwdg.metadataqa.api.interfaces;
+String getName();
+Map<String, ? extends Object> getResultMap();
+Map<String, Map<String, ? extends Object>> getLabelledResultMap();
+String getCsv(boolean withLabels, CompressionLevel compressionLevel);
+List<Object> getCsv();
+List<String> getList(boolean withLabels, CompressionLevel compressionLevel);
+
+// src/main/java/de/gwdg/metadataqa/api/interfaces/Observable.java
+public interface Observable
+package de.gwdg.metadataqa.api.interfaces;
+void notifyObservers(FieldCounter<Double> fieldCounter);
+void addObserver(Observer observer);
+void deleteObserver(Observer observer);
+
+// src/main/java/de/gwdg/metadataqa/api/interfaces/Observer.java
+public interface Observer
+package de.gwdg.metadataqa.api.interfaces;
+void update(PathCache cache, FieldCounter<Double> results);
+String getHeader();
+
+// src/main/java/de/gwdg/metadataqa/api/interfaces/Shutdownable.java
+public interface Shutdownable
+package de.gwdg.metadataqa.api.interfaces;
+void shutDown();
+
+// src/main/java/de/gwdg/metadataqa/api/io/reader/CSVRecordReader.java
+public class CSVRecordReader extends RecordReader
+package de.gwdg.metadataqa.api.io.reader;
+public CSVRecordReader(BufferedReader inputReader, CalculatorFacade calculator) throws IOException, CsvValidationException
+@Override
+  public boolean hasNext()
+@Override
+  public Map<String, List<MetricResult>> next()
+
+// src/main/java/de/gwdg/metadataqa/api/io/reader/JSONRecordReader.java
+public class JSONRecordReader extends RecordReader
+package de.gwdg.metadataqa.api.io.reader;
+public JSONRecordReader(BufferedReader inputReader, CalculatorFacade calculator) throws IOException
+@Override
+  public boolean hasNext()
+@Override
+  public Map<String, List<MetricResult>> next()
+
+// src/main/java/de/gwdg/metadataqa/api/io/reader/RecordReader.java
+public abstract class RecordReader implements Iterator<Map<String, List<MetricResult>>>
+package de.gwdg.metadataqa.api.io.reader;
+protected final BufferedReader inputReader;
+protected final CalculatorFacade calculator;
+public RecordReader(BufferedReader inputReader, CalculatorFacade calculator)
+
+// src/main/java/de/gwdg/metadataqa/api/io/reader/XMLRecordReader.java
+public class XMLRecordReader extends RecordReader
+package de.gwdg.metadataqa.api.io.reader;
+public XMLRecordReader(BufferedReader inputReader, CalculatorFacade calculator) throws IOException
+public XMLRecordReader setRecordAddress(String xpathExpression)
+public String nodeToString(Node node)
+public int getLength()
+@Override
+  public boolean hasNext()
+@Override
+  public Map<String, List<MetricResult>> next()
+
+// src/main/java/de/gwdg/metadataqa/api/io/writer/CSVJSONResultWriter.java
+public class CSVJSONResultWriter extends CSVResultWriter
+package de.gwdg.metadataqa.api.io.writer;
+public CSVJSONResultWriter(String outputFile) throws IOException
+public CSVJSONResultWriter()
+@Override
+  public void writeResult(Map<String, List<MetricResult>> result) throws IOException
+@Override
+  public void writeHeader(List<String> header) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/io/writer/CSVResultWriter.java
+public class CSVResultWriter extends ResultWriter
+package de.gwdg.metadataqa.api.io.writer;
+protected final CSVWriter csvWriter;
+public CSVResultWriter(String outputFile) throws IOException
+public CSVResultWriter()
+@Override
+  public void writeResult(Map<String, List<MetricResult>> result) throws IOException
+@Override
+  public void writeHeader(List<String> header) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/io/writer/JSONResultWriter.java
+public class JSONResultWriter extends ResultWriter
+package de.gwdg.metadataqa.api.io.writer;
+public JSONResultWriter(String outputFile) throws IOException
+public JSONResultWriter()
+@Override
+  public void writeResult(Map<String, List<MetricResult>> result) throws IOException
+@Override
+  public void writeHeader(List<String> header) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/io/writer/ResultWriter.java
+public abstract class ResultWriter implements Closeable
+package de.gwdg.metadataqa.api.io.writer;
+protected final BufferedWriter outputWriter;
+public ResultWriter(String outputFile) throws IOException
+public ResultWriter()
+@Override
+  public void close() throws IOException
+abstract public void writeResult(Map<String, List<MetricResult>> result) throws IOException;
+abstract public void writeHeader(List<String> header) throws IOException;
+
+// src/main/java/de/gwdg/metadataqa/api/json/DataElement.java
+public class DataElement implements Cloneable, Serializable
+package de.gwdg.metadataqa.api.json;
+public DataElement(String label, String path, String solrFieldName)
+public DataElement(String path)
+public DataElement(String label, String path)
+public DataElement(String label, DataElement parent, String path)
+public String getLabel()
+public DataElement setLabel(String label)
+public String getPath()
+public DataElement setPath(String path)
+public String getAbsolutePath()
+public boolean hasFormat()
+public String getAbsolutePath(Format format)
+public String getAbsolutePath(int i)
+public List<String> getCategories()
+public DataElement setCategories(Category... categories)
+public DataElement setCategories(String... categories)
+public DataElement setCategories(List<String> categories)
+public String getSolrFieldName()
+public DataElement setSolrFieldName(String solrFieldName)
+public DataElement getParent()
+public DataElement setParent(DataElement parent)
+public DataElement addChild(DataElement child)
+public List<DataElement> getChildren()
+public DataElement setChildren(List<DataElement> children)
+public boolean isCollection()
+public DataElement setCollection(boolean collection)
+public DataElement getIdentifier()
+public DataElement setIdentifier(DataElement identifier)
+public boolean isActive()
+public DataElement setActive(boolean active)
+public boolean isExtractable()
+public DataElement setExtractable()
+public DataElement setExtractable(boolean extractable)
+public List<Rule> getRules()
+public DataElement addRule(Rule rule)
+public DataElement setRule(List<Rule> rules)
+public DataElement setRules(List<Rule> rules)
+public boolean isMandatory()
+@Override
+  public String toString()
+public static DataElement copy(DataElement other) throws CloneNotSupportedException
+public void setSchema(Schema schema)
+public Schema getSchema()
+public String getIndexField()
+public DataElement setIndexField(String indexField)
+public String generateIndexField()
+
+// src/main/java/de/gwdg/metadataqa/api/json/FieldGroup.java
+public class FieldGroup
+package de.gwdg.metadataqa.api.json;
+public FieldGroup(String sCategory, List<String> sFields)
+public FieldGroup(Category pCategory, String... pFields)
+public List<String> getFields()
+public String getCategory()
+
+// src/main/java/de/gwdg/metadataqa/api/json/JsonUtils.java
+public final class JsonUtils
+package de.gwdg.metadataqa.api.json;
+public static final String ABOUT = "@about";
+public static final String RESOURCE = "@resource";
+public static final String VALUE = "#value";
+public static ObjectMapper jsonMapper;
+public static Object extractField(Object document, String jsonPath)
+public static List<String> extractList(Object value)
+public static List<? extends XmlFieldInstance> extractFieldInstanceList(Object value,
+                                                                          String recordId,
+                                                                          String jsonPath)
+public static EdmFieldInstance hashToFieldInstance(Object innerVal, String recordId, String jsonPath)
+public static String extractString(Object value)
+public static String getType(Object obj)
+public static String toJson(Object object) throws JsonProcessingException
+
+// src/main/java/de/gwdg/metadataqa/api/model/Category.java
+public enum Category
+package de.gwdg.metadataqa.api.model;
+MANDATORY("mandatory")
+DESCRIPTIVENESS("descriptiveness")
+SEARCHABILITY("searchability")
+CONTEXTUALIZATION("contextualization")
+IDENTIFICATION("identification")
+BROWSING("browsing")
+VIEWING("viewing")
+REUSABILITY("re-usability")
+MULTILINGUALITY("multilinguality")
+public static List<String> extractCategories(Collection<DataElement> paths)
+public static List<String> extractCategories(Collection<DataElement> paths,
+                                               boolean reorder)
+
+// src/main/java/de/gwdg/metadataqa/api/model/EdmFieldInstance.java
+public class EdmFieldInstance extends XmlFieldInstance
+package de.gwdg.metadataqa.api.model;
+public EdmFieldInstance()
+public EdmFieldInstance(String value)
+public EdmFieldInstance(String value, String language)
+public EdmFieldInstance(String value, String language, String resource)
+public String getResource()
+public void setResource(String resource)
+public boolean hasResource()
+@Override
+  public boolean isEmpty()
+public boolean isUrl()
+public String getUrl()
+@Override
+  public String toString()
+@Override
+  public int hashCode()
+@Override
+  public boolean equals(Object obj)
+
+// src/main/java/de/gwdg/metadataqa/api/model/LanguageSaturationType.java
+public enum LanguageSaturationType
+package de.gwdg.metadataqa.api.model;
+NA(-1.0)
+STRING(0.0)
+LANGUAGE(1.0)
+TRANSLATION(2.0)
+LINK(3.0)
+public boolean isTaggedLiteral()
+public double value()
+
+// src/main/java/de/gwdg/metadataqa/api/model/PathCacheFactory.java
+public class PathCacheFactory
+package de.gwdg.metadataqa.api.model;
+public static PathCache<? extends XmlFieldInstance> getInstance(Format format,
+                                                                  String content)
+
+// src/main/java/de/gwdg/metadataqa/api/model/XmlFieldInstance.java
+public class XmlFieldInstance implements Serializable
+package de.gwdg.metadataqa.api.model;
+public XmlFieldInstance()
+public XmlFieldInstance(String value)
+public XmlFieldInstance(String value, String language)
+public String getValue()
+public void setValue(String value)
+public boolean hasValue()
+public String getLanguage()
+public void setLanguage(String language)
+public boolean hasLanguage()
+public boolean isEmpty()
+@Override
+  public String toString()
+@Override
+  public int hashCode()
+@Override
+  public boolean equals(Object obj)
+
+// src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java
+public abstract class BasePathCache<T extends XmlFieldInstance> implements PathCache
+package de.gwdg.metadataqa.api.model.pathcache;
+protected String recordId;
+protected String content;
+protected final Map<String, List<T>> cache = new HashMap<>();
+protected final Map<String, Object> typedCache = new HashMap<>();
+protected final Map<String, Object> fragmentCache = new HashMap<>();
+public List<T> get(String path)
+public <E> E get(String path, Class<E> clazz)
+public List<T> get(String address, String path, Object jsonFragment)
+public List<T> get(String address, String path, Object jsonFragment, Class clazz)
+public Object getFragment(String address, String path, Object jsonFragment)
+public String getRecordId()
+public void setRecordId(String recordId)
+public Map<String, List<T>> getCache()
+public Map<String, Object> getFragmentCache()
+public String getContent()
+
+// src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java
+public class CsvPathCache<T extends XmlFieldInstance> extends BasePathCache<T>
+package de.gwdg.metadataqa.api.model.pathcache;
+public CsvPathCache(String content) throws InvalidJsonException
+public CsvPathCache(Object jsonDocument)
+public CsvPathCache(CsvReader csvReader, List<String> input)
+@Override
+  protected void set(String address, String path, Object jsonFragment, Class clazz)
+public List<T> read(String path, Object jsonFragment)
+public Object getFragment(String path)
+public Object getFragment(String address, String path, Object jsonFragment)
+public void setCsvReader(CsvReader csvReader)
+
+// src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java
+public class JsonPathCache<T extends XmlFieldInstance> extends BasePathCache<T>
+package de.gwdg.metadataqa.api.model.pathcache;
+public JsonPathCache(String content) throws InvalidJsonException
+public JsonPathCache(Object jsonDocument)
+@Override
+  protected void set(String address, String path, Object jsonFragment, Class clazz)
+public Object read(String path, Object jsonFragment)
+public Object getFragment(String path)
+
+// src/main/java/de/gwdg/metadataqa/api/model/pathcache/PathCache.java
+public interface PathCache<T extends XmlFieldInstance> extends Serializable
+package de.gwdg.metadataqa.api.model.pathcache;
+Object read(String path, Object jsonFragment);
+List<T> get(String path);
+List<T> get(String address, String path, Object jsonFragment);
+List<T> get(String address, String path, Object jsonFragment, Class clazz);
+Object getFragment(String path);
+Object getFragment(String address, String path, Object jsonFragment);
+String getRecordId();
+void setRecordId(String recordId);
+Map<String, List<T>> getCache();
+Map<String, Object> getFragmentCache();
+String getContent();
+
+// src/main/java/de/gwdg/metadataqa/api/model/pathcache/XmlPathCache.java
+public class XmlPathCache<T extends XmlFieldInstance> extends BasePathCache<T>
+package de.gwdg.metadataqa.api.model.pathcache;
+public XmlPathCache(String content) throws InvalidJsonException
+protected void set(String address, String path, Object jsonFragment, Class clazz)
+public List<T> read(String path, Object jsonFragment)
+public Object getFragment(String path)
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/BaseProblemCatalog.java
+public abstract class BaseProblemCatalog<T> implements Calculator
+package de.gwdg.metadataqa.api.problemcatalog;
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/DuplicatedStrings.java
+public class DuplicatedStrings extends ProblemDetector implements Serializable
+package de.gwdg.metadataqa.api.problemcatalog;
+public DuplicatedStrings(ProblemCatalog problemCatalog)
+@Override
+  public void update(PathCache cache, FieldCounter<Double> results)
+@Override
+  public String getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/EmptyStrings.java
+public class EmptyStrings extends ProblemDetector implements Serializable
+package de.gwdg.metadataqa.api.problemcatalog;
+public EmptyStrings(ProblemCatalog problemCatalog)
+@Override
+  public void update(PathCache cache, FieldCounter<Double> results)
+@Override
+  public String getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/FieldCounterBasedResult.java
+public class FieldCounterBasedResult<T> implements MetricResult
+package de.gwdg.metadataqa.api.problemcatalog;
+protected String name;
+protected FieldCounter<T> fieldCounter;
+protected boolean noCompression = false;
+public FieldCounterBasedResult(String name, FieldCounter<T> fieldCounter)
+@Override
+  public String getName()
+@Override
+  public Map<String, ? extends Object> getResultMap()
+@Override
+  public Map<String, Map<String, ? extends Object>> getLabelledResultMap()
+@Override
+  public String getCsv(boolean withLabels, CompressionLevel compressionLevel)
+@Override
+  public List<Object> getCsv()
+@Override
+  public List<String> getList(boolean withLabels, CompressionLevel compressionLevel)
+public MetricResult withNoCompression()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/LongSubject.java
+public class LongSubject extends ProblemDetector implements Serializable
+package de.gwdg.metadataqa.api.problemcatalog;
+public LongSubject(ProblemCatalog problemCatalog)
+@Override
+  public void update(PathCache cache, FieldCounter<Double> results)
+@Override
+  public String getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java
+public class ProblemCatalog extends BaseProblemCatalog<Double> implements Serializable, Observable
+package de.gwdg.metadataqa.api.problemcatalog;
+public ProblemCatalog(ProblemCatalogSchema schema)
+@Override
+  public String getCalculatorName()
+@Override
+  public void addObserver(Observer observer)
+@Override
+  public void deleteObserver(Observer observer)
+@Override
+  public void notifyObservers(FieldCounter<Double> fieldCounter)
+@Override
+  public List<MetricResult> measure(PathCache cache)
+@Override
+  public List<String> getHeader()
+public ProblemCatalogSchema getSchema()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemDetector.java
+public abstract class ProblemDetector implements Observer
+package de.gwdg.metadataqa.api.problemcatalog;
+protected ProblemCatalog problemCatalog;
+protected ProblemCatalogSchema schema;
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/TitleAndDescriptionAreSame.java
+public class TitleAndDescriptionAreSame extends ProblemDetector
+    implements Serializable
+package de.gwdg.metadataqa.api.problemcatalog;
+public TitleAndDescriptionAreSame(ProblemCatalog problemCatalog)
+@Override
+  public void update(PathCache cache, FieldCounter<Double> results)
+@Override
+  public String getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/problemcatalog/skos/AmbiguousPrefLabel.java
+public class AmbiguousPrefLabel extends ProblemDetector implements Serializable
+package de.gwdg.metadataqa.api.problemcatalog.skos;
+public AmbiguousPrefLabel(ProblemCatalog problemCatalog)
+@Override
+  public void update(PathCache cache, FieldCounter<Double> results)
+@Override
+  public String getHeader()
+
+// src/main/java/de/gwdg/metadataqa/api/rule/BaseRuleChecker.java
+public abstract class BaseRuleChecker implements RuleChecker
+package de.gwdg.metadataqa.api.rule;
+protected static final Logger LOGGER = Logger.getLogger(BaseRuleChecker.class.getCanonicalName());
+protected String id;
+protected Integer failureScore;
+protected Integer successScore;
+protected String header;
+protected Boolean hidden = false;
+@Override
+  public String getId()
+@Override
+  public void setId(String id)
+@Override
+  public Integer getFailureScore()
+@Override
+  public void setFailureScore(Integer failureScore)
+@Override
+  public Integer getSuccessScore()
+@Override
+  public void setSuccessScore(Integer successScore)
+@Override
+  public String getHeaderWithoutId()
+public String getHeader()
+public String getHeader(RuleCheckingOutputType outputType)
+protected void addOutput(FieldCounter<RuleCheckerOutput> results, boolean isNA, boolean allPassed, RuleCheckingOutputType outputType)
+public void setHidden()
+public boolean isHidden()
+public void setDebug()
+public boolean isDebug()
+
+// src/main/java/de/gwdg/metadataqa/api/rule/RuleCatalog.java
+public class RuleCatalog implements Calculator, Serializable
+package de.gwdg.metadataqa.api.rule;
+public RuleCatalog(Schema schema)
+@Override
+  public List<MetricResult> measure(PathCache cache)
+@Override
+  public List<String> getHeader()
+@Override
+  public String getCalculatorName()
+public RuleCatalog setOnlyIdInHeader(boolean onlyIdInHeader)
+public RuleCatalog setOutputType(RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/RuleChecker.java
+public interface RuleChecker extends Serializable
+package de.gwdg.metadataqa.api.rule;
+void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType);
+String getHeaderWithoutId();
+String getHeader();
+String getHeader(RuleCheckingOutputType outputType);
+Integer getFailureScore();
+void setFailureScore(Integer failureScore);
+Integer getSuccessScore();
+void setSuccessScore(Integer successScore);
+String getId();
+void setId(String id);
+void setHidden();
+boolean isHidden();
+void setDebug();
+
+// src/main/java/de/gwdg/metadataqa/api/rule/RuleCheckerOutput.java
+public class RuleCheckerOutput
+package de.gwdg.metadataqa.api.rule;
+public RuleCheckerOutput(RuleChecker ruleChecker, boolean isNA, boolean passed)
+public RuleCheckerOutput(RuleChecker ruleChecker, RuleCheckingOutputStatus status)
+public RuleCheckerOutput(RuleCheckingOutputStatus status, Integer score)
+public RuleCheckingOutputStatus getStatus()
+public Integer getScore()
+public String toString()
+public RuleCheckerOutput setOutputType(RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/RuleCheckingOutputStatus.java
+public enum RuleCheckingOutputStatus
+package de.gwdg.metadataqa.api.rule;
+NA(-1)
+FAILED(0)
+PASSED(1)
+public Object value()
+public String asString()
+public static RuleCheckingOutputStatus create(boolean isNA, boolean passed)
+public RuleCheckingOutputStatus negate()
+
+// src/main/java/de/gwdg/metadataqa/api/rule/RuleCheckingOutputType.java
+public enum RuleCheckingOutputType
+package de.gwdg.metadataqa.api.rule;
+STATUS
+SCORE
+BOTH
+
+// src/main/java/de/gwdg/metadataqa/api/rule/logical/AndChecker.java
+public class AndChecker extends LogicalChecker
+package de.gwdg.metadataqa.api.rule.logical;
+public static final String PREFIX = "and";
+public AndChecker(DataElement field, List<RuleChecker> checkers)
+public AndChecker(DataElement field, String header, List<RuleChecker> checkers)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/logical/LogicalChecker.java
+public abstract class LogicalChecker extends BaseRuleChecker
+package de.gwdg.metadataqa.api.rule.logical;
+protected DataElement field;
+protected List<RuleChecker> checkers;
+public LogicalChecker(DataElement field, String header)
+public List<RuleChecker> getCheckers()
+protected static String getChildrenHeader(List<RuleChecker> checkers)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/logical/NotChecker.java
+public class NotChecker extends LogicalChecker
+package de.gwdg.metadataqa.api.rule.logical;
+public static final String PREFIX = "not";
+public NotChecker(DataElement field, List<RuleChecker> checkers)
+public NotChecker(DataElement field, String header, List<RuleChecker> checkers)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/logical/OrChecker.java
+public class OrChecker extends LogicalChecker
+package de.gwdg.metadataqa.api.rule.logical;
+public static final String PREFIX = "or";
+public OrChecker(DataElement field, List<RuleChecker> checkers)
+public OrChecker(DataElement field, String header, List<RuleChecker> checkers)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/pairchecker/DisjointChecker.java
+public class DisjointChecker extends PropertyPairChecker
+package de.gwdg.metadataqa.api.rule.pairchecker;
+public static final String PREFIX = "disjoint";
+public DisjointChecker(DataElement field1, DataElement field2)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/pairchecker/EqualityChecker.java
+public class EqualityChecker extends PropertyPairChecker
+package de.gwdg.metadataqa.api.rule.pairchecker;
+public static final String PREFIX = "equals";
+protected String fixedValue;
+public EqualityChecker(DataElement field1, DataElement field2)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/pairchecker/LessThanPairChecker.java
+public class LessThanPairChecker extends PropertyPairChecker
+package de.gwdg.metadataqa.api.rule.pairchecker;
+public enum TYPE
+package de.gwdg.metadataqa.api.rule.pairchecker;
+LESS_THAN("lessThan")
+LESS_THAN_OR_EQUALS("lessThanOrEquals")
+public String getPrefix()
+public LessThanPairChecker(DataElement field1, DataElement field2, TYPE type)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+public static boolean lessThan(String value1, String value2)
+public static boolean lessThanOrEquals(String value1, String value2)
+public static boolean isNumeric(String value)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/pairchecker/PropertyPairChecker.java
+public abstract class PropertyPairChecker extends BaseRuleChecker
+package de.gwdg.metadataqa.api.rule.pairchecker;
+protected DataElement field1;
+protected DataElement field2;
+protected PropertyPairChecker(DataElement field1, DataElement field2, String prefix)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/ContentTypeChecker.java
+public class ContentTypeChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "contentType";
+protected List<String> fixedValues;
+public ContentTypeChecker(DataElement field, List<String> contentType)
+public ContentTypeChecker(DataElement field, String header, List<String> fixedValues)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/DependencyChecker.java
+public class DependencyChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "dependency";
+protected List<String> dependencies;
+public DependencyChecker(DataElement field, List<String> dependencies)
+public DependencyChecker(DataElement field, String header, List<String> dependencies)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+public void update(PathCache cache, FieldCounter<RuleCheckerOutput> localResults, RuleCheckingOutputType outputType,
+                     FieldCounter<RuleCheckerOutput> globalResults)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/EnumerationChecker.java
+public class EnumerationChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "in";
+protected List<String> fixedValues;
+public EnumerationChecker(DataElement field, List<String> fixedValues)
+public EnumerationChecker(DataElement field, String header, List<String> fixedValues)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/HasValueChecker.java
+public class HasValueChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "hasValue";
+protected String fixedValue;
+public HasValueChecker(DataElement field, String fixedValue)
+public HasValueChecker(DataElement field, String header, String fixedValue)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/ImageDimensionChecker.java
+public class ImageDimensionChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "imageDimension";
+protected Dimension dimensionRule;
+public ImageDimensionChecker(DataElement field, Dimension dimension)
+public ImageDimensionChecker(DataElement field, String header, Dimension dimension)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MaxCountChecker.java
+public class MaxCountChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "maxCount";
+protected Integer maxCount;
+public MaxCountChecker(DataElement field, int maxCount)
+public MaxCountChecker(DataElement field, int maxCount, boolean allowEmptyInstances)
+public MaxCountChecker(DataElement field, String header, int maxCount)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MaxLengthChecker.java
+public class MaxLengthChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "maxLength";
+protected Integer maxLength;
+public MaxLengthChecker(DataElement field, Integer maxLength)
+public MaxLengthChecker(DataElement field, String header, Integer maxLength)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MaxWordsChecker.java
+public class MaxWordsChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "maxWords";
+protected Integer maxWords;
+public MaxWordsChecker(DataElement field, int maxWords)
+public MaxWordsChecker(DataElement field, String header, int maxWords)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinCountChecker.java
+public class MinCountChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "minCount";
+protected Integer minCount;
+protected boolean allowEmptyInstances = false;
+public MinCountChecker(DataElement field, Integer minCount)
+public MinCountChecker(DataElement field, Integer minCount, boolean allowEmptyInstances)
+public MinCountChecker(DataElement field, String header, Integer minCount)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+public void setAllowEmptyInstances(boolean allowEmptyInstances)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinLengthChecker.java
+public class MinLengthChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "minLength";
+protected Integer minLength;
+public MinLengthChecker(DataElement field, Integer minLength)
+public MinLengthChecker(DataElement field, String header, Integer minLength)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java
+public class MinWordsChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "minWords";
+protected Integer minWords;
+public MinWordsChecker(DataElement field, int minWords)
+public MinWordsChecker(DataElement field, String header, int minWords)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/NumericValueChecker.java
+public class NumericValueChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public enum TYPE
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+MIN_INCLUSIVE("minInclusive")
+MAX_INCLUSIVE("maxInclusive")
+MIN_EXCLUSIVE("minExclusive")
+MAX_EXCLUSIVE("maxExclusive")
+protected double limit;
+protected TYPE type;
+public NumericValueChecker(DataElement field, int limit, TYPE type)
+public NumericValueChecker(DataElement field, double limit, TYPE type)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/PatternChecker.java
+public class PatternChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "pattern";
+protected Pattern pattern;
+public PatternChecker(DataElement field, String pattern)
+public PatternChecker(DataElement field, String header, String pattern)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/SingleFieldChecker.java
+public abstract class SingleFieldChecker extends BaseRuleChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+protected DataElement field;
+public SingleFieldChecker(DataElement field, String header)
+
+// src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java
+public class UniquenessChecker extends SingleFieldChecker
+package de.gwdg.metadataqa.api.rule.singlefieldchecker;
+public static final String PREFIX = "uniqueness";
+protected String solrField;
+public UniquenessChecker(DataElement field)
+public UniquenessChecker(DataElement field, String header)
+@Override
+  public void update(PathCache cache, FieldCounter<RuleCheckerOutput> results, RuleCheckingOutputType outputType)
+public void setSolrClient(SolrClient solrClient)
+
+// src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java
+public class BaseSchema implements Schema, CsvAwareSchema, Serializable
+package de.gwdg.metadataqa.api.schema;
+public BaseSchema()
+public BaseSchema addField(DataElement branch)
+public BaseSchema addField(String fieldName)
+public BaseSchema addFields(String... fields)
+public BaseSchema setFormat(Format format)
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+@Override
+  public List<DataElement> getRootChildrenPaths()
+@Override
+  public List<DataElement> getPaths()
+@Override
+  public DataElement getPathByLabel(String label)
+public BaseSchema addFieldGroup(FieldGroup fieldgroup)
+@Override
+  public List<FieldGroup> getFieldGroups()
+@Override
+  public List<String> getNoLanguageFields()
+@Override
+  public List<DataElement> getIndexFields()
+@Override
+  public Map<String, String> getExtractableFields()
+@Override
+  public void setExtractableFields(Map<String, String> extractableFields)
+@Override
+  public void addExtractableField(String label, String path)
+@Override
+  public List<String> getCategories()
+@Override
+  public List<RuleChecker> getRuleCheckers()
+@Override
+  public List<String> getHeader()
+@Override
+  public String toString()
+public void setCategories(List<String> categories)
+public void setNamespaces(Map<String, String> namespaces)
+@Override
+  public Map<String, String> getNamespaces()
+@Override
+  public DataElement getRecordId()
+public void setRecordId(DataElement recordId)
+
+// src/main/java/de/gwdg/metadataqa/api/schema/CsvAwareSchema.java
+public interface CsvAwareSchema
+package de.gwdg.metadataqa.api.schema;
+List<String> getHeader();
+
+// src/main/java/de/gwdg/metadataqa/api/schema/Format.java
+public enum Format
+package de.gwdg.metadataqa.api.schema;
+JSON
+XML
+CSV
+
+// src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java
+public class MarcJsonSchema implements Schema, ProblemCatalogSchema, Serializable
+package de.gwdg.metadataqa.api.schema;
+public static final String NOT_SUPPORTED_YET = "Not supported yet.";
+public static final String DATAFIELD_PATTERN = "$.datafield[?(@.tag == '%s')].subfield[?(@.code == '%s')].content";
+public static final String DATAFIELD_PARENT_PATTERN = "$.datafield[?(@.tag == '%s')]";
+public static final String DATAFIELD_IND1_PATTERN = "$.ind1";
+public static final String DATAFIELD_IND2_PATTERN = "$.ind2";
+public static final String DATAFIELD_CHILDREN_PATTERN = "$.subfield[?(@.code == '%s')].content";
+public static String createDatafieldPath(String tag, String code)
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+@Override
+  public List<DataElement> getRootChildrenPaths()
+@Override
+  public List<DataElement> getPaths()
+@Override
+  public List<FieldGroup> getFieldGroups()
+@Override
+  public List<String> getNoLanguageFields()
+@Override
+  public List<DataElement> getIndexFields()
+@Override
+  public Map<String, String> getExtractableFields()
+@Override
+  public void setExtractableFields(Map<String, String> extractableFields)
+@Override
+  public void addExtractableField(String label, String path)
+@Override
+  public List<String> getEmptyStringPaths()
+@Override
+  public String getSubjectPath()
+@Override
+  public String getTitlePath()
+@Override
+  public String getDescriptionPath()
+@Override
+  public DataElement getPathByLabel(String label)
+@Override
+  public DataElement getRecordId()
+@Override
+  public List<String> getCategories()
+@Override
+  public List<RuleChecker> getRuleCheckers()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/ProblemCatalogSchema.java
+public interface ProblemCatalogSchema extends Serializable
+package de.gwdg.metadataqa.api.schema;
+List<String> getEmptyStringPaths();
+String getSubjectPath();
+String getTitlePath();
+String getDescriptionPath();
+
+// src/main/java/de/gwdg/metadataqa/api/schema/Schema.java
+public interface Schema extends Serializable
+package de.gwdg.metadataqa.api.schema;
+Format getFormat();
+List<DataElement> getCollectionPaths();
+List<DataElement> getRootChildrenPaths();
+List<DataElement> getPaths();
+DataElement getPathByLabel(String label);
+DataElement getRecordId();
+List<FieldGroup> getFieldGroups();
+List<String> getNoLanguageFields();
+List<DataElement> getIndexFields();
+Map<String, String> getExtractableFields();
+void setExtractableFields(Map<String, String> extractableFields);
+void addExtractableField(String label, String path);
+List<String> getCategories();
+List<RuleChecker> getRuleCheckers();
+default Map<String, String> getNamespaces()
+default void checkConsistency()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/SchemaUtils.java
+public class SchemaUtils
+package de.gwdg.metadataqa.api.schema;
+public static List<RuleChecker> getRuleCheckers(Schema schema)
+public static void setSchemaForFields(Schema schema)
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanLimitedSchema.java
+public class EdmFullBeanLimitedSchema extends EdmSchema implements Serializable
+package de.gwdg.metadataqa.api.schema.edm;
+public EdmFullBeanLimitedSchema()
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanSchema.java
+public class EdmFullBeanSchema extends EdmSchema implements Serializable
+package de.gwdg.metadataqa.api.schema.edm;
+public static final String ABOUT = "$.['about']";
+public EdmFullBeanSchema()
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java
+public class EdmOaiPmLimitedJsonSchema extends EdmSchema implements Serializable
+package de.gwdg.metadataqa.api.schema.edm;
+public EdmOaiPmLimitedJsonSchema()
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+@Override
+  public List<DataElement> getRootChildrenPaths()
+@Override
+  public DataElement getPathByLabel(String label)
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhJsonSchema.java
+public class EdmOaiPmhJsonSchema extends EdmSchema implements Serializable
+package de.gwdg.metadataqa.api.schema.edm;
+public EdmOaiPmhJsonSchema()
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhXmlSchema.java
+public class EdmOaiPmhXmlSchema extends EdmSchema implements Serializable
+package de.gwdg.metadataqa.api.schema.edm;
+public EdmOaiPmhXmlSchema()
+@Override
+  public Format getFormat()
+@Override
+  public List<DataElement> getCollectionPaths()
+
+// src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java
+public abstract class EdmSchema implements Schema, ProblemCatalogSchema
+package de.gwdg.metadataqa.api.schema.edm;
+protected final Map<String, DataElement> paths = new LinkedHashMap<>();
+protected final Map<String, DataElement> collectionPaths = new LinkedHashMap<>();
+protected final List<FieldGroup> fieldGroups = new ArrayList<>();
+protected final List<String> noLanguageFields = new ArrayList<>();
+protected List<DataElement> indexFields;
+protected final List<String> emptyStrings = new ArrayList<>();
+protected String longSubjectPath;
+protected String titlePath;
+protected String descriptionPath;
+protected List<String> categories = null;
+protected List<RuleChecker> ruleCheckers;
+protected Map<String, String> extractableFields = new LinkedHashMap<>();
+protected void addPath(DataElement branch)
+@Override
+  public List<DataElement> getPaths()
+@Override
+  public List<DataElement> getRootChildrenPaths()
+@Override
+  public DataElement getPathByLabel(String label)
+@Override
+  public List<String> getCategories()
+@Override
+  public List<RuleChecker> getRuleCheckers()
+@Override
+  public List<FieldGroup> getFieldGroups()
+@Override
+  public List<String> getNoLanguageFields()
+@Override
+  public List<DataElement> getIndexFields()
+@Override
+  public List<String> getEmptyStringPaths()
+@Override
+  public String getSubjectPath()
+@Override
+  public String getTitlePath()
+@Override
+  public String getDescriptionPath()
+@Override
+  public Map<String, String> getExtractableFields()
+@Override
+  public void setExtractableFields(Map<String, String> extractableFields)
+@Override
+  public void addExtractableField(String label, String path)
+@Override
+  public DataElement getRecordId()
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/BinaryMaker.java
+public class BinaryMaker
+package de.gwdg.metadataqa.api.similarity;
+public BinaryMaker(List<String> canonicalFieldList)
+public String fieldListToBinary(List<String> actual)
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/Cluster.java
+public class Cluster implements Iterable<Term>
+package de.gwdg.metadataqa.api.similarity;
+public Cluster(Term term)
+@Override
+  public Iterator<Term> iterator()
+public Cluster addTerm(Term term)
+public boolean isActive()
+public void setActive(boolean active)
+public List<Term> getTerms()
+public Cluster merge(Cluster other)
+public boolean isSimilarTo(Cluster other, double treshold)
+public List<String> getTermList()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/Clustering.java
+public class Clustering
+package de.gwdg.metadataqa.api.similarity;
+public Clustering(List<String> patterns, double treshold)
+public Map<String, Cluster> getClusterIndex()
+public List<List<String>> getClusters()
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/ProfileReader.java
+public class ProfileReader
+package de.gwdg.metadataqa.api.similarity;
+public static final double DEFAULT_TRESHOLD = 0.97;
+public ProfileReader(List<String> canonicalFieldList, List<String> profiles)
+public Map<List<RecordPattern>, Double> buildCluster()
+public Map<List<RecordPattern>, Double> buildCluster(double treshold)
+public int getNext()
+public int count(List<RecordPattern> rows)
+public List<String> createBinaryPatternList()
+public static void main(String[] args) throws IOException
+public static List<String> parseFieldCountLine(String line)
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/RecordPattern.java
+public class RecordPattern
+package de.gwdg.metadataqa.api.similarity;
+public RecordPattern(BinaryMaker binaryMaker, List<String> rec)
+public String asCsv()
+public String getFields()
+public String getBinary()
+public List<String> getFieldList()
+public Integer getLength()
+public Integer getCount()
+public Double getPercent()
+public Integer getTotal()
+public Integer getNumberOfFields()
+public String getId()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/similarity/Term.java
+public class Term
+package de.gwdg.metadataqa.api.similarity;
+public Term(String value)
+public void setDistance(Term other, double distance)
+public String getValue()
+public double getDistance(Term other)
+public boolean hasDistance(Term other)
+public String formatDistances()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/DefaultSolrClient.java
+public class DefaultSolrClient implements SolrClient, Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+public DefaultSolrClient(SolrConfiguration solrConfiguration)
+public String getSolrSearchResponse(String solrField, String value)
+@Override
+  public String getTfIdfResponse(String params, String recordId)
+public String buildUrl(String solrField, String value)
+public String getSolrBasePath()
+public String getSolrSearchPattern()
+public String getSolrSearchAllPattern()
+public void indexMap(String id, Map<String, List<String>> objectMap) throws IOException, SolrServerException
+@Override
+  public void commit()
+@Override
+  public void deleteAll()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/SolrClient.java
+public interface SolrClient extends Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+String getSolrSearchResponse(String solrField, String value);
+String getTfIdfResponse(String params, String recordId);
+void indexMap(String id, Map<String, List<String>> objectMap) throws IOException, SolrServerException;
+void commit();
+void deleteAll();
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/SolrConfiguration.java
+public class SolrConfiguration implements Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+public SolrConfiguration()
+public SolrConfiguration(String solrHost, String solrPort, String solrPath)
+public String getSolrHost()
+public String getSolrPort()
+public String getSolrPath()
+public String getUrl()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/TfIdf.java
+public class TfIdf implements Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+public TfIdf(String term, int tf, int df, double tfIdf)
+public String getTerm()
+public int getTf()
+public int getDf()
+public double getTfIdf()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/TfIdfExtractor.java
+public class TfIdfExtractor
+package de.gwdg.metadataqa.api.uniqueness;
+public TfIdfExtractor(Schema schema)
+public FieldCounter<Double> extract(String jsonString, String recordId)
+public FieldCounter<Double> extract(String jsonString, String recordId, boolean doCollectTerms)
+public Map<String, List<TfIdf>> getTermsCollection()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessExtractor.java
+public class UniquenessExtractor implements Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+public UniquenessExtractor()
+public static Integer extractNumFound(String jsonString)
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java
+public class UniquenessField implements Serializable
+package de.gwdg.metadataqa.api.uniqueness;
+public UniquenessField(String label)
+public String getSolrField()
+public void setSolrField(String solrField)
+public String getPath()
+public void setPath(String path)
+public int getTotal()
+public void setTotal(int total)
+public void setScoreForUniqueValue(double scoreForUniqueValue)
+public double getScoreForUniqueValue()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessFieldCalculator.java
+public class UniquenessFieldCalculator
+package de.gwdg.metadataqa.api.uniqueness;
+public UniquenessFieldCalculator(PathCache cache,
+                                   String recordId,
+                                   SolrClient solrClient,
+                                   UniquenessField solrField)
+public void calculate()
+public static double calculateScore(double total, double actual)
+public double getAverageCount()
+public double getAverageScore()
+
+// src/main/java/de/gwdg/metadataqa/api/util/CompressionLevel.java
+public enum CompressionLevel
+package de.gwdg.metadataqa.api.util;
+ZERO(0)
+NORMAL(1)
+WITHOUT_TRAILING_ZEROS(2)
+public int value()
+
+// src/main/java/de/gwdg/metadataqa/api/util/ContentTypeExtractor.java
+public class ContentTypeExtractor
+package de.gwdg.metadataqa.api.util;
+public static String getContentType(String url) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/util/Converter.java
+public interface Converter
+package de.gwdg.metadataqa.api.util;
+public static Double asDouble(Object value)
+public static Integer asInteger(Object value)
+public static String asString(Object value)
+public static String compressNumber(String value, CompressionLevel compressionLevel)
+public static List<Object> jsonObjectToList(Object jsonFragment, Schema schema)
+public static List<Object> jsonObjectToList(Object jsonFragment)
+
+// src/main/java/de/gwdg/metadataqa/api/util/CsvReader.java
+public class CsvReader implements Serializable
+package de.gwdg.metadataqa.api.util;
+public CsvReader()
+public CsvReader(ICSVParser parser)
+public CsvReader setHeader(List<String> header)
+public CsvReader setHeader(String[] header)
+public CsvReader setHeader(String header) throws IOException
+public List<String> getHeader()
+public String[] asArray(String input) throws IOException
+public Map<String, String> asMap(String input) throws IOException
+public Map<String, String> createMap(String[] columns)
+public Map<String, String> createMap(List<String> columns)
+public static String toCsv(String[] cells) throws IOException
+public boolean isHeaderAware()
+public CsvReader setHeaderAware(boolean headerAware)
+
+// src/main/java/de/gwdg/metadataqa/api/util/Dimension.java
+public class Dimension
+package de.gwdg.metadataqa.api.util;
+public Dimension()
+public Integer getMinWidth()
+public void setMinWidth(Integer minWidth)
+public Dimension withMinWidth(Integer minWidth)
+public Integer getMaxWidth()
+public void setMaxWidth(Integer maxWidth)
+public Dimension withMaxWidth(Integer maxWidth)
+public Integer getMinHeight()
+public void setMinHeight(Integer minHeight)
+public Dimension withMinHeight(Integer minHeight)
+public Integer getMaxHeight()
+public void setMaxHeight(Integer maxHeight)
+public Dimension withMaxHeight(Integer maxHeight)
+public Integer getMinShortside()
+public void setMinShortside(Integer minShortside)
+public Dimension withMinShortside(Integer minShort)
+public Integer getMaxShortside()
+public void setMaxShortside(Integer maxShortside)
+public Dimension withMaxShortside(Integer maxShort)
+public Integer getMinLongside()
+public void setMinLongside(Integer minLongside)
+public Dimension withMinLongside(Integer minLong)
+public Integer getMaxLongside()
+public void setMaxLongside(Integer maxLongside)
+public Dimension withMaxLongside(Integer maxLong)
+
+// src/main/java/de/gwdg/metadataqa/api/util/DimensionDao.java
+public class DimensionDao
+package de.gwdg.metadataqa.api.util;
+public DimensionDao(Integer width, Integer height)
+public Integer getWidth()
+public Integer getHeight()
+public Integer getShort()
+public Integer getLong()
+
+// src/main/java/de/gwdg/metadataqa/api/util/ExceptionUtils.java
+public final class ExceptionUtils
+package de.gwdg.metadataqa.api.util;
+public static String extractRelevantPath(Exception e)
+
+// src/main/java/de/gwdg/metadataqa/api/util/FileUtils.java
+public abstract class FileUtils
+package de.gwdg.metadataqa.api.util;
+public static List<String> readLinesFromResource(String fileName)
+      throws URISyntaxException, IOException
+public static Path getPath(String fileName) throws IOException, URISyntaxException
+public static String readFirstLineFromResource(String fileName)
+      throws URISyntaxException, IOException
+public static String readContentFromResource(String fileName)
+      throws URISyntaxException, IOException
+public static String readFromUrl(String url) throws IOException
+public static List<String> readLinesFromFile(String fileName) throws IOException
+public static String readFirstLineFromFile(String fileName) throws IOException
+public static String escape(String value)
+
+// src/main/java/de/gwdg/metadataqa/api/util/ImageDimensionExtractor.java
+public class ImageDimensionExtractor
+package de.gwdg.metadataqa.api.util;
+public static DimensionDao extractRemote(String url) throws IOException
+public static DimensionDao extractLocal(String filename) throws IOException
+
+// src/main/java/de/gwdg/metadataqa/api/util/InstanceCounter.java
+public class InstanceCounter
+package de.gwdg.metadataqa.api.util;
+public InstanceCounter(PathCache cache, DataElement field)
+public InstanceCounter(PathCache cache, DataElement field, boolean allowEmptyInstances)
+public boolean isNA()
+public int getCount()
+@Override
+  public String toString()
+
+// src/main/java/de/gwdg/metadataqa/api/util/SchemaFactory.java
+public class SchemaFactory
+package de.gwdg.metadataqa.api.util;
+public static Schema fromConfig(SchemaConfiguration config)
+
+// src/main/java/de/gwdg/metadataqa/api/util/SkippedEntitySelector.java
+public class SkippedEntitySelector<T extends XmlFieldInstance> implements Serializable
+package de.gwdg.metadataqa.api.util;
+public SkippedEntitySelector()
+public SkippedEntitySelector(SkippedEntryChecker skippedEntryChecker)
+public boolean isCollectionSkippable(List<String> skippableIds,
+                                       DataElement collectionBranch,
+                                       int i,
+                                       PathCache<T> cache,
+                                       Object jsonFragment)
+public void setSkippedEntryChecker(SkippedEntryChecker skippedEntryChecker)
+public SkippedEntryChecker getSkippedEntryChecker()
+
+// src/main/java/de/gwdg/metadataqa/api/util/StringDuplicationDetector.java
+public final class StringDuplicationDetector
+package de.gwdg.metadataqa.api.util;
+public static boolean isDuplicated(final String input)
+
+// src/main/java/de/gwdg/metadataqa/api/xml/XPathWrapper.java
+public class XPathWrapper implements Serializable
+package de.gwdg.metadataqa.api.xml;
+public XPathWrapper(String input)
+public XPathWrapper(String input, Map<String, String> customNamespaces)
+public XPathWrapper(File input)
+public XPathWrapper(File input, Map<String, String> customNamespaces)
+public XPathWrapper(String input, boolean fromString)
+public void parseContent(String content)
+public List<EdmFieldInstance> extractFieldInstanceList(String xpath)
+public List<EdmFieldInstance> extractFieldInstanceList(Object context, String xpath)
+public List<Node> extractNodes(String xpath)
+public List<Node> extractNodes(Object context, String xpath)
+public String getAttribute(NamedNodeMap attributes, String prefix, String name)
+public XPath getXpathEngine()
+public Document getDocument()
+public static void setXpathEngine(XPath _xpathEngine)
+public static void setXpathEngine(Map<String, String> namespaces)
+
+// src/main/java/de/gwdg/metadataqa/api/xml/XpathEngineFactory.java
+public class XpathEngineFactory
+package de.gwdg.metadataqa.api.xml;
+public static XPath initializeEngine()
+public static XPath initializeEngine(Map<String, String> customNamespaces)

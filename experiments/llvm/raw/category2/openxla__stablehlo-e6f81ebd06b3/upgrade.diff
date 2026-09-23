@@ -1,0 +1,125 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index a66a072d..7573673f 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-7189c4bb83d90c383741a9480fceca9c7bf74b27
++87d42c13cd6b119240781f31e5869981d500a186
+diff --git a/stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h b/stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h
+index 1419f704..2fe0e3bc 100644
+--- a/stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h
++++ b/stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h
+@@ -163,22 +163,22 @@ SmallVector<Attribute> getFloatAttrs(ArrayRef<T> values, FloatType type) {
+ //////////////////////
+ template <typename T>
+ typename std::enable_if<std::is_floating_point_v<T>,
+-                        std::complex<APFloat>>::type
++                        Complex<APFloat>>::type
+ getComplexValue(std::complex<T> value, FloatType floatType) {
+   FloatAttr realAttr = getFloatAttr(value.real(), floatType);
+   FloatAttr imagAttr = getFloatAttr(value.imag(), floatType);
+-  return std::complex<APFloat>(realAttr.getValue(), imagAttr.getValue());
++  return Complex<APFloat>(realAttr.getValue(), imagAttr.getValue());
+ }
+ template <typename T>
+-std::complex<APFloat> getComplexValue(T value, FloatType floatType) {
++Complex<APFloat> getComplexValue(T value, FloatType floatType) {
+   FloatAttr realAttr = getFloatAttr(value, floatType);
+-  return std::complex<APFloat>(realAttr.getValue(), toAPFloat(0.0, floatType));
++  return Complex<APFloat>(realAttr.getValue(), toAPFloat(0.0, floatType));
+ }
+ template <typename T>
+-SmallVector<std::complex<APFloat>> getComplexValues(ArrayRef<T> values,
+-                                                    FloatType floatType) {
++SmallVector<Complex<APFloat>> getComplexValues(ArrayRef<T> values,
++                                              FloatType floatType) {
+   return llvm::to_vector(
+-      llvm::map_range(values, [&](T value) -> std::complex<APFloat> {
++      llvm::map_range(values, [&](T value) -> Complex<APFloat> {
+         return getComplexValue(value, floatType);
+       }));
+ }
+@@ -225,7 +225,7 @@ DenseElementsAttr makeConstant(T value, RankedTensorType tensorType) {
+           llvm::report_fatal_error(
+               "makeConstant with non-float complex type is unsupported.");
+ 
+-        std::complex<APFloat> complexValue =
++        Complex<APFloat> complexValue =
+             detail::getComplexValue(value, floatType);
+         return DenseElementsAttr::get(tensorType, complexValue);
+       })
+@@ -262,7 +262,7 @@ DenseElementsAttr makeConstant(ArrayRef<T> values,
+           llvm::report_fatal_error(
+               "makeConstant with non-float complex type is unsupported.");
+ 
+-        SmallVector<std::complex<APFloat>> complexValues =
++        SmallVector<Complex<APFloat>> complexValues =
+             detail::getComplexValues(values, floatType);
+         return DenseElementsAttr::get(tensorType, complexValues);
+       })
+diff --git a/stablehlo/reference/Ops.cpp b/stablehlo/reference/Ops.cpp
+index 2f9d3b6e..802166e0 100644
+--- a/stablehlo/reference/Ops.cpp
++++ b/stablehlo/reference/Ops.cpp
+@@ -1868,7 +1868,7 @@ Tensor fftOp(const Tensor& operand, const FftType fftType,
+     // compute IFFT as conjugation, FFT, conjugation and normalization
+     Tensor result(operand);
+     for (auto d = fftDims.begin(); d != fftDims.end(); ++d) {
+-      auto divisorValue = std::complex<APFloat>(
++      auto divisorValue = Complex<APFloat>(
+           APFloat(static_cast<double>(resultType.getDimSize(*d))),
+           APFloat(0.0));
+       auto divisor =
+diff --git a/stablehlo/reference/Tensor.cpp b/stablehlo/reference/Tensor.cpp
+index 648f5567..9ff6d782 100644
+--- a/stablehlo/reference/Tensor.cpp
++++ b/stablehlo/reference/Tensor.cpp
+@@ -539,8 +539,8 @@ Tensor makeTensor(DenseElementsAttr attr) {
+     auto complexElemTy = cast<ComplexType>(elementType).getElementType();
+     if (complexElemTy.isF32()) {
+       auto complexValues = llvm::map_to_vector(
+-          attr.getValues<std::complex<APFloat>>(),
+-          [&](std::complex<APFloat> value) -> std::complex<float> {
++          attr.getValues<Complex<APFloat>>(),
++          [&](Complex<APFloat> value) -> std::complex<float> {
+             return std::complex<float>(value.real().convertToFloat(),
+                                        value.imag().convertToFloat());
+           });
+@@ -551,8 +551,8 @@ Tensor makeTensor(DenseElementsAttr attr) {
+     }
+     if (complexElemTy.isF64()) {
+       auto complexValues = llvm::map_to_vector(
+-          attr.getValues<std::complex<APFloat>>(),
+-          [&](std::complex<APFloat> value) -> std::complex<double> {
++          attr.getValues<Complex<APFloat>>(),
++          [&](Complex<APFloat> value) -> std::complex<double> {
+             return std::complex<double>(value.real().convertToDouble(),
+                                         value.imag().convertToDouble());
+           });
+diff --git a/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp b/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
+index aac692cd..4f404bef 100644
+--- a/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
++++ b/stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp
+@@ -125,8 +125,7 @@ DenseElementsAttr getScalarOfType(Type ty, int64_t rawValue) {
+     if (auto floatTy = mlir::cast<FloatType>(complexTy.getElementType())) {
+       APFloat real(floatTy.getFloatSemantics(), rawValue);
+       APFloat imag = APFloat::getZero(floatTy.getFloatSemantics());
+-      return DenseElementsAttr::get(scalarTy,
+-                                    std::complex<APFloat>(real, imag));
++      return DenseElementsAttr::get(scalarTy, Complex<APFloat>(real, imag));
+     }
+   }
+   llvm::report_fatal_error("unsupported type");
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp b/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp
+index 622f23c4..d2cf9aae 100644
+--- a/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp
++++ b/stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp
+@@ -112,7 +112,7 @@ class LazyPlaceholderValue {
+         bool losesInfo;
+         apFloatZero.convert(realImagComponentFloatType.getFloatSemantics(),
+                             llvm::RoundingMode::NearestTiesToEven, &losesInfo);
+-        std::complex<APFloat> complexZeroScalar(apFloatZero, apFloatZero);
++        Complex<APFloat> complexZeroScalar(apFloatZero, apFloatZero);
+         auto complexZeroSplat =
+             SplatElementsAttr::get(shapedType, complexZeroScalar);
+         return LazyPlaceholderValue(

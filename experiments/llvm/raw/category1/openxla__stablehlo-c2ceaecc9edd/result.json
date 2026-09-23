@@ -1,0 +1,100 @@
+{
+  "instance_id": "openxla__stablehlo-c2ceaecc9edd",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "c2ceaecc9eddccd090db51ed609454f34fa6157d",
+  "parent_commit": "4e62ae5d4f8f42f8c1c3d6304686fd9c6d164daf",
+  "llvm_hash_before": "87d42c13cd6b119240781f31e5869981d500a186",
+  "llvm_hash_after": "b713aaedb6eedd7d20f666038d945e50eafd4c27",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "",
+  "validation_budget": {
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "build_tools/llvm_version.txt",
+    "stablehlo/conversions/linalg/tests/lit.cfg.py",
+    "stablehlo/conversions/tosa/tests/lit.cfg.py",
+    "stablehlo/dialect/Base.td",
+    "stablehlo/testdata/lit.cfg.py",
+    "stablehlo/tests/lit.cfg.py"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/openxla__stablehlo/three-way-mcp-v3/category1/openxla__stablehlo-c2ceaecc9edd",
+  "diff_stat": {
+    "total": {
+      "insertions": 7,
+      "deletions": 7,
+      "files_changed": 6
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/linalg/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/tosa/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/dialect/Base.td": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "stablehlo/testdata/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "FAILED: stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o \n/usr/bin/clang++-19 -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GLIBCXX_USE_CXX11_ABI=1 -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/stablehlo/llvm-project/llvm/include -Iexternal/repos/stablehlo/llvm-build/include -Iexternal/repos/stablehlo/llvm-project/mlir/include -Iexternal/repos/stablehlo/llvm-build/tools/mlir/include -Iexternal/repos/stablehlo -Iexternal/repos/stablehlo/build -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Werror=unguarded-availability-new -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wmissing-field-initializers -Wimplicit-fallthrough -Wcovered-switch-default -Wno-noexcept-type -Wnon-virtual-dtor -Wdelete-non-virtual-dtor -Wsuggest-override -Wstring-conversion -Wno-pass-failed -Wmisleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -Xclang -fno-pch-timestamp -O3 -DNDEBUG -std=gnu++17 -UNDEBUG -fno-exceptions -funwind-tables -fno-rtti -MD -MT stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o -MF stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o.d -o stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o -c external/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3724:26: error: no member named 'getEmptyKey' in 'llvm::DenseMapInfo<long>'; did you mean simply 'getEmptyKey'?\n 3724 |     return NonSpatialDim(DenseMapInfo<int64_t>::getEmptyKey());\n      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                          getEmptyKey\n...\n 3723 |   static inline NonSpatialDim getEmptyKey() {\n      |                               ^\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3728:26: error: no member named 'getTombstoneKey' in 'llvm::DenseMapInfo<long>'; did you mean simply 'getTombstoneKey'?\n 3728 |     return NonSpatialDim(DenseMapInfo<int64_t>::getTombstoneKey());\n      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                          getTombstoneKey\n...\n[169/200] Building CXX object stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o\nFAILED: stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o \n/usr/bin/clang++-19 -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GLIBCXX_USE_CXX11_ABI=1 -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/stablehlo/llvm-project/llvm/include -Iexternal/repos/stablehlo/llvm-build/include -Iexternal/repos/stablehlo/llvm-project/mlir/include -Iexternal/repos/stablehlo/llvm-build/tools/mlir/include -Iexternal/repos/stablehlo -Iexternal/repos/stablehlo/build -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Werror=unguarded-availability-new -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wmissing-field-initializers -Wimplicit-fallthrough -Wcovered-switch-default -Wno-noexcept-type -Wnon-virtual-dtor -Wdelete-non-virtual-dtor -Wsuggest-override -Wstring-conversion -Wno-pass-failed -Wmisleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -Xclang -fno-pch-timestamp -O3 -DNDEBUG -std=gnu++17 -UNDEBUG -fno-exceptions -funwind-tables -fno-rtti -MD -MT stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o -MF stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o.d -o stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o -c external/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3724:26: error: no member named 'getEmptyKey' in 'llvm::DenseMapInfo<long>'; did you mean simply 'getEmptyKey'?\n...\n 3724 |     return NonSpatialDim(DenseMapInfo<int64_t>::getEmptyKey());\n      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                          getEmptyKey\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3723:31: note: 'getEmptyKey' declared here\n 3723 |   static inline NonSpatialDim getEmptyKey() {\n      |                               ^\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3728:26: error: no member named 'getTombstoneKey' in 'llvm::DenseMapInfo<long>'; did you mean simply 'getTombstoneKey'?\n 3728 |     return NonSpatialDim(DenseMapInfo<int64_t>::getTombstoneKey());\n      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                          getTombstoneKey\nexternal/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:3727:31: note: 'getTombstoneKey' declared here\n 3727 |   static inline NonSpatialDim getTombstoneKey() {\n      |                               ^\n2 errors generated.\n[170/200] Building CXX object stablehlo/transforms/CMakeFiles/obj.StablehloPasses.dir/StablehloLegalizeToVhlo.cpp.o\n[171/200] Building CXX object stablehlo/dialect/CMakeFiles/obj.ChloOps.dir/ChloOps.cpp.o\n[172/200] Building CXX object stablehlo/dialect/CMakeFiles/obj.VhloOps.dir/VhloOps.cpp.o\nninja: build stopped: subcommand failed.\n\n",
+  "start_time": "2026-09-20T07:56:43.812177+08:00",
+  "end_time": "2026-09-20T08:09:01.323544+08:00",
+  "duration_sec": 737.51
+}

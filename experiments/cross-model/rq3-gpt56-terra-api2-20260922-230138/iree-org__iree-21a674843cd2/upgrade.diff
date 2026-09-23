@@ -1,0 +1,113 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+index 6eb1c3bc51..f1bf63fbda 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+@@ -161,4 +161,11 @@ LogicalResult InnerTiledOp::getResultTilePosition(
+   return success();
+ }
+ 
++FailureOr<TilingResult> InnerTiledOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes,
++    ArrayRef<InnerTileAlignment> innerTileAlignments) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
+ } // namespace mlir::iree_compiler::IREE::Codegen
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+index d51bf6e380..3259c5e092 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+@@ -4022,6 +4022,12 @@ struct ConcatOpTilingExternalModel
+   getTiledImplementation(Operation *op, OpBuilder &builder,
+                          ArrayRef<OpFoldResult> offsets,
+                          ArrayRef<OpFoldResult> sizes) const;
++  FailureOr<TilingResult> getTiledImplementation(
++      Operation *op, OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++      ArrayRef<OpFoldResult> sizes,
++      ArrayRef<InnerTileAlignment> innerTileAlignments) const {
++    return getTiledImplementation(op, builder, offsets, sizes);
++  }
+ 
+   FailureOr<TilingResult>
+   generateResultTileValue(Operation *op, OpBuilder &builder,
+@@ -4029,6 +4035,13 @@ struct ConcatOpTilingExternalModel
+                           ArrayRef<OpFoldResult> sizes) const {
+     return getTiledImplementation(op, builder, offsets, sizes);
+   }
++  FailureOr<TilingResult> generateResultTileValue(
++      Operation *op, OpBuilder &builder, unsigned resultNumber,
++      ArrayRef<OpFoldResult> offsets, ArrayRef<OpFoldResult> sizes,
++      ArrayRef<InnerTileAlignment> innerTileAlignments) const {
++    return getTiledImplementation(op, builder, offsets, sizes,
++                                  innerTileAlignments);
++  }
+ 
+   LogicalResult
+   getResultTilePosition(Operation *op, OpBuilder &builder,
+@@ -4106,4 +4119,65 @@ void registerConcatOpTilingInterfaceExternalModel(MLIRContext *ctx) {
+   tensor::ConcatOp::attachInterface<ConcatOpTilingExternalModel>(*ctx);
+ }
+ 
++// Compatibility overloads for the hint-bearing TilingInterface methods added
++// by the upgraded MLIR. These operations do not consume inner-tile hints.
++#define IREE_FORWARD_TILING_HINTS(Op)                                      \
++  FailureOr<TilingResult> Op::getTiledImplementation(                     \
++      OpBuilder &builder, ArrayRef<OpFoldResult> offsets,                 \
++      ArrayRef<OpFoldResult> sizes,                                        \
++      ArrayRef<InnerTileAlignment> innerTileAlignments) {                  \
++    return getTiledImplementation(builder, offsets, sizes);                \
++  }
++
++IREE_FORWARD_TILING_HINTS(ScatterOp)
++IREE_FORWARD_TILING_HINTS(GatherOp)
++IREE_FORWARD_TILING_HINTS(MapLoadOp)
++IREE_FORWARD_TILING_HINTS(MapStoreOp)
++IREE_FORWARD_TILING_HINTS(SortOp)
++IREE_FORWARD_TILING_HINTS(FftOp)
++IREE_FORWARD_TILING_HINTS(ScanOp)
++IREE_FORWARD_TILING_HINTS(TopkOp)
++IREE_FORWARD_TILING_HINTS(TopkV2Op)
++IREE_FORWARD_TILING_HINTS(ArgCompareOp)
++IREE_FORWARD_TILING_HINTS(ExpReductionOp)
++IREE_FORWARD_TILING_HINTS(Im2colOp)
++IREE_FORWARD_TILING_HINTS(WinogradInputTransformOp)
++IREE_FORWARD_TILING_HINTS(WinogradFilterTransformOp)
++IREE_FORWARD_TILING_HINTS(WinogradOutputTransformOp)
++IREE_FORWARD_TILING_HINTS(AttentionOp)
++IREE_FORWARD_TILING_HINTS(OnlineAttentionOp)
++IREE_FORWARD_TILING_HINTS(CustomOp)
++#undef IREE_FORWARD_TILING_HINTS
++
++#define IREE_FORWARD_GENERATE_HINTS(Op)                                    \
++  FailureOr<TilingResult> Op::generateResultTileValue(                    \
++      OpBuilder &builder, unsigned resultNumber,                          \
++      ArrayRef<OpFoldResult> offsets, ArrayRef<OpFoldResult> sizes,        \
++      ArrayRef<InnerTileAlignment> innerTileAlignments) {                  \
++    return generateResultTileValue(builder, resultNumber, offsets, sizes);  \
++  }
++
++IREE_FORWARD_GENERATE_HINTS(GatherOp)
++IREE_FORWARD_GENERATE_HINTS(MapLoadOp)
++IREE_FORWARD_GENERATE_HINTS(ArgCompareOp)
++IREE_FORWARD_GENERATE_HINTS(ExpReductionOp)
++IREE_FORWARD_GENERATE_HINTS(Im2colOp)
++IREE_FORWARD_GENERATE_HINTS(AttentionOp)
++#undef IREE_FORWARD_GENERATE_HINTS
++
++#define IREE_FORWARD_OPERAND_TILES(Op)                                     \
++  FailureOr<TilingResult> Op::getTiledImplementationFromOperandTiles(      \
++      OpBuilder &builder, ArrayRef<unsigned> operandNumbers,               \
++      ArrayRef<SmallVector<OpFoldResult>> allOffsets,                      \
++      ArrayRef<SmallVector<OpFoldResult>> allSizes,                        \
++      ArrayRef<InnerTileAlignment> innerTileAlignments) {                  \
++    return getTiledImplementationFromOperandTiles(                         \
++        builder, operandNumbers, allOffsets, allSizes);                    \
++  }
++
++IREE_FORWARD_OPERAND_TILES(ScatterOp)
++IREE_FORWARD_OPERAND_TILES(MapLoadOp)
++IREE_FORWARD_OPERAND_TILES(MapStoreOp)
++#undef IREE_FORWARD_OPERAND_TILES
++
+ } // namespace mlir::iree_compiler::IREE::LinalgExt

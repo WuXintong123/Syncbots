@@ -1,0 +1,113 @@
+{
+  "instance_id": "triton-lang__triton-3a93d6fdba95",
+  "repo": "triton-lang/triton",
+  "commit_hash": "3a93d6fdba9549abe0d57c24c04fd9fbf5168bf8",
+  "parent_commit": "bea27e37b6585e602322d3206dd0b8fcefe8523a",
+  "llvm_hash_before": "064f02dac0c81c19350a74415b3245f42fed09dc",
+  "llvm_hash_after": "f6ded0be897e2878612dd903f7e8bb85448269e5",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 14,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "wall_clock_timeout",
+  "validation_budget": {
+    "reason": "wall_clock_timeout",
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 1,
+    "build_attempts": 0,
+    "test_attempts": 1,
+    "test_exemptions": 3,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 3,
+  "build_attempts": 0,
+  "max_validations": 4,
+  "validation_attempts": 1,
+  "test_attempts": 1,
+  "test_exemptions": 3,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "cmake/llvm-hash.txt",
+    "test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/CMakeLists.txt",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp",
+    "third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp",
+    "third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp",
+    "third_party/amd/python/triton_amd.cc",
+    "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/triton-lang__triton/three-way-mcp-v3/category3/triton-lang__triton-3a93d6fdba95",
+  "diff_stat": {
+    "total": {
+      "insertions": 34,
+      "deletions": 20,
+      "files_changed": 9
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "test/LLVMIR/convert-to-llvmir-with-dbg-info.mlir": {
+        "insertions": 3,
+        "deletions": 2
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/BufferOpsEmitter.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 0
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp": {
+        "insertions": 8,
+        "deletions": 1
+      },
+      "third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp": {
+        "insertions": 3,
+        "deletions": 5
+      },
+      "third_party/amd/lib/TritonAMDGPUTransforms/Utility.cpp": {
+        "insertions": 4,
+        "deletions": 5
+      },
+      "third_party/amd/python/triton_amd.cc": {
+        "insertions": 4,
+        "deletions": 4
+      },
+      "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TritonGPUToLLVM.cpp": {
+        "insertions": 8,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "ninja -C external/repos/triton/build/cmake.linux-x86_64-cpython-3.11 check-triton-lit-tests\nninja: Entering directory `external/repos/triton/build/cmake.linux-x86_64-cpython-3.11'\n[0/1] Running the triton regression tests\n-- Testing: 204 tests, 192 workers --\nTesting:  0.. 10.. 20.. 30.\nFAIL: TRITON :: TritonGPU/global_scratch_to_llvm.mlir (143 of 204)\n******************** TEST 'TRITON :: TritonGPU/global_scratch_to_llvm.mlir' FAILED ********************\nExit Code: 2\n\nCommand Output (stderr):\n--\nRUN: at line 1: external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir -allow-unregistered-dialect --tritongpu-global-scratch-memory-allocation --convert-triton-gpu-to-llvm | FileCheck external/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir\n+ external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir -allow-unregistered-dialect --tritongpu-global-scratch-memory-allocation --convert-triton-gpu-to-llvm\n+ FileCheck external/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir\nexternal/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir:14:12: error: 'llvm.getelementptr' op using value defined outside the region\n      %0 = ttg.global_scratch_alloc {alignment = 8 : i32, nbytes = 100 : i32, ttg.global_scratch_memory_offset = 0 : i32} : !tt.ptr<i8>\n           ^\nexternal/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir:14:12: note: see current operation: %13 = \"llvm.getelementptr\"(<<UNKNOWN SSA VALUE>>, %12) <{elem_type = i8, noWrapFlags = 0 : i32, rawConstantIndices = array<i32: -2147483648>}> : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>\nexternal/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir:12:5: note: required by region isolation constraints\n    partition0() num_warps(1) {\n    ^\nFileCheck error: '<stdin>' is empty.\nFileCheck command line:  FileCheck external/repos/triton/test/TritonGPU/global_scratch_to_llvm.mlir\n\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90..\n********************\nFailed Tests (1):\n  TRITON :: TritonGPU/global_scratch_to_llvm.mlir\n\n\nTesting Time: 1.31s\n\nTotal Discovered Tests: 204\n  Passed: 203 (99.51%)\n  Failed:   1 (0.49%)\nFAILED: [code=1] test/CMakeFiles/check-triton-lit-tests external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests \ncd external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test && ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/python ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/lit -Dfilecheck=external/repos/triton/.llvm-project/build/./lib/../bin/FileCheck -sv external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test\nninja: build stopped: subcommand failed.\n\nmake: *** [Makefile:26: test-lit] Error 1\n",
+  "start_time": "2026-09-17T10:03:57.672790+08:00",
+  "end_time": "2026-09-17T11:38:29.099930+08:00",
+  "duration_sec": 5671.43
+}

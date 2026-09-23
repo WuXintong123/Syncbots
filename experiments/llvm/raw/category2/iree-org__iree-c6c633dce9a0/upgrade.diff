@@ -1,0 +1,102 @@
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
+index a4a9450ced..0b44909210 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
+@@ -436,6 +436,48 @@ struct BinaryArithmeticOpConversion : OpConversionPattern<SrcOpTy> {
+   }
+ };
+ 
++template <typename SrcOpTy, typename Dst32OpTy, typename Dst64OpTy>
++struct NumFloatArithmeticOpConversion : OpConversionPattern<SrcOpTy> {
++  using OpConversionPattern<SrcOpTy>::OpConversionPattern;
++  LogicalResult
++  matchAndRewrite(SrcOpTy srcOp, typename SrcOpTy::Adaptor adaptor,
++                  ConversionPatternRewriter &rewriter) const override {
++    auto valueType = adaptor.getLhs().getType();
++    auto conditionType = rewriter.getI32Type();
++    if (valueType.isF32()) {
++      Value value = rewriter.createOrFold<Dst32OpTy>(
++          srcOp.getLoc(), valueType, adaptor.getLhs(), adaptor.getRhs());
++      value = rewriter.createOrFold<IREE::VM::SelectF32Op>(
++          srcOp.getLoc(), valueType,
++          rewriter.createOrFold<IREE::VM::CmpNaNF32Op>(
++              srcOp.getLoc(), conditionType, adaptor.getRhs()),
++          adaptor.getLhs(), value);
++      rewriter.replaceOpWithNewOp<IREE::VM::SelectF32Op>(
++          srcOp, valueType,
++          rewriter.createOrFold<IREE::VM::CmpNaNF32Op>(
++              srcOp.getLoc(), conditionType, adaptor.getLhs()),
++          adaptor.getRhs(), value);
++      return success();
++    }
++    if (valueType.isF64()) {
++      Value value = rewriter.createOrFold<Dst64OpTy>(
++          srcOp.getLoc(), valueType, adaptor.getLhs(), adaptor.getRhs());
++      value = rewriter.createOrFold<IREE::VM::SelectF64Op>(
++          srcOp.getLoc(), valueType,
++          rewriter.createOrFold<IREE::VM::CmpNaNF64Op>(
++              srcOp.getLoc(), conditionType, adaptor.getRhs()),
++          adaptor.getLhs(), value);
++      rewriter.replaceOpWithNewOp<IREE::VM::SelectF64Op>(
++          srcOp, valueType,
++          rewriter.createOrFold<IREE::VM::CmpNaNF64Op>(
++              srcOp.getLoc(), conditionType, adaptor.getLhs()),
++          adaptor.getRhs(), value);
++      return success();
++    }
++    return rewriter.notifyMatchFailure(srcOp, "unsupported type");
++  }
++};
++
+ template <typename SrcOpTy, typename Dst32OpTy, typename Dst64OpTy>
+ struct ShiftArithmeticOpConversion : OpConversionPattern<SrcOpTy> {
+   using OpConversionPattern<SrcOpTy>::OpConversionPattern;
+@@ -962,8 +1004,13 @@ void populateArithToVMPatterns(MLIRContext *context,
+                                    IREE::VM::SubF64Op>,
+       BinaryArithmeticOpConversion<arith::MinimumFOp, IREE::VM::MinF32Op,
+                                    IREE::VM::MinF64Op>,
++      NumFloatArithmeticOpConversion<arith::MinNumFOp, IREE::VM::MinF32Op,
++                                     IREE::VM::MinF64Op>,
+       BinaryArithmeticOpConversion<arith::MaximumFOp, IREE::VM::MaxF32Op,
+-                                   IREE::VM::MaxF64Op>>(typeConverter, context);
++                                   IREE::VM::MaxF64Op>,
++      NumFloatArithmeticOpConversion<arith::MaxNumFOp, IREE::VM::MaxF32Op,
++                                     IREE::VM::MaxF64Op>>(typeConverter,
++                                                          context);
+ 
+   // Floating-point conversion ops.
+   patterns.insert<SIToFPOpConversion, UIToFPOpConversion, FPToSIOpConversion,
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/test/arithmetic_ops.mlir b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/test/arithmetic_ops.mlir
+index f924a63f80..bdf0be8284 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/test/arithmetic_ops.mlir
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/test/arithmetic_ops.mlir
+@@ -205,3 +205,29 @@ module {
+ }
+ 
+ }
++
++// -----
++// CHECK-LABEL: @t012_minmaxnumf
++module @t012_minmaxnumf {
++
++module {
++  // CHECK: vm.func private @my_fn
++  // CHECK-SAME: %[[ARG0:[a-zA-Z0-9$._-]+]]
++  // CHECK-SAME: %[[ARG1:[a-zA-Z0-9$._-]+]]
++  func.func @my_fn(%arg0: f32, %arg1: f32) -> (f32, f32) {
++    // CHECK: %[[MIN_BASE:.+]] = vm.min.f32 %[[ARG0]], %[[ARG1]]
++    // CHECK: %[[RHS_NAN:.+]] = vm.cmp.nan.f32 %[[ARG1]]
++    // CHECK: %[[MIN_RHS:.+]] = vm.select.f32 %[[RHS_NAN]], %[[ARG0]], %[[MIN_BASE]]
++    // CHECK: %[[LHS_NAN:.+]] = vm.cmp.nan.f32 %[[ARG0]]
++    // CHECK: %[[MIN:.+]] = vm.select.f32 %[[LHS_NAN]], %[[ARG1]], %[[MIN_RHS]]
++    %0 = arith.minnumf %arg0, %arg1 : f32
++    // CHECK: %[[MAX_BASE:.+]] = vm.max.f32 %[[ARG0]], %[[ARG1]]
++    // CHECK: %[[MAX_RHS:.+]] = vm.select.f32 %[[RHS_NAN]], %[[ARG0]], %[[MAX_BASE]]
++    // CHECK: %[[MAX:.+]] = vm.select.f32 %[[LHS_NAN]], %[[ARG1]], %[[MAX_RHS]]
++    %1 = arith.maxnumf %arg0, %arg1 : f32
++    // CHECK: vm.return %[[MIN]], %[[MAX]]
++    return %0, %1 : f32, f32
++  }
++}
++
++}

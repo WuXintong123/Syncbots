@@ -1,0 +1,61 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir
+index c086e4fcb6..de0d754f6c 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir
+@@ -190,9 +190,11 @@ module {
+ //       CHECK:   %[[TFLAT:.+]] = affine.linearize_index disjoint [{{.+}}] by (8, 32)
+ //       CHECK:   %[[YX:.+]]:2 = affine.delinearize_index %[[TFLAT]] into (16, 16)
+ //       CHECK:   %[[X:.+]] = affine.apply #[[$MAP]]()[%[[YX]]#1]
++//   CHECK-DAG:   %[[B_SUB:.+]] = memref.subview %[[B]][0, %[[X]]] [1, 8] [1, 1]
++//   CHECK-DAG:   %[[C_SUB:.+]] = memref.subview %[[C]][0, %[[X]]] [1, 8] [1, 1]
+ //       CHECK:   %[[A0:.+]] = vector.transfer_read %[[A]][%[[C0]], %[[YX]]#0, %[[X]]], {{.+}} : memref<1x32x128xi4>, vector<1x1x8xi4>
+-//       CHECK:   %[[B0:.+]] = vector.transfer_read %[[B]][%[[C0]], %[[X]]], {{.+}} : memref<1x128xf32>, vector<1x1x8xf32>
+-//       CHECK:   %[[C0_VAL:.+]] = vector.transfer_read %[[C]][%[[C0]], %[[X]]], {{.+}} : memref<1x128xi4>, vector<1x1x8xi4>
++//       CHECK:   %[[B0:.+]] = vector.transfer_read %[[B_SUB]][%[[C0]], %[[C0]]], {{.+}} vector<1x1x8xf32>
++//       CHECK:   %[[C0_VAL:.+]] = vector.transfer_read %[[C_SUB]][%[[C0]], %[[C0]]], {{.+}} vector<1x1x8xi4>
+ //       CHECK:   %[[A0E:.+]] = arith.extui %[[A0]] : vector<1x1x8xi4> to vector<1x1x8xi32>
+ //       CHECK:   %[[C0E:.+]] = arith.extui %[[C0_VAL]] : vector<1x1x8xi4> to vector<1x1x8xi32>
+ //       CHECK:   %[[SUB0:.+]] = arith.subi %[[A0E]], %[[C0E]] : vector<1x1x8xi32>
+@@ -201,8 +203,8 @@ module {
+ //       CHECK:   vector.transfer_write %[[MUL0]], %[[SM]][%[[C0]], %[[YX]]#0, %[[X]]]
+ //       CHECK:   %[[Y1:.+]] = affine.apply #[[$MAP1]]()[%[[YX]]#0]
+ //       CHECK:   %[[A1:.+]] = vector.transfer_read %[[A]][%[[C0]], %[[Y1]], %[[X]]], {{.+}} : memref<1x32x128xi4>, vector<1x1x8xi4>
+-//       CHECK:   %[[B1:.+]] = vector.transfer_read %[[B]][%[[C0]], %[[X]]], {{.+}} : memref<1x128xf32>, vector<1x1x8xf32>
+-//       CHECK:   %[[C1_VAL:.+]] = vector.transfer_read %[[C]][%[[C0]], %[[X]]], {{.+}} : memref<1x128xi4>, vector<1x1x8xi4>
++//       CHECK:   %[[B1:.+]] = vector.transfer_read %[[B_SUB]][%[[C0]], %[[C0]]], {{.+}} vector<1x1x8xf32>
++//       CHECK:   %[[C1_VAL:.+]] = vector.transfer_read %[[C_SUB]][%[[C0]], %[[C0]]], {{.+}} vector<1x1x8xi4>
+ //       CHECK:   %[[A1E:.+]] = arith.extui %[[A1]] : vector<1x1x8xi4> to vector<1x1x8xi32>
+ //       CHECK:   %[[C1E:.+]] = arith.extui %[[C1_VAL]] : vector<1x1x8xi4> to vector<1x1x8xi32>
+ //       CHECK:   %[[SUB1:.+]] = arith.subi %[[A1E]], %[[C1E]] : vector<1x1x8xi32>
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir b/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir
+index 82079f364c..5a279ec8f2 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir
+@@ -79,9 +79,11 @@ func.func @matmul_i4_quant_weight() {
+ //           CHECK:   %[[ZP_BINDING:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(2)
+ //           CHECK:   %[[ZP_ALIGNED:.+]] = memref.assume_alignment %[[ZP_BINDING]]
+ //           CHECK:   scf.for %arg0 = %c0 to %c86 step %c1 iter_args({{.+}}) -> (vector<4xf32>, vector<4xf32>, vector<4xf32>, vector<4xf32>)
+-//           CHECK:     %[[SCALE0:.+]] = vector.transfer_read %[[SCALE_ALIGNED]]
+-//           CHECK:     %[[SCALE1:.+]] = vector.transfer_read %[[SCALE_ALIGNED]]
+-//           CHECK:     %[[ZP:.+]] = vector.transfer_read %[[ZP_ALIGNED]]
++//           CHECK:     %[[SCALE_SUB:.+]] = memref.subview %[[SCALE_ALIGNED]]
++//           CHECK:     %[[ZP_SUB:.+]] = memref.subview %[[ZP_ALIGNED]]
++//           CHECK:     %[[SCALE0:.+]] = vector.transfer_read %[[SCALE_SUB]]
++//           CHECK:     %[[SCALE1:.+]] = vector.transfer_read %[[SCALE_SUB]]
++//           CHECK:     %[[ZP:.+]] = vector.transfer_read %[[ZP_SUB]]
+ //           CHECK:     %[[SLICE0:.+]] = vector.extract_strided_slice %[[ZP]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xi4> to vector<4xi4>
+ //           CHECK:     %[[ZP_EXT0:.+]] = arith.extsi %[[SLICE0]] : vector<4xi4> to vector<4xi32>
+ //           CHECK:     %[[SLICE1:.+]] = vector.extract_strided_slice %[[ZP]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xi4> to vector<4xi4>
+diff --git a/tests/compiler_driver/preprocessing_flags.mlir b/tests/compiler_driver/preprocessing_flags.mlir
+index cf610347a9..eb0afb5d4d 100644
+--- a/tests/compiler_driver/preprocessing_flags.mlir
++++ b/tests/compiler_driver/preprocessing_flags.mlir
+@@ -13,7 +13,7 @@ func.func @test(%arg0 : tensor<10x20xf32>, %arg1 : tensor<20x30xf32>, %arg2 : te
+ }
+ 
+ // Just check that the pass runs, and that the compilation finishes
+-//       CHECK: PadLinalgOpsPass (iree-preprocessing-pad-linalg-ops)
++//       CHECK: PadLinalgOpsPass: iree-preprocessing-pad-linalg-ops
+ // CHECK-LABEL: module
+ //       CHECK:   util.func public @test(
+ //   CHECK-DAG:     %[[ARG0:.+]] = hal.tensor.import %{{[a-zA-Z0-9]+}} "input0" : !hal.buffer_view -> tensor<10x20xf32>

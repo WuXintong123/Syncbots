@@ -1,0 +1,13 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Interfaces/TensorMaskingOpInterface.cpp b/compiler/src/iree/compiler/Codegen/Interfaces/TensorMaskingOpInterface.cpp
+index 1cddf042e3..1b05063ff4 100644
+--- a/compiler/src/iree/compiler/Codegen/Interfaces/TensorMaskingOpInterface.cpp
++++ b/compiler/src/iree/compiler/Codegen/Interfaces/TensorMaskingOpInterface.cpp
+@@ -32,6 +32,8 @@ static bool isIterationCarriedArg(OpOperand &arg, linalg::GenericOp op) {
+ static FailureOr<linalg::PadTilingInterfaceResult>
+ maskTilingInterfaceOp(OpBuilder &b, Operation *op,
+                       ArrayRef<OpFoldResult> padMultiples) {
++  OpBuilder::InsertionGuard guard(b);
++  b.setInsertionPointAfter(op);
+   auto poison = ub::PoisonAttr::get(b.getContext());
+   SmallVector<Attribute> padValues(op->getNumOperands(), poison);
+   TilingInterface tilingInterfaceOp = cast<TilingInterface>(op);

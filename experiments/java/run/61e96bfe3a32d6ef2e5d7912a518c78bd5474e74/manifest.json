@@ -1,0 +1,123 @@
+{
+  "protocol": "java-two-repair-rounds-diagnostic-mcp-v4",
+  "method": "native Codex + SyncBots upstream Java API knowledge",
+  "model": "o3-mini-2025-01-31",
+  "commit": "61e96bfe3a32d6ef2e5d7912a518c78bd5474e74",
+  "qualification": {
+    "commit": "61e96bfe3a32d6ef2e5d7912a518c78bd5474e74",
+    "pre_passed": true,
+    "validation_scope": "compile_and_test",
+    "breaking_status": "compilation_failure",
+    "environment": "local Java/Maven reconstruction; NOT original BUMP Docker image",
+    "java_version": "openjdk version \"11.0.32.1\" 2026-08-18\nOpenJDK Runtime Environment Temurin-11.0.32.1+1 (build 11.0.32.1+1)\nOpenJDK 64-Bit Server VM Temurin-11.0.32.1+1 (build 11.0.32.1+1, mixed mode)",
+    "validation_command": [
+      "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/tools/apache-maven-3.8.6/bin/mvn",
+      "clean",
+      "test",
+      "-B"
+    ],
+    "java_home": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/tools/jdk-11.0.32.1+1",
+    "log_sha256": {
+      "pre.log": "a234c9fc3e7b5e6036a16aed3400f1fc41e713dbe5e1220a903a8f0c1a5390c2",
+      "breaking.log": "47fe146c6a0a4d6be032bb7ce032b2bf8079d1def432d3a12a5ae8a37c5d9712"
+    },
+    "revisions": {
+      "pre": "371912859ab520ac6c0c07c0c35b187c19dd6a44",
+      "breaking": "61e96bfe3a32d6ef2e5d7912a518c78bd5474e74"
+    }
+  },
+  "knowledge": {
+    "versions": {
+      "dependencyGroupID": "ch.qos.logback",
+      "dependencyArtifactID": "logback-core",
+      "previousVersion": "1.1.11",
+      "newVersion": "1.2.9"
+    },
+    "spec": {
+      "versions": {
+        "dependencyGroupID": "ch.qos.logback",
+        "dependencyArtifactID": "logback-core",
+        "previousVersion": "1.1.11",
+        "newVersion": "1.2.9"
+      },
+      "repository": "https://github.com/qos-ch/logback.git",
+      "old_ref": "v_1.1.11",
+      "new_ref": "v_1.2.9"
+    },
+    "construction": "upstream Git commits + Java AST declarations + original SyncBots ledger, build_episodes and build_card_index",
+    "upstream_repository": "https://github.com/qos-ch/logback.git",
+    "old_sha": "5bae54c53ac3cc429d29e3b782054b1b9b085313",
+    "new_sha": "3b9cd0efe0b3390026a04a6092aa03e433ddd330",
+    "source_id_kind": "real upstream Git commit SHA",
+    "upstream_git": true,
+    "downstream_inputs": [],
+    "candidate_commits": 46,
+    "episodes": 13,
+    "commits_with_deltas": 13,
+    "parse_failure_count": 0,
+    "statistics": {
+      "schema_version": 2,
+      "description": "Compact LLVM upstream migration-card search index",
+      "since": "2017-03-01T20:29:42+01:00",
+      "until": "2021-12-16T21:36:37+01:00",
+      "llvm_revision": "3b9cd0efe0b3390026a04a6092aa03e433ddd330",
+      "construction": "deterministic-evidence-grounded",
+      "cards": 53,
+      "source_breaking_deltas": 277,
+      "abi_only_records_filtered": 0,
+      "non_actionable_records_filtered": 0
+    },
+    "index_sha256": "e42d9a75705c3f2ae9a8f116c6293ff170f08e7c45464aa2ea7735b090949814",
+    "scripts_sha256": {
+      "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_git_knowledge.py": "c49485c95a52e32d25084a117019dd40f6b86787f79c4c4ecb9c1ac193c41f3d",
+      "${SYNCBOTS_WORKSPACE}/llvm-upgrade-collector/llvm_upgrade_collector/compatibility_ledger.py": "44f3f064fe53e966b3e3b3e4fbada0c742d0a6166f34dff1ed0e45e37fc75728",
+      "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/scripts/migration_knowledge.py": "d0566a8d9c9dec80813000cd56978705a9787fb95357f181a9cfb72a646b6abe"
+    },
+    "limitations": "production Java public/protected declarations; no merge-only deltas, no semantic behavior proof; inspect exact final target source"
+  },
+  "initial_cards": 8,
+  "max_builds": 1,
+  "platform_final_builds": 1,
+  "initial_error_files": [
+    {
+      "path": "thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java",
+      "sha256": "e2ea4454a4803c6321882c7ad59e3d92462a99c8770183a8d0eca8fce8bc5e1b"
+    }
+  ],
+  "knowledge_transport": "mcp-cli",
+  "max_requests": null,
+  "max_output_tokens": null,
+  "launcher_sha256": "b92fce893bbc100eb59e8abbc1c11e5c42203c79ad0d4b0d8cb632039486d971",
+  "scripts_sha256": {
+    "prepare_dataset.py": "d17e95e22e2871f1ddfe13fb1c7f8a09ff718210d350edf3a093018ed6b6d5f1",
+    "common.py": "1926085c185f5d6a0052593c1dd479a312a6d9797982003dd65dca36a323b8b9",
+    "java_knowledge.py": "2d0c973fe02ac2cd5431f329c36de3a85ec6c9b8e9126586e07c15dc4f151d07",
+    "byam_model_bridge.py": "bae9c119fc58ee6eb50a363fdccf4a2e935d8e7b22188f89b1afeb450454c9f9",
+    "run_pair.py": "20761cdb42bc84883e167c468cd065f8f04bbea7e3e606d9f74b83aa0457f745",
+    "qualify_local.py": "4bc652c7bed951297343edd82cea1009a7faa16987a234806816022077d10b17",
+    "export_bump.py": "5cbbbe22c163a7a19d010d7470d97375d1618e6533ead8a45fd4630633c45ca4",
+    "qualify_export.py": "b69f407a4f61477d2b4d67675b11d9dc191e578d2f13fd8a81d7cf28bc28bc2c",
+    "run_development.py": "0471cf417a5886afea259cd99734bc73d7a8e110c8adc43757de01647beaa6a6",
+    "summarize_development.py": "c3e0645041517f84cc8a9bc768af623f58ef376136ade03fdf345c522b5952bd",
+    "prepare_failure_cohort.py": "a5a31cc8f11b8adb40b776a482eff24f91c0a8705ab19f015bce32f8f5261120",
+    "upstream_java.py": "94bef6f920c7ea021cc868a06afbba1c8233dd36ac44fbe53121a3d0a4764d74",
+    "java_mcp.py": "6f8aa1c360ebcfdb7302184a9be75a53345a7f7e08dc471428994041589de504",
+    "java_validation.py": "57915efe36ecd0ed950d5fc82a4940b3cd2dc48da71828fdd29461788141384d",
+    "run_codex_java.py": "92b01eeb830119cb296286ec83a427e8d3c506f6b184039b2ceabb7f846222f0",
+    "prepare_failure_tasks.py": "78aebd2a19497f627705a761dd02d790ed94c975714cc271d8b51103f0cbeb29",
+    "run_failure_queue.py": "36e0e302dea757d3ae2b6c7e72600b9a6ba4cb1c324b5086e2e7eda1bd532e0a",
+    "summarize_failure_experiment.py": "c80dde2506db64de0ab5c02f0a77c01396e3aeb5d7b3efc84dbecc4b75a3c1e8",
+    "finish_failure_preparation.py": "4f358a516e019e24263e73859a3567365f9969e2585fa419cf500e3756364f25",
+    "java_git_knowledge.py": "91f26adbb6566119006440690f2a7227ce5be37d46a73a2589badb5a9ef2054f",
+    "prepare_git_failure_tasks.py": "90f24755f71aad13a7cc3aa48dcdc9f2fa7781366640bfe910be4b675a1acc1a",
+    "prepare_stratified.py": "f935fed4a6d7a7900565987bc4473b6ccfa45c878979c4de38f61b5c01dc0455",
+    "audit_upstream_knowledge.py": "d79a08629347c4f463947b169b095b6afb29c80de2a0ca845f1adbbea1ad644b",
+    "finalize_stratified_preparation.py": "5dd35422a851047e062a831e07430f2d8cd0b5c91a51d94873345dcb17a08f0b",
+    "initial_error_inputs.py": "3b24ae1ebc6bf6e7b297d6bab7f45de91ffa2a81c18dd2cf3a394da2141d7c83",
+    "resume_java_delivery.py": "b646f940379b79fcf3e4869d3bb11e9817145f161b163cab358f016be8e61621",
+    "repair_delivery.py": "f99bfe00a96d15fae16a40699b3d21b377f3b2f8e8d063209ef5976dbca81de4",
+    "java_source_edit.py": "d188ead20d7b1ac4f60270afea430dc77e5b48254ec172087db0f0f35216c8e0",
+    "java_card_relevance.py": "8802b4557db3d0bac8fd02fc259f597c86364265cc00729c201ea00af0e7b504"
+  },
+  "codex_version": "codex-cli 0.156.0"
+}

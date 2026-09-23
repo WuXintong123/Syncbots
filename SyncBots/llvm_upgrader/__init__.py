@@ -1,1 +1,1 @@
-"""LLVM multi-agent automatic upgrade tool based on LangGraph."""
+"""Repository command adapters used by the shared evaluation harness."""

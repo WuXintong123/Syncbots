@@ -1,0 +1,97 @@
+{
+  "instance_id": "iree-org__iree-6633605e1d8a",
+  "repo": "iree-org/iree",
+  "commit_hash": "6633605e1d8ab12a8b8c6d645db446b58690a9f7",
+  "parent_commit": "3212d891a4c077d6bd31df9d809a8be206e0b04a",
+  "llvm_hash_before": "978731ed18103b3fed88f7933a6da08fc1044e6f",
+  "llvm_hash_after": "80fd5f10b92a630028ff369e82af1b7a2176d8f0",
+  "tool": "codex",
+  "test_category": "category3",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 4,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-logs/test-deps.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6633605e1d8a/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6633605e1d8a/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp",
+    "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp",
+    "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-6633605e1d8a",
+  "diff_stat": {
+    "total": {
+      "insertions": 72,
+      "deletions": 67,
+      "files_changed": 4
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp": {
+        "insertions": 17,
+        "deletions": 29
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp": {
+        "insertions": 3,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp": {
+        "insertions": 37,
+        "deletions": 31
+      },
+      "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp": {
+        "insertions": 15,
+        "deletions": 6
+      }
+    }
+  },
+  "error_message": "+ iree-opt --split-input-file '--pass-pipeline=builtin.module(hal.executable(hal.executable.variant(builtin.module(iree-convert-to-llvm))))' external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:30:14: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = \"SINGLE_ROUND\"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:30:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n...\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:30:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:75:14: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = \"SINGLE_ROUND\"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:75:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n...\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:75:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:118:14: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = \"SINGLE_ROUND\"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:118:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n...\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:118:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:161:14: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = \"SINGLE_ROUND\"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:161:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n...\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:161:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:211:14: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = \"SINGLE_ROUND\"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:211:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\n...\n             ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:211:14: note: see current operation: %6 = \"tosa.apply_scale\"(%5, %0, %1) : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir:41:17: error: CHECK-LABEL: expected string not found in input\n// CHECK-LABEL: llvm.func @apply_scale_no_vector_feature\n                ^\n<stdin>:1:1: note: scanning from here\n...\n+ iree-opt '-pass-pipeline=builtin.module(iree-vmvx-select-lowering-strategy)' -split-input-file external/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir:130:11: error: 'tosa.apply_scale' op requires attribute 'rounding_mode'\n    %19 = tosa.apply_scale %18, %c1101627623_i32, %c36_i8 {rounding_mode = \"DOUBLE_ROUND\"} : (i32, i32, i8) -> i32\n          ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir:130:11: note: see current operation: %26 = \"tosa.apply_scale\"(%25, %2, %3) : (i32, i32, i8) -> i32\n...\n          ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir:130:11: note: see current operation: %26 = \"tosa.apply_scale\"(%25, %2, %3) : (i32, i32, i8) -> i32\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir:143:15: error: CHECK-DAG: expe",
+  "start_time": "2026-09-18T19:36:56.702619+08:00",
+  "end_time": "2026-09-18T20:12:19.819613+08:00",
+  "duration_sec": 2123.12
+}

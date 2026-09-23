@@ -1,0 +1,146 @@
+{
+  "instance_id": "openxla__stablehlo-e6f81ebd06b3",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "e6f81ebd06b3509f2c7fa6175430aadbd4d724ca",
+  "parent_commit": "4313da9384c2e3cbc72d2de748ddf4568786c910",
+  "llvm_hash_before": "7189c4bb83d90c383741a9480fceca9c7bf74b27",
+  "llvm_hash_after": "87d42c13cd6b119240781f31e5869981d500a186",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"git diff --check -- . ':(exclude)build_tools/llvm_version.txt'; printf 'diff_check_status=%s\\\\n' \\\"\"'$?\"; printf '\"'%s\\\\n' '--- changed paths ---'; git diff --name-only -- . ':(exclude)build_tools/llvm_version.txt'; printf '%s\\\\n' '--- anchor verification ---'; test \\\"\"'$(cat build_tools/llvm_version.txt)\" = 87d42c13cd6b119240781f31e5869981d500a186; printf '\"'target_anchor_status=%s\\\\n' \\\"\"'$?\"'",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "build_tools/llvm_version.txt",
+    "stablehlo/integrations/c/StablehloAttributes.cpp",
+    "stablehlo/integrations/c/StablehloAttributes.h",
+    "stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h",
+    "stablehlo/reference/Element.cpp",
+    "stablehlo/reference/Element.h",
+    "stablehlo/reference/Ops.cpp",
+    "stablehlo/reference/Tensor.cpp",
+    "stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir",
+    "stablehlo/transforms/StablehloCompatibilityExpander.cpp",
+    "stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp",
+    "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp",
+    "third_party/llvm/build.patch",
+    "third_party/llvm/workspace.bzl"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/openxla__stablehlo/three-way-mcp-v3/category1/openxla__stablehlo-e6f81ebd06b3",
+  "diff_stat": {
+    "total": {
+      "insertions": 365,
+      "deletions": 302,
+      "files_changed": 14
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/integrations/c/StablehloAttributes.cpp": {
+        "insertions": 20,
+        "deletions": 20
+      },
+      "stablehlo/integrations/c/StablehloAttributes.h": {
+        "insertions": 20,
+        "deletions": 20
+      },
+      "stablehlo/integrations/cpp/builder/AttrTypeBuilderUtil.h": {
+        "insertions": 9,
+        "deletions": 9
+      },
+      "stablehlo/reference/Element.cpp": {
+        "insertions": 124,
+        "deletions": 123
+      },
+      "stablehlo/reference/Element.h": {
+        "insertions": 59,
+        "deletions": 58
+      },
+      "stablehlo/reference/Ops.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "stablehlo/reference/Tensor.cpp": {
+        "insertions": 47,
+        "deletions": 47
+      },
+      "stablehlo/tests/transforms/mesh_axes_replica_group_compatibility.mlir": {
+        "insertions": 45,
+        "deletions": 1
+      },
+      "stablehlo/transforms/StablehloCompatibilityExpander.cpp": {
+        "insertions": 31,
+        "deletions": 0
+      },
+      "stablehlo/transforms/StablehloLegalizeDeprecatedOps.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/transforms/optimization/StablehloAggressiveFolder.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "third_party/llvm/build.patch": {
+        "insertions": 3,
+        "deletions": 17
+      },
+      "third_party/llvm/workspace.bzl": {
+        "insertions": 2,
+        "deletions": 2
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-20T08:09:01.551728+08:00",
+  "end_time": "2026-09-20T08:21:02.228390+08:00",
+  "duration_sec": 720.68
+}

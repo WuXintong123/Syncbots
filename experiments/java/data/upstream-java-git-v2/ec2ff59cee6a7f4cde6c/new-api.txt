@@ -1,0 +1,1112 @@
+
+// src/main/java/jakarta/validation/BootstrapConfiguration.java
+public interface BootstrapConfiguration
+package jakarta.validation;
+String getDefaultProviderClassName();
+String getConstraintValidatorFactoryClassName();
+String getMessageInterpolatorClassName();
+String getTraversableResolverClassName();
+String getParameterNameProviderClassName();
+String getClockProviderClassName();
+Set<String> getValueExtractorClassNames();
+Set<String> getConstraintMappingResourcePaths();
+boolean isExecutableValidationEnabled();
+Set<ExecutableType> getDefaultValidatedExecutableTypes();
+Map<String, String> getProperties();
+
+// src/main/java/jakarta/validation/ClockProvider.java
+public interface ClockProvider
+package jakarta.validation;
+Clock getClock();
+
+// src/main/java/jakarta/validation/Configuration.java
+public interface Configuration<T extends Configuration<T>>
+package jakarta.validation;
+T ignoreXmlConfiguration();
+T messageInterpolator(MessageInterpolator interpolator);
+T traversableResolver(TraversableResolver resolver);
+T constraintValidatorFactory(ConstraintValidatorFactory constraintValidatorFactory);
+T parameterNameProvider(ParameterNameProvider parameterNameProvider);
+T clockProvider(ClockProvider clockProvider);
+T addValueExtractor(ValueExtractor<?> extractor);
+T addMapping(InputStream stream);
+T addProperty(String name, String value);
+MessageInterpolator getDefaultMessageInterpolator();
+TraversableResolver getDefaultTraversableResolver();
+ConstraintValidatorFactory getDefaultConstraintValidatorFactory();
+ParameterNameProvider getDefaultParameterNameProvider();
+ClockProvider getDefaultClockProvider();
+BootstrapConfiguration getBootstrapConfiguration();
+ValidatorFactory buildValidatorFactory();
+
+// src/main/java/jakarta/validation/Constraint.java
+@Documented
+@Target({ ANNOTATION_TYPE })
+@Retention(RUNTIME)
+public @interface Constraint
+package jakarta.validation;
+Class<? extends ConstraintValidator<?, ?>>[] validatedBy();
+
+// src/main/java/jakarta/validation/ConstraintDeclarationException.java
+public class ConstraintDeclarationException extends ValidationException
+package jakarta.validation;
+public ConstraintDeclarationException(String message)
+public ConstraintDeclarationException()
+public ConstraintDeclarationException(String message, Throwable cause)
+public ConstraintDeclarationException(Throwable cause)
+
+// src/main/java/jakarta/validation/ConstraintDefinitionException.java
+public class ConstraintDefinitionException extends ValidationException
+package jakarta.validation;
+public ConstraintDefinitionException(String message)
+public ConstraintDefinitionException()
+public ConstraintDefinitionException(String message, Throwable cause)
+public ConstraintDefinitionException(Throwable cause)
+
+// src/main/java/jakarta/validation/ConstraintTarget.java
+public enum ConstraintTarget
+package jakarta.validation;
+IMPLICIT
+RETURN_VALUE
+PARAMETERS
+
+// src/main/java/jakarta/validation/ConstraintValidator.java
+public interface ConstraintValidator<A extends Annotation, T>
+package jakarta.validation;
+default void initialize(A constraintAnnotation)
+boolean isValid(T value, ConstraintValidatorContext context);
+
+// src/main/java/jakarta/validation/ConstraintValidatorContext.java
+public interface ConstraintValidatorContext
+package jakarta.validation;
+void disableDefaultConstraintViolation();
+String getDefaultConstraintMessageTemplate();
+ClockProvider getClockProvider();
+ConstraintViolationBuilder buildConstraintViolationWithTemplate(String messageTemplate);
+<T> T unwrap(Class<T> type);
+interface ConstraintViolationBuilder
+package jakarta.validation;
+NodeBuilderDefinedContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(String name,
+				Class<?> containerType, Integer typeArgumentIndex);
+NodeBuilderDefinedContext addParameterNode(int index);
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeBuilderDefinedContext
+package jakarta.validation;
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeBuilderCustomizableContext
+package jakarta.validation;
+LeafNodeContextBuilder inIterable();
+LeafNodeBuilderCustomizableContext inContainer(Class<?> containerClass,
+														   Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface LeafNodeContextBuilder
+package jakarta.validation;
+LeafNodeBuilderDefinedContext atKey(Object key);
+LeafNodeBuilderDefinedContext atIndex(Integer index);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeBuilderDefinedContext
+package jakarta.validation;
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeBuilderCustomizableContext
+package jakarta.validation;
+NodeContextBuilder inIterable();
+NodeBuilderCustomizableContext inContainer(Class<?> containerClass,
+													   Integer typeArgumentIndex);
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface NodeContextBuilder
+package jakarta.validation;
+NodeBuilderDefinedContext atKey(Object key);
+NodeBuilderDefinedContext atIndex(Integer index);
+NodeBuilderCustomizableContext addNode(String name);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeBuilderDefinedContext
+package jakarta.validation;
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeBuilderCustomizableContext
+package jakarta.validation;
+ContainerElementNodeContextBuilder inIterable();
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+interface ContainerElementNodeContextBuilder
+package jakarta.validation;
+ContainerElementNodeBuilderDefinedContext atKey(Object key);
+ContainerElementNodeBuilderDefinedContext atIndex(Integer index);
+NodeBuilderCustomizableContext addPropertyNode(String name);
+LeafNodeBuilderCustomizableContext addBeanNode();
+ContainerElementNodeBuilderCustomizableContext addContainerElementNode(
+					String name, Class<?> containerType, Integer typeArgumentIndex);
+ConstraintValidatorContext addConstraintViolation();
+
+// src/main/java/jakarta/validation/ConstraintValidatorFactory.java
+public interface ConstraintValidatorFactory
+package jakarta.validation;
+<T extends ConstraintValidator<?, ?>> T getInstance(Class<T> key);
+void releaseInstance(ConstraintValidator<?, ?> instance);
+
+// src/main/java/jakarta/validation/ConstraintViolation.java
+public interface ConstraintViolation<T>
+package jakarta.validation;
+String getMessage();
+String getMessageTemplate();
+T getRootBean();
+Class<T> getRootBeanClass();
+Object getLeafBean();
+Object[] getExecutableParameters();
+Object getExecutableReturnValue();
+Path getPropertyPath();
+Object getInvalidValue();
+ConstraintDescriptor<?> getConstraintDescriptor();
+<U> U unwrap(Class<U> type);
+
+// src/main/java/jakarta/validation/ConstraintViolationException.java
+public class ConstraintViolationException extends ValidationException
+package jakarta.validation;
+public ConstraintViolationException(String message,
+										Set<? extends ConstraintViolation<?>> constraintViolations)
+public ConstraintViolationException(Set<? extends ConstraintViolation<?>> constraintViolations)
+public Set<ConstraintViolation<?>> getConstraintViolations()
+
+// src/main/java/jakarta/validation/ElementKind.java
+public enum ElementKind
+package jakarta.validation;
+BEAN
+PROPERTY
+METHOD
+CONSTRUCTOR
+PARAMETER
+CROSS_PARAMETER
+RETURN_VALUE
+CONTAINER_ELEMENT
+
+// src/main/java/jakarta/validation/GroupDefinitionException.java
+public class GroupDefinitionException extends ValidationException
+package jakarta.validation;
+public GroupDefinitionException(String message)
+public GroupDefinitionException()
+public GroupDefinitionException(String message, Throwable cause)
+public GroupDefinitionException(Throwable cause)
+
+// src/main/java/jakarta/validation/GroupSequence.java
+@Target({ TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface GroupSequence
+package jakarta.validation;
+Class<?>[] value();
+
+// src/main/java/jakarta/validation/MessageInterpolator.java
+public interface MessageInterpolator
+package jakarta.validation;
+String interpolate(String messageTemplate, Context context);
+String interpolate(String messageTemplate, Context context,  Locale locale);
+interface Context
+package jakarta.validation;
+ConstraintDescriptor<?> getConstraintDescriptor();
+Object getValidatedValue();
+<T> T unwrap(Class<T> type);
+
+// src/main/java/jakarta/validation/NoProviderFoundException.java
+public class NoProviderFoundException extends ValidationException
+package jakarta.validation;
+public NoProviderFoundException()
+public NoProviderFoundException(String message)
+public NoProviderFoundException(Throwable cause)
+public NoProviderFoundException(String message, Throwable cause)
+
+// src/main/java/jakarta/validation/OverridesAttribute.java
+@Documented
+@Retention(RUNTIME)
+@Target({ METHOD })
+@Repeatable(List.class)
+public @interface OverridesAttribute
+package jakarta.validation;
+Class<? extends Annotation> constraint();
+String name() default "";
+int constraintIndex() default -1;
+@Documented
+	@Target({ METHOD })
+	@Retention(RUNTIME)
+	public @interface List
+package jakarta.validation;
+OverridesAttribute[] value();
+
+// src/main/java/jakarta/validation/ParameterNameProvider.java
+public interface ParameterNameProvider
+package jakarta.validation;
+List<String> getParameterNames(Constructor<?> constructor);
+List<String> getParameterNames(Method method);
+
+// src/main/java/jakarta/validation/Path.java
+public interface Path extends Iterable<Path.Node>
+package jakarta.validation;
+@Override
+	String toString();
+interface Node
+package jakarta.validation;
+String getName();
+boolean isInIterable();
+Integer getIndex();
+Object getKey();
+ElementKind getKind();
+<T extends Node> T as(Class<T> nodeType);
+@Override
+		String toString();
+interface MethodNode extends Node
+package jakarta.validation;
+List<Class<?>> getParameterTypes();
+interface ConstructorNode extends Node
+package jakarta.validation;
+List<Class<?>> getParameterTypes();
+interface ReturnValueNode extends Node
+package jakarta.validation;
+interface ParameterNode extends Node
+package jakarta.validation;
+int getParameterIndex();
+interface CrossParameterNode extends Node
+package jakarta.validation;
+interface BeanNode extends Node
+package jakarta.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+interface PropertyNode extends Node
+package jakarta.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+interface ContainerElementNode extends Node
+package jakarta.validation;
+Class<?> getContainerClass();
+Integer getTypeArgumentIndex();
+
+// src/main/java/jakarta/validation/Payload.java
+public interface Payload
+package jakarta.validation;
+
+// src/main/java/jakarta/validation/ReportAsSingleViolation.java
+@Target({ ANNOTATION_TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface ReportAsSingleViolation
+package jakarta.validation;
+
+// src/main/java/jakarta/validation/TraversableResolver.java
+public interface TraversableResolver
+package jakarta.validation;
+boolean isReachable(Object traversableObject,
+						Node traversableProperty,
+						Class<?> rootBeanType,
+						Path pathToTraversableObject,
+						ElementType elementType);
+boolean isCascadable(Object traversableObject,
+						 Node traversableProperty,
+						 Class<?> rootBeanType,
+						 Path pathToTraversableObject,
+						 ElementType elementType);
+
+// src/main/java/jakarta/validation/UnexpectedTypeException.java
+public class UnexpectedTypeException extends ConstraintDeclarationException
+package jakarta.validation;
+public UnexpectedTypeException(String message)
+public UnexpectedTypeException()
+public UnexpectedTypeException(String message, Throwable cause)
+public UnexpectedTypeException(Throwable cause)
+
+// src/main/java/jakarta/validation/Valid.java
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Documented
+public @interface Valid
+package jakarta.validation;
+
+// src/main/java/jakarta/validation/Validation.java
+public class Validation
+package jakarta.validation;
+public static ValidatorFactory buildDefaultValidatorFactory()
+public static GenericBootstrap byDefaultProvider()
+public static <T extends Configuration<T>, U extends ValidationProvider<T>>
+	ProviderSpecificBootstrap<T> byProvider(Class<U> providerType)
+
+// src/main/java/jakarta/validation/ValidationException.java
+public class ValidationException extends RuntimeException
+package jakarta.validation;
+public ValidationException(String message)
+public ValidationException()
+public ValidationException(String message, Throwable cause)
+public ValidationException(Throwable cause)
+
+// src/main/java/jakarta/validation/ValidationProviderResolver.java
+public interface ValidationProviderResolver
+package jakarta.validation;
+List<ValidationProvider<?>> getValidationProviders();
+
+// src/main/java/jakarta/validation/Validator.java
+public interface Validator
+package jakarta.validation;
+<T> Set<ConstraintViolation<T>> validate(T object, Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateProperty(T object,
+													 String propertyName,
+													 Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateValue(Class<T> beanType,
+												  String propertyName,
+												  Object value,
+												  Class<?>... groups);
+BeanDescriptor getConstraintsForClass(Class<?> clazz);
+<T> T unwrap(Class<T> type);
+ExecutableValidator forExecutables();
+
+// src/main/java/jakarta/validation/ValidatorContext.java
+public interface ValidatorContext
+package jakarta.validation;
+ValidatorContext messageInterpolator(MessageInterpolator messageInterpolator);
+ValidatorContext traversableResolver(TraversableResolver traversableResolver);
+ValidatorContext constraintValidatorFactory(ConstraintValidatorFactory factory);
+ValidatorContext parameterNameProvider(ParameterNameProvider parameterNameProvider);
+ValidatorContext clockProvider(ClockProvider clockProvider);
+ValidatorContext addValueExtractor(ValueExtractor<?> extractor);
+Validator getValidator();
+
+// src/main/java/jakarta/validation/ValidatorFactory.java
+public interface ValidatorFactory extends AutoCloseable
+package jakarta.validation;
+Validator getValidator();
+ValidatorContext usingContext();
+MessageInterpolator getMessageInterpolator();
+TraversableResolver getTraversableResolver();
+ConstraintValidatorFactory getConstraintValidatorFactory();
+ParameterNameProvider getParameterNameProvider();
+ClockProvider getClockProvider();
+public <T> T unwrap(Class<T> type);
+@Override
+	public void close();
+
+// src/main/java/jakarta/validation/bootstrap/GenericBootstrap.java
+public interface GenericBootstrap
+package jakarta.validation.bootstrap;
+GenericBootstrap providerResolver(ValidationProviderResolver resolver);
+Configuration<?> configure();
+
+// src/main/java/jakarta/validation/bootstrap/ProviderSpecificBootstrap.java
+public interface ProviderSpecificBootstrap<T extends Configuration<T>>
+package jakarta.validation.bootstrap;
+public ProviderSpecificBootstrap<T> providerResolver(
+			ValidationProviderResolver resolver);
+public T configure();
+
+// src/main/java/jakarta/validation/constraints/AssertFalse.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface AssertFalse
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.AssertFalse.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+AssertFalse[] value();
+
+// src/main/java/jakarta/validation/constraints/AssertTrue.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface AssertTrue
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.AssertTrue.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+AssertTrue[] value();
+
+// src/main/java/jakarta/validation/constraints/DecimalMax.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface DecimalMax
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.DecimalMax.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String value();
+boolean inclusive() default true;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+DecimalMax[] value();
+
+// src/main/java/jakarta/validation/constraints/DecimalMin.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface DecimalMin
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.DecimalMin.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String value();
+boolean inclusive() default true;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+DecimalMin[] value();
+
+// src/main/java/jakarta/validation/constraints/Digits.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Digits
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Digits.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+int integer();
+int fraction();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Digits[] value();
+
+// src/main/java/jakarta/validation/constraints/Email.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface Email
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Email.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+String regexp() default ".*";
+Pattern.Flag[] flags() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package jakarta.validation.constraints;
+Email[] value();
+
+// src/main/java/jakarta/validation/constraints/Future.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Future
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Future.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Future[] value();
+
+// src/main/java/jakarta/validation/constraints/FutureOrPresent.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface FutureOrPresent
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.FutureOrPresent.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+FutureOrPresent[] value();
+
+// src/main/java/jakarta/validation/constraints/Max.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Max
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Max.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+long value();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Max[] value();
+
+// src/main/java/jakarta/validation/constraints/Min.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Min
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Min.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+long value();
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Min[] value();
+
+// src/main/java/jakarta/validation/constraints/Negative.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Negative
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Negative.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Negative[] value();
+
+// src/main/java/jakarta/validation/constraints/NegativeOrZero.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface NegativeOrZero
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.NegativeOrZero.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+NegativeOrZero[] value();
+
+// src/main/java/jakarta/validation/constraints/NotBlank.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface NotBlank
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.NotBlank.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package jakarta.validation.constraints;
+NotBlank[] value();
+
+// src/main/java/jakarta/validation/constraints/NotEmpty.java
+@Documented
+@Constraint(validatedBy = { })
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+public @interface NotEmpty
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.NotEmpty.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package jakarta.validation.constraints;
+NotEmpty[] value();
+
+// src/main/java/jakarta/validation/constraints/NotNull.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface NotNull
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.NotNull.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+NotNull[] value();
+
+// src/main/java/jakarta/validation/constraints/Null.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Null
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Null.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Null[] value();
+
+// src/main/java/jakarta/validation/constraints/Past.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Past
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Past.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Past[] value();
+
+// src/main/java/jakarta/validation/constraints/PastOrPresent.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface PastOrPresent
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.PastOrPresent.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+PastOrPresent[] value();
+
+// src/main/java/jakarta/validation/constraints/Pattern.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Pattern
+package jakarta.validation.constraints;
+String regexp();
+Flag[] flags() default { };
+String message() default "{jakarta.validation.constraints.Pattern.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+public static enum Flag
+package jakarta.validation.constraints;
+UNIX_LINES( java.util.regex.Pattern.UNIX_LINES )
+CASE_INSENSITIVE( java.util.regex.Pattern.CASE_INSENSITIVE )
+COMMENTS( java.util.regex.Pattern.COMMENTS )
+MULTILINE( java.util.regex.Pattern.MULTILINE )
+DOTALL( java.util.regex.Pattern.DOTALL )
+UNICODE_CASE( java.util.regex.Pattern.UNICODE_CASE )
+CANON_EQ( java.util.regex.Pattern.CANON_EQ )
+public int getValue()
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Pattern[] value();
+
+// src/main/java/jakarta/validation/constraints/Positive.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Positive
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Positive.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Positive[] value();
+
+// src/main/java/jakarta/validation/constraints/PositiveOrZero.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface PositiveOrZero
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.PositiveOrZero.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+PositiveOrZero[] value();
+
+// src/main/java/jakarta/validation/constraints/Size.java
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+@Constraint(validatedBy = { })
+public @interface Size
+package jakarta.validation.constraints;
+String message() default "{jakarta.validation.constraints.Size.message}";
+Class<?>[] groups() default { };
+Class<? extends Payload>[] payload() default { };
+int min() default 0;
+int max() default Integer.MAX_VALUE;
+@Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	@interface List
+package jakarta.validation.constraints;
+Size[] value();
+
+// src/main/java/jakarta/validation/constraintvalidation/SupportedValidationTarget.java
+@Documented
+@Target({ TYPE })
+@Retention(RUNTIME)
+public @interface SupportedValidationTarget
+package jakarta.validation.constraintvalidation;
+ValidationTarget[] value();
+
+// src/main/java/jakarta/validation/constraintvalidation/ValidationTarget.java
+public enum ValidationTarget
+package jakarta.validation.constraintvalidation;
+ANNOTATED_ELEMENT
+PARAMETERS
+
+// src/main/java/jakarta/validation/executable/ExecutableType.java
+public enum ExecutableType
+package jakarta.validation.executable;
+IMPLICIT
+NONE
+CONSTRUCTORS
+NON_GETTER_METHODS
+GETTER_METHODS
+ALL
+
+// src/main/java/jakarta/validation/executable/ExecutableValidator.java
+public interface ExecutableValidator
+package jakarta.validation.executable;
+<T> Set<ConstraintViolation<T>> validateParameters(T object,
+													   Method method,
+													   Object[] parameterValues,
+													   Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateReturnValue(T object,
+														Method method,
+														Object returnValue,
+														Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateConstructorParameters(Constructor<? extends T> constructor,
+																  Object[] parameterValues,
+																  Class<?>... groups);
+<T> Set<ConstraintViolation<T>> validateConstructorReturnValue(Constructor<? extends T> constructor,
+																   T createdObject,
+																   Class<?>... groups);
+
+// src/main/java/jakarta/validation/executable/ValidateOnExecution.java
+@Target({ CONSTRUCTOR, METHOD, TYPE, PACKAGE })
+@Retention(RUNTIME)
+@Documented
+public @interface ValidateOnExecution
+package jakarta.validation.executable;
+ExecutableType[] type() default {ExecutableType.IMPLICIT};
+
+// src/main/java/jakarta/validation/groups/ConvertGroup.java
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+@Retention(RUNTIME)
+@Repeatable(List.class)
+@Documented
+public @interface ConvertGroup
+package jakarta.validation.groups;
+Class<?> from() default Default.class;
+Class<?> to();
+@Target({ METHOD, FIELD, CONSTRUCTOR, PARAMETER, TYPE_USE })
+	@Retention(RUNTIME)
+	@Documented
+	public @interface List
+package jakarta.validation.groups;
+ConvertGroup[] value();
+
+// src/main/java/jakarta/validation/groups/Default.java
+public interface Default
+package jakarta.validation.groups;
+
+// src/main/java/jakarta/validation/metadata/BeanDescriptor.java
+public interface BeanDescriptor extends ElementDescriptor
+package jakarta.validation.metadata;
+boolean isBeanConstrained();
+PropertyDescriptor getConstraintsForProperty(String propertyName);
+Set<PropertyDescriptor> getConstrainedProperties();
+MethodDescriptor getConstraintsForMethod(String methodName, Class<?>... parameterTypes);
+Set<MethodDescriptor> getConstrainedMethods(MethodType methodType,
+												MethodType... methodTypes);
+ConstructorDescriptor getConstraintsForConstructor(Class<?>... parameterTypes);
+Set<ConstructorDescriptor> getConstrainedConstructors();
+
+// src/main/java/jakarta/validation/metadata/CascadableDescriptor.java
+public interface CascadableDescriptor
+package jakarta.validation.metadata;
+boolean isCascaded();
+Set<GroupConversionDescriptor> getGroupConversions();
+
+// src/main/java/jakarta/validation/metadata/ConstraintDescriptor.java
+public interface ConstraintDescriptor<T extends Annotation>
+package jakarta.validation.metadata;
+T getAnnotation();
+String getMessageTemplate();
+Set<Class<?>> getGroups();
+Set<Class<? extends Payload>> getPayload();
+ConstraintTarget getValidationAppliesTo();
+List<Class<? extends ConstraintValidator<T, ?>>> getConstraintValidatorClasses();
+Map<String, Object> getAttributes();
+Set<ConstraintDescriptor<?>> getComposingConstraints();
+boolean isReportAsSingleViolation();
+ValidateUnwrappedValue getValueUnwrapping();
+<U> U unwrap(Class<U> type);
+
+// src/main/java/jakarta/validation/metadata/ConstructorDescriptor.java
+public interface ConstructorDescriptor extends ExecutableDescriptor
+package jakarta.validation.metadata;
+
+// src/main/java/jakarta/validation/metadata/ContainerDescriptor.java
+public interface ContainerDescriptor
+package jakarta.validation.metadata;
+Set<ContainerElementTypeDescriptor> getConstrainedContainerElementTypes();
+
+// src/main/java/jakarta/validation/metadata/ContainerElementTypeDescriptor.java
+public interface ContainerElementTypeDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package jakarta.validation.metadata;
+Integer getTypeArgumentIndex();
+Class<?> getContainerClass();
+
+// src/main/java/jakarta/validation/metadata/CrossParameterDescriptor.java
+public interface CrossParameterDescriptor extends ElementDescriptor
+package jakarta.validation.metadata;
+@Override
+	Class<?> getElementClass();
+
+// src/main/java/jakarta/validation/metadata/ElementDescriptor.java
+public interface ElementDescriptor
+package jakarta.validation.metadata;
+boolean hasConstraints();
+Class<?> getElementClass();
+Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+ConstraintFinder findConstraints();
+interface ConstraintFinder
+package jakarta.validation.metadata;
+ConstraintFinder unorderedAndMatchingGroups(Class<?>... groups);
+ConstraintFinder lookingAt(Scope scope);
+ConstraintFinder declaredOn(ElementType... types);
+Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+boolean hasConstraints();
+
+// src/main/java/jakarta/validation/metadata/ExecutableDescriptor.java
+public interface ExecutableDescriptor extends ElementDescriptor
+package jakarta.validation.metadata;
+String getName();
+List<ParameterDescriptor> getParameterDescriptors();
+CrossParameterDescriptor getCrossParameterDescriptor();
+ReturnValueDescriptor getReturnValueDescriptor();
+boolean hasConstrainedParameters();
+boolean hasConstrainedReturnValue();
+@Override
+	boolean hasConstraints();
+@Override
+	Set<ConstraintDescriptor<?>> getConstraintDescriptors();
+@Override
+	ConstraintFinder findConstraints();
+
+// src/main/java/jakarta/validation/metadata/GroupConversionDescriptor.java
+public interface GroupConversionDescriptor
+package jakarta.validation.metadata;
+Class<?> getFrom();
+Class<?> getTo();
+
+// src/main/java/jakarta/validation/metadata/MethodDescriptor.java
+public interface MethodDescriptor extends ExecutableDescriptor
+package jakarta.validation.metadata;
+
+// src/main/java/jakarta/validation/metadata/MethodType.java
+public enum MethodType
+package jakarta.validation.metadata;
+GETTER
+NON_GETTER
+
+// src/main/java/jakarta/validation/metadata/ParameterDescriptor.java
+public interface ParameterDescriptor extends ElementDescriptor, CascadableDescriptor,
+		ContainerDescriptor
+package jakarta.validation.metadata;
+int getIndex();
+String getName();
+
+// src/main/java/jakarta/validation/metadata/PropertyDescriptor.java
+public interface PropertyDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package jakarta.validation.metadata;
+String getPropertyName();
+
+// src/main/java/jakarta/validation/metadata/ReturnValueDescriptor.java
+public interface ReturnValueDescriptor extends ElementDescriptor, CascadableDescriptor, ContainerDescriptor
+package jakarta.validation.metadata;
+
+// src/main/java/jakarta/validation/metadata/Scope.java
+public enum Scope
+package jakarta.validation.metadata;
+LOCAL_ELEMENT
+HIERARCHY
+
+// src/main/java/jakarta/validation/metadata/ValidateUnwrappedValue.java
+public enum ValidateUnwrappedValue
+package jakarta.validation.metadata;
+DEFAULT
+UNWRAP
+SKIP
+
+// src/main/java/jakarta/validation/spi/BootstrapState.java
+public interface BootstrapState
+package jakarta.validation.spi;
+ValidationProviderResolver getValidationProviderResolver();
+ValidationProviderResolver getDefaultValidationProviderResolver();
+
+// src/main/java/jakarta/validation/spi/ConfigurationState.java
+public interface ConfigurationState
+package jakarta.validation.spi;
+boolean isIgnoreXmlConfiguration();
+MessageInterpolator getMessageInterpolator();
+Set<InputStream> getMappingStreams();
+Set<ValueExtractor<?>> getValueExtractors();
+ConstraintValidatorFactory getConstraintValidatorFactory();
+TraversableResolver getTraversableResolver();
+ParameterNameProvider getParameterNameProvider();
+ClockProvider getClockProvider();
+Map<String, String> getProperties();
+
+// src/main/java/jakarta/validation/spi/ValidationProvider.java
+public interface ValidationProvider<T extends Configuration<T>>
+package jakarta.validation.spi;
+T createSpecializedConfiguration(BootstrapState state);
+Configuration<?> createGenericConfiguration(BootstrapState state);
+ValidatorFactory buildValidatorFactory(ConfigurationState configurationState);
+
+// src/main/java/jakarta/validation/valueextraction/ExtractedValue.java
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE_USE)
+@Documented
+public @interface ExtractedValue
+package jakarta.validation.valueextraction;
+Class<?> type() default void.class;
+
+// src/main/java/jakarta/validation/valueextraction/UnwrapByDefault.java
+@Target({ TYPE })
+@Retention(RUNTIME)
+@Documented
+public @interface UnwrapByDefault
+package jakarta.validation.valueextraction;
+
+// src/main/java/jakarta/validation/valueextraction/Unwrapping.java
+public interface Unwrapping
+package jakarta.validation.valueextraction;
+public interface Unwrap extends Payload
+package jakarta.validation.valueextraction;
+public interface Skip extends Payload
+package jakarta.validation.valueextraction;
+
+// src/main/java/jakarta/validation/valueextraction/ValueExtractor.java
+public interface ValueExtractor<T>
+package jakarta.validation.valueextraction;
+void extractValues(T originalValue, ValueReceiver receiver);
+interface ValueReceiver
+package jakarta.validation.valueextraction;
+void value(String nodeName, Object object);
+void iterableValue(String nodeName, Object object);
+void indexedValue(String nodeName, int i, Object object);
+void keyedValue(String nodeName, Object key, Object object);
+
+// src/main/java/jakarta/validation/valueextraction/ValueExtractorDeclarationException.java
+public class ValueExtractorDeclarationException extends ValidationException
+package jakarta.validation.valueextraction;
+public ValueExtractorDeclarationException()
+public ValueExtractorDeclarationException(String message)
+public ValueExtractorDeclarationException(Throwable cause)
+public ValueExtractorDeclarationException(String message, Throwable cause)
+
+// src/main/java/jakarta/validation/valueextraction/ValueExtractorDefinitionException.java
+public class ValueExtractorDefinitionException extends ValidationException
+package jakarta.validation.valueextraction;
+public ValueExtractorDefinitionException()
+public ValueExtractorDefinitionException(String message)
+public ValueExtractorDefinitionException(Throwable cause)
+public ValueExtractorDefinitionException(String message, Throwable cause)

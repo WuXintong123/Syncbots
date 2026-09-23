@@ -1,7 +1,0 @@
-The `LLVM_ABI_BREAKING_CHECKS` has always been string-based ("WITH_ASSERTS", "FORCE_ON", "FORCE_OFF"), so that's not a new issue. Only `LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING` was changed from boolean to enum.
-
-## Summary
-
-**Root cause:** The new LLVM version changed `LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING` from a boolean (`0`/`1`) to a string enum (`"DISABLED"`, `"COVERAGE"`, `"COVERAGE_AND_ORIGIN"`). When StableHLO is built in embedded mode, it re-includes `HandleLLVMOptions.cmake`. By that point, the first pass through `HandleLLVMOptions.cmake` has already set the variable to `0`, which the second pass rejects as an unknown value.
-
-**Fix applied:** Added a guard in `CMakeLists.txt` before `add_subdirectory(stablehlo)` that resets `LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING` to `"DISABLED"` if it has a non-string value (i.e., `0` or `1` from a prior pass).

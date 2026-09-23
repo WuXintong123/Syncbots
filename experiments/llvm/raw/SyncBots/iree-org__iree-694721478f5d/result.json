@@ -1,0 +1,106 @@
+{
+  "instance_id": "iree-org__iree-694721478f5d",
+  "repo": "iree-org/iree",
+  "commit_hash": "694721478f5dfd40ef51a0bdeccc4c5cc1882928",
+  "parent_commit": "8365d65a74d836df504e978397ca2a3f9ce24827",
+  "llvm_hash_before": "c4484e8422745ab8c1ada25a6bda5d69ef8da924",
+  "llvm_hash_after": "917117ceeebf004dff4b0b430de133c354f236ba",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 6,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-694721478f5d/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-694721478f5d/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h",
+    "compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp",
+    "compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h",
+    "third_party/llvm-project",
+    "third_party/stablehlo",
+    "third_party/torch-mlir"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-694721478f5d",
+  "diff_stat": {
+    "total": {
+      "insertions": 14,
+      "deletions": 20,
+      "files_changed": 6
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Dialect/Codegen/Transforms/UnrollInnerTiled.cpp": {
+        "insertions": 0,
+        "deletions": 4
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/Utils/ROCDLPrefetchSharedMemoryCopy.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp": {
+        "insertions": 6,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.h": {
+        "insertions": 4,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/ExternalInterfaces/TensorExtExternalModels.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Reducer/Framework/ChunkManager.h": {
+        "insertions": 0,
+        "deletions": 10
+      }
+    }
+  },
+  "error_message": "+ iree-opt '-pass-pipeline=builtin.module(func.func(iree-llvmgpu-prefetch-shared-memory),cse,canonicalize)' external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir --split-input-file\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir --check-prefixes=CHECK-ALL,CHECK\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:42:12: error: CHECK: expected string not found in input\n // CHECK: amdgpu.sched_barrier allow = <none>\n           ^\n<stdin>:17:54: note: scanning from here\n...\n amdgpu.sched_barrier allow = none\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:109:12: error: CHECK: expected string not found in input\n // CHECK: amdgpu.sched_barrier allow = <none>\n           ^\n<stdin>:48:54: note: scanning from here\n...\n amdgpu.sched_barrier allow = none\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:165:12: error: CHECK: expected string not found in input\n // CHECK: amdgpu.sched_barrier allow = <none>\n           ^\n<stdin>:91:54: note: scanning from here\n...\n amdgpu.sched_barrier allow = none\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:251:11: error: CHECK: expected string not found in input\n// CHECK: amdgpu.sched_barrier allow = <none>\n          ^\n<stdin>:145:54: note: scanning from here\n...\n amdgpu.sched_barrier allow = none\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:363:11: error: CHECK: expected string not found in input\n// CHECK: amdgpu.sched_barrier allow = <none>\n          ^\n<stdin>:245:54: note: scanning from here\n...\n amdgpu.sched_barrier allow = none\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/prefetch_shared_memory.mlir:714:17: error: CHECK-NEXT: expected string not found in input\n // CHECK-NEXT: amdgpu.sched_barrier allow = <none>\n                ^\n<stdin>:496:54: note: scanning from here\n...\niree-opt --split-input-file --verify-diagnostics external/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir # RUN: at line 1\n+ iree-opt --split-input-file --verify-diagnostics external/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1324:16: error: unexpected error: 'iree_linalg_ext.exp_reduction' op operand #0 must be variadic of ranked tensor of any non-token type values, but got 'f32'\n  %max, %sum = iree_linalg_ext.exp_reduction {\n               ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1351:16: error: unexpected error: 'iree_linalg_ext.exp_reduction' op operand #1 must be variadic of ranked tensor of any non-token type values, but got 'f32'\n...\n  %max, %sum = iree_linalg_ext.exp_reduction {\n               ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1351:16: error: unexpected error: 'iree_linalg_ext.exp_reduction' op operand #1 must be variadic of ranked tensor of any non-token type values, but got 'f32'\n  %max, %sum = iree_linalg_ext.exp_reduction {\n               ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1882:8: error: unexpected error: 'iree_linalg_ext.custom_op' op operand #2 must be variadic of ranked tensor of any non-token type values, but got 'f32'\n...\n  %max, %sum = iree_linalg_ext.exp_reduction {\n               ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1882:8: error: unexpected error: 'iree_linalg_ext.custom_op' op operand #2 must be variadic of ranked tensor of any non-token type values, but got 'f32'\n  %0 = iree_linalg_ext.custom_op {\n       ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1323:6: error: expected error \"operand #0 must be variadic of ranked tensor of any type values, but got 'f32'\" was not produced\n...\n  %0 = iree_linalg_ext.custom_op {\n       ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1323:6: error: expected error \"operand #0 must be variadic of ranked tensor of any type values, but got 'f32'\" was not produced\n  // expected-error@+1 {{operand #0 must be variadic of ranked tensor of any type values, but got 'f32'}}\n     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1350:6: error: expected error \"operand #1 must be variadic of ranked tensor of any type values, but got 'f32'\" was not produced\n...\n  // expected-error@+1 {{operand #0 must be variadic of ranked tensor of any type values, but got 'f32'}}\n     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1350:6: error: expected error \"operand #1 must be variadic of ranked tensor of any type values, but got 'f32'\" was not produced\n  // expected-error@+1 {{operand #1 must be variadic of ranked tensor of any type values, but got 'f32'}}\n     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/LinalgExt/IR/test/invalid.mlir:1881:6: error: expected error \"operand #2 must be variadic of ranked tensor of any type values, but got 'f32'\" was not produced\n...\n  // expected-error@+1 {{operand #1 must be variadic of ranked tensor of any type values, but got 'f32'}}\n     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "start_time": "2026-09-17T05:25:42.492759+08:00",
+  "end_time": "2026-09-17T06:11:12.267555+08:00",
+  "duration_sec": 2729.77
+}

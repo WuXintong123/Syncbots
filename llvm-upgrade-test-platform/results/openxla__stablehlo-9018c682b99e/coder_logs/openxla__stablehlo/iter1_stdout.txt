@@ -1,5 +1,0 @@
-## Summary of Fix
-
-**Root cause:** The new LLVM commit (`6d4a093`) generates static `Op::create()` methods for each custom builder declared in `.td` files. These `create()` methods call the corresponding `build()` method. `SendOp` and `RecvOp` had custom builder declarations in `StablehloOps.td` but the `build()` methods were never implemented in `StablehloOps.cpp` — they were dead declarations. In the old LLVM, this was harmless since nothing called the missing `build()`. The new LLVM generates `create()` → `build()` calls that get compiled into the `.cpp.inc`, causing undefined symbol linker errors.
-
-**Fix applied:** Removed the unused custom builder declarations from both `SendOp` (lines 1248-1252) and `RecvOp` (lines 1282-1286) in `stablehlo/dialect/StablehloOps.td`. This prevents the auto-generated `create()` methods from being generated for these specific builder signatures, eliminating the undefined `build()` references.

@@ -1,0 +1,21 @@
+diff --git a/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java b/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java
+index 7b6f0a7..6e1236d 100644
+--- a/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java
++++ b/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java
+@@ -1,6 +1,7 @@
+ package io.simplelocalize.cli.client;
+ 
+ import com.fasterxml.jackson.databind.ObjectMapper;
++
+ import com.jayway.jsonpath.JsonPath;
+ import com.jayway.jsonpath.Option;
+ import io.simplelocalize.cli.client.dto.DownloadRequest;
+@@ -85,7 +86,7 @@ public class SimpleLocalizeClient
+     HttpResponse<String> httpResponse = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+     throwOnError(httpResponse);
+     String body = httpResponse.body();
+-    ExportResponse exportResponse = objectMapper.readValue(body, ExportResponse.class);
++    ExportResponse exportResponse = objectMapper.readerFor(ExportResponse.class).readValue(body);
+     return exportResponse.getFiles();
+   }
+ 

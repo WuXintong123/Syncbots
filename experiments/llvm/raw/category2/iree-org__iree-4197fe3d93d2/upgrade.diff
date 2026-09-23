@@ -1,0 +1,82 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp b/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
+index 8e160b8fc4..0665c4d976 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/FlattenMemRefSubspanPass.cpp
+@@ -40,9 +40,11 @@
+ #include "llvm/Support/Debug.h"
+ #include "mlir/Dialect/Affine/IR/AffineOps.h"
+ #include "mlir/Dialect/Arith/Utils/Utils.h"
++#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
+ #include "mlir/Dialect/GPU/IR/GPUDialect.h"
+ #include "mlir/Dialect/MemRef/IR/MemRef.h"
+ #include "mlir/Dialect/MemRef/Transforms/Transforms.h"
++#include "mlir/Dialect/Tensor/IR/Tensor.h"
+ #include "mlir/Dialect/Utils/StaticValueUtils.h"
+ #include "mlir/Dialect/Vector/IR/VectorOps.h"
+ #include "mlir/IR/AffineExpr.h"
+@@ -111,6 +113,7 @@ struct FlattenMemRefTypeConverter final : public TypeConverter {
+       return MemRefType::get(staticShape, type.getElementType(), layoutAttr,
+                              type.getMemorySpace());
+     });
++
+   }
+ };
+ 
+@@ -118,6 +121,25 @@ struct FlattenMemRefTypeConverter final : public TypeConverter {
+ // Flattening Patterns
+ //===----------------------------------------------------------------------===//
+ 
++/// Folds loads through bufferization.to_buffer back to tensor extracts.
++struct FoldLoadOfToBuffer final : public OpRewritePattern<memref::LoadOp> {
++  using Base::Base;
++
++  LogicalResult matchAndRewrite(memref::LoadOp loadOp,
++                                PatternRewriter &rewriter) const override {
++    auto toBufferOp =
++        loadOp.getMemRef().getDefiningOp<bufferization::ToBufferOp>();
++    if (!toBufferOp ||
++        !llvm::all_of(toBufferOp->getUsers(),
++                      [](Operation *user) { return isa<memref::LoadOp>(user); })) {
++      return failure();
++    }
++    rewriter.replaceOpWithNewOp<tensor::ExtractOp>(
++        loadOp, toBufferOp.getTensor(), loadOp.getIndices());
++    return success();
++  }
++};
++
+ /// Creates a value for the total element count in `shape`, which may have
+ /// dynamic dimensions in `dynamicDims`.
+ static Value createTotalElementCountValue(ShapedType type,
+@@ -813,6 +835,7 @@ struct FlattenMemRefSubspanPass final
+         FlattenSubView, FoldMemRefReshape<memref::CollapseShapeOp>,
+         FoldMemRefReshape<memref::ExpandShapeOp>>(internalTypeConverter,
+                                                   context);
++    flattenPatterns.add<FoldLoadOfToBuffer>(context);
+ 
+     ConversionTarget target(*context);
+     // This pass currently doesn't support alignment hints so always fold them.
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/flatten_memref_subspan.mlir b/compiler/src/iree/compiler/Codegen/Common/test/flatten_memref_subspan.mlir
+index 92114867ba..f3bb01d461 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/flatten_memref_subspan.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/flatten_memref_subspan.mlir
+@@ -1,5 +1,19 @@
+ // RUN: iree-opt --split-input-file --iree-codegen-flatten-memref-subspan --canonicalize --allow-unregistered-dialect %s | FileCheck %s
+ 
++func.func @load_to_buffer(%tensor: tensor<2x3xf32>, %i: index, %j: index) -> f32 {
++  %buffer = bufferization.to_buffer %tensor : tensor<2x3xf32> to memref<2x3xf32>
++  %value = memref.load %buffer[%i, %j] : memref<2x3xf32>
++  return %value : f32
++}
++
++// CHECK-LABEL: func.func @load_to_buffer(
++// CHECK-SAME: %[[TENSOR:.+]]: tensor<2x3xf32>
++// CHECK-NOT: bufferization.to_buffer
++// CHECK: %[[VALUE:.+]] = tensor.extract %[[TENSOR]][%{{.+}}, %{{.+}}] : tensor<2x3xf32>
++// CHECK: return %[[VALUE]] : f32
++
++// -----
++
+ #pipeline_layout = #hal.pipeline.layout<bindings = [
+   #hal.pipeline.binding<storage_buffer>
+ ]>

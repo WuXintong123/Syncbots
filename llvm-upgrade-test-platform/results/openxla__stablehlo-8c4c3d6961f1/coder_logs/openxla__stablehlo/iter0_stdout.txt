@@ -1,9 +1,0 @@
-## Summary
-
-### Phase 1: Version Anchor Updated
-- Updated `build_tools/llvm_version.txt` from `842377882a3f52e345668751fa6d46ba4f7268d2` to `2c440232e261746970cdf6f74d6588464eecd48b`.
-
-### Phase 2: Code Adaptations — No Changes Needed
-The only verified API change was the Transform dialect attributes moving to separate `TransformAttrs.td`/`TransformAttrs.h.inc`. The 6 pre-scanned `GET_ATTRDEF_CLASSES` hits are all **false positives** — they are in stablehlo's own dialect files (`ChloAttrs.h.inc`, `StablehloAttrs.h.inc`, `VhloAttrs.h.inc` and their `.cpp.inc` counterparts), which use the same macro name but reference stablehlo's own generated attribute definitions, not LLVM's Transform dialect. No downstream code in this repo uses the LLVM Transform dialect attributes, so no source code modifications are required.
-
-The upgrade is ready for build/test validation.

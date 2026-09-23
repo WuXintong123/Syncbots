@@ -1,5 +1,0 @@
-## Summary of Iteration 1 Fix
-
-**Error:** `mlir-tblgen` now rejects raw `APInt` parameters in TableGen attribute definitions because `APInt::operator==` can assert when comparing values with different bit widths.
-
-**Fix:** In `stablehlo/dialect/VhloAttrs.td:105`, changed `"APInt":$value` to `APIntParameter<"">:$value`. The `APIntParameter` class (from `mlir/IR/AttrTypeBase.td`) wraps `::llvm::APInt` with a safe comparator that checks bit widths before comparing values.

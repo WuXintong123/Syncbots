@@ -1,7 +1,0 @@
-Good — the CMakeLists.txt is back to original with only `TritonGPUTransformsIncGen` in DEPENDS.
-
-## Summary of Changes
-
-**Root cause:** The `third_party/nvidia/` directory (containing the NVWS dialect) was being added via `add_subdirectory` **after** `add_subdirectory(lib)`. This meant when `TritonGPUTransforms` was configured, the NVWS tablegen targets didn't exist yet. While `target_link_libraries` can reference not-yet-defined targets, the compile step of `TritonGPUTransforms` could start before NVWS tablegen-generated `.h.inc` files were created.
-
-**Fix:** Moved the `foreach(CODEGEN_BACKEND ...)` / `add_subdirectory(third_party/${CODEGEN_BACKEND})` loop to **before** `add_subdirectory(lib)` in the top-level `CMakeLists.txt`. Removed the now-duplicate additions from both the `TRITON_BUILD_PYTHON_MODULE` block and the `NOT TRITON_BUILD_PYTHON_MODULE` block.

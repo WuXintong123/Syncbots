@@ -1,9 +1,0 @@
-Good. The only change needed was removing the three `addArgumentMaterialization` calls. Here's a summary:
-
-**Changes made** (3 files):
-
-1. **`stablehlo/transforms/conversions/TypeConversion.cpp:80`** — Removed `addArgumentMaterialization(materializeCastFromIllegal);`
-2. **`stablehlo/dialect/VhloTypes.cpp:336`** — Removed `addArgumentMaterialization(materializeIllegalCast);`
-3. **`stablehlo/conversions/linalg/transforms/TypeConversion.cpp:64`** — Removed `addArgumentMaterialization(scalarToTensor);`
-
-**Reason**: The LLVM commit `23e3cbb2e82b` ("[mlir][Transforms] Delete 1:N dialect conversion driver") removed `addArgumentMaterialization` from `TypeConverter`. The commit message states: "If you are already using the regular dialect conversion, but still have argument materializations in your code base, simply delete all `addArgumentMaterialization` calls." The source and target materializations remain and are sufficient.

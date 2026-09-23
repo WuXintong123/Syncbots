@@ -1,0 +1,44 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 636a859f..52d7717c 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-0078cf79adc2f24a168bc774cba1f39dda5e3752
++c60f24dca96dad44afc60df3fcb80997737b6306
+diff --git a/stablehlo/conversions/linalg/transforms/TypeConversion.cpp b/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
+index a1633cde..a206ea20 100644
+--- a/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
++++ b/stablehlo/conversions/linalg/transforms/TypeConversion.cpp
+@@ -61,7 +61,6 @@ Value scalarToTensor(OpBuilder &builder, Type type, ValueRange inputs,
+ }  // namespace
+ 
+ LinalgTypeConverter::LinalgTypeConverter() : RemoveSignTypeConverter() {
+-  addArgumentMaterialization(scalarToTensor);
+   addSourceMaterialization(scalarToTensor);
+   addTargetMaterialization(scalarToTensor);
+ }
+diff --git a/stablehlo/dialect/VhloAttrs.td b/stablehlo/dialect/VhloAttrs.td
+index f190bb26..bf75ad27 100644
+--- a/stablehlo/dialect/VhloAttrs.td
++++ b/stablehlo/dialect/VhloAttrs.td
+@@ -102,7 +102,7 @@ def VHLO_FloatAttrV1 : VHLO_AttrDef<"FloatV1", "0.9.0", "current"> {
+ // Corresponds to IntegerConstant from the StableHLO spec.
+ def VHLO_IntegerAttrV1 : VHLO_AttrDef<"IntegerV1", "0.9.0", "current"> {
+   let mnemonic = "integer_v1";
+-  let parameters = (ins "mlir::Type":$type, "APInt":$value);
++  let parameters = (ins "mlir::Type":$type, APIntParameter<"">:$value);
+   let genVerifyDecl = 1;
+   let extraClassDefinition = [{
+     LogicalResult IntegerV1Attr::verify(
+diff --git a/stablehlo/transforms/conversions/TypeConversion.cpp b/stablehlo/transforms/conversions/TypeConversion.cpp
+index 382fdea3..f838f44c 100644
+--- a/stablehlo/transforms/conversions/TypeConversion.cpp
++++ b/stablehlo/transforms/conversions/TypeConversion.cpp
+@@ -77,7 +77,6 @@ RemoveSignTypeConverter::RemoveSignTypeConverter() {
+   addConversion(convertInteger);
+   addConversion(convertShapedType);
+ 
+-  addArgumentMaterialization(materializeCastFromIllegal);
+   addSourceMaterialization(materializeCastToIllegal);
+   addTargetMaterialization(materializeCastFromIllegal);
+ }

@@ -1,0 +1,120 @@
+{
+  "instance_id": "iree-org__iree-963a40467096",
+  "repo": "iree-org/iree",
+  "commit_hash": "963a40467096144f2a9b79712a67f97185a7a2c8",
+  "parent_commit": "bbd7080627002b111a76623d49d3ab41c10c410b",
+  "llvm_hash_before": "8292a057931882ed2b1e9abdcb5c1512a7e7babf",
+  "llvm_hash_after": "75b7809248cca443085c1c3fb572ae38add4c500",
+  "tool": "codex",
+  "test_category": "category2",
+  "prompt_profile": "minimal-no-skill-v1",
+  "skill_enabled": false,
+  "disabled_skills": [
+    "skills/upgrade-llvm-dependencies/SKILL.md"
+  ],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "no_knowledge_compile_driver",
+  "knowledge_enabled": false,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "none",
+  "knowledge_mcp_server": "",
+  "knowledge_mcp_tool": "",
+  "knowledge_mcp_calls": 0,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "wall_clock_timeout",
+  "validation_budget": {
+    "reason": "wall_clock_timeout",
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 2,
+    "build_attempts": 2,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-963a40467096/validation_events.jsonl",
+    "wrapper_build_attempts": 8
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-963a40467096/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 2,
+  "max_validations": 4,
+  "validation_attempts": 2,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp",
+    "compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp",
+    "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp",
+    "third_party/llvm-project",
+    "third_party/torch-mlir"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api1-iree70-20260918-223537/iree-org__iree/three-way-mcp-v3/category2/iree-org__iree-963a40467096",
+  "diff_stat": {
+    "total": {
+      "insertions": 36,
+      "deletions": 35,
+      "files_changed": 9
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp": {
+        "insertions": 10,
+        "deletions": 10
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp": {
+        "insertions": 3,
+        "deletions": 3
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp": {
+        "insertions": 15,
+        "deletions": 14
+      }
+    }
+  },
+  "error_message": "+ iree-opt --split-input-file '--pass-pipeline=builtin.module(vm.module(iree-vm-ordinal-allocation),vm.module(iree-convert-vm-to-emitc))' external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/const_ops.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/const_ops.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/const_ops.mlir:34:17: error: CHECK-NEXT: expected string not found in input\n // CHECK-NEXT: %[[REFPTR:.+]] = apply \"&\"(%[[REF]]) : (!emitc.lvalue<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>\n                ^\n<stdin>:333:109: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(vm.module(iree-vm-ordinal-allocation),vm.module(iree-convert-vm-to-emitc))' external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_i64.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_i64.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_i64.mlir:10:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:36:59: note: scanning from here\n...\n %3 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_i64.mlir:29:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:210:57: note: scanning from here\n...\n %1 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_i64.mlir:50:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:388:59: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(vm.module(iree-vm-ordinal-allocation),vm.module(iree-convert-vm-to-emitc))' external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f64.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f64.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f64.mlir:10:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:36:68: note: scanning from here\n...\n %3 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f64.mlir:29:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:215:57: note: scanning from here\n...\n %1 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f64.mlir:50:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:398:68: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(vm.module(iree-vm-ordinal-allocation),vm.module(iree-convert-vm-to-emitc))' external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f32.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f32.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f32.mlir:10:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:36:68: note: scanning from here\n...\n %3 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f32.mlir:29:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:215:57: note: scanning from here\n...\n %1 = expression %arg3 : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\"> {\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/buffer_ops_f32.mlir:50:12: error: CHECK: expected string not found in input\n // CHECK: %[[BUFFER_REF:.+]] = apply \"*\"(%arg3) : (!emitc.ptr<!emitc.opaque<\"iree_vm_ref_t\">>) -> !emitc.opaque<\"iree_vm_ref_t\">\n           ^\n<stdin>:398:68: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(vm.module(iree-vm-ordinal-allocation),vm.module(iree-convert-vm-to-emitc))' external/repos/iree/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/test/global_ops",
+  "start_time": "2026-09-19T04:03:13.014190+08:00",
+  "end_time": "2026-09-19T05:38:59.497569+08:00",
+  "duration_sec": 5746.48
+}

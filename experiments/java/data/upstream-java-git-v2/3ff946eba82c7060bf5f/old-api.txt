@@ -1,0 +1,2552 @@
+
+// contrib/fb303/java/src/FacebookBase.java
+public abstract class FacebookBase implements FacebookService.Iface
+package com.facebook.fb303;
+protected FacebookBase(String name)
+public String getName()
+public abstract fb_status getStatus();
+public String getStatusDetails()
+public void deleteCounter(String key)
+public void resetCounter(String key)
+public long incrementCounter(String key)
+public long incrementCounter(String key, long increment)
+public long setCounter(String key, long value)
+public AbstractMap<String,Long> getCounters()
+public long getCounter(String key)
+public void setOption(String key, String value)
+public String getOption(String key)
+public AbstractMap<String,String> getOptions()
+public long aliveSince()
+public String getCpuProfile()
+public void reinitialize()
+public void shutdown()
+
+// contrib/thrift-maven-plugin/src/main/java/org/apache/thrift/maven/ThriftCompileMojo.java
+public final class ThriftCompileMojo extends AbstractThriftMojo
+package org.apache.thrift.maven;
+@Override
+    protected List<Artifact> getDependencyArtifacts()
+@Override
+    protected File getOutputDirectory()
+@Override
+    protected File getThriftSourceRoot()
+@Override
+    protected void attachFiles()
+
+// contrib/thrift-maven-plugin/src/main/java/org/apache/thrift/maven/ThriftTestCompileMojo.java
+public final class ThriftTestCompileMojo extends AbstractThriftMojo
+package org.apache.thrift.maven;
+@Override
+    protected void attachFiles()
+@Override
+    protected List<Artifact> getDependencyArtifacts()
+@Override
+    protected File getOutputDirectory()
+@Override
+    protected File getThriftSourceRoot()
+public void setLocalMavenRepository(final ArtifactRepository localRepository)
+public void setHashDependentPaths(final boolean hashDependentPaths)
+
+// lib/java/src/org/apache/thrift/AsyncProcessFunction.java
+public abstract class AsyncProcessFunction<I, T extends TBase, R>
+package org.apache.thrift;
+public AsyncProcessFunction(String methodName)
+protected abstract boolean isOneway();
+public abstract void start(I iface, T args, AsyncMethodCallback<R> resultHandler) throws TException;
+public abstract T getEmptyArgsInstance();
+public abstract AsyncMethodCallback<R> getResultHandler(final AbstractNonblockingServer.AsyncFrameBuffer fb, int seqid);
+public String getMethodName()
+public void sendResponse(final AbstractNonblockingServer.AsyncFrameBuffer fb, final TSerializable result, final byte type, final int seqid) throws TException
+
+// lib/java/src/org/apache/thrift/EncodingUtils.java
+public class EncodingUtils
+package org.apache.thrift;
+public static final void encodeBigEndian(final int integer, final byte[] buf)
+public static final void encodeBigEndian(final int integer, final byte[] buf, int offset)
+public static final int decodeBigEndian(final byte[] buf)
+public static final int decodeBigEndian(final byte[] buf, int offset)
+public static final boolean testBit(byte v, int position)
+public static final boolean testBit(short v, int position)
+public static final boolean testBit(int v, int position)
+public static final boolean testBit(long v, int position)
+public static final byte clearBit(byte v, int position)
+public static final short clearBit(short v, int position)
+public static final int clearBit(int v, int position)
+public static final long clearBit(long v, int position)
+public static final byte setBit(byte v, int position, boolean value)
+public static final short setBit(short v, int position, boolean value)
+public static final int setBit(int v, int position, boolean value)
+public static final long setBit(long v, int position, boolean value)
+
+// lib/java/src/org/apache/thrift/Option.java
+public abstract class Option<T>
+package org.apache.thrift;
+public abstract boolean isDefined();
+public abstract T get();
+public T or(T other)
+public static class None<T> extends Option<T>
+package org.apache.thrift;
+public boolean isDefined()
+public T get()
+public String toString()
+public static class Some<T> extends Option<T>
+package org.apache.thrift;
+public Some(T value)
+public boolean isDefined()
+public T get()
+public String toString()
+public static <T> Option<T> fromNullable(T value)
+public static <T> Some<T> some(T value)
+public static <T> None<T> none()
+
+// lib/java/src/org/apache/thrift/ProcessFunction.java
+public abstract class ProcessFunction<I, T extends TBase>
+package org.apache.thrift;
+public ProcessFunction(String methodName)
+public final void process(int seqid, TProtocol iprot, TProtocol oprot, I iface) throws TException
+protected boolean rethrowUnhandledExceptions()
+protected abstract boolean isOneway();
+public abstract TBase getResult(I iface, T args) throws TException;
+public abstract T getEmptyArgsInstance();
+public String getMethodName()
+
+// lib/java/src/org/apache/thrift/ShortStack.java
+public class ShortStack
+package org.apache.thrift;
+public ShortStack(int initialCapacity)
+public short pop()
+public void push(short pushed)
+public short peek()
+public void clear()
+@Override
+  public String toString()
+
+// lib/java/src/org/apache/thrift/TApplicationException.java
+public class TApplicationException extends TException implements TSerializable
+package org.apache.thrift;
+public static final int UNKNOWN = 0;
+public static final int UNKNOWN_METHOD = 1;
+public static final int INVALID_MESSAGE_TYPE = 2;
+public static final int WRONG_METHOD_NAME = 3;
+public static final int BAD_SEQUENCE_ID = 4;
+public static final int MISSING_RESULT = 5;
+public static final int INTERNAL_ERROR = 6;
+public static final int PROTOCOL_ERROR = 7;
+public static final int INVALID_TRANSFORM = 8;
+public static final int INVALID_PROTOCOL = 9;
+public static final int UNSUPPORTED_CLIENT_TYPE = 10;
+protected int type_ = UNKNOWN;
+public TApplicationException()
+public TApplicationException(int type)
+public TApplicationException(int type, String message)
+public TApplicationException(String message)
+public int getType()
+@Override
+  public String getMessage()
+public void read(TProtocol iprot) throws TException
+public static TApplicationException readFrom(TProtocol iprot) throws TException
+public void write(TProtocol oprot) throws TException
+
+// lib/java/src/org/apache/thrift/TAsyncProcessor.java
+public interface TAsyncProcessor
+package org.apache.thrift;
+public boolean process(final AsyncFrameBuffer fb) throws TException;
+
+// lib/java/src/org/apache/thrift/TBase.java
+public interface TBase<T extends TBase<T,F>, F extends TFieldIdEnum> extends Comparable<T>,  TSerializable, Serializable
+package org.apache.thrift;
+public F fieldForId(int fieldId);
+public boolean isSet(F field);
+public Object getFieldValue(F field);
+public void setFieldValue(F field, Object value);
+public T deepCopy();
+public void clear();
+
+// lib/java/src/org/apache/thrift/TBaseAsyncProcessor.java
+public class TBaseAsyncProcessor<I> implements TAsyncProcessor, TProcessor
+package org.apache.thrift;
+protected final Logger LOGGER = LoggerFactory.getLogger(getClass().getName());
+public TBaseAsyncProcessor(I iface, Map<String, AsyncProcessFunction<I, ? extends TBase,?>> processMap)
+public Map<String,AsyncProcessFunction<I, ? extends TBase,?>> getProcessMapView()
+public boolean process(final AsyncFrameBuffer fb) throws TException
+@Override
+    public boolean process(TProtocol in, TProtocol out) throws TException
+
+// lib/java/src/org/apache/thrift/TBaseHelper.java
+public final class TBaseHelper
+package org.apache.thrift;
+public static int compareTo(Object o1, Object o2)
+public static int compareTo(boolean a, boolean b)
+public static int compareTo(byte a, byte b)
+public static int compareTo(short a, short b)
+public static int compareTo(int a, int b)
+public static int compareTo(long a, long b)
+public static int compareTo(double a, double b)
+public static int compareTo(String a, String b)
+public static int compareTo(byte[] a, byte[] b)
+public static int compareTo(Comparable a, Comparable b)
+public static int compareTo(List a, List b)
+public static int compareTo(Set a, Set b)
+public static int compareTo(Map a, Map b)
+public static void toString(Collection<ByteBuffer> bbs, StringBuilder sb)
+public static void toString(ByteBuffer bb, StringBuilder sb)
+public static String paddedByteString(byte b)
+public static byte[] byteBufferToByteArray(ByteBuffer byteBuffer)
+public static boolean wrapsFullArray(ByteBuffer byteBuffer)
+public static int byteBufferToByteArray(ByteBuffer byteBuffer, byte[] target, int offset)
+public static ByteBuffer rightSize(ByteBuffer in)
+public static ByteBuffer copyBinary(final ByteBuffer orig)
+public static byte[] copyBinary(final byte[] orig)
+public static int hashCode(long value)
+public static int hashCode(double value)
+
+// lib/java/src/org/apache/thrift/TBaseProcessor.java
+public abstract class TBaseProcessor<I> implements TProcessor
+package org.apache.thrift;
+protected TBaseProcessor(I iface, Map<String, ProcessFunction<I, ? extends TBase>> processFunctionMap)
+public Map<String,ProcessFunction<I, ? extends TBase>> getProcessMapView()
+@Override
+  public boolean process(TProtocol in, TProtocol out) throws TException
+
+// lib/java/src/org/apache/thrift/TByteArrayOutputStream.java
+public class TByteArrayOutputStream extends ByteArrayOutputStream
+package org.apache.thrift;
+public TByteArrayOutputStream(int size)
+public TByteArrayOutputStream()
+public byte[] get()
+public void reset()
+public int len()
+
+// lib/java/src/org/apache/thrift/TDeserializer.java
+public class TDeserializer
+package org.apache.thrift;
+public TDeserializer()
+public TDeserializer(TProtocolFactory protocolFactory)
+public void deserialize(TBase base, byte[] bytes) throws TException
+public void deserialize(TBase base, byte[] bytes, int offset, int length) throws TException
+public void deserialize(TBase base, String data, String charset) throws TException
+public void partialDeserialize(TBase tb, byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Boolean partialDeserializeBool(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Byte partialDeserializeByte(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Double partialDeserializeDouble(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Short partialDeserializeI16(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Integer partialDeserializeI32(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Long partialDeserializeI64(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public String partialDeserializeString(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public ByteBuffer partialDeserializeByteArray(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest) throws TException
+public Short partialDeserializeSetFieldIdInUnion(byte[] bytes, TFieldIdEnum fieldIdPathFirst, TFieldIdEnum ... fieldIdPathRest)  throws TException
+public void fromString(TBase base, String data) throws TException
+
+// lib/java/src/org/apache/thrift/TEnum.java
+public interface TEnum
+package org.apache.thrift;
+public int getValue();
+
+// lib/java/src/org/apache/thrift/TEnumHelper.java
+public class TEnumHelper
+package org.apache.thrift;
+public static TEnum getByValue(Class<? extends TEnum> enumClass, int value)
+
+// lib/java/src/org/apache/thrift/TException.java
+public class TException extends Exception
+package org.apache.thrift;
+public TException()
+public TException(String message)
+public TException(Throwable cause)
+public TException(String message, Throwable cause)
+
+// lib/java/src/org/apache/thrift/TFieldIdEnum.java
+public interface TFieldIdEnum
+package org.apache.thrift;
+public short getThriftFieldId();
+public String getFieldName();
+
+// lib/java/src/org/apache/thrift/TFieldRequirementType.java
+public final class TFieldRequirementType
+package org.apache.thrift;
+public static final byte REQUIRED  = 1;
+public static final byte OPTIONAL = 2;
+public static final byte DEFAULT = 3;
+
+// lib/java/src/org/apache/thrift/TMultiplexedProcessor.java
+public class TMultiplexedProcessor implements TProcessor
+package org.apache.thrift;
+public void registerProcessor(String serviceName, TProcessor processor)
+public void registerDefault(TProcessor processor)
+public boolean process(TProtocol iprot, TProtocol oprot) throws TException
+
+// lib/java/src/org/apache/thrift/TNonblockingMultiFetchClient.java
+public class TNonblockingMultiFetchClient
+package org.apache.thrift;
+public TNonblockingMultiFetchClient(int maxRecvBufBytesPerServer,
+    int fetchTimeoutSeconds, ByteBuffer requestBuf,
+    List<InetSocketAddress> servers)
+public synchronized int getMaxRecvBufBytesPerServer()
+public synchronized int getFetchTimeoutSeconds()
+public synchronized ByteBuffer getRequestBuf()
+public synchronized List<InetSocketAddress> getServerList()
+public synchronized TNonblockingMultiFetchStats getFetchStats()
+public synchronized ByteBuffer[] fetch()
+
+// lib/java/src/org/apache/thrift/TNonblockingMultiFetchStats.java
+public class TNonblockingMultiFetchStats
+package org.apache.thrift;
+public TNonblockingMultiFetchStats()
+public void clear()
+public String toString()
+public void setNumTotalServers(int val)
+public void setMaxResponseBytes(int val)
+public void setReadTime(long val)
+public void incNumReadCompletedServers()
+public void incNumConnectErrorServers()
+public void incNumOverflowedRecvBuf()
+public void incTotalRecvBufBytes(int val)
+public void incNumInvalidFrameSize()
+public int getMaxResponseBytes()
+public int getNumReadCompletedServers()
+public int getNumConnectErrorServers()
+public int getNumTotalServers()
+public int getNumOverflowedRecvBuf()
+public int getTotalRecvBufBytes()
+public int getNumInvalidFrameSize()
+public long getReadTime()
+
+// lib/java/src/org/apache/thrift/TProcessor.java
+public interface TProcessor
+package org.apache.thrift;
+public boolean process(TProtocol in, TProtocol out)
+    throws TException;
+
+// lib/java/src/org/apache/thrift/TProcessorFactory.java
+public class TProcessorFactory
+package org.apache.thrift;
+public TProcessorFactory(TProcessor processor)
+public TProcessor getProcessor(TTransport trans)
+public boolean isAsyncProcessor()
+
+// lib/java/src/org/apache/thrift/TSerializable.java
+public interface TSerializable
+package org.apache.thrift;
+public void read(TProtocol iprot) throws TException;
+public void write(TProtocol oprot) throws TException;
+
+// lib/java/src/org/apache/thrift/TSerializer.java
+public class TSerializer
+package org.apache.thrift;
+public TSerializer()
+public TSerializer(TProtocolFactory protocolFactory)
+public byte[] serialize(TBase base) throws TException
+public String toString(TBase base, String charset) throws TException
+public String toString(TBase base) throws TException
+
+// lib/java/src/org/apache/thrift/TServiceClient.java
+public abstract class TServiceClient
+package org.apache.thrift;
+public TServiceClient(TProtocol prot)
+public TServiceClient(TProtocol iprot, TProtocol oprot)
+protected TProtocol iprot_;
+protected TProtocol oprot_;
+protected int seqid_;
+public TProtocol getInputProtocol()
+public TProtocol getOutputProtocol()
+protected void sendBase(String methodName, TBase<?,?> args) throws TException
+protected void sendBaseOneway(String methodName, TBase<?,?> args) throws TException
+protected void receiveBase(TBase<?,?> result, String methodName) throws TException
+
+// lib/java/src/org/apache/thrift/TServiceClientFactory.java
+public interface TServiceClientFactory<T extends TServiceClient>
+package org.apache.thrift;
+public T getClient(TProtocol prot);
+public T getClient(TProtocol iprot, TProtocol oprot);
+
+// lib/java/src/org/apache/thrift/TUnion.java
+public abstract class TUnion<T extends TUnion<T,F>, F extends TFieldIdEnum> implements TBase<T, F>
+package org.apache.thrift;
+protected Object value_;
+protected F setField_;
+protected TUnion()
+protected TUnion(F setField, Object value)
+protected TUnion(TUnion<T, F> other)
+public F getSetField()
+public Object getFieldValue()
+public Object getFieldValue(F fieldId)
+public Object getFieldValue(int fieldId)
+public boolean isSet()
+public boolean isSet(F fieldId)
+public boolean isSet(int fieldId)
+public void read(TProtocol iprot) throws TException
+public void setFieldValue(F fieldId, Object value)
+public void setFieldValue(int fieldId, Object value)
+public void write(TProtocol oprot) throws TException
+protected abstract void checkType(F setField, Object value) throws ClassCastException;
+protected abstract Object standardSchemeReadValue(TProtocol iprot, TField field) throws TException;
+protected abstract void standardSchemeWriteValue(TProtocol oprot) throws TException;
+protected abstract Object tupleSchemeReadValue(TProtocol iprot, short fieldID) throws TException;
+protected abstract void tupleSchemeWriteValue(TProtocol oprot) throws TException;
+protected abstract TStruct getStructDesc();
+protected abstract TField getFieldDesc(F setField);
+protected abstract F enumForId(short id);
+@Override
+  public String toString()
+public final void clear()
+
+// lib/java/src/org/apache/thrift/annotation/Nullable.java
+@Retention(RetentionPolicy.CLASS)
+public @interface Nullable
+package org.apache.thrift.annotation;
+
+// lib/java/src/org/apache/thrift/async/AsyncMethodCallback.java
+public interface AsyncMethodCallback<T>
+package org.apache.thrift.async;
+void onComplete(T response);
+void onError(Exception exception);
+
+// lib/java/src/org/apache/thrift/async/TAsyncClient.java
+public abstract class TAsyncClient
+package org.apache.thrift.async;
+protected final TProtocolFactory ___protocolFactory;
+protected final TNonblockingTransport ___transport;
+protected final TAsyncClientManager ___manager;
+protected TAsyncMethodCall ___currentMethod;
+public TAsyncClient(TProtocolFactory protocolFactory, TAsyncClientManager manager, TNonblockingTransport transport)
+public TAsyncClient(TProtocolFactory protocolFactory, TAsyncClientManager manager, TNonblockingTransport transport, long timeout)
+public TProtocolFactory getProtocolFactory()
+public long getTimeout()
+public boolean hasTimeout()
+public void setTimeout(long timeout)
+public boolean hasError()
+public Exception getError()
+protected void checkReady()
+protected void onComplete()
+protected void onError(Exception exception)
+
+// lib/java/src/org/apache/thrift/async/TAsyncClientFactory.java
+public interface TAsyncClientFactory<T extends TAsyncClient>
+package org.apache.thrift.async;
+public T getAsyncClient(TNonblockingTransport transport);
+
+// lib/java/src/org/apache/thrift/async/TAsyncClientManager.java
+public class TAsyncClientManager
+package org.apache.thrift.async;
+public TAsyncClientManager() throws IOException
+public void call(TAsyncMethodCall method) throws TException
+public void stop()
+public boolean isRunning()
+
+// lib/java/src/org/apache/thrift/async/TAsyncMethodCall.java
+public abstract class TAsyncMethodCall<T>
+package org.apache.thrift.async;
+public static enum State
+package org.apache.thrift.async;
+CONNECTING
+WRITING_REQUEST_SIZE
+WRITING_REQUEST_BODY
+READING_RESPONSE_SIZE
+READING_RESPONSE_BODY
+RESPONSE_READ
+ERROR
+protected final TNonblockingTransport transport;
+protected final TAsyncClient client;
+protected TAsyncMethodCall(TAsyncClient client, TProtocolFactory protocolFactory, TNonblockingTransport transport, AsyncMethodCallback<T> callback, boolean isOneway)
+protected State getState()
+protected boolean isFinished()
+protected long getStartTime()
+protected long getSequenceId()
+public TAsyncClient getClient()
+public boolean hasTimeout()
+public long getTimeoutTimestamp()
+protected abstract void write_args(TProtocol protocol) throws TException;
+protected abstract T getResult() throws Exception;
+protected void prepareMethodCall() throws TException
+protected ByteBuffer getFrameBuffer()
+protected void onError(Exception e)
+
+// lib/java/src/org/apache/thrift/meta_data/EnumMetaData.java
+public class EnumMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final Class<? extends TEnum> enumClass;
+public EnumMetaData(byte type, Class<? extends TEnum> sClass)
+
+// lib/java/src/org/apache/thrift/meta_data/FieldMetaData.java
+public class FieldMetaData implements java.io.Serializable
+package org.apache.thrift.meta_data;
+public final String fieldName;
+public final byte requirementType;
+public final FieldValueMetaData valueMetaData;
+public FieldMetaData(String name, byte req, FieldValueMetaData vMetaData)
+public static synchronized void addStructMetaDataMap(Class<? extends TBase> sClass, Map<? extends TFieldIdEnum, FieldMetaData> map)
+public static synchronized Map<? extends TFieldIdEnum, FieldMetaData> getStructMetaDataMap(Class<? extends TBase> sClass)
+
+// lib/java/src/org/apache/thrift/meta_data/FieldValueMetaData.java
+public class FieldValueMetaData implements java.io.Serializable
+package org.apache.thrift.meta_data;
+public final byte type;
+public FieldValueMetaData(byte type, boolean binary)
+public FieldValueMetaData(byte type)
+public FieldValueMetaData(byte type, String typedefName)
+public boolean isTypedef()
+public String getTypedefName()
+public boolean isStruct()
+public boolean isContainer()
+public boolean isBinary()
+
+// lib/java/src/org/apache/thrift/meta_data/ListMetaData.java
+public class ListMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData elemMetaData;
+public ListMetaData(byte type, FieldValueMetaData eMetaData)
+
+// lib/java/src/org/apache/thrift/meta_data/MapMetaData.java
+public class MapMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData keyMetaData;
+public final FieldValueMetaData valueMetaData;
+public MapMetaData(byte type, FieldValueMetaData kMetaData, FieldValueMetaData vMetaData)
+
+// lib/java/src/org/apache/thrift/meta_data/SetMetaData.java
+public class SetMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData elemMetaData;
+public SetMetaData(byte type, FieldValueMetaData eMetaData)
+
+// lib/java/src/org/apache/thrift/meta_data/StructMetaData.java
+public class StructMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final Class<? extends TBase> structClass;
+public StructMetaData(byte type, Class<? extends TBase> sClass)
+
+// lib/java/src/org/apache/thrift/protocol/TBinaryProtocol.java
+public class TBinaryProtocol extends TProtocol
+package org.apache.thrift.protocol;
+protected static final int VERSION_MASK = 0xffff0000;
+protected static final int VERSION_1 = 0x80010000;
+protected boolean strictRead_;
+protected boolean strictWrite_;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+protected long stringLengthLimit_;
+protected long containerLengthLimit_;
+protected boolean strictRead_;
+protected boolean strictWrite_;
+public Factory()
+public Factory(boolean strictRead, boolean strictWrite)
+public Factory(long stringLengthLimit, long containerLengthLimit)
+public Factory(boolean strictRead, boolean strictWrite, long stringLengthLimit, long containerLengthLimit)
+public TProtocol getProtocol(TTransport trans)
+public TBinaryProtocol(TTransport trans)
+public TBinaryProtocol(TTransport trans, boolean strictRead, boolean strictWrite)
+public TBinaryProtocol(TTransport trans, long stringLengthLimit, long containerLengthLimit)
+public TBinaryProtocol(TTransport trans, long stringLengthLimit, long containerLengthLimit, boolean strictRead, boolean strictWrite)
+public void writeMessageBegin(TMessage message) throws TException
+public void writeMessageEnd()
+public void writeStructBegin(TStruct struct)
+public void writeStructEnd()
+public void writeFieldBegin(TField field) throws TException
+public void writeFieldEnd()
+public void writeFieldStop() throws TException
+public void writeMapBegin(TMap map) throws TException
+public void writeMapEnd()
+public void writeListBegin(TList list) throws TException
+public void writeListEnd()
+public void writeSetBegin(TSet set) throws TException
+public void writeSetEnd()
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i16) throws TException
+public void writeI32(int i32) throws TException
+public void writeI64(long i64) throws TException
+public void writeDouble(double dub) throws TException
+public void writeString(String str) throws TException
+public void writeBinary(ByteBuffer bin) throws TException
+public TMessage readMessageBegin() throws TException
+public void readMessageEnd()
+public TStruct readStructBegin()
+public void readStructEnd()
+public TField readFieldBegin() throws TException
+public void readFieldEnd()
+public TMap readMapBegin() throws TException
+public void readMapEnd()
+public TList readListBegin() throws TException
+public void readListEnd()
+public TSet readSetBegin() throws TException
+public void readSetEnd()
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public String readStringBody(int size) throws TException
+public ByteBuffer readBinary() throws TException
+
+// lib/java/src/org/apache/thrift/protocol/TCompactProtocol.java
+public class TCompactProtocol extends TProtocol
+package org.apache.thrift.protocol;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+public Factory()
+public Factory(long stringLengthLimit)
+public Factory(long stringLengthLimit, long containerLengthLimit)
+public TProtocol getProtocol(TTransport trans)
+public TCompactProtocol(TTransport transport, long stringLengthLimit, long containerLengthLimit)
+@Deprecated
+  public TCompactProtocol(TTransport transport, long stringLengthLimit)
+public TCompactProtocol(TTransport transport)
+@Override
+  public void reset()
+public void writeMessageBegin(TMessage message) throws TException
+public void writeStructBegin(TStruct struct) throws TException
+public void writeStructEnd() throws TException
+public void writeFieldBegin(TField field) throws TException
+public void writeFieldStop() throws TException
+public void writeMapBegin(TMap map) throws TException
+public void writeListBegin(TList list) throws TException
+public void writeSetBegin(TSet set) throws TException
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i16) throws TException
+public void writeI32(int i32) throws TException
+public void writeI64(long i64) throws TException
+public void writeDouble(double dub) throws TException
+public void writeString(String str) throws TException
+public void writeBinary(ByteBuffer bin) throws TException
+public void writeMessageEnd() throws TException
+public void writeMapEnd() throws TException
+public void writeListEnd() throws TException
+public void writeSetEnd() throws TException
+public void writeFieldEnd() throws TException
+protected void writeCollectionBegin(byte elemType, int size) throws TException
+public TMessage readMessageBegin() throws TException
+public TStruct readStructBegin() throws TException
+public void readStructEnd() throws TException
+public TField readFieldBegin() throws TException
+public TMap readMapBegin() throws TException
+public TList readListBegin() throws TException
+public TSet readSetBegin() throws TException
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public ByteBuffer readBinary() throws TException
+public void readMessageEnd() throws TException
+public void readFieldEnd() throws TException
+public void readMapEnd() throws TException
+public void readListEnd() throws TException
+public void readSetEnd() throws TException
+
+// lib/java/src/org/apache/thrift/protocol/TField.java
+public class TField
+package org.apache.thrift.protocol;
+public TField()
+public TField(String n, byte t, short i)
+public final String name;
+public final byte   type;
+public final short  id;
+public String toString()
+@Override
+  public int hashCode()
+@Override
+  public boolean equals(Object obj)
+
+// lib/java/src/org/apache/thrift/protocol/TJSONProtocol.java
+public class TJSONProtocol extends TProtocol
+package org.apache.thrift.protocol;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+protected boolean fieldNamesAsString_ = false;
+public Factory()
+public Factory(boolean fieldNamesAsString)
+public TProtocol getProtocol(TTransport trans)
+protected class JSONBaseContext
+package org.apache.thrift.protocol;
+protected void write() throws TException
+protected void read() throws TException
+protected boolean escapeNum()
+protected class JSONListContext extends JSONBaseContext
+package org.apache.thrift.protocol;
+@Override
+    protected void write() throws TException
+@Override
+    protected void read() throws TException
+protected class JSONPairContext extends JSONBaseContext
+package org.apache.thrift.protocol;
+@Override
+    protected void write() throws TException
+@Override
+    protected void read() throws TException
+@Override
+    protected boolean escapeNum()
+protected class LookaheadReader
+package org.apache.thrift.protocol;
+protected byte read() throws TException
+protected byte peek() throws TException
+public TJSONProtocol(TTransport trans)
+public TJSONProtocol(TTransport trans, boolean fieldNamesAsString)
+@Override
+  public void reset()
+protected void readJSONSyntaxChar(byte[] b) throws TException
+@Override
+  public void writeMessageBegin(TMessage message) throws TException
+@Override
+  public void writeMessageEnd() throws TException
+@Override
+  public void writeStructBegin(TStruct struct) throws TException
+@Override
+  public void writeStructEnd() throws TException
+@Override
+  public void writeFieldBegin(TField field) throws TException
+@Override
+  public void writeFieldEnd() throws TException
+@Override
+  public void writeFieldStop()
+@Override
+  public void writeMapBegin(TMap map) throws TException
+@Override
+  public void writeMapEnd() throws TException
+@Override
+  public void writeListBegin(TList list) throws TException
+@Override
+  public void writeListEnd() throws TException
+@Override
+  public void writeSetBegin(TSet set) throws TException
+@Override
+  public void writeSetEnd() throws TException
+@Override
+  public void writeBool(boolean b) throws TException
+@Override
+  public void writeByte(byte b) throws TException
+@Override
+  public void writeI16(short i16) throws TException
+@Override
+  public void writeI32(int i32) throws TException
+@Override
+  public void writeI64(long i64) throws TException
+@Override
+  public void writeDouble(double dub) throws TException
+@Override
+  public void writeString(String str) throws TException
+@Override
+  public void writeBinary(ByteBuffer bin) throws TException
+@Override
+  public TMessage readMessageBegin() throws TException
+@Override
+  public void readMessageEnd() throws TException
+@Override
+  public TStruct readStructBegin() throws TException
+@Override
+  public void readStructEnd() throws TException
+@Override
+  public TField readFieldBegin() throws TException
+@Override
+  public void readFieldEnd() throws TException
+@Override
+  public TMap readMapBegin() throws TException
+@Override
+  public void readMapEnd() throws TException
+@Override
+  public TList readListBegin() throws TException
+@Override
+  public void readListEnd() throws TException
+@Override
+  public TSet readSetBegin() throws TException
+@Override
+  public void readSetEnd() throws TException
+@Override
+  public boolean readBool() throws TException
+@Override
+  public byte readByte() throws TException
+@Override
+  public short readI16() throws TException
+@Override
+  public int readI32() throws TException
+@Override
+  public long readI64() throws TException
+@Override
+  public double readDouble() throws TException
+@Override
+  public String readString() throws TException
+@Override
+  public ByteBuffer readBinary() throws TException
+
+// lib/java/src/org/apache/thrift/protocol/TList.java
+public final class TList
+package org.apache.thrift.protocol;
+public TList()
+public TList(byte t, int s)
+public final byte elemType;
+public final int  size;
+
+// lib/java/src/org/apache/thrift/protocol/TMap.java
+public final class TMap
+package org.apache.thrift.protocol;
+public TMap()
+public TMap(byte k, byte v, int s)
+public final byte  keyType;
+public final byte  valueType;
+public final int   size;
+
+// lib/java/src/org/apache/thrift/protocol/TMessage.java
+public final class TMessage
+package org.apache.thrift.protocol;
+public TMessage()
+public TMessage(String n, byte t, int s)
+public final String name;
+public final byte type;
+public final int seqid;
+@Override
+  public String toString()
+@Override
+  public int hashCode()
+@Override
+  public boolean equals(Object obj)
+
+// lib/java/src/org/apache/thrift/protocol/TMessageType.java
+public final class TMessageType
+package org.apache.thrift.protocol;
+public static final byte CALL  = 1;
+public static final byte REPLY = 2;
+public static final byte EXCEPTION = 3;
+public static final byte ONEWAY = 4;
+
+// lib/java/src/org/apache/thrift/protocol/TMultiplexedProtocol.java
+public class TMultiplexedProtocol extends TProtocolDecorator
+package org.apache.thrift.protocol;
+public static final String SEPARATOR = ":";
+public TMultiplexedProtocol(TProtocol protocol, String serviceName)
+@Override
+    public void writeMessageBegin(TMessage tMessage) throws TException
+
+// lib/java/src/org/apache/thrift/protocol/TProtocol.java
+public abstract class TProtocol
+package org.apache.thrift.protocol;
+protected TTransport trans_;
+protected TProtocol(TTransport trans)
+public TTransport getTransport()
+public abstract void writeMessageBegin(TMessage message) throws TException;
+public abstract void writeMessageEnd() throws TException;
+public abstract void writeStructBegin(TStruct struct) throws TException;
+public abstract void writeStructEnd() throws TException;
+public abstract void writeFieldBegin(TField field) throws TException;
+public abstract void writeFieldEnd() throws TException;
+public abstract void writeFieldStop() throws TException;
+public abstract void writeMapBegin(TMap map) throws TException;
+public abstract void writeMapEnd() throws TException;
+public abstract void writeListBegin(TList list) throws TException;
+public abstract void writeListEnd() throws TException;
+public abstract void writeSetBegin(TSet set) throws TException;
+public abstract void writeSetEnd() throws TException;
+public abstract void writeBool(boolean b) throws TException;
+public abstract void writeByte(byte b) throws TException;
+public abstract void writeI16(short i16) throws TException;
+public abstract void writeI32(int i32) throws TException;
+public abstract void writeI64(long i64) throws TException;
+public abstract void writeDouble(double dub) throws TException;
+public abstract void writeString(String str) throws TException;
+public abstract void writeBinary(ByteBuffer buf) throws TException;
+public abstract TMessage readMessageBegin() throws TException;
+public abstract void readMessageEnd() throws TException;
+public abstract TStruct readStructBegin() throws TException;
+public abstract void readStructEnd() throws TException;
+public abstract TField readFieldBegin() throws TException;
+public abstract void readFieldEnd() throws TException;
+public abstract TMap readMapBegin() throws TException;
+public abstract void readMapEnd() throws TException;
+public abstract TList readListBegin() throws TException;
+public abstract void readListEnd() throws TException;
+public abstract TSet readSetBegin() throws TException;
+public abstract void readSetEnd() throws TException;
+public abstract boolean readBool() throws TException;
+public abstract byte readByte() throws TException;
+public abstract short readI16() throws TException;
+public abstract int readI32() throws TException;
+public abstract long readI64() throws TException;
+public abstract double readDouble() throws TException;
+public abstract String readString() throws TException;
+public abstract ByteBuffer readBinary() throws TException;
+public void reset()
+public Class<? extends IScheme> getScheme()
+
+// lib/java/src/org/apache/thrift/protocol/TProtocolDecorator.java
+public abstract class TProtocolDecorator extends TProtocol
+package org.apache.thrift.protocol;
+public TProtocolDecorator(TProtocol protocol)
+public void writeMessageBegin(TMessage tMessage) throws TException
+public void writeMessageEnd() throws TException
+public void writeStructBegin(TStruct tStruct) throws TException
+public void writeStructEnd() throws TException
+public void writeFieldBegin(TField tField) throws TException
+public void writeFieldEnd() throws TException
+public void writeFieldStop() throws TException
+public void writeMapBegin(TMap tMap) throws TException
+public void writeMapEnd() throws TException
+public void writeListBegin(TList tList) throws TException
+public void writeListEnd() throws TException
+public void writeSetBegin(TSet tSet) throws TException
+public void writeSetEnd() throws TException
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i) throws TException
+public void writeI32(int i) throws TException
+public void writeI64(long l) throws TException
+public void writeDouble(double v) throws TException
+public void writeString(String s) throws TException
+public void writeBinary(ByteBuffer buf) throws TException
+public TMessage readMessageBegin() throws TException
+public void readMessageEnd() throws TException
+public TStruct readStructBegin() throws TException
+public void readStructEnd() throws TException
+public TField readFieldBegin() throws TException
+public void readFieldEnd() throws TException
+public TMap readMapBegin() throws TException
+public void readMapEnd() throws TException
+public TList readListBegin() throws TException
+public void readListEnd() throws TException
+public TSet readSetBegin() throws TException
+public void readSetEnd() throws TException
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public ByteBuffer readBinary() throws TException
+
+// lib/java/src/org/apache/thrift/protocol/TProtocolException.java
+public class TProtocolException extends TException
+package org.apache.thrift.protocol;
+public static final int UNKNOWN = 0;
+public static final int INVALID_DATA = 1;
+public static final int NEGATIVE_SIZE = 2;
+public static final int SIZE_LIMIT = 3;
+public static final int BAD_VERSION = 4;
+public static final int NOT_IMPLEMENTED = 5;
+public static final int DEPTH_LIMIT = 6;
+protected int type_ = UNKNOWN;
+public TProtocolException()
+public TProtocolException(int type)
+public TProtocolException(int type, String message)
+public TProtocolException(String message)
+public TProtocolException(int type, Throwable cause)
+public TProtocolException(Throwable cause)
+public TProtocolException(String message, Throwable cause)
+public TProtocolException(int type, String message, Throwable cause)
+public int getType()
+
+// lib/java/src/org/apache/thrift/protocol/TProtocolFactory.java
+public interface TProtocolFactory extends Serializable
+package org.apache.thrift.protocol;
+public TProtocol getProtocol(TTransport trans);
+
+// lib/java/src/org/apache/thrift/protocol/TProtocolUtil.java
+public class TProtocolUtil
+package org.apache.thrift.protocol;
+public static void setMaxSkipDepth(int depth)
+public static void skip(TProtocol prot, byte type)
+    throws TException
+public static void skip(TProtocol prot, byte type, int maxDepth)
+  throws TException
+public static TProtocolFactory guessProtocolFactory(byte[] data, TProtocolFactory fallback)
+
+// lib/java/src/org/apache/thrift/protocol/TSet.java
+public final class TSet
+package org.apache.thrift.protocol;
+public TSet()
+public TSet(byte t, int s)
+public TSet(TList list)
+public final byte elemType;
+public final int  size;
+
+// lib/java/src/org/apache/thrift/protocol/TSimpleJSONProtocol.java
+public class TSimpleJSONProtocol extends TProtocol
+package org.apache.thrift.protocol;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+public TProtocol getProtocol(TTransport trans)
+protected class Context
+package org.apache.thrift.protocol;
+protected void write() throws TException
+protected boolean isMapKey()
+protected class ListContext extends Context
+package org.apache.thrift.protocol;
+protected boolean first_ = true;
+protected void write() throws TException
+protected class StructContext extends Context
+package org.apache.thrift.protocol;
+protected boolean first_ = true;
+protected boolean colon_ = true;
+protected void write() throws TException
+protected class MapContext extends StructContext
+package org.apache.thrift.protocol;
+protected boolean isKey = true;
+@Override
+    protected void write() throws TException
+protected boolean isMapKey()
+protected final Context BASE_CONTEXT = new Context();
+protected Stack<Context> writeContextStack_ = new Stack<Context>();
+protected Context writeContext_ = BASE_CONTEXT;
+protected void pushWriteContext(Context c)
+protected void popWriteContext()
+protected void resetWriteContext()
+protected void assertContextIsNotMapKey(String invalidKeyType) throws CollectionMapKeyException
+public TSimpleJSONProtocol(TTransport trans)
+public void writeMessageBegin(TMessage message) throws TException
+public void writeMessageEnd() throws TException
+public void writeStructBegin(TStruct struct) throws TException
+public void writeStructEnd() throws TException
+public void writeFieldBegin(TField field) throws TException
+public void writeFieldEnd()
+public void writeFieldStop()
+public void writeMapBegin(TMap map) throws TException
+public void writeMapEnd() throws TException
+public void writeListBegin(TList list) throws TException
+public void writeListEnd() throws TException
+public void writeSetBegin(TSet set) throws TException
+public void writeSetEnd() throws TException
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i16) throws TException
+public void writeI32(int i32) throws TException
+public void _writeStringData(String s) throws TException
+public void writeI64(long i64) throws TException
+public void writeDouble(double dub) throws TException
+public void writeString(String str) throws TException
+public void writeBinary(ByteBuffer bin) throws TException
+public TMessage readMessageBegin() throws TException
+public void readMessageEnd()
+public TStruct readStructBegin()
+public void readStructEnd()
+public TField readFieldBegin() throws TException
+public void readFieldEnd()
+public TMap readMapBegin() throws TException
+public void readMapEnd()
+public TList readListBegin() throws TException
+public void readListEnd()
+public TSet readSetBegin() throws TException
+public void readSetEnd()
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public String readStringBody(int size) throws TException
+public ByteBuffer readBinary() throws TException
+public static class CollectionMapKeyException extends TException
+package org.apache.thrift.protocol;
+public CollectionMapKeyException(String message)
+
+// lib/java/src/org/apache/thrift/protocol/TStruct.java
+public final class TStruct
+package org.apache.thrift.protocol;
+public TStruct()
+public TStruct(String n)
+public final String name;
+
+// lib/java/src/org/apache/thrift/protocol/TTupleProtocol.java
+public final class TTupleProtocol extends TCompactProtocol
+package org.apache.thrift.protocol;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+public Factory()
+public TProtocol getProtocol(TTransport trans)
+public TTupleProtocol(TTransport transport)
+@Override
+  public Class<? extends IScheme> getScheme()
+public void writeBitSet(BitSet bs, int vectorWidth) throws TException
+public BitSet readBitSet(int i) throws TException
+public static BitSet fromByteArray(byte[] bytes)
+public static byte[] toByteArray(BitSet bits, int vectorWidth)
+
+// lib/java/src/org/apache/thrift/protocol/TType.java
+public final class TType
+package org.apache.thrift.protocol;
+public static final byte STOP   = 0;
+public static final byte VOID   = 1;
+public static final byte BOOL   = 2;
+public static final byte BYTE   = 3;
+public static final byte DOUBLE = 4;
+public static final byte I16    = 6;
+public static final byte I32    = 8;
+public static final byte I64    = 10;
+public static final byte STRING = 11;
+public static final byte STRUCT = 12;
+public static final byte MAP    = 13;
+public static final byte SET    = 14;
+public static final byte LIST   = 15;
+public static final byte ENUM   = 16;
+
+// lib/java/src/org/apache/thrift/scheme/IScheme.java
+public interface IScheme<T extends TBase>
+package org.apache.thrift.scheme;
+public void read(org.apache.thrift.protocol.TProtocol iproto, T struct) throws org.apache.thrift.TException;
+public void write(org.apache.thrift.protocol.TProtocol oproto, T struct) throws org.apache.thrift.TException;
+
+// lib/java/src/org/apache/thrift/scheme/SchemeFactory.java
+public interface SchemeFactory
+package org.apache.thrift.scheme;
+public <S extends IScheme> S getScheme();
+
+// lib/java/src/org/apache/thrift/scheme/StandardScheme.java
+public abstract class StandardScheme<T extends TBase> implements IScheme<T>
+package org.apache.thrift.scheme;
+
+// lib/java/src/org/apache/thrift/scheme/TupleScheme.java
+public abstract class TupleScheme<T extends TBase> implements IScheme<T>
+package org.apache.thrift.scheme;
+
+// lib/java/src/org/apache/thrift/server/AbstractNonblockingServer.java
+public abstract class AbstractNonblockingServer extends TServer
+package org.apache.thrift.server;
+protected final Logger LOGGER = LoggerFactory.getLogger(getClass().getName());
+public static abstract class AbstractNonblockingServerArgs<T extends AbstractNonblockingServerArgs<T>> extends AbstractServerArgs<T>
+package org.apache.thrift.server;
+public long maxReadBufferBytes = 256 * 1024 * 1024;
+public AbstractNonblockingServerArgs(TNonblockingServerTransport transport)
+public AbstractNonblockingServer(AbstractNonblockingServerArgs args)
+public void serve()
+protected abstract boolean startThreads();
+protected abstract void waitForShutdown();
+protected boolean startListening()
+protected void stopListening()
+protected abstract boolean requestInvoke(FrameBuffer frameBuffer);
+protected abstract class AbstractSelectThread extends Thread
+package org.apache.thrift.server;
+protected Selector selector;
+protected final Set<FrameBuffer> selectInterestChanges = new HashSet<FrameBuffer>();
+public AbstractSelectThread() throws IOException
+public void wakeupSelector()
+public void requestSelectInterestChange(FrameBuffer frameBuffer)
+protected void processInterestChanges()
+protected void handleRead(SelectionKey key)
+protected void handleWrite(SelectionKey key)
+protected void cleanupSelectionKey(SelectionKey key)
+public class FrameBuffer
+package org.apache.thrift.server;
+protected final TNonblockingTransport trans_;
+protected final SelectionKey selectionKey_;
+protected final AbstractSelectThread selectThread_;
+protected FrameBufferState state_ = FrameBufferState.READING_FRAME_SIZE;
+protected ByteBuffer buffer_;
+protected final TByteArrayOutputStream response_;
+protected final TMemoryInputTransport frameTrans_;
+protected final TTransport inTrans_;
+protected final TTransport outTrans_;
+protected final TProtocol inProt_;
+protected final TProtocol outProt_;
+protected final ServerContext context_;
+public FrameBuffer(final TNonblockingTransport trans,
+        final SelectionKey selectionKey,
+        final AbstractSelectThread selectThread)
+public boolean read()
+public boolean write()
+public void changeSelectInterests()
+public void close()
+public boolean isFrameFullyRead()
+public void responseReady()
+public void invoke()
+protected void requestSelectInterestChange()
+public class AsyncFrameBuffer extends FrameBuffer
+package org.apache.thrift.server;
+public AsyncFrameBuffer(TNonblockingTransport trans, SelectionKey selectionKey, AbstractSelectThread selectThread)
+public TProtocol getInputProtocol()
+public TProtocol getOutputProtocol()
+public void invoke()
+
+// lib/java/src/org/apache/thrift/server/ServerContext.java
+public interface ServerContext
+package org.apache.thrift.server;
+
+// lib/java/src/org/apache/thrift/server/TExtensibleServlet.java
+public abstract class TExtensibleServlet extends HttpServlet
+package org.apache.thrift.server;
+protected abstract TProcessor getProcessor();
+protected abstract TProtocolFactory getInProtocolFactory();
+protected abstract TProtocolFactory getOutProtocolFactory();
+@Override
+  public final void init(ServletConfig config) throws ServletException
+@Override
+  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException
+@Override
+  protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+      throws ServletException, IOException
+public void addCustomHeader(final String key, final String value)
+public void setCustomHeaders(Collection<Map.Entry<String, String>> headers)
+
+// lib/java/src/org/apache/thrift/server/THsHaServer.java
+public class THsHaServer extends TNonblockingServer
+package org.apache.thrift.server;
+public static class Args extends AbstractNonblockingServerArgs<Args>
+package org.apache.thrift.server;
+public int minWorkerThreads = 5;
+public int maxWorkerThreads = Integer.MAX_VALUE;
+public Args(TNonblockingServerTransport transport)
+@Deprecated
+    public Args workerThreads(int n)
+@Deprecated
+    public int getWorkerThreads()
+public Args minWorkerThreads(int n)
+public Args maxWorkerThreads(int n)
+public int getMinWorkerThreads()
+public int getMaxWorkerThreads()
+public int getStopTimeoutVal()
+public Args stopTimeoutVal(int stopTimeoutVal)
+public TimeUnit getStopTimeoutUnit()
+public Args stopTimeoutUnit(TimeUnit stopTimeoutUnit)
+public ExecutorService getExecutorService()
+public Args executorService(ExecutorService executorService)
+public THsHaServer(Args args)
+@Override
+  protected void waitForShutdown()
+protected static ExecutorService createInvokerPool(Args options)
+protected ExecutorService getInvoker()
+protected void gracefullyShutdownInvokerPool()
+@Override
+  protected boolean requestInvoke(FrameBuffer frameBuffer)
+protected Runnable getRunnable(FrameBuffer frameBuffer)
+
+// lib/java/src/org/apache/thrift/server/TNonblockingServer.java
+public class TNonblockingServer extends AbstractNonblockingServer
+package org.apache.thrift.server;
+public static class Args extends AbstractNonblockingServerArgs<Args>
+package org.apache.thrift.server;
+public Args(TNonblockingServerTransport transport)
+public TNonblockingServer(AbstractNonblockingServerArgs args)
+@Override
+  protected boolean startThreads()
+@Override
+  protected void waitForShutdown()
+protected void joinSelector()
+@Override
+  public void stop()
+@Override
+  protected boolean requestInvoke(FrameBuffer frameBuffer)
+public boolean isStopped()
+protected class SelectAcceptThread extends AbstractSelectThread
+package org.apache.thrift.server;
+public SelectAcceptThread(final TNonblockingServerTransport serverTransport)
+    throws IOException
+public boolean isStopped()
+public void run()
+protected FrameBuffer createFrameBuffer(final TNonblockingTransport trans,
+        final SelectionKey selectionKey,
+        final AbstractSelectThread selectThread)
+
+// lib/java/src/org/apache/thrift/server/TServer.java
+public abstract class TServer
+package org.apache.thrift.server;
+public static class Args extends AbstractServerArgs<Args>
+package org.apache.thrift.server;
+public Args(TServerTransport transport)
+public static abstract class AbstractServerArgs<T extends AbstractServerArgs<T>>
+package org.apache.thrift.server;
+public AbstractServerArgs(TServerTransport transport)
+public T processorFactory(TProcessorFactory factory)
+public T processor(TProcessor processor)
+public T transportFactory(TTransportFactory factory)
+public T inputTransportFactory(TTransportFactory factory)
+public T outputTransportFactory(TTransportFactory factory)
+public T protocolFactory(TProtocolFactory factory)
+public T inputProtocolFactory(TProtocolFactory factory)
+public T outputProtocolFactory(TProtocolFactory factory)
+protected TProcessorFactory processorFactory_;
+protected TServerTransport serverTransport_;
+protected TTransportFactory inputTransportFactory_;
+protected TTransportFactory outputTransportFactory_;
+protected TProtocolFactory inputProtocolFactory_;
+protected TProtocolFactory outputProtocolFactory_;
+protected TServerEventHandler eventHandler_;
+protected volatile boolean stopped_ = false;
+protected TServer(AbstractServerArgs args)
+public abstract void serve();
+public void stop()
+public boolean isServing()
+protected void setServing(boolean serving)
+public void setServerEventHandler(TServerEventHandler eventHandler)
+public TServerEventHandler getEventHandler()
+public boolean getShouldStop()
+public void setShouldStop(boolean shouldStop)
+
+// lib/java/src/org/apache/thrift/server/TServerEventHandler.java
+public interface TServerEventHandler
+package org.apache.thrift.server;
+void preServe();
+ServerContext createContext(TProtocol input,
+                              TProtocol output);
+void deleteContext(ServerContext serverContext,
+                             TProtocol input,
+                             TProtocol output);
+void processContext(ServerContext serverContext,
+                              TTransport inputTransport, TTransport outputTransport);
+
+// lib/java/src/org/apache/thrift/server/TServlet.java
+public class TServlet extends HttpServlet
+package org.apache.thrift.server;
+public TServlet(TProcessor processor, TProtocolFactory inProtocolFactory,
+      TProtocolFactory outProtocolFactory)
+public TServlet(TProcessor processor, TProtocolFactory protocolFactory)
+@Override
+  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException
+protected void doGet(HttpServletRequest request, HttpServletResponse response)
+      throws ServletException, IOException
+public void addCustomHeader(final String key, final String value)
+public void setCustomHeaders(Collection<Map.Entry<String, String>> headers)
+
+// lib/java/src/org/apache/thrift/server/TSimpleServer.java
+public class TSimpleServer extends TServer
+package org.apache.thrift.server;
+public TSimpleServer(AbstractServerArgs args)
+public void serve()
+public void stop()
+
+// lib/java/src/org/apache/thrift/server/TThreadPoolServer.java
+public class TThreadPoolServer extends TServer
+package org.apache.thrift.server;
+public static class Args extends AbstractServerArgs<Args>
+package org.apache.thrift.server;
+public int minWorkerThreads = 5;
+public int maxWorkerThreads = Integer.MAX_VALUE;
+public ExecutorService executorService;
+public int stopTimeoutVal = 60;
+public TimeUnit stopTimeoutUnit = TimeUnit.SECONDS;
+public int requestTimeout = 20;
+public TimeUnit requestTimeoutUnit = TimeUnit.SECONDS;
+public int beBackoffSlotLength = 100;
+public TimeUnit beBackoffSlotLengthUnit = TimeUnit.MILLISECONDS;
+public Args(TServerTransport transport)
+public Args minWorkerThreads(int n)
+public Args maxWorkerThreads(int n)
+public Args stopTimeoutVal(int n)
+public Args stopTimeoutUnit(TimeUnit tu)
+public Args requestTimeout(int n)
+public Args requestTimeoutUnit(TimeUnit tu)
+public Args beBackoffSlotLength(int n)
+public Args beBackoffSlotLengthUnit(TimeUnit tu)
+public Args executorService(ExecutorService executorService)
+public TThreadPoolServer(Args args)
+protected ExecutorService getExecutorService()
+protected boolean preServe()
+public void serve()
+protected void execute()
+protected void waitForShutdown()
+public void stop()
+
+// lib/java/src/org/apache/thrift/server/TThreadedSelectorServer.java
+public class TThreadedSelectorServer extends AbstractNonblockingServer
+package org.apache.thrift.server;
+public static class Args extends AbstractNonblockingServerArgs<Args>
+package org.apache.thrift.server;
+public int selectorThreads = 2;
+public static enum AcceptPolicy
+package org.apache.thrift.server;
+FAIR_ACCEPT
+FAST_ACCEPT
+public Args(TNonblockingServerTransport transport)
+public Args selectorThreads(int i)
+public int getSelectorThreads()
+public Args workerThreads(int i)
+public int getWorkerThreads()
+public int getStopTimeoutVal()
+public Args stopTimeoutVal(int stopTimeoutVal)
+public TimeUnit getStopTimeoutUnit()
+public Args stopTimeoutUnit(TimeUnit stopTimeoutUnit)
+public ExecutorService getExecutorService()
+public Args executorService(ExecutorService executorService)
+public int getAcceptQueueSizePerThread()
+public Args acceptQueueSizePerThread(int acceptQueueSizePerThread)
+public AcceptPolicy getAcceptPolicy()
+public Args acceptPolicy(AcceptPolicy acceptPolicy)
+public void validate()
+public TThreadedSelectorServer(Args args)
+@Override
+  protected boolean startThreads()
+@Override
+  protected void waitForShutdown()
+protected void joinThreads() throws InterruptedException
+@Override
+  public void stop()
+protected void gracefullyShutdownInvokerPool()
+@Override
+  protected boolean requestInvoke(FrameBuffer frameBuffer)
+protected Runnable getRunnable(FrameBuffer frameBuffer)
+protected static ExecutorService createDefaultExecutor(Args options)
+protected class AcceptThread extends Thread
+package org.apache.thrift.server;
+public AcceptThread(TNonblockingServerTransport serverTransport,
+        SelectorThreadLoadBalancer threadChooser) throws IOException
+public void run()
+public void wakeupSelector()
+protected class SelectorThread extends AbstractSelectThread
+package org.apache.thrift.server;
+public SelectorThread() throws IOException
+public SelectorThread(int maxPendingAccepts) throws IOException
+public SelectorThread(BlockingQueue<TNonblockingTransport> acceptedQueue) throws IOException
+public boolean addAcceptedConnection(TNonblockingTransport accepted)
+public void run()
+protected FrameBuffer createFrameBuffer(final TNonblockingTransport trans,
+        final SelectionKey selectionKey,
+        final AbstractSelectThread selectThread)
+protected SelectorThreadLoadBalancer createSelectorThreadLoadBalancer(Collection<? extends SelectorThread> threads)
+protected static class SelectorThreadLoadBalancer
+package org.apache.thrift.server;
+public <T extends SelectorThread> SelectorThreadLoadBalancer(Collection<T> threads)
+public SelectorThread nextThread()
+
+// lib/java/src/org/apache/thrift/transport/AutoExpandingBuffer.java
+public class AutoExpandingBuffer
+package org.apache.thrift.transport;
+public AutoExpandingBuffer(int initialCapacity, double growthCoefficient)
+public void resizeIfNecessary(int size)
+public byte[] array()
+
+// lib/java/src/org/apache/thrift/transport/AutoExpandingBufferReadTransport.java
+public class AutoExpandingBufferReadTransport extends TTransport
+package org.apache.thrift.transport;
+public AutoExpandingBufferReadTransport(int initialCapacity, double overgrowthCoefficient)
+public void fill(TTransport inTrans, int length) throws TTransportException
+@Override
+  public void close()
+@Override
+  public boolean isOpen()
+@Override
+  public void open() throws TTransportException
+@Override
+  public final int read(byte[] target, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public final void consumeBuffer(int len)
+@Override
+  public final byte[] getBuffer()
+@Override
+  public final int getBufferPosition()
+@Override
+  public final int getBytesRemainingInBuffer()
+
+// lib/java/src/org/apache/thrift/transport/AutoExpandingBufferWriteTransport.java
+public final class AutoExpandingBufferWriteTransport extends TTransport
+package org.apache.thrift.transport;
+public AutoExpandingBufferWriteTransport(int initialCapacity, double growthCoefficient)
+@Override
+  public void close()
+@Override
+  public boolean isOpen()
+@Override
+  public void open() throws TTransportException
+@Override
+  public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] toWrite, int off, int len) throws TTransportException
+public AutoExpandingBuffer getBuf()
+public int getPos()
+public void reset()
+
+// lib/java/src/org/apache/thrift/transport/TByteBuffer.java
+public final class TByteBuffer extends TTransport
+package org.apache.thrift.transport;
+public TByteBuffer(ByteBuffer byteBuffer)
+@Override
+  public boolean isOpen()
+@Override
+  public void open()
+@Override
+  public void close()
+@Override
+  public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] buf, int off, int len) throws TTransportException
+public ByteBuffer getByteBuffer()
+public TByteBuffer clear()
+public TByteBuffer flip()
+public byte[] toByteArray()
+
+// lib/java/src/org/apache/thrift/transport/TFastFramedTransport.java
+public class TFastFramedTransport extends TTransport
+package org.apache.thrift.transport;
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory()
+public Factory(int initialCapacity)
+public Factory(int initialCapacity, int maxLength)
+@Override
+    public TTransport getTransport(TTransport trans)
+public static final int DEFAULT_BUF_CAPACITY = 1024;
+public static final int DEFAULT_MAX_LENGTH = 16384000;
+public TFastFramedTransport(TTransport underlying)
+public TFastFramedTransport(TTransport underlying, int initialBufferCapacity)
+public TFastFramedTransport(TTransport underlying, int initialBufferCapacity, int maxLength)
+@Override
+  public void close()
+@Override
+  public boolean isOpen()
+@Override
+  public void open() throws TTransportException
+@Override
+  public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void consumeBuffer(int len)
+public void clear()
+@Override
+  public void flush() throws TTransportException
+@Override
+  public byte[] getBuffer()
+@Override
+  public int getBufferPosition()
+@Override
+  public int getBytesRemainingInBuffer()
+
+// lib/java/src/org/apache/thrift/transport/TFileProcessor.java
+public class TFileProcessor
+package org.apache.thrift.transport;
+public TFileProcessor(TProcessor processor, TProtocolFactory protocolFactory,
+                        TFileTransport inputTransport,
+                        TTransport outputTransport)
+public TFileProcessor(TProcessor processor, 
+                        TProtocolFactory inputProtocolFactory,
+                        TProtocolFactory outputProtocolFactory,
+                        TFileTransport inputTransport,
+                        TTransport outputTransport)
+public void processChunk(int startChunkNum, int endChunkNum) throws TException
+public void processChunk(int chunkNum) throws TException
+public void processChunk() throws TException
+
+// lib/java/src/org/apache/thrift/transport/TFileTransport.java
+public class TFileTransport extends TTransport
+package org.apache.thrift.transport;
+public static class TruncableBufferedInputStream extends BufferedInputStream
+package org.apache.thrift.transport;
+public void trunc()
+public TruncableBufferedInputStream(InputStream in)
+public TruncableBufferedInputStream(InputStream in, int size)
+public static class Event
+package org.apache.thrift.transport;
+public Event(byte[] buf)
+public byte[] getBuf()
+public int getSize()
+public void setAvailable(int sz)
+public int getRemaining()
+public int emit(byte[] buf, int offset, int ndesired)
+public static class ChunkState
+package org.apache.thrift.transport;
+public static final int DEFAULT_CHUNK_SIZE = 16 * 1024 * 1024;
+public ChunkState()
+public ChunkState(int chunk_size)
+public void skip(int size)
+public void seek(long offset)
+public int getChunkSize()
+public int getChunkNum()
+public int getRemaining()
+public long getOffset()
+public static enum TailPolicy
+package org.apache.thrift.transport;
+NOWAIT(0, 0)
+WAIT_FOREVER(500, -1)
+public final int timeout_;
+public final int retries_;
+protected TSeekableFile inputFile_ = null;
+protected OutputStream outputStream_ = null;
+public TailPolicy getTailPolicy()
+public TailPolicy setTailPolicy(TailPolicy policy)
+public boolean isOpen()
+public void open() throws TTransportException
+public void close()
+public TFileTransport(final String path, boolean readOnly) throws IOException
+public TFileTransport(TSeekableFile inputFile, boolean readOnly)
+public int readAll(byte[] buf, int off, int len)
+    throws TTransportException
+public int read(byte[] buf, int off, int len) throws TTransportException
+public int getNumChunks() throws TTransportException
+public int getCurChunk() throws TTransportException
+public void seekToChunk(int chunk) throws TTransportException
+public void seekToEnd() throws TTransportException
+public void write(byte[] buf, int off, int len) throws TTransportException
+public void flush() throws TTransportException
+public static void main(String[] args) throws Exception
+
+// lib/java/src/org/apache/thrift/transport/TFramedTransport.java
+public class TFramedTransport extends TTransport
+package org.apache.thrift.transport;
+protected static final int DEFAULT_MAX_LENGTH = 16384000;
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory()
+public Factory(int maxLength)
+@Override
+    public TTransport getTransport(TTransport base)
+public TFramedTransport(TTransport transport, int maxLength)
+public TFramedTransport(TTransport transport)
+public void open() throws TTransportException
+public boolean isOpen()
+public void close()
+public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public byte[] getBuffer()
+@Override
+  public int getBufferPosition()
+@Override
+  public int getBytesRemainingInBuffer()
+@Override
+  public void consumeBuffer(int len)
+public void clear()
+public void write(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void flush() throws TTransportException
+public static final void encodeFrameSize(final int frameSize, final byte[] buf)
+public static final int decodeFrameSize(final byte[] buf)
+
+// lib/java/src/org/apache/thrift/transport/THttpClient.java
+public class THttpClient extends TTransport
+package org.apache.thrift.transport;
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory(String url)
+public Factory(String url, HttpClient client)
+@Override
+    public TTransport getTransport(TTransport trans)
+public THttpClient(String url) throws TTransportException
+public THttpClient(String url, HttpClient client) throws TTransportException
+public void setConnectTimeout(int timeout)
+public void setReadTimeout(int timeout)
+public void setCustomHeaders(Map<String,String> headers)
+public void setCustomHeader(String key, String value)
+public void open()
+public void close()
+public boolean isOpen()
+public int read(byte[] buf, int off, int len) throws TTransportException
+public void write(byte[] buf, int off, int len)
+public void flush() throws TTransportException
+
+// lib/java/src/org/apache/thrift/transport/TIOStreamTransport.java
+public class TIOStreamTransport extends TTransport
+package org.apache.thrift.transport;
+protected InputStream inputStream_ = null;
+protected OutputStream outputStream_ = null;
+protected TIOStreamTransport()
+public TIOStreamTransport(InputStream is)
+public TIOStreamTransport(OutputStream os)
+public TIOStreamTransport(InputStream is, OutputStream os)
+public boolean isOpen()
+public void open() throws TTransportException
+public void close()
+public int read(byte[] buf, int off, int len) throws TTransportException
+public void write(byte[] buf, int off, int len) throws TTransportException
+public void flush() throws TTransportException
+
+// lib/java/src/org/apache/thrift/transport/TMemoryBuffer.java
+public class TMemoryBuffer extends TTransport
+package org.apache.thrift.transport;
+public TMemoryBuffer(int size)
+@Override
+  public boolean isOpen()
+@Override
+  public void open()
+@Override
+  public void close()
+@Override
+  public int read(byte[] buf, int off, int len)
+@Override
+  public void write(byte[] buf, int off, int len)
+public String toString(String enc) throws UnsupportedEncodingException
+public String inspect()
+public int length()
+public byte[] getArray()
+
+// lib/java/src/org/apache/thrift/transport/TMemoryInputTransport.java
+public final class TMemoryInputTransport extends TTransport
+package org.apache.thrift.transport;
+public TMemoryInputTransport()
+public TMemoryInputTransport(byte[] buf)
+public TMemoryInputTransport(byte[] buf, int offset, int length)
+public void reset(byte[] buf)
+public void reset(byte[] buf, int offset, int length)
+public void clear()
+@Override
+  public void close()
+@Override
+  public boolean isOpen()
+@Override
+  public void open() throws TTransportException
+@Override
+  public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public byte[] getBuffer()
+public int getBufferPosition()
+public int getBytesRemainingInBuffer()
+public void consumeBuffer(int len)
+
+// lib/java/src/org/apache/thrift/transport/TNonblockingServerSocket.java
+public class TNonblockingServerSocket extends TNonblockingServerTransport
+package org.apache.thrift.transport;
+public static class NonblockingAbstractServerSocketArgs extends
+      AbstractServerTransportArgs<NonblockingAbstractServerSocketArgs>
+package org.apache.thrift.transport;
+public TNonblockingServerSocket(int port) throws TTransportException
+public TNonblockingServerSocket(int port, int clientTimeout) throws TTransportException
+public TNonblockingServerSocket(InetSocketAddress bindAddr) throws TTransportException
+public TNonblockingServerSocket(InetSocketAddress bindAddr, int clientTimeout) throws TTransportException
+public TNonblockingServerSocket(NonblockingAbstractServerSocketArgs args) throws TTransportException
+public void listen() throws TTransportException
+protected TNonblockingSocket acceptImpl() throws TTransportException
+public void registerSelector(Selector selector)
+public void close()
+public void interrupt()
+public int getPort()
+
+// lib/java/src/org/apache/thrift/transport/TNonblockingServerTransport.java
+public abstract class TNonblockingServerTransport extends TServerTransport
+package org.apache.thrift.transport;
+public abstract void registerSelector(Selector selector);
+
+// lib/java/src/org/apache/thrift/transport/TNonblockingSocket.java
+public class TNonblockingSocket extends TNonblockingTransport
+package org.apache.thrift.transport;
+public TNonblockingSocket(String host, int port) throws IOException
+public TNonblockingSocket(String host, int port, int timeout) throws IOException
+public TNonblockingSocket(SocketChannel socketChannel) throws IOException
+public SelectionKey registerSelector(Selector selector, int interests) throws IOException
+public void setTimeout(int timeout)
+public SocketChannel getSocketChannel()
+public boolean isOpen()
+public void open() throws TTransportException
+public int read(ByteBuffer buffer) throws IOException
+public int read(byte[] buf, int off, int len) throws TTransportException
+public int write(ByteBuffer buffer) throws IOException
+public void write(byte[] buf, int off, int len) throws TTransportException
+public void flush() throws TTransportException
+public void close()
+public boolean startConnect() throws IOException
+public boolean finishConnect() throws IOException
+
+// lib/java/src/org/apache/thrift/transport/TNonblockingTransport.java
+public abstract class TNonblockingTransport extends TTransport
+package org.apache.thrift.transport;
+public abstract boolean startConnect() throws IOException;
+public abstract boolean finishConnect() throws IOException;
+public abstract SelectionKey registerSelector(Selector selector, int interests) throws IOException;
+public abstract int read(ByteBuffer buffer) throws IOException;
+public abstract int write(ByteBuffer buffer) throws IOException;
+
+// lib/java/src/org/apache/thrift/transport/TSSLTransportFactory.java
+public class TSSLTransportFactory
+package org.apache.thrift.transport;
+public static TServerSocket getServerSocket(int port) throws TTransportException
+public static TServerSocket getServerSocket(int port, int clientTimeout) throws TTransportException
+public static TServerSocket getServerSocket(int port, int clientTimeout, boolean clientAuth, InetAddress ifAddress) throws TTransportException
+public static TServerSocket getServerSocket(int port, int clientTimeout, InetAddress ifAddress, TSSLTransportParameters params) throws TTransportException
+public static TSocket getClientSocket(String host, int port, int timeout) throws TTransportException
+public static TSocket getClientSocket(String host, int port) throws TTransportException
+public static TSocket getClientSocket(String host, int port, int timeout, TSSLTransportParameters params) throws TTransportException
+public static class TSSLTransportParameters
+package org.apache.thrift.transport;
+protected String protocol = "TLS";
+protected String keyStore;
+protected InputStream keyStoreStream;
+protected String keyPass;
+protected String keyManagerType = KeyManagerFactory.getDefaultAlgorithm();
+protected String keyStoreType = "JKS";
+protected String trustStore;
+protected InputStream trustStoreStream;
+protected String trustPass;
+protected String trustManagerType = TrustManagerFactory.getDefaultAlgorithm();
+protected String trustStoreType = "JKS";
+protected String[] cipherSuites;
+protected boolean clientAuth = false;
+protected boolean isKeyStoreSet = false;
+protected boolean isTrustStoreSet = false;
+public TSSLTransportParameters()
+public TSSLTransportParameters(String protocol, String[] cipherSuites)
+public TSSLTransportParameters(String protocol, String[] cipherSuites, boolean clientAuth)
+public void setKeyStore(String keyStore, String keyPass, String keyManagerType, String keyStoreType)
+public void setKeyStore(InputStream keyStoreStream, String keyPass, String keyManagerType, String keyStoreType)
+public void setKeyStore(String keyStore, String keyPass)
+public void setKeyStore(InputStream keyStoreStream, String keyPass)
+public void setTrustStore(String trustStore, String trustPass, String trustManagerType, String trustStoreType)
+public void setTrustStore(InputStream trustStoreStream, String trustPass, String trustManagerType, String trustStoreType)
+public void setTrustStore(String trustStore, String trustPass)
+public void setTrustStore(InputStream trustStoreStream, String trustPass)
+public void requireClientAuth(boolean clientAuth)
+
+// lib/java/src/org/apache/thrift/transport/TSaslClientTransport.java
+public class TSaslClientTransport extends TSaslTransport
+package org.apache.thrift.transport;
+public TSaslClientTransport(SaslClient saslClient, TTransport transport)
+public TSaslClientTransport(String mechanism, String authorizationId, String protocol,
+      String serverName, Map<String, String> props, CallbackHandler cbh, TTransport transport)
+      throws SaslException
+@Override
+  protected SaslRole getRole()
+@Override
+  protected void handleSaslStartMessage() throws TTransportException, SaslException
+
+// lib/java/src/org/apache/thrift/transport/TSaslServerTransport.java
+public class TSaslServerTransport extends TSaslTransport
+package org.apache.thrift.transport;
+public TSaslServerTransport(TTransport transport)
+public TSaslServerTransport(String mechanism, String protocol, String serverName,
+      Map<String, String> props, CallbackHandler cbh, TTransport transport)
+public void addServerDefinition(String mechanism, String protocol, String serverName,
+      Map<String, String> props, CallbackHandler cbh)
+@Override
+  protected SaslRole getRole()
+@Override
+  protected void handleSaslStartMessage() throws TTransportException, SaslException
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory()
+public Factory(String mechanism, String protocol, String serverName,
+        Map<String, String> props, CallbackHandler cbh)
+public void addServerDefinition(String mechanism, String protocol, String serverName,
+        Map<String, String> props, CallbackHandler cbh)
+@Override
+    public TTransport getTransport(TTransport base)
+
+// lib/java/src/org/apache/thrift/transport/TSaslTransportException.java
+public class TSaslTransportException extends TTransportException
+package org.apache.thrift.transport;
+public TSaslTransportException()
+public TSaslTransportException(String message)
+public TSaslTransportException(Throwable cause)
+public TSaslTransportException(String message, Throwable cause)
+
+// lib/java/src/org/apache/thrift/transport/TSeekableFile.java
+public interface TSeekableFile
+package org.apache.thrift.transport;
+public InputStream getInputStream() throws IOException;
+public OutputStream getOutputStream() throws IOException;
+public void close() throws IOException;
+public long length() throws IOException;
+public void seek(long pos) throws IOException;
+
+// lib/java/src/org/apache/thrift/transport/TServerSocket.java
+public class TServerSocket extends TServerTransport
+package org.apache.thrift.transport;
+public static class ServerSocketTransportArgs extends AbstractServerTransportArgs<ServerSocketTransportArgs>
+package org.apache.thrift.transport;
+public ServerSocketTransportArgs serverSocket(ServerSocket serverSocket)
+public TServerSocket(ServerSocket serverSocket) throws TTransportException
+public TServerSocket(ServerSocket serverSocket, int clientTimeout) throws TTransportException
+public TServerSocket(int port) throws TTransportException
+public TServerSocket(int port, int clientTimeout) throws TTransportException
+public TServerSocket(InetSocketAddress bindAddr) throws TTransportException
+public TServerSocket(InetSocketAddress bindAddr, int clientTimeout) throws TTransportException
+public TServerSocket(ServerSocketTransportArgs args) throws TTransportException
+public void listen() throws TTransportException
+protected TSocket acceptImpl() throws TTransportException
+public void close()
+public void interrupt()
+public ServerSocket getServerSocket()
+
+// lib/java/src/org/apache/thrift/transport/TServerTransport.java
+public abstract class TServerTransport implements Closeable
+package org.apache.thrift.transport;
+public static abstract class AbstractServerTransportArgs<T extends AbstractServerTransportArgs<T>>
+package org.apache.thrift.transport;
+public T backlog(int backlog)
+public T clientTimeout(int clientTimeout)
+public T port(int port)
+public T bindAddr(InetSocketAddress bindAddr)
+public abstract void listen() throws TTransportException;
+public final TTransport accept() throws TTransportException
+public abstract void close();
+protected abstract TTransport acceptImpl() throws TTransportException;
+public void interrupt()
+
+// lib/java/src/org/apache/thrift/transport/TSimpleFileTransport.java
+public final class TSimpleFileTransport extends TTransport
+package org.apache.thrift.transport;
+public TSimpleFileTransport(String path, boolean read, 
+                              boolean write, boolean openFile)
+          throws TTransportException
+public TSimpleFileTransport(String path, boolean read, boolean write)
+          throws TTransportException
+public TSimpleFileTransport(String path) throws TTransportException
+@Override
+  public boolean isOpen()
+@Override
+  public void open() throws TTransportException
+@Override
+  public void close()
+@Override
+  public int read(byte[] buf, int off, int len) throws TTransportException
+@Override
+  public void write(byte[] buf, int off, int len) throws TTransportException
+public void seek(long offset) throws TTransportException
+public long length() throws TTransportException
+public long getFilePointer() throws TTransportException
+
+// lib/java/src/org/apache/thrift/transport/TSocket.java
+public class TSocket extends TIOStreamTransport
+package org.apache.thrift.transport;
+public TSocket(Socket socket) throws TTransportException
+public TSocket(String host, int port)
+public TSocket(String host, int port, int timeout)
+public TSocket(String host, int port, int socketTimeout, int connectTimeout)
+public void setTimeout(int timeout)
+public void setConnectTimeout(int timeout)
+public void setSocketTimeout(int timeout)
+public Socket getSocket()
+public boolean isOpen()
+public void open() throws TTransportException
+public void close()
+
+// lib/java/src/org/apache/thrift/transport/TStandardFile.java
+public class TStandardFile implements TSeekableFile
+package org.apache.thrift.transport;
+protected String path_ = null;
+protected RandomAccessFile inputFile_ = null;
+public TStandardFile(String path) throws IOException
+public InputStream getInputStream() throws IOException
+public OutputStream getOutputStream() throws IOException
+public void close() throws IOException
+public long length() throws IOException
+public void seek(long pos) throws IOException
+
+// lib/java/src/org/apache/thrift/transport/TTransport.java
+public abstract class TTransport implements Closeable
+package org.apache.thrift.transport;
+public abstract boolean isOpen();
+public boolean peek()
+public abstract void open()
+    throws TTransportException;
+public abstract void close();
+public abstract int read(byte[] buf, int off, int len)
+    throws TTransportException;
+public int readAll(byte[] buf, int off, int len)
+    throws TTransportException
+public void write(byte[] buf) throws TTransportException
+public abstract void write(byte[] buf, int off, int len)
+    throws TTransportException;
+public void flush()
+    throws TTransportException
+public byte[] getBuffer()
+public int getBufferPosition()
+public int getBytesRemainingInBuffer()
+public void consumeBuffer(int len)
+
+// lib/java/src/org/apache/thrift/transport/TTransportException.java
+public class TTransportException extends TException
+package org.apache.thrift.transport;
+public static final int UNKNOWN = 0;
+public static final int NOT_OPEN = 1;
+public static final int ALREADY_OPEN = 2;
+public static final int TIMED_OUT = 3;
+public static final int END_OF_FILE = 4;
+public static final int CORRUPTED_DATA = 5;
+protected int type_ = UNKNOWN;
+public TTransportException()
+public TTransportException(int type)
+public TTransportException(int type, String message)
+public TTransportException(String message)
+public TTransportException(int type, Throwable cause)
+public TTransportException(Throwable cause)
+public TTransportException(String message, Throwable cause)
+public TTransportException(int type, String message, Throwable cause)
+public int getType()
+
+// lib/java/src/org/apache/thrift/transport/TTransportFactory.java
+public class TTransportFactory
+package org.apache.thrift.transport;
+public TTransport getTransport(TTransport trans)
+
+// lib/java/src/org/apache/thrift/transport/TZlibTransport.java
+public class TZlibTransport extends TIOStreamTransport
+package org.apache.thrift.transport;
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory()
+@Override
+        public TTransport getTransport(TTransport base)
+public TZlibTransport(TTransport transport)
+public TZlibTransport(TTransport transport, int compressionLevel)
+@Override
+    public boolean isOpen()
+@Override
+    public void open() throws TTransportException
+@Override
+    public void close()
+
+// lib/javame/src/org/apache/thrift/TApplicationException.java
+public class TApplicationException extends TException
+package org.apache.thrift;
+public static final int UNKNOWN = 0;
+public static final int UNKNOWN_METHOD = 1;
+public static final int INVALID_MESSAGE_TYPE = 2;
+public static final int WRONG_METHOD_NAME = 3;
+public static final int BAD_SEQUENCE_ID = 4;
+public static final int MISSING_RESULT = 5;
+public static final int INTERNAL_ERROR = 6;
+public static final int PROTOCOL_ERROR = 7;
+public static final int INVALID_TRANSFORM = 8;
+public static final int INVALID_PROTOCOL = 9;
+public static final int UNSUPPORTED_CLIENT_TYPE = 10;
+protected int type_ = UNKNOWN;
+public TApplicationException()
+public TApplicationException(int type)
+public TApplicationException(int type, String message)
+public TApplicationException(String message)
+public int getType()
+public static TApplicationException read(TProtocol iprot) throws TException
+public void write(TProtocol oprot) throws TException
+
+// lib/javame/src/org/apache/thrift/TBase.java
+public interface TBase
+package org.apache.thrift;
+public void read(TProtocol iprot) throws TException;
+public void write(TProtocol oprot) throws TException;
+public int compareTo(Object other);
+
+// lib/javame/src/org/apache/thrift/TBaseHelper.java
+public class TBaseHelper
+package org.apache.thrift;
+public static int compareTo(boolean a, boolean b)
+public static int compareTo(Boolean a, Boolean b)
+public static int compareTo(Boolean a, boolean b)
+public static Boolean booleanValueOf(boolean b)
+public static int compareTo(byte a, byte b)
+public static int compareTo(short a, short b)
+public static int compareTo(int a, int b)
+public static int compareTo(long a, long b)
+public static int compareTo(double a, double b)
+public static int compareTo(String a, String b)
+public static int compareTo(byte[] a, byte[] b)
+public static int compareTo(Object a, Object b)
+public static int compareTo(Vector a, Vector b)
+public static int compareTo(Hashtable a, Hashtable b)
+public static int compareTo(TEnum a, TEnum b)
+public static void toString(byte[] bytes, StringBuffer sb)
+public static void toString(byte[] buf, int arrayOffset, int origLimit, StringBuffer sb)
+public static String paddedByteString(byte b)
+
+// lib/javame/src/org/apache/thrift/TByteArrayOutputStream.java
+public class TByteArrayOutputStream extends ByteArrayOutputStream
+package org.apache.thrift;
+public TByteArrayOutputStream(int size)
+public byte[] get()
+public int len()
+
+// lib/javame/src/org/apache/thrift/TDeserializer.java
+public class TDeserializer
+package org.apache.thrift;
+public TDeserializer()
+public TDeserializer(TProtocolFactory protocolFactory)
+public void deserialize(TBase base, byte[] bytes) throws TException
+public void deserialize(TBase base, String data, String charset) throws TException
+public void toString(TBase base, String data) throws TException
+
+// lib/javame/src/org/apache/thrift/TEnum.java
+public interface TEnum
+package org.apache.thrift;
+public int getValue();
+
+// lib/javame/src/org/apache/thrift/TException.java
+public class TException extends Exception
+package org.apache.thrift;
+public TException()
+public TException(String message)
+public TException(Throwable cause)
+public TException(String message, Throwable cause)
+
+// lib/javame/src/org/apache/thrift/TFieldRequirementType.java
+public final class TFieldRequirementType
+package org.apache.thrift;
+public static final byte REQUIRED  = 1;
+public static final byte OPTIONAL = 2;
+public static final byte DEFAULT = 3;
+
+// lib/javame/src/org/apache/thrift/TProcessor.java
+public interface TProcessor
+package org.apache.thrift;
+public boolean process(TProtocol in, TProtocol out)
+    throws TException;
+
+// lib/javame/src/org/apache/thrift/TProcessorFactory.java
+public class TProcessorFactory
+package org.apache.thrift;
+public TProcessorFactory(TProcessor processor)
+public TProcessor getProcessor(TTransport trans)
+
+// lib/javame/src/org/apache/thrift/TSerializer.java
+public class TSerializer
+package org.apache.thrift;
+public TSerializer()
+public TSerializer(TProtocolFactory protocolFactory)
+public byte[] serialize(TBase base) throws TException
+public String toString(TBase base, String charset) throws TException
+public String toString(TBase base) throws TException
+
+// lib/javame/src/org/apache/thrift/TServiceClient.java
+public interface TServiceClient
+package org.apache.thrift;
+public TProtocol getInputProtocol();
+public TProtocol getOutputProtocol();
+
+// lib/javame/src/org/apache/thrift/meta_data/FieldMetaData.java
+public class FieldMetaData
+package org.apache.thrift.meta_data;
+public final String fieldName;
+public final byte requirementType;
+public final FieldValueMetaData valueMetaData;
+public FieldMetaData(String name, byte req, FieldValueMetaData vMetaData)
+public static synchronized void addStructMetaDataMap(Class sClass, Hashtable map)
+public static synchronized Hashtable getStructMetaDataMap(Class sClass)
+
+// lib/javame/src/org/apache/thrift/meta_data/FieldValueMetaData.java
+public class FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final byte type;
+public FieldValueMetaData(byte type)
+public boolean isStruct()
+public boolean isContainer()
+
+// lib/javame/src/org/apache/thrift/meta_data/ListMetaData.java
+public class ListMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData elemMetaData;
+public ListMetaData(byte type, FieldValueMetaData eMetaData)
+
+// lib/javame/src/org/apache/thrift/meta_data/MapMetaData.java
+public class MapMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData keyMetaData;
+public final FieldValueMetaData valueMetaData;
+public MapMetaData(byte type, FieldValueMetaData kMetaData, FieldValueMetaData vMetaData)
+
+// lib/javame/src/org/apache/thrift/meta_data/SetMetaData.java
+public class SetMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final FieldValueMetaData elemMetaData;
+public SetMetaData(byte type, FieldValueMetaData eMetaData)
+
+// lib/javame/src/org/apache/thrift/meta_data/StructMetaData.java
+public class StructMetaData extends FieldValueMetaData
+package org.apache.thrift.meta_data;
+public final Class structClass;
+public StructMetaData(byte type, Class sClass)
+
+// lib/javame/src/org/apache/thrift/protocol/TBinaryProtocol.java
+public class TBinaryProtocol extends TProtocol
+package org.apache.thrift.protocol;
+protected static final int VERSION_MASK = 0xffff0000;
+protected static final int VERSION_1 = 0x80010000;
+protected boolean strictRead_ = false;
+protected boolean strictWrite_ = true;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+protected boolean strictRead_ = false;
+protected boolean strictWrite_ = true;
+public Factory()
+public Factory(boolean strictRead, boolean strictWrite)
+public TProtocol getProtocol(TTransport trans)
+public TBinaryProtocol(TTransport trans)
+public TBinaryProtocol(TTransport trans, boolean strictRead, boolean strictWrite)
+public void writeMessageBegin(TMessage message) throws TException
+public void writeMessageEnd()
+public void writeStructBegin(TStruct struct)
+public void writeStructEnd()
+public void writeFieldBegin(TField field) throws TException
+public void writeFieldEnd()
+public void writeFieldStop() throws TException
+public void writeMapBegin(TMap map) throws TException
+public void writeMapEnd()
+public void writeListBegin(TList list) throws TException
+public void writeListEnd()
+public void writeSetBegin(TSet set) throws TException
+public void writeSetEnd()
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i16) throws TException
+public void writeI32(int i32) throws TException
+public void writeI64(long i64) throws TException
+public void writeDouble(double dub) throws TException
+public void writeString(String str) throws TException
+public void writeBinary(byte[] bin) throws TException
+public TMessage readMessageBegin() throws TException
+public void readMessageEnd()
+public TStruct readStructBegin()
+public void readStructEnd()
+public TField readFieldBegin() throws TException
+public void readFieldEnd()
+public TMap readMapBegin() throws TException
+public void readMapEnd()
+public TList readListBegin() throws TException
+public void readListEnd()
+public TSet readSetBegin() throws TException
+public void readSetEnd()
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public String readStringBody(int size) throws TException
+public byte[] readBinary() throws TException
+
+// lib/javame/src/org/apache/thrift/protocol/TField.java
+public class TField
+package org.apache.thrift.protocol;
+public TField()
+public TField(String n, byte t, short i)
+public String name = "";
+public byte   type = TType.STOP;
+public short  id   = 0;
+
+// lib/javame/src/org/apache/thrift/protocol/TJSONProtocol.java
+public class TJSONProtocol extends TProtocol
+package org.apache.thrift.protocol;
+public static class Factory implements TProtocolFactory
+package org.apache.thrift.protocol;
+public TProtocol getProtocol(TTransport trans)
+protected class JSONBaseContext
+package org.apache.thrift.protocol;
+protected void write() throws TException
+protected void read() throws TException
+protected boolean escapeNum()
+protected class JSONListContext extends JSONBaseContext
+package org.apache.thrift.protocol;
+protected void write() throws TException
+protected void read() throws TException
+protected class JSONPairContext extends JSONBaseContext
+package org.apache.thrift.protocol;
+protected void write() throws TException
+protected void read() throws TException
+protected boolean escapeNum()
+protected class LookaheadReader
+package org.apache.thrift.protocol;
+protected byte read() throws TException
+protected byte peek() throws TException
+public TJSONProtocol(TTransport trans)
+public void reset()
+protected void readJSONSyntaxChar(byte[] b) throws TException
+public void writeMessageBegin(TMessage message) throws TException
+public void writeMessageEnd() throws TException
+public void writeStructBegin(TStruct struct) throws TException
+public void writeStructEnd() throws TException
+public void writeFieldBegin(TField field) throws TException
+public void writeFieldEnd() throws TException
+public void writeFieldStop()
+public void writeMapBegin(TMap map) throws TException
+public void writeMapEnd() throws TException
+public void writeListBegin(TList list) throws TException
+public void writeListEnd() throws TException
+public void writeSetBegin(TSet set) throws TException
+public void writeSetEnd() throws TException
+public void writeBool(boolean b) throws TException
+public void writeByte(byte b) throws TException
+public void writeI16(short i16) throws TException
+public void writeI32(int i32) throws TException
+public void writeI64(long i64) throws TException
+public void writeDouble(double dub) throws TException
+public void writeString(String str) throws TException
+public void writeBinary(byte[] bin) throws TException
+public TMessage readMessageBegin() throws TException
+public void readMessageEnd() throws TException
+public TStruct readStructBegin() throws TException
+public void readStructEnd() throws TException
+public TField readFieldBegin() throws TException
+public void readFieldEnd() throws TException
+public TMap readMapBegin() throws TException
+public void readMapEnd() throws TException
+public TList readListBegin() throws TException
+public void readListEnd() throws TException
+public TSet readSetBegin() throws TException
+public void readSetEnd() throws TException
+public boolean readBool() throws TException
+public byte readByte() throws TException
+public short readI16() throws TException
+public int readI32() throws TException
+public long readI64() throws TException
+public double readDouble() throws TException
+public String readString() throws TException
+public byte[] readBinary() throws TException
+
+// lib/javame/src/org/apache/thrift/protocol/TList.java
+public class TList
+package org.apache.thrift.protocol;
+public TList()
+public TList(byte t, int s)
+public byte elemType = TType.STOP;
+public int  size     = 0;
+
+// lib/javame/src/org/apache/thrift/protocol/TMap.java
+public class TMap
+package org.apache.thrift.protocol;
+public TMap()
+public TMap(byte k, byte v, int s)
+public byte  keyType   = TType.STOP;
+public byte  valueType = TType.STOP;
+public int   size      = 0;
+
+// lib/javame/src/org/apache/thrift/protocol/TMessage.java
+public class TMessage
+package org.apache.thrift.protocol;
+public TMessage()
+public TMessage(String n, byte t, int s)
+public String name = "";
+public byte type;
+public int seqid;
+
+// lib/javame/src/org/apache/thrift/protocol/TMessageType.java
+public final class TMessageType
+package org.apache.thrift.protocol;
+public static final byte CALL  = 1;
+public static final byte REPLY = 2;
+public static final byte EXCEPTION = 3;
+
+// lib/javame/src/org/apache/thrift/protocol/TProtocol.java
+public abstract class TProtocol
+package org.apache.thrift.protocol;
+protected TTransport trans_;
+protected TProtocol(TTransport trans)
+public TTransport getTransport()
+public abstract void writeMessageBegin(TMessage message) throws TException;
+public abstract void writeMessageEnd() throws TException;
+public abstract void writeStructBegin(TStruct struct) throws TException;
+public abstract void writeStructEnd() throws TException;
+public abstract void writeFieldBegin(TField field) throws TException;
+public abstract void writeFieldEnd() throws TException;
+public abstract void writeFieldStop() throws TException;
+public abstract void writeMapBegin(TMap map) throws TException;
+public abstract void writeMapEnd() throws TException;
+public abstract void writeListBegin(TList list) throws TException;
+public abstract void writeListEnd() throws TException;
+public abstract void writeSetBegin(TSet set) throws TException;
+public abstract void writeSetEnd() throws TException;
+public abstract void writeBool(boolean b) throws TException;
+public void writeBool(Boolean b) throws TException
+public abstract void writeByte(byte b) throws TException;
+public void writeByte(Byte b) throws TException
+public abstract void writeI16(short i16) throws TException;
+public void writeI16(Short i16) throws TException
+public abstract void writeI32(int i32) throws TException;
+public void writeI32(Integer i32) throws TException
+public abstract void writeI64(long i64) throws TException;
+public void writeI64(Long i64) throws TException
+public abstract void writeDouble(double dub) throws TException;
+public void writeDouble(Double d) throws TException
+public abstract void writeString(String str) throws TException;
+public abstract void writeBinary(byte[] bin) throws TException;
+public abstract TMessage readMessageBegin() throws TException;
+public abstract void readMessageEnd() throws TException;
+public abstract TStruct readStructBegin() throws TException;
+public abstract void readStructEnd() throws TException;
+public abstract TField readFieldBegin() throws TException;
+public abstract void readFieldEnd() throws TException;
+public abstract TMap readMapBegin() throws TException;
+public abstract void readMapEnd() throws TException;
+public abstract TList readListBegin() throws TException;
+public abstract void readListEnd() throws TException;
+public abstract TSet readSetBegin() throws TException;
+public abstract void readSetEnd() throws TException;
+public abstract boolean readBool() throws TException;
+public abstract byte readByte() throws TException;
+public abstract short readI16() throws TException;
+public abstract int readI32() throws TException;
+public abstract long readI64() throws TException;
+public abstract double readDouble() throws TException;
+public abstract String readString() throws TException;
+public abstract byte[] readBinary() throws TException;
+
+// lib/javame/src/org/apache/thrift/protocol/TProtocolException.java
+public class TProtocolException extends TException
+package org.apache.thrift.protocol;
+public static final int UNKNOWN = 0;
+public static final int INVALID_DATA = 1;
+public static final int NEGATIVE_SIZE = 2;
+public static final int SIZE_LIMIT = 3;
+public static final int BAD_VERSION = 4;
+public static final int NOT_IMPLEMENTED = 5;
+protected int type_ = UNKNOWN;
+public TProtocolException()
+public TProtocolException(int type)
+public TProtocolException(int type, String message)
+public TProtocolException(String message)
+public TProtocolException(int type, Throwable cause)
+public TProtocolException(Throwable cause)
+public TProtocolException(String message, Throwable cause)
+public TProtocolException(int type, String message, Throwable cause)
+public int getType()
+
+// lib/javame/src/org/apache/thrift/protocol/TProtocolFactory.java
+public interface TProtocolFactory
+package org.apache.thrift.protocol;
+public TProtocol getProtocol(TTransport trans);
+
+// lib/javame/src/org/apache/thrift/protocol/TProtocolUtil.java
+public class TProtocolUtil
+package org.apache.thrift.protocol;
+public static void setMaxSkipDepth(int depth)
+public static void skip(TProtocol prot, byte type)
+    throws TException
+public static void skip(TProtocol prot, byte type, int maxDepth)
+  throws TException
+
+// lib/javame/src/org/apache/thrift/protocol/TSet.java
+public class TSet
+package org.apache.thrift.protocol;
+public TSet()
+public TSet(byte t, int s)
+public byte elemType = TType.STOP;
+public int  size     = 0;
+
+// lib/javame/src/org/apache/thrift/protocol/TStruct.java
+public class TStruct
+package org.apache.thrift.protocol;
+public TStruct()
+public TStruct(String n)
+public String name = "";
+
+// lib/javame/src/org/apache/thrift/protocol/TType.java
+public final class TType
+package org.apache.thrift.protocol;
+public static final byte STOP   = 0;
+public static final byte VOID   = 1;
+public static final byte BOOL   = 2;
+public static final byte BYTE   = 3;
+public static final byte DOUBLE = 4;
+public static final byte I16    = 6;
+public static final byte I32    = 8;
+public static final byte I64    = 10;
+public static final byte STRING = 11;
+public static final byte STRUCT = 12;
+public static final byte MAP    = 13;
+public static final byte SET    = 14;
+public static final byte LIST   = 15;
+
+// lib/javame/src/org/apache/thrift/transport/TFramedTransport.java
+public class TFramedTransport extends TTransport
+package org.apache.thrift.transport;
+public static class Factory extends TTransportFactory
+package org.apache.thrift.transport;
+public Factory()
+public TTransport getTransport(TTransport base)
+public TFramedTransport(TTransport transport)
+public void open() throws TTransportException
+public boolean isOpen()
+public void close()
+public int read(byte[] buf, int off, int len) throws TTransportException
+public void write(byte[] buf, int off, int len) throws TTransportException
+public void flush() throws TTransportException
+
+// lib/javame/src/org/apache/thrift/transport/THttpClient.java
+public class THttpClient extends TTransport
+package org.apache.thrift.transport;
+public THttpClient(String url) throws TTransportException
+public void setConnectTimeout(int timeout)
+public void setReadTimeout(int timeout)
+public void setCustomHeaders(Hashtable headers)
+public void setCustomHeader(String key, String value)
+public void open()
+public void close()
+public boolean isOpen()
+public int read(byte[] buf, int off, int len) throws TTransportException
+public void write(byte[] buf, int off, int len)
+public void flush() throws TTransportException
+
+// lib/javame/src/org/apache/thrift/transport/TIOStreamTransport.java
+public class TIOStreamTransport extends TTransport
+package org.apache.thrift.transport;
+protected InputStream inputStream_ = null;
+protected OutputStream outputStream_ = null;
+protected TIOStreamTransport()
+public TIOStreamTransport(InputStream is)
+public TIOStreamTransport(OutputStream os)
+public TIOStreamTransport(InputStream is, OutputStream os)
+public boolean isOpen()
+public void open() throws TTransportException
+public void close()
+public int read(byte[] buf, int off, int len) throws TTransportException
+public void write(byte[] buf, int off, int len) throws TTransportException
+public void flush() throws TTransportException
+
+// lib/javame/src/org/apache/thrift/transport/TMemoryBuffer.java
+public class TMemoryBuffer extends TTransport
+package org.apache.thrift.transport;
+public TMemoryBuffer(int size)
+public boolean isOpen()
+public void open()
+public void close()
+public int read(byte[] buf, int off, int len)
+public void write(byte[] buf, int off, int len)
+public String toString(String enc) throws UnsupportedEncodingException
+public String inspect()
+public int length()
+public byte[] getArray()
+
+// lib/javame/src/org/apache/thrift/transport/TTransport.java
+public abstract class TTransport
+package org.apache.thrift.transport;
+public abstract boolean isOpen();
+public boolean peek()
+public abstract void open()
+    throws TTransportException;
+public abstract void close();
+public abstract int read(byte[] buf, int off, int len)
+    throws TTransportException;
+public int readAll(byte[] buf, int off, int len)
+    throws TTransportException
+public void write(byte[] buf) throws TTransportException
+public abstract void write(byte[] buf, int off, int len)
+    throws TTransportException;
+public void flush()
+    throws TTransportException
+
+// lib/javame/src/org/apache/thrift/transport/TTransportException.java
+public class TTransportException extends TException
+package org.apache.thrift.transport;
+public static final int UNKNOWN = 0;
+public static final int NOT_OPEN = 1;
+public static final int ALREADY_OPEN = 2;
+public static final int TIMED_OUT = 3;
+public static final int END_OF_FILE = 4;
+protected int type_ = UNKNOWN;
+public TTransportException()
+public TTransportException(int type)
+public TTransportException(int type, String message)
+public TTransportException(String message)
+public TTransportException(int type, Throwable cause)
+public TTransportException(Throwable cause)
+public TTransportException(String message, Throwable cause)
+public TTransportException(int type, String message, Throwable cause)
+public int getType()
+
+// lib/javame/src/org/apache/thrift/transport/TTransportFactory.java
+public class TTransportFactory
+package org.apache.thrift.transport;
+public TTransport getTransport(TTransport trans)
+
+// tutorial/java/src/CalculatorHandler.java
+public class CalculatorHandler implements Calculator.Iface
+public CalculatorHandler()
+public void ping()
+public int add(int n1, int n2)
+public int calculate(int logid, Work work) throws InvalidOperation
+public SharedStruct getStruct(int key)
+public void zip()
+
+// tutorial/java/src/JavaClient.java
+public class JavaClient
+public static void main(String [] args)
+
+// tutorial/java/src/JavaServer.java
+public class JavaServer
+public static CalculatorHandler handler;
+public static Calculator.Processor processor;
+public static void main(String [] args)
+public static void simple(Calculator.Processor processor)
+public static void secure(Calculator.Processor processor)
+
+// tutorial/js/src/Httpd.java
+public class Httpd
+public static void main(String[] args) throws Exception

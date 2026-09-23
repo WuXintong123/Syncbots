@@ -1,0 +1,169 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp b/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
+index ec81e1ea48..e87eaf3b9f 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GenericVectorization.cpp
+@@ -12,17 +12,13 @@
+ #include "iree/compiler/Codegen/Utils/Utils.h"
+ #include "llvm/Support/DebugLog.h"
+ #include "mlir/Dialect/Affine/LoopUtils.h"
+-#include "mlir/Dialect/Arith/IR/Arith.h"
+ #include "mlir/Dialect/Linalg/Transforms/Hoisting.h"
+ #include "mlir/Dialect/Linalg/Transforms/Transforms.h"
+ #include "mlir/Dialect/MemRef/Transforms/Passes.h"
+ #include "mlir/Dialect/MemRef/Transforms/Transforms.h"
+ #include "mlir/Dialect/SCF/Utils/Utils.h"
+-#include "mlir/Dialect/Utils/StaticValueUtils.h"
+ #include "mlir/Dialect/Vector/Transforms/LoweringPatterns.h"
+ #include "mlir/Dialect/Vector/Transforms/VectorRewritePatterns.h"
+-#include "mlir/Interfaces/ValueBoundsOpInterface.h"
+-#include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
+ 
+ #define DEBUG_TYPE "iree-codegen-generic-vectorization"
+@@ -60,6 +56,17 @@ getVectorSizes(Operation *op, bool useConfiguredVectorSizes) {
+           return std::nullopt;
+         }
+       }
++      if (auto packOp = dyn_cast<linalg::PackOp>(op)) {
++        std::optional<SizesAndScalableFlags> maybeInputVectorSizes =
++            getVectorInputSizesFromUnpackedDomain(packOp, *vectorSizes,
++                                                  scalableFlags);
++        if (maybeInputVectorSizes) {
++          std::tie(vectorSizes, scalableFlags) = maybeInputVectorSizes.value();
++        } else {
++          LDBG() << "Failed to get input vector sizes for pack op";
++          return std::nullopt;
++        }
++      }
+       // Replace zeros in canonical vector shape to turn it into a valid shape.
+       std::replace(vectorSizes->begin(), vectorSizes->end(), 0, 1);
+       return std::make_pair(*vectorSizes, scalableFlags);
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir b/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
+index 94acfc6731..30bce13f0f 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
+@@ -111,6 +111,42 @@ func.func @single_static_pack_infer_vector_size(%arg0: tensor<101x201xi8>, %arg1
+ // CHECK-MASK:             %[[WRITE_MASK:.+]] = vector.create_mask %[[WRITE_SZ0]], %[[WRITE_SZ1]], {{.+}} : vector<2x4x16x2xi1>
+ // CHECK-MASK:             vector.transfer_write %[[TRANSP]], %[[W_SLICE]][{{.+}}, %[[WRITE_MASK]]
+ 
++// -----
++
++#config = #iree_cpu.lowering_config<vector_common_parallel = [2, 4]>
++func.func @pack_with_configured_vector(%src: tensor<?x?xi8>, %dest: tensor<?x?x16x2xi8>) -> tensor<?x?x16x2xi8> {
++  %c0_i8 = arith.constant 0 : i8
++  %pack = linalg.pack %src padding_value(%c0_i8 : i8) outer_dims_perm = [1, 0] inner_dims_pos = [1, 0] inner_tiles = [16, 2] into %dest {lowering_config = #config} : tensor<?x?xi8> -> tensor<?x?x16x2xi8>
++  return %pack : tensor<?x?x16x2xi8>
++}
++// CHECK-MASK-LABEL: func.func @pack_with_configured_vector(
++// CHECK-MASK-SAME:    %[[SRC:[a-zA-Z0-9]+]]
++// CHECK-MASK-SAME:    %[[DEST:[a-zA-Z0-9]+]]
++// CHECK-MASK-DAG:     %[[C2:.+]] = arith.constant 2 : index
++// CHECK-MASK-DAG:     %[[C16:.+]] = arith.constant 16 : index
++// CHECK-MASK-DAG:     %[[C1:.+]] = arith.constant 1 : index
++// CHECK-MASK-DAG:     %[[C0_I8:.+]] = arith.constant 0 : i8
++// CHECK-MASK-DAG:     %[[C0:.+]] = arith.constant 0 : index
++
++// Compute mask for xfer_read:
++// CHECK-MASK:         %[[DIM0:.+]] = tensor.dim %[[SRC]], %[[C0]] : tensor<?x?xi8>
++// CHECK-MASK:         %[[DIM1:.+]] = tensor.dim %[[SRC]], %[[C1]] : tensor<?x?xi8>
++// CHECK-MASK:         %[[READ_MASK:.+]] = vector.create_mask %[[DIM0]], %[[DIM1]] : vector<8x32xi1>
++
++// --= read =---
++// CHECK-MASK:         %[[READ_VEC:.+]] = vector.transfer_read %[[SRC]][%[[C0]], %[[C0]]], %[[C0_I8]], %[[READ_MASK]]
++
++// --= shape_cast and transpose =---
++// CHECK-MASK:         %[[CAST_VEC:.+]] = vector.shape_cast %[[READ_VEC]] : vector<8x32xi8> to vector<4x2x2x16xi8>
++// CHECK-MASK:         %[[TRANSP_VEC:.+]] = vector.transpose %[[CAST_VEC]], [2, 0, 3, 1]
++
++// Compute mask for xfer_write:
++// CHECK-MASK:         %[[W_DIM0:.+]] = tensor.dim %[[DEST]], %[[C0]] : tensor<?x?x16x2xi8>
++// CHECK-MASK:         %[[W_DIM1:.+]] = tensor.dim %[[DEST]], %[[C1]] : tensor<?x?x16x2xi8>
++// CHECK-MASK:         %[[WRITE_MASK:.+]] = vector.create_mask %[[W_DIM0]], %[[W_DIM1]], %[[C16]], %[[C2]] : vector<2x4x16x2xi1>
++
++// --= write =---
++// CHECK-MASK:         vector.transfer_write %[[TRANSP_VEC]], %[[DEST]][%[[C0]], %[[C0]], %[[C0]], %[[C0]]], %[[WRITE_MASK]]
+ 
+ // -----
+ 
+@@ -273,6 +309,19 @@ func.func @generic_pack_infer_vector_size(%arg0: tensor<?x32x128xf32>) -> tensor
+ 
+ // -----
+ 
++#config = #iree_cpu.lowering_config<vector_common_parallel = [4, [16]], vector_reduction = [0, 0]>
++func.func @vectorize_dynamic_shapes_pack_scalable_vec_and_tile_size(%src: tensor<?x?xf32>, %dest: tensor<?x?x?x2xf32>) -> tensor<?x?x?x2xf32> {
++  %vs = vector.vscale
++  %c16 = arith.constant 16 : index
++  %tile_size = arith.muli %vs, %c16 : index
++  %packed = linalg.pack %src inner_dims_pos = [1, 0] inner_tiles = [%tile_size, 2] into %dest {lowering_config = #config} : tensor<?x?xf32> -> tensor<?x?x?x2xf32>
++  return %packed : tensor<?x?x?x2xf32>
++}
++// CHECK-MASK-LABEL: func.func @vectorize_dynamic_shapes_pack_scalable_vec_and_tile_size
++// CHECK-MASK:         linalg.pack
++
++// -----
++
+ #map = affine_map<(d0)[s0] -> (16, -d0 + s0)>
+ #map1 = affine_map<(d0)[s0] -> (32, -d0 + s0)>
+ #map2 = affine_map<(d0) -> (d0 floordiv 16)>
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+index 9bc37c0cf3..e6dc26df60 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+@@ -1796,6 +1796,7 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::PackOp op) {
+   if (!outerDimsPerm.empty()) {
+     applyPermutationToVector(result.vectorSizes, outerDimsPerm);
+   }
++  llvm::append_range(result.vectorSizes, op.getStaticInnerTiles());
+ 
+   LLVM_DEBUG({
+     LDBG() << "After adjustment with inner tiles and outer_dims_perm:";
+@@ -1808,6 +1809,29 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::PackOp op) {
+   return result;
+ }
+ 
++std::optional<SizesAndScalableFlags>
++getVectorInputSizesFromUnpackedDomain(linalg::PackOp op,
++                                      ArrayRef<int64_t> readVectorSizes,
++                                      ArrayRef<bool> scalableFlags) {
++  assert(readVectorSizes.size() == op.getSourceRank());
++  if (llvm::any_of(scalableFlags, [](bool val) { return val; })) {
++    return std::nullopt;
++  }
++  // TODO: Infer scalable sizes.
++  if (llvm::any_of(op.getStaticInnerTiles(), ShapedType::isDynamic)) {
++    return std::nullopt;
++  }
++
++  SmallVector<int64_t> writeSizes(readVectorSizes);
++  SmallVector<bool> writeScalableFlags(scalableFlags);
++  for (int64_t innerTileSize : op.getStaticInnerTiles()) {
++    writeSizes.push_back(innerTileSize);
++    writeScalableFlags.push_back(false);
++  }
++
++  return SizesAndScalableFlags{writeSizes, writeScalableFlags};
++}
++
+ std::optional<SizesAndScalableFlags>
+ getVectorInputSizesFromDestTiles(linalg::UnPackOp op,
+                                  ArrayRef<int64_t> writeVectorSizes,
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.h b/compiler/src/iree/compiler/Codegen/Utils/Utils.h
+index 9870e48b50..7f717e6a08 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.h
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.h
+@@ -336,6 +336,15 @@ struct VectorizationTileSizes {
+ /// chain.
+ std::optional<VectorizationTileSizes> inferSizesFromIR(Value val);
+ 
++/// Returns the inferred input-vector-sizes for the `op`, given the provided
++/// vector sizes for the read operation of the outer dimensions.
++/// Returns std::nullopt, if it fails to compute the sizes.
++/// For now, it only supports non-scalable vectors.
++std::optional<SizesAndScalableFlags>
++getVectorInputSizesFromUnpackedDomain(linalg::PackOp op,
++                                      ArrayRef<int64_t> readVectorSizes,
++                                      ArrayRef<bool> scalableFlags);
++
+ /// Returns the inferred input-vector-sizes for the `op` (for read + write
+ /// operations), given the provided vector sizes for the write operation.
+ /// Returns std::nullopt, if it fails to compute the sizes.

@@ -1,0 +1,31 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/combine_layout_transformation.mlir b/compiler/src/iree/compiler/Codegen/Common/test/combine_layout_transformation.mlir
+index bc1c850a48..032293999b 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/combine_layout_transformation.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/combine_layout_transformation.mlir
+@@ -310,10 +310,10 @@ func.func @propagate_relayout_ops(%source : tensor<?x?x128x128xf32>,
+ }
+ // DISPATCH-SCOPE-LABEL: @propagate_relayout_ops
+ //  DISPATCH-SCOPE-SAME:   %[[SOURCE:[a-zA-Z0-9_]+]]
+-//       DISPATCH-SCOPE:   %[[INIT:.+]] = tensor.empty{{.*}} : tensor<?x?x128x128xf16>
++//       DISPATCH-SCOPE:   %[[INIT:.+]] = tensor.empty{{.*}} : tensor<?x?xf16>
+ //       DISPATCH-SCOPE:   %[[COMPUTE_OP:.+]] = linalg.generic
+-//  DISPATCH-SCOPE-SAME:     ins(%[[SOURCE]] : tensor<?x?x128x128xf32>)
+-//  DISPATCH-SCOPE-SAME:     outs(%[[INIT]] : tensor<?x?x128x128xf16>)
++//  DISPATCH-SCOPE-SAME:     ins(%{{.*}} : tensor<?x?xf32>)
++//  DISPATCH-SCOPE-SAME:     outs(%[[INIT]] : tensor<?x?xf16>)
+ //       DISPATCH-SCOPE:   %[[MAP_SCATTER:.+]] = iree_linalg_ext.map_scatter %[[COMPUTE_OP]]
+ //       DISPATCH-SCOPE:   iree_codegen.store_to_buffer %[[MAP_SCATTER]]
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_relayout_ops.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_relayout_ops.mlir
+index 031589b622..378d68c114 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_relayout_ops.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/gpu_pipeline_relayout_ops.mlir
+@@ -48,7 +48,7 @@ func.func @relayout_ops_with_compute_between() {
+ // CHECK:        %[[DEST_SUBSPAN:.+]] = hal.interface.binding.subspan{{.*}} binding(1)
+ // CHECK:        %[[DEST_BUFFER:.+]] = amdgpu.fat_raw_buffer_cast %[[DEST_SUBSPAN]]
+ // CHECK:        %[[SRC:.+]] = iree_codegen.load_from_buffer %[[SRC_BUFFER]]
+-// CHECK:        %[[COMPUTE_OP:.+]] = linalg.generic{{.*}} ins(%[[SRC]]
++// CHECK:        %[[COMPUTE_OP:.+]] = linalg.generic{{.*}} ins(%{{.*}} : tensor<2000x2000xf32>) outs(%{{.*}} : tensor<2000x2000xf16>)
+ // CHECK-NEXT:   ^bb0
+ // CHECK-NEXT:     arith.truncf
+ // CHECK:        %[[MAP_SCATTER:.+]] = iree_linalg_ext.map_scatter %[[COMPUTE_OP]]

@@ -1,0 +1,56 @@
+diff --git a/compiler/plugins/input/StableHLO/Conversion/Preprocessing/Canonicalization.cpp b/compiler/plugins/input/StableHLO/Conversion/Preprocessing/Canonicalization.cpp
+index 510e2ee1b4..20401267c8 100644
+--- a/compiler/plugins/input/StableHLO/Conversion/Preprocessing/Canonicalization.cpp
++++ b/compiler/plugins/input/StableHLO/Conversion/Preprocessing/Canonicalization.cpp
+@@ -91,7 +91,8 @@ static TypedAttr foldBinaryOpIntOrFloat(TypedAttr lhs, TypedAttr rhs,
+ 
+   if (isa<IntegerType>(elemTy)) {
+     if (Attribute res =
+-            constFoldBinaryOp<IntegerAttr, IntegerAttr::ValueType, void>(
++            constFoldBinaryOp<IntegerAttr, IntegerAttr, IntegerAttr::ValueType,
++                              IntegerAttr::ValueType, void>(
+                 operands, [&folder](const APInt &lhs, const APInt &rhs) {
+                   return folder(lhs, rhs);
+                 })) {
+@@ -102,7 +103,8 @@ static TypedAttr foldBinaryOpIntOrFloat(TypedAttr lhs, TypedAttr rhs,
+ 
+   if (isa<FloatType>(elemTy)) {
+     if (Attribute res =
+-            constFoldBinaryOp<FloatAttr, FloatAttr::ValueType, void>(
++            constFoldBinaryOp<FloatAttr, FloatAttr, FloatAttr::ValueType,
++                              FloatAttr::ValueType, void>(
+                 operands, [&folder](const APFloat &lhs, const APFloat &rhs) {
+                   return folder(lhs, rhs);
+                 })) {
+@@ -394,7 +396,8 @@ struct CompareOpCanon final : OpRewritePattern<mlir::stablehlo::CompareOp> {
+ 
+     if (lhsAttr && rhsAttr) {
+       if (Attribute res =
+-              constFoldBinaryOp<IntegerAttr, IntegerAttr::ValueType, void>(
++              constFoldBinaryOp<IntegerAttr, IntegerAttr, IntegerAttr::ValueType,
++                                IntegerAttr::ValueType, void>(
+                   ArrayRef<Attribute>({lhsAttr, rhsAttr}), op.getType(),
+                   [direction, kind = *compType](const APInt &a,
+                                                 const APInt &b) {
+diff --git a/compiler/src/iree/compiler/API/Internal/IREEOptToolEntryPoint.cpp b/compiler/src/iree/compiler/API/Internal/IREEOptToolEntryPoint.cpp
+index c94ca8df9c..da21598f51 100644
+--- a/compiler/src/iree/compiler/API/Internal/IREEOptToolEntryPoint.cpp
++++ b/compiler/src/iree/compiler/API/Internal/IREEOptToolEntryPoint.cpp
+@@ -84,7 +84,7 @@ static LogicalResult ireeOptMainFromCL(int argc, char **argv,
+   std::string helpHeader = (toolName + "\nAvailable Dialects: ").str();
+   {
+     llvm::raw_string_ostream os(helpHeader);
+-    interleaveComma(registry.getDialectNames(), os,
++    interleaveComma(registry.getRegisteredDialectNames(), os,
+                     [&](auto name) { os << name; });
+   }
+ 
+@@ -126,7 +126,7 @@ static LogicalResult ireeOptMainFromCL(int argc, char **argv,
+   // printRegisteredDialects and printRegisteredPassesAndReturn
+   if (config.shouldShowDialects()) {
+     llvm::outs() << "Available Dialects: ";
+-    interleave(registry.getDialectNames(), llvm::outs(), ",");
++    interleave(registry.getRegisteredDialectNames(), llvm::outs(), ",");
+     llvm::outs() << "\n";
+     return success();
+   }

@@ -1,3 +1,0 @@
-Adjusted the downstream include order in [lib/Dialect/TMTensor/Transforms/Bufferize.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TMTensor/Transforms/Bufferize.cpp#L9) so `mlir/Dialect/Bufferization/IR/Bufferization.h` is included before `mlir/Dialect/Bufferization/Transforms/Bufferize.h`. In this LLVM range, `Bufferize.h` now references `BufferizationState`, which is provided via `BufferizableOpInterface.h` transitively from `Bufferization.h`; the old include order left that type undeclared.
-
-I did not run any build or test commands, per your constraint. If you rebuild and another downstream API break surfaces after this first failure is cleared, send the next compiler error.

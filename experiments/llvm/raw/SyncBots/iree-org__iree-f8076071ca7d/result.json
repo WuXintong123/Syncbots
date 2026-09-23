@@ -1,0 +1,82 @@
+{
+  "instance_id": "iree-org__iree-f8076071ca7d",
+  "repo": "iree-org/iree",
+  "commit_hash": "f8076071ca7d1ae3c869127d86eecace1854e44d",
+  "parent_commit": "5db83bfbf5ea3241a1b52677bb98a7239212e6e5",
+  "llvm_hash_before": "8243dfcde024285fc888c927908ba8af2318aecd",
+  "llvm_hash_after": "8b88014f2dddce669f714872dd8495348422469d",
+  "tool": "codex",
+  "test_category": "category3",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build 2>&1 | tee /tmp/iree-llvm-upgrade-build-2.log && cmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps-final.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-f8076071ca7d/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-f8076071ca7d/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-f8076071ca7d",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 0,
+      "files_changed": 1
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp": {
+        "insertions": 1,
+        "deletions": 0
+      }
+    }
+  },
+  "error_message": "+ iree-opt --iree-transform-dialect-interpreter --split-input-file --canonicalize -mlir-print-local-scope --cse external/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir:153:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[CST1:.+]] = arith.constant dense<0.000000e+00> : vector<2xf32>\n              ^\n<stdin>:71:37: note: scanning from here\n...\n+ iree-opt --split-input-file --iree-transform-dialect-interpreter --canonicalize --cse external/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir:235:11: error: CHECK: expected string not found in input\n// CHECK: %[[INIT:.+]] = arith.constant dense<0.000000e+00>\n          ^\n<stdin>:56:48: note: scanning from here\n...\n module attributes {transform.with_named_sequence} {\n                           ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir:407:11: error: CHECK: expected string not found in input\n// CHECK: %[[INIT:.+]] = arith.constant dense<0.000000e+00> : vector<2x3x4x1x4x1xf32>\n          ^\n<stdin>:123:54: note: scanning from here\n...\n %0 = iree_vector_ext.to_simt %arg2 : vector<64x96xf32> -> vector<2x3x4x1x4x1xf32>\n                              ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir:498:11: error: CHECK: expected string not found in input\n// CHECK: %[[INIT:.+]] = arith.constant dense<0.000000e+00> : vector<1x2x4x1x4x1xf32>\n          ^\n<stdin>:182:41: note: scanning from here\n...\n %0 = iree_vector_ext.to_simt %arg2 : vector<32x64xf32> -> vector<1x2x4x1x4x1xf32>\n                              ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir:849:11: error: CHECK: expected string not found in input\n// CHECK: %[[B_OUT:.*]] = vector.insert %[[R_CAST]]\n          ^\n<stdin>:328:68: note: scanning from here\n...\n+ iree-opt '--pass-pipeline=builtin.module(iree-llvmcpu-select-lowering-strategy, func.func(iree-llvmcpu-lower-executable-target))' --split-input-file external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_pack_unpack_tests.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_pack_unpack_tests.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_pack_unpack_tests.mlir:38:20: error: CHECK-COUNT: expected string not found in input (1 out of 15)\n// CHECK-COUNT-15: %{{.+}} = vector.insert {{.+}} : vector<16xf32> into vector<16x16xf32>\n                   ^\n<stdin>:57:64: note: scanning from here\n...\n+ iree-opt '--pass-pipeline=builtin.module(iree-llvmcpu-select-lowering-strategy, func.func(iree-llvmcpu-lower-executable-target))' --iree-llvmcpu-reassociate-fp-reductions=false --split-input-file external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_split_reduction_tests.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_split_reduction_tests.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMCPU/test/pipeline_split_reduction_tests.mlir:277:11: error: CHECK: expected string not found in input\n// CHECK: vector.insert %{{.+}}, %{{.+}} : i32 into vector<4xi32>\n          ^\n<stdin>:419:59: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(func.func(iree-spirv-breakdown-large-vector))' external/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir:6:20: error: CHECK-COUNT: expected string not found in input (1 out of 4)\n // CHECK-COUNT-4: vector.insert\n                   ^\n<stdin>:6:21: note: scanning from here\n...\n %4 = vector.from_elements %0, %1, %2, %3 : vector<4xf16>\n      ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir:25:16: error: CHECK-DAG: expected string not found in input\n // CHECK-DAG: arith.constant dense<0> : vector<4xi8>\n               ^\n<stdin>:22:32: note: scanning from here\n...\n %cst = arith.constant dense<0> : vector<4xi32>\n        ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir:47:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[ZERO:.+]] = arith.constant dense<0> : vector<4xi32>\n              ^\n<stdin>:58:59: note: scanning from here\n...\n %c12_i32 = arith.constant 12 : i32\n    ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/SPIRV/test/break_down_large_vector.mlir:78:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[ZERO:.+]] = arith.constant dense<0> : vector<4xi32>\n              ^\n<stdin>:78:59: note: scanning from here\n...\n+ iree-opt --split-input-file '--pass-pipeline=builtin.module(func.func(iree-codegen-generic-vectorization{vectorize-gather-accesses},iree-spirv-initial-vector-lowering,iree-codegen-optimize-tensor-insert-extract-slices,iree-spirv-final-vector-lowering))' external/repos/iree/compiler/s",
+  "start_time": "2026-09-18T18:46:24.511382+08:00",
+  "end_time": "2026-09-18T19:08:57.724520+08:00",
+  "duration_sec": 1353.21
+}

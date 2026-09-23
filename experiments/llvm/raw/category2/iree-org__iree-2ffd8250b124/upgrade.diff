@@ -1,0 +1,50 @@
+diff --git a/compiler/src/iree/compiler/DispatchCreation/Passes.cpp b/compiler/src/iree/compiler/DispatchCreation/Passes.cpp
+index d488fa5310..dbea49fe94 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/Passes.cpp
++++ b/compiler/src/iree/compiler/DispatchCreation/Passes.cpp
+@@ -12,7 +12,6 @@
+ #include "iree/compiler/Dialect/Util/Transforms/Passes.h"
+ #include "iree/compiler/Utils/PassUtils.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+-#include "mlir/Dialect/Linalg/Passes.h"
+ #include "mlir/Pass/PassOptions.h"
+ #include "mlir/Pass/PassRegistry.h"
+ #include "mlir/Transforms/Passes.h"
+@@ -22,12 +21,6 @@ namespace mlir::iree_compiler::DispatchCreation {
+ // Command Line Options
+ //===----------------------------------------------------------------------===//
+ 
+-static llvm::cl::opt<bool> clDetensoring(
+-    "iree-dispatch-creation-enable-detensoring",
+-    llvm::cl::desc(
+-        "Enable changing of tensor operations into scalar operations."),
+-    llvm::cl::init(false));
+-
+ static llvm::cl::opt<bool> clEnableElementWiseFuseMultiReduction(
+     "iree-dispatch-creation-element-wise-fuse-multi-reduction",
+     llvm::cl::desc("Enable element-wise fusion of multi-reduction loop ops."),
+@@ -164,14 +157,7 @@ static void addDispatchRegionCreationPreprocessingPasses(
+           dispatchOptions.enableFuseMultiUse,
+           DispatchCreation::createFuseMultiUseElementwiseProducerPass)
+ 
+-      // 6. Some more "post elementwise fusion passes".
+-      //    a. Detensorize.
+-      //       TODO: This is probably not in the right place.
+-      .addPredicatedPass(clDetensoring, mlir::createLinalgDetensorizePass)
+-      .addPass(IREE::Flow::createCanonicalizePass)
+-      .addPass(mlir::createCSEPass)
+-
+-      //     b. Split reduction operations into parallel and reduction,
++      // 6. Split reduction operations into parallel and reduction,
+       //        - Legacy pass to be deprecated
+       .addPass(DispatchCreation::createSplitReductionPass)
+       //        - Split reduction using partial reduction tiling.
+@@ -184,7 +170,7 @@ static void addDispatchRegionCreationPreprocessingPasses(
+         return DispatchCreation::createFormSplitReductionDispatchesPass(
+             options);
+       })
+-      //     c. Transpose generic ops to
++      // 7. Transpose generic ops to
+       //        - help with dispatch region formation.
+       //        - move reduction iterators to be innermost.
+       .addPass(DispatchCreation::createTransposeGenericOpsPass)

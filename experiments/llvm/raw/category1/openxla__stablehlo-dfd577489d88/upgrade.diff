@@ -1,0 +1,173 @@
+diff --git a/WORKSPACE.bazel b/WORKSPACE.bazel
+index 55e3b86c..eea9f2ee 100644
+--- a/WORKSPACE.bazel
++++ b/WORKSPACE.bazel
+@@ -17,9 +17,9 @@ workspace(name = "stablehlo")
+ 
+ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+ 
+-LLVM_COMMIT = "d23da7d6300ec6732b462d475c331f289170cb83"
++LLVM_COMMIT = "fd9a882ce31cb0a53dba63528c15d76f088854b7"
+ 
+-LLVM_SHA256 = "e9c22be167e2e58b585565efd5e38b7670e863571dd6f1d90ce718e21e293e38"
++LLVM_SHA256 = "99ab085087ea6a5f27f293a9f06c837eca57042bc6a7e11f3cd2d9d2168274b3"
+ 
+ http_archive(
+     name = "llvm-raw",
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 0b33eb58..706b66d1 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-d23da7d6300ec6732b462d475c331f289170cb83
++fd9a882ce31cb0a53dba63528c15d76f088854b7
+diff --git a/stablehlo/conversions/tosa/tests/unary.mlir b/stablehlo/conversions/tosa/tests/unary.mlir
+index 3ab3501d..d0b8afb5 100644
+--- a/stablehlo/conversions/tosa/tests/unary.mlir
++++ b/stablehlo/conversions/tosa/tests/unary.mlir
+@@ -123,8 +123,7 @@ func.func @tanh(%arg : tensor<10xf32>) -> tensor<10xf32> {
+ 
+ // CHECK-LABEL: @transpose
+ func.func @transpose(%arg0: tensor<1x2x3xf32>) -> tensor<3x2x1xf32> {
+-  // CHECK: %[[VAR0:.*]] = "tosa.const"() <{value = dense<[2, 1, 0]> : tensor<3xi32>}> : () -> tensor<3xi32>
+-  // CHECK: %[[VAR1:.*]] = tosa.transpose %arg0, %[[VAR0]]
++  // CHECK: %[[VAR0:.*]] = tosa.transpose %arg0 {perms = array<i32: 2, 1, 0>}
+   %0 = "stablehlo.transpose"(%arg0) {permutation = array<i64: 2, 1, 0>} : (tensor<1x2x3xf32>) -> tensor<3x2x1xf32>
+   return %0 : tensor<3x2x1xf32>
+ }
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+index e919efae..15516bfa 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+@@ -458,13 +458,10 @@ struct ConvertStablehloTransposeOp
+     }
+ 
+     auto perms = op.getPermutation();
+-    auto type = RankedTensorType::get({static_cast<int64_t>(perms.size())},
+-                                      rewriter.getI32Type());
+     std::vector<int32_t> perms_int32(perms.begin(), perms.end());
+-    auto constOp = rewriter.create<tosa::ConstOp>(
+-        op->getLoc(), type, DenseIntElementsAttr::get(type, perms_int32));
+-    rewriter.replaceOpWithNewOp<tosa::TransposeOp>(op, op.getType(),
+-                                                   op.getOperand(), constOp);
++    rewriter.replaceOpWithNewOp<tosa::TransposeOp>(
++        op, op.getType(), op.getOperand(),
++        rewriter.getDenseI32ArrayAttr(perms_int32));
+     return success();
+   }
+ };
+diff --git a/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir b/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
+index 1f16f1a6..88c9a3b8 100644
+--- a/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
++++ b/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
+@@ -926,6 +926,15 @@ func.func @pad_zero_length(%arg0: tensor<5x0xf32>, %arg1: tensor<f32>) -> tensor
+   return %0 : tensor<7x2xf32>
+ }
+ 
++// Can't do anything with the dynamic shape, but shouldn't crash.
++// CHECK-LABEL: @dynamic_pad
++func.func @dynamic_pad(%arg0: tensor<?x2x3xi1>, %arg1: tensor<i1>) -> tensor<?x2x1xi1> {
++  %0 = stablehlo.pad %arg0, %arg1, low = [0, 0, -1], high = [0, 0, -1], interior = [0, 0, 0] : (tensor<?x2x3xi1>, tensor<i1>) -> tensor<?x2x1xi1>
++  // CHECK-NEXT: %[[RES:.+]] = stablehlo.pad %arg0, %arg1, low = [0, 0, -1], high = [0, 0, -1], interior = [0, 0, 0] : (tensor<?x2x3xi1>, tensor<i1>) -> tensor<?x2x1xi1>
++  // CHECK-NEXT: return %[[RES]]
++  return %0 : tensor<?x2x1xi1>
++}
++
+ // -----
+ 
+ /////////
+@@ -1908,6 +1917,19 @@ func.func public @while_zero_extent(%arg0: tensor<i32>, %arg1: tensor<3xf32>, %a
+ 
+ // -----
+ 
++// CHECK-LABEL: @side_effecting_custom_call
++func.func @side_effecting_custom_call(%arg0: tensor<0xf32>) -> (tensor<0xf32>, tensor<0xf32>) {
++  // CHECK:      %[[CST:.*]] = stablehlo.constant dense<> : tensor<0xf32>
++  // CHECK-NEXT: %[[CC:.*]] = stablehlo.custom_call @foo(%arg0) {api_version = 0 : i32, has_side_effect = true} : (tensor<0xf32>) -> tensor<0xf32>
++  %0 = stablehlo.custom_call @foo(%arg0) {api_version = 0 : i32, has_side_effect = true} : (tensor<0xf32>) -> tensor<0xf32>
++  // CHECK-NOT:  stablehlo.custom_call{{.*}}has_side_effect = false
++  %1 = stablehlo.custom_call @foo(%arg0) {api_version = 0 : i32, has_side_effect = false} : (tensor<0xf32>) -> tensor<0xf32>
++  // CHECK: return %[[CC]], %[[CST]]
++  return %0, %1 : tensor<0xf32>, tensor<0xf32>
++}
++
++// -----
++
+ /////////
+ // Generic Shape Ops
+ 
+diff --git a/stablehlo/transforms/optimization/Passes.h b/stablehlo/transforms/optimization/Passes.h
+index 5aa7ea55..de903091 100644
+--- a/stablehlo/transforms/optimization/Passes.h
++++ b/stablehlo/transforms/optimization/Passes.h
+@@ -50,6 +50,13 @@ void populateStablehloShapeFolderPatterns(RewritePatternSet *patterns,
+                                           MLIRContext *context,
+                                           bool foldFloat = false,
+                                           PatternBenefit benefit = 1);
++
++/// Some workloads in XLA import StableHLO from HLO. Since there are a few
++/// differences in HLO (no implicit captures, lots of tuples, etc.), this
++/// set of patterns brings the imported HLO back to a more canonical form
++/// without applying a full set of graph simplifications.
++void populateStablehloHloImportCanonicalizationPatterns(
++    MLIRContext *context, RewritePatternSet *patterns);
+ }  // namespace stablehlo
+ }  // namespace mlir
+ 
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp b/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
+index f32f8d66..a0550ea9 100644
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
+@@ -934,8 +934,12 @@ struct PadOpBroadcastEmptyTensor : public OpRewritePattern<PadOp> {
+     auto padVal = op.getPaddingValue();
+ 
+     auto resultTy = cast<RankedTensorType>(op.getType());
++    auto operandTy = cast<RankedTensorType>(operand.getType());
+ 
+-    if (cast<ShapedType>(operand.getType()).getNumElements() != 0)
++    if (!operandTy.hasStaticShape())
++      return rewriter.notifyMatchFailure(op, "operand shape is dynamic");
++
++    if (operandTy.getNumElements() != 0)
+       return rewriter.notifyMatchFailure(op, "operand is not empty tensor");
+ 
+     if (resultTy.hasStaticShape()) {
+@@ -1400,6 +1404,12 @@ struct ZeroExtentToEmptyConstant final : RewritePattern {
+     if (isa<ConstantOp>(op))
+       return rewriter.notifyMatchFailure(op, "op is empty constant");
+ 
++    // Skip ops that have memory effects, similar to XLA's zero extent
++    // simplification, replacing these doesn't save any computation.
++    auto effectInterface = dyn_cast<MemoryEffectOpInterface>(op);
++    if (effectInterface && !effectInterface.hasNoEffect())
++      return rewriter.notifyMatchFailure(op, "op has memory effect");
++
+     // If the result is a zero-extent tensor, replace the whole op with an empty
+     // constant.
+     bool didUpdate = false;
+@@ -1528,6 +1538,12 @@ void populateStablehloCanonicalizationPatterns(MLIRContext *context,
+             DynamicReshapeOpIsStatic, DynamicIotaIsStatic>(context);
+ }
+ 
++void populateStablehloHloImportCanonicalizationPatterns(
++    MLIRContext *context, RewritePatternSet *patterns) {
++  patterns->add<TupleIsRepacking, TupleIsUnpacked, WhileOpImplicitCapture>(
++      context);
++}
++
+ std::unique_ptr<Pass> createStablehloAggressiveSimplificationPass(
+     GreedyRewriteConfig config) {
+   return std::make_unique<StablehloAggressiveSimplificationPass>(config);
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 9cbcc07c..b8877160 100644
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -411,7 +411,7 @@ def : Pat<(StableHLO_TransposeOp $lhs, IotaDims:$dims),
+ // GetTupleElementOp
+ 
+ // Pattern: get_tuple_element(tuple(X_0, X_1, ...), i) -> X_i
+-def : Pat<(StableHLO_GetTupleElementOp (StableHLO_TupleOp:$tuple $operands), $idx),
++def TupleIsUnpacked : Pat<(StableHLO_GetTupleElementOp (StableHLO_TupleOp:$tuple $operands), $idx),
+           (GetOperandN $tuple, $idx)>;
+ 
+ ////////

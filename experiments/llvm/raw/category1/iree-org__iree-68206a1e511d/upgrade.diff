@@ -1,0 +1,24 @@
+diff --git a/compiler/plugins/target/ROCM/ROCMTarget.cpp b/compiler/plugins/target/ROCM/ROCMTarget.cpp
+index 55b077fa83..3e5e654be9 100644
+--- a/compiler/plugins/target/ROCM/ROCMTarget.cpp
++++ b/compiler/plugins/target/ROCM/ROCMTarget.cpp
+@@ -856,6 +856,7 @@ public:
+       // on the MLIR module and propagated through MLIR->LLVM IR translation.
+       if (!useSPIRV) {
+         llvmModule->setDataLayout(targetMachine->createDataLayout());
++        llvmModule->setTargetTriple(targetMachine->getTargetTriple());
+ 
+         // Let the backend know what code object version we're compiling for.
+         // This insulates us from changes to the default code object version
+diff --git a/compiler/src/iree/compiler/Codegen/Common/FoldTensorExtractOp.td b/compiler/src/iree/compiler/Codegen/Common/FoldTensorExtractOp.td
+index f7d2c88f7d..4bf472cfdc 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/FoldTensorExtractOp.td
++++ b/compiler/src/iree/compiler/Codegen/Common/FoldTensorExtractOp.td
+@@ -17,6 +17,6 @@ include "mlir/IR/PatternBase.td"
+ def : Pat<(Tensor_ExtractOp(Bufferization_ToTensorOp $value, $restrict,
+                             $writable),
+            $indices),
+-          (LoadOp $value, $indices, ConstBoolAttrFalse, (NativeCodeCall<"::mlir::Attribute()">))>;
++          (LoadOp $value, $indices, ConstBoolAttrFalse, (NativeCodeCall<"::mlir::Attribute()">), ConstBoolAttrFalse)>;
+ 
+ #endif // IREE_COMPILER_CODEGEN_COMMON_FOLDTENSOREXTRACTOP

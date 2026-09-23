@@ -1,0 +1,85 @@
+{
+  "instance_id": "llvm__torch-mlir-d7e34845a7bb",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "d7e34845a7bbc717c5710769b721698d9cc37a9b",
+  "parent_commit": "f94b07242caa0489815ce91668e91cd5c2c3893f",
+  "llvm_hash_before": "e56384ff540e68f9d0500fa27a95354c0730e37b",
+  "llvm_hash_after": "21473462f762a9a2d3140eb8ecaea034f83d9a7c",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc 'tmp=$(mktemp); rg -No --glob '\"'\"'!externals/**'\"' --glob '\"'!build/**'\"' --glob '\"'!**/build/**'\"' '#include [<\\\"]((mlir|llvm)/[\"'^>\"]+)[>\"]'\"' include lib tools python projects | sed -E 's/.*#include [<\\\"]([\"'^>\"]+)[>\"].*/'\"\\\\1/' | sort -u > \\\"\"'$tmp\"; while IFS= read -r h; do case \"$h\" in mlir/*) p=\"externals/llvm-project/mlir/include/$h\";; llvm/*) p=\"externals/llvm-project/llvm/include/$h\";; esac; test -f \"$p\" || echo \"$h\"; done < \"$tmp\"; rm \"$tmp\"'",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "externals/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/llvm__torch-mlir/three-way-mcp-v3/category1/llvm__torch-mlir-d7e34845a7bb",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 2,
+      "files_changed": 2
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -DTORCH_MLIR_ENABLE_TOSA -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -Iexternal/repos/torch-mlir/externals/stablehlo -Iexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=c++17   -D_GNU_SOURCE -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/StablehloToLinalgDotProduct.cpp.o -MF tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/StablehloToLinalgDotProduct.cpp.o.d -o tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/StablehloToLinalgDotProduct.cpp.o -c external/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp\nexternal/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp: In lambda function:\nexternal/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/StablehloToLinalgDotProduct.cpp:302:42: error: no matching function for call to ‘mlir::linalg::MatmulOp::regionBuilder(mlir::ImplicitLocOpBuilder&, mlir::Block&, <brace-enclosed initializer list>) const’\n  302 |           linalg::MatmulOp::regionBuilder(builder, *b.getInsertionBlock(), {});\n      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nIn file included from external/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Linalg/IR/Linalg.h:143,\n...\n  502 |     return b.create<arith::ConstantIntOp>(v.getZExtValue(), intType)\n      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:665:24: error: no matching function for call to ‘mlir::arith::ConstantIntOp::create(mlir::ImplicitLocOpBuilder&, mlir::Location&, long unsigned int, mlir::IntegerType&)’\n  665 |     return OpTy::create(*this, curLoc, std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Arith/IR/Arith.h:71:24: note: candidate: ‘static mlir::arith::ConstantIntOp mlir::arith::ConstantIntOp::create(mlir::OpBuilder&, mlir::Location, mlir::Type, int64_t)’\n...\n  523 |         srcMantissaBits - destMantissaBits, intType);\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~    \nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/IR/Builders.h:665:24: error: no matching function for call to ‘mlir::arith::ConstantIntOp::create(mlir::ImplicitLocOpBuilder&, mlir::Location&, unsigned int, mlir::IntegerType&)’\n  665 |     return OpTy::create(*this, curLoc, std::forward<Args>(args)...);\n      |            ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Arith/IR/Arith.h:71:24: note: candidate: ‘static mlir::arith::ConstantIntOp mlir::arith::ConstantIntOp::create(mlir::OpBuilder&, mlir::Location, mlir::Type, int64_t)’\n...\n/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -DTORCH_MLIR_ENABLE_TOSA -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -I/home/wux",
+  "start_time": "2026-09-20T11:48:29.833626+08:00",
+  "end_time": "2026-09-20T11:56:43.728944+08:00",
+  "duration_sec": 493.9
+}

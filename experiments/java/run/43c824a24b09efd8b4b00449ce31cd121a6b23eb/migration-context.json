@@ -1,0 +1,4147 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2022-03-17T11:09:32+01:00",
+    "until": "2022-11-21T13:10:29+01:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 11153,
+    "repository_components": [],
+    "candidate_cards": 21,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 1,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 7,
+      "symbol_use": 0,
+      "unverified": 1
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 21,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-bb2a788b79e32fb0",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.339,
+      "matched_symbols": [
+        "CompletenessCalculator"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "CompletenessCalculator"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "PathCache",
+          "address",
+          "collection",
+          "dataElement"
+        ],
+        "strong_symbol_matches": [
+          "CompletenessCalculator"
+        ],
+        "evidence_quality": 0.54,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 313,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.calculator.CompletenessCalculator; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)` to `public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)",
+          "new_text": "public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java",
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "evaluateDataElement",
+            "evaluateJsonBranch"
+          ]
+        },
+        {
+          "old_text": "public void handleEmptyFragment(JsonBranch collection)",
+          "new_text": "public void handleEmptyFragment(DataElement collection)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java",
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "handleEmptyFragment"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)",
+          "new_text": "public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)",
+          "hunk_header": "old declaration line 160; new 160",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java"
+          ],
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "evaluateDataElement",
+            "evaluateJsonBranch"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void handleEmptyFragment(JsonBranch collection)",
+          "new_text": "public void handleEmptyFragment(DataElement collection)",
+          "hunk_header": "old declaration line 151; new 151",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java"
+          ],
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "handleEmptyFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8d630b97cc5ff5f9",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.193,
+      "matched_symbols": [
+        "JsonPathCache",
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "JsonPathCache",
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "Override",
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "JsonPathCache",
+          "getFragment"
+        ],
+        "evidence_quality": 0.52,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/EncodedValue.java",
+          "line": 61,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 80,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 169,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.JsonPathCache; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)` to `@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "set"
+          ]
+        },
+        {
+          "old_text": "public Object getFragment(String jsonPath)",
+          "new_text": "public Object getFragment(String path)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "getFragment"
+          ]
+        },
+        {
+          "old_text": "public Object read(String jsonPath, Object jsonFragment)",
+          "new_text": "public Object read(String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "read"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 44; new 44",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "set"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object getFragment(String jsonPath)",
+          "new_text": "public Object getFragment(String path)",
+          "hunk_header": "old declaration line 80; new 80",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "getFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object read(String jsonPath, Object jsonFragment)",
+          "new_text": "public Object read(String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 62; new 62",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "read"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-9b17254a739f96b6",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.801,
+      "matched_symbols": [
+        "getPaths",
+        "getRecordId"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getPaths",
+          "getRecordId"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "LinkedHashMap",
+          "Override",
+          "getPaths",
+          "getRecordId"
+        ],
+        "strong_symbol_matches": [
+          "getPaths",
+          "getRecordId"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 52,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 251,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java",
+          "line": 491,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/model/validation/ValidationError.java",
+          "line": 26,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmSchema; signature_or_contract_change; 10 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public JsonBranch getPathByLabel(String label)` to `@Override\n  public DataElement getPathByLabel(String label)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getRecordId"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getIndexFields()",
+          "new_text": "@Override\n  public List<DataElement> getIndexFields()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getIndexFields"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "hunk_header": "old declaration line 55; new 55",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "hunk_header": "old declaration line 133; new 133",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getRecordId"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getIndexFields()",
+          "new_text": "@Override\n  public List<DataElement> getIndexFields()",
+          "hunk_header": "old declaration line 86; new 86",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getIndexFields"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ef6c5695b1fe1a9a",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.555,
+      "matched_symbols": [
+        "getJsonPath",
+        "getPath"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "contract_tokens": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "strong_symbol_matches": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "evidence_quality": 0.59,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 314,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 204,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 205,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 216,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.uniqueness.UniquenessField; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public String getJsonPath()` to `public String getPath()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String getJsonPath()",
+          "new_text": "public String getPath()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java",
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "getJsonPath",
+            "getPath"
+          ]
+        },
+        {
+          "old_text": "public void setJsonPath(String jsonPath)",
+          "new_text": "public void setPath(String path)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java",
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "setJsonPath",
+            "setPath"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String getJsonPath()",
+          "new_text": "public String getPath()",
+          "hunk_header": "old declaration line 44; new 44",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java"
+          ],
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "getJsonPath",
+            "getPath"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void setJsonPath(String jsonPath)",
+          "new_text": "public void setPath(String path)",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java"
+          ],
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "setJsonPath",
+            "setPath"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-932438f73b4b258e",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.Category",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.721,
+      "matched_symbols": [
+        "Category"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Category"
+        ],
+        "contract_tokens": [
+          "Collection",
+          "DataElement",
+          "JsonBranch"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader07.java",
+          "line": 38,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/Tag76xSubfield7PositionsGenerator.java",
+          "line": 61,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/codelist/ClassificationSchemeSourceCodes.java",
+          "line": 163,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.Category; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static List<String> extractCategories(Collection<JsonBranch> paths)` to `public static List<String> extractCategories(Collection<DataElement> paths)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/Category.java",
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ]
+        },
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths,\n                                               boolean reorder)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths,\n                                               boolean reorder)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/Category.java",
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths)",
+          "hunk_header": "old declaration line 30; new 30",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/Category.java"
+          ],
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths,\n                                               boolean reorder)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths,\n                                               boolean reorder)",
+          "hunk_header": "old declaration line 34; new 34",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/Category.java"
+          ],
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ac22bd0253cd3658",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.705,
+      "matched_symbols": [
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "Override",
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "getFragment"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/EncodedValue.java",
+          "line": 61,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 80,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 169,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.CsvPathCache; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)` to `@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java",
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "set"
+          ]
+        },
+        {
+          "old_text": "public Object getFragment(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public Object getFragment(String address, String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java",
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "getFragment"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 42; new 42",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java"
+          ],
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "set"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object getFragment(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public Object getFragment(String address, String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 72; new 72",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java"
+          ],
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "getFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a63e16c23aa10345",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.45,
+      "matched_symbols": [
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "getFragment"
+        ],
+        "evidence_quality": 0.63,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 28,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/codelist/ElectronicAccessMethodsCodeList.java",
+          "line": 29,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.BasePathCache; signature_or_contract_change; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public <E> E get(String jsonPath, Class<E> clazz)` to `public <E> E get(String path, Class<E> clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public <E> E get(String jsonPath, Class<E> clazz)",
+          "new_text": "public <E> E get(String path, Class<E> clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public <E> E get(String jsonPath, Class<E> clazz)",
+          "new_text": "public <E> E get(String path, Class<E> clazz)",
+          "hunk_header": "old declaration line 24; new 24",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 31; new 31",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 35; new 35",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f98dd1b8deb160d5",
+      "title": "issue #94: implementing suggestions",
+      "component": "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-03-17T15:43:58+01:00",
+        "end": "2022-03-17T15:43:58+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.835,
+      "matched_symbols": [
+        "ProblemCatalog"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ProblemCatalog"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ProblemCatalog"
+        ],
+        "evidence_quality": 0.225,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "issue #94: implementing suggestions (de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Object getJsonDocument()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Object getJsonDocument()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java",
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonDocument"
+          ]
+        },
+        {
+          "old_text": "public String getJsonString()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java",
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Object getJsonDocument()",
+          "new_text": "",
+          "hunk_header": "old declaration line 44; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java"
+          ],
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonDocument"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String getJsonString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 40; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java"
+          ],
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-bb2a788b79e32fb0",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.339,
+      "matched_symbols": [
+        "CompletenessCalculator"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "CompletenessCalculator"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "PathCache",
+          "address",
+          "collection",
+          "dataElement"
+        ],
+        "strong_symbol_matches": [
+          "CompletenessCalculator"
+        ],
+        "evidence_quality": 0.54,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 313,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.calculator.CompletenessCalculator; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)` to `public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)",
+          "new_text": "public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java",
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "evaluateDataElement",
+            "evaluateJsonBranch"
+          ]
+        },
+        {
+          "old_text": "public void handleEmptyFragment(JsonBranch collection)",
+          "new_text": "public void handleEmptyFragment(DataElement collection)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java",
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "handleEmptyFragment"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void evaluateJsonBranch(JsonBranch jsonBranch,\n                                 PathCache cache,\n                                 CompletenessCounter completenessCounter,\n                                 String address,\n                                 Object jsonFragment)",
+          "new_text": "public void evaluateDataElement(DataElement dataElement,\n                                  PathCache cache,\n                                  CompletenessCounter completenessCounter,\n                                  String address,\n                                  Object jsonFragment)",
+          "hunk_header": "old declaration line 160; new 160",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java"
+          ],
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "evaluateDataElement",
+            "evaluateJsonBranch"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void handleEmptyFragment(JsonBranch collection)",
+          "new_text": "public void handleEmptyFragment(DataElement collection)",
+          "hunk_header": "old declaration line 151; new 151",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/calculator/CompletenessCalculator.java"
+          ],
+          "symbols": [
+            "CompletenessCalculator",
+            "de.gwdg.metadataqa.api.calculator.CompletenessCalculator",
+            "handleEmptyFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8d630b97cc5ff5f9",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.193,
+      "matched_symbols": [
+        "JsonPathCache",
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "JsonPathCache",
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "Override",
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "JsonPathCache",
+          "getFragment"
+        ],
+        "evidence_quality": 0.52,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/EncodedValue.java",
+          "line": 61,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 80,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 169,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.JsonPathCache; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)` to `@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "set"
+          ]
+        },
+        {
+          "old_text": "public Object getFragment(String jsonPath)",
+          "new_text": "public Object getFragment(String path)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "getFragment"
+          ]
+        },
+        {
+          "old_text": "public Object read(String jsonPath, Object jsonFragment)",
+          "new_text": "public Object read(String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java",
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "read"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 44; new 44",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "set"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object getFragment(String jsonPath)",
+          "new_text": "public Object getFragment(String path)",
+          "hunk_header": "old declaration line 80; new 80",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "getFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object read(String jsonPath, Object jsonFragment)",
+          "new_text": "public Object read(String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 62; new 62",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/JsonPathCache.java"
+          ],
+          "symbols": [
+            "JsonPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.JsonPathCache",
+            "read"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-9b17254a739f96b6",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.801,
+      "matched_symbols": [
+        "getPaths",
+        "getRecordId"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getPaths",
+          "getRecordId"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "LinkedHashMap",
+          "Override",
+          "getPaths",
+          "getRecordId"
+        ],
+        "strong_symbol_matches": [
+          "getPaths",
+          "getRecordId"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 52,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 251,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java",
+          "line": 491,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/model/validation/ValidationError.java",
+          "line": 26,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmSchema; signature_or_contract_change; 10 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public JsonBranch getPathByLabel(String label)` to `@Override\n  public DataElement getPathByLabel(String label)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getRecordId"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getIndexFields()",
+          "new_text": "@Override\n  public List<DataElement> getIndexFields()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java",
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getIndexFields"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "hunk_header": "old declaration line 55; new 55",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "hunk_header": "old declaration line 133; new 133",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getRecordId"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getIndexFields()",
+          "new_text": "@Override\n  public List<DataElement> getIndexFields()",
+          "hunk_header": "old declaration line 86; new 86",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmSchema.java"
+          ],
+          "symbols": [
+            "EdmSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmSchema",
+            "getIndexFields"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ef6c5695b1fe1a9a",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.555,
+      "matched_symbols": [
+        "getJsonPath",
+        "getPath"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "contract_tokens": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "strong_symbol_matches": [
+          "getJsonPath",
+          "getPath"
+        ],
+        "evidence_quality": 0.59,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 314,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getJsonPath",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 204,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 205,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcSubfield.java",
+          "line": 216,
+          "symbol": "getPath",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.uniqueness.UniquenessField; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public String getJsonPath()` to `public String getPath()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String getJsonPath()",
+          "new_text": "public String getPath()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java",
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "getJsonPath",
+            "getPath"
+          ]
+        },
+        {
+          "old_text": "public void setJsonPath(String jsonPath)",
+          "new_text": "public void setPath(String path)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java",
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "setJsonPath",
+            "setPath"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String getJsonPath()",
+          "new_text": "public String getPath()",
+          "hunk_header": "old declaration line 44; new 44",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java"
+          ],
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "getJsonPath",
+            "getPath"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void setJsonPath(String jsonPath)",
+          "new_text": "public void setPath(String path)",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/uniqueness/UniquenessField.java"
+          ],
+          "symbols": [
+            "UniquenessField",
+            "de.gwdg.metadataqa.api.uniqueness.UniquenessField",
+            "setJsonPath",
+            "setPath"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-932438f73b4b258e",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.Category",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.721,
+      "matched_symbols": [
+        "Category"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Category"
+        ],
+        "contract_tokens": [
+          "Collection",
+          "DataElement",
+          "JsonBranch"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader07.java",
+          "line": 38,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/Tag76xSubfield7PositionsGenerator.java",
+          "line": 61,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/codelist/ClassificationSchemeSourceCodes.java",
+          "line": 163,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.Category; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static List<String> extractCategories(Collection<JsonBranch> paths)` to `public static List<String> extractCategories(Collection<DataElement> paths)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/Category.java",
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ]
+        },
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths,\n                                               boolean reorder)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths,\n                                               boolean reorder)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/Category.java",
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths)",
+          "hunk_header": "old declaration line 30; new 30",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/Category.java"
+          ],
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static List<String> extractCategories(Collection<JsonBranch> paths,\n                                               boolean reorder)",
+          "new_text": "public static List<String> extractCategories(Collection<DataElement> paths,\n                                               boolean reorder)",
+          "hunk_header": "old declaration line 34; new 34",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/Category.java"
+          ],
+          "symbols": [
+            "Category",
+            "de.gwdg.metadataqa.api.model.Category",
+            "extractCategories"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ac22bd0253cd3658",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.705,
+      "matched_symbols": [
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "Override",
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "getFragment"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/EncodedValue.java",
+          "line": 61,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 80,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 169,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.CsvPathCache; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)` to `@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java",
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "set"
+          ]
+        },
+        {
+          "old_text": "public Object getFragment(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public Object getFragment(String address, String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java",
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "getFragment"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  protected void set(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "@Override\n  protected void set(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 42; new 42",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java"
+          ],
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "set"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Object getFragment(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public Object getFragment(String address, String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 72; new 72",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/CsvPathCache.java"
+          ],
+          "symbols": [
+            "CsvPathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.CsvPathCache",
+            "getFragment"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a63e16c23aa10345",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.45,
+      "matched_symbols": [
+        "getFragment"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getFragment"
+        ],
+        "contract_tokens": [
+          "address",
+          "getFragment"
+        ],
+        "strong_symbol_matches": [
+          "getFragment"
+        ],
+        "evidence_quality": 0.63,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 96,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 57,
+          "symbol": "getFragment",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 10,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/controlpositions/leader/Leader12.java",
+          "line": 28,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/definition/general/codelist/ElectronicAccessMethodsCodeList.java",
+          "line": 29,
+          "symbol": "address",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.model.pathcache.BasePathCache; signature_or_contract_change; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public <E> E get(String jsonPath, Class<E> clazz)` to `public <E> E get(String path, Class<E> clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public <E> E get(String jsonPath, Class<E> clazz)",
+          "new_text": "public <E> E get(String path, Class<E> clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment, Class clazz)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java",
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public <E> E get(String jsonPath, Class<E> clazz)",
+          "new_text": "public <E> E get(String path, Class<E> clazz)",
+          "hunk_header": "old declaration line 24; new 24",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment)",
+          "hunk_header": "old declaration line 31; new 31",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public List<T> get(String address, String jsonPath, Object jsonFragment, Class clazz)",
+          "new_text": "public List<T> get(String address, String path, Object jsonFragment, Class clazz)",
+          "hunk_header": "old declaration line 35; new 35",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/model/pathcache/BasePathCache.java"
+          ],
+          "symbols": [
+            "BasePathCache",
+            "de.gwdg.metadataqa.api.model.pathcache.BasePathCache",
+            "get"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bbbb897aeef27f59",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.444,
+      "matched_symbols": [
+        "getCollectionPaths"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths"
+        ],
+        "evidence_quality": 0.62,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public JsonBranch getPathByLabel(String label)` to `@Override\n  public DataElement getPathByLabel(String label)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java",
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java",
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getCollectionPaths"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getRootChildrenPaths()",
+          "new_text": "@Override\n  public List<DataElement> getRootChildrenPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java",
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getRootChildrenPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "hunk_header": "old declaration line 214; new 214",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java"
+          ],
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 204; new 204",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java"
+          ],
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getRootChildrenPaths()",
+          "new_text": "@Override\n  public List<DataElement> getRootChildrenPaths()",
+          "hunk_header": "old declaration line 209; new 209",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmLimitedJsonSchema.java"
+          ],
+          "symbols": [
+            "EdmOaiPmLimitedJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmLimitedJsonSchema",
+            "getRootChildrenPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-043d33daf0f83bd1",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanLimitedSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.381,
+      "matched_symbols": [
+        "getCollectionPaths"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmFullBeanLimitedSchema; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public List<JsonBranch> getCollectionPaths()` to `@Override\n  public List<DataElement> getCollectionPaths()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanLimitedSchema.java",
+          "symbols": [
+            "EdmFullBeanLimitedSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanLimitedSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 179; new 179",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanLimitedSchema.java"
+          ],
+          "symbols": [
+            "EdmFullBeanLimitedSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanLimitedSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b9c77b52c48e4822",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.381,
+      "matched_symbols": [
+        "getCollectionPaths"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmFullBeanSchema; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public List<JsonBranch> getCollectionPaths()` to `@Override\n  public List<DataElement> getCollectionPaths()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanSchema.java",
+          "symbols": [
+            "EdmFullBeanSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 331; new 331",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmFullBeanSchema.java"
+          ],
+          "symbols": [
+            "EdmFullBeanSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmFullBeanSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d0027c1cc893eb58",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhXmlSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.381,
+      "matched_symbols": [
+        "getCollectionPaths"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhXmlSchema; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public List<JsonBranch> getCollectionPaths()` to `@Override\n  public List<DataElement> getCollectionPaths()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhXmlSchema.java",
+          "symbols": [
+            "EdmOaiPmhXmlSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhXmlSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 319; new 318",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhXmlSchema.java"
+          ],
+          "symbols": [
+            "EdmOaiPmhXmlSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhXmlSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9ee6b95c988dedd",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhJsonSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.381,
+      "matched_symbols": [
+        "getCollectionPaths"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 22,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 23,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/analysis/DataElementCounter.java",
+          "line": 37,
+          "symbol": "DataElement",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhJsonSchema; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public List<JsonBranch> getCollectionPaths()` to `@Override\n  public List<DataElement> getCollectionPaths()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhJsonSchema.java",
+          "symbols": [
+            "EdmOaiPmhJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhJsonSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 313; new 313",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/edm/EdmOaiPmhJsonSchema.java"
+          ],
+          "symbols": [
+            "EdmOaiPmhJsonSchema",
+            "de.gwdg.metadataqa.api.schema.edm.EdmOaiPmhJsonSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b3657c1a754753f2",
+      "title": "Testing MaxWordsChecker",
+      "component": "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-19T17:59:32+01:00",
+        "end": "2022-11-19T17:59:32+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.865,
+      "matched_symbols": [
+        "PREFIX"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PREFIX"
+        ],
+        "contract_tokens": [
+          "Integer",
+          "JsonBranch",
+          "PREFIX"
+        ],
+        "strong_symbol_matches": [
+          "PREFIX"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/utils/marcspec/exception/InvalidMARCspecException.java",
+          "line": 25,
+          "symbol": "PREFIX",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/Range.java",
+          "line": 19,
+          "symbol": "Integer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/Range.java",
+          "line": 20,
+          "symbol": "Integer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/Range.java",
+          "line": 30,
+          "symbol": "Integer",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Testing MaxWordsChecker (de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `protected Integer maxWords;` to `protected Integer minWords;`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected Integer maxWords;",
+          "new_text": "protected Integer minWords;",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java",
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker",
+            "maxWords",
+            "minWords"
+          ]
+        },
+        {
+          "old_text": "public MinWordsChecker(JsonBranch field, String header, int maxWords)",
+          "new_text": "public MinWordsChecker(JsonBranch field, String header, int minWords)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java",
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker"
+          ]
+        },
+        {
+          "old_text": "public MinWordsChecker(JsonBranch field, int maxWords)",
+          "new_text": "public MinWordsChecker(JsonBranch field, int minWords)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java",
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected Integer maxWords;",
+          "new_text": "protected Integer minWords;",
+          "hunk_header": "old declaration line 18; new 18",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java"
+          ],
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker",
+            "maxWords",
+            "minWords"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public MinWordsChecker(JsonBranch field, String header, int maxWords)",
+          "new_text": "public MinWordsChecker(JsonBranch field, String header, int minWords)",
+          "hunk_header": "old declaration line 24; new 24",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java"
+          ],
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public MinWordsChecker(JsonBranch field, int maxWords)",
+          "new_text": "public MinWordsChecker(JsonBranch field, int minWords)",
+          "hunk_header": "old declaration line 20; new 20",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/MinWordsChecker.java"
+          ],
+          "symbols": [
+            "MinWordsChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.MinWordsChecker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-24ff95039c676d80",
+      "title": "Testing UniquenessChecker",
+      "component": "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-20T21:36:01+01:00",
+        "end": "2022-11-20T21:36:01+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.565,
+      "matched_symbols": [
+        "PREFIX"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PREFIX"
+        ],
+        "contract_tokens": [
+          "JsonBranch",
+          "PREFIX"
+        ],
+        "strong_symbol_matches": [
+          "PREFIX"
+        ],
+        "evidence_quality": 0.7,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/utils/marcspec/exception/InvalidMARCspecException.java",
+          "line": 25,
+          "symbol": "PREFIX",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 313,
+          "symbol": "JsonBranch",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Testing UniquenessChecker (de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public UniqunessChecker(JsonBranch field)` to `public UniquenessChecker(JsonBranch field)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public UniqunessChecker(JsonBranch field)",
+          "new_text": "public UniquenessChecker(JsonBranch field)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java",
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ]
+        },
+        {
+          "old_text": "public UniqunessChecker(JsonBranch field, String header)",
+          "new_text": "public UniquenessChecker(JsonBranch field, String header)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java",
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ]
+        },
+        {
+          "old_text": "public class UniqunessChecker extends SingleFieldChecker",
+          "new_text": "public class UniquenessChecker extends SingleFieldChecker",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java",
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public UniqunessChecker(JsonBranch field)",
+          "new_text": "public UniquenessChecker(JsonBranch field)",
+          "hunk_header": "old declaration line 24; new 22",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java"
+          ],
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public UniqunessChecker(JsonBranch field, String header)",
+          "new_text": "public UniquenessChecker(JsonBranch field, String header)",
+          "hunk_header": "old declaration line 28; new 26",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java"
+          ],
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public class UniqunessChecker extends SingleFieldChecker",
+          "new_text": "public class UniquenessChecker extends SingleFieldChecker",
+          "hunk_header": "old declaration line 17; new 15",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/UniquenessChecker.java"
+          ],
+          "symbols": [
+            "UniquenessChecker",
+            "UniqunessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniquenessChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.UniqunessChecker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-13b1f063388ad6a6",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.json.JsonBranch",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 21.114,
+      "matched_symbols": [
+        "JsonBranch",
+        "addChild",
+        "getChildren",
+        "getJsonPath",
+        "getLabel",
+        "getParent",
+        "getSchema",
+        "setLabel",
+        "setParent",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "JsonBranch",
+          "addChild",
+          "getChildren",
+          "getJsonPath",
+          "getLabel",
+          "getParent",
+          "getSchema",
+          "setLabel",
+          "setParent",
+          "toString"
+        ],
+        "contract_tokens": [
+          "Category",
+          "JsonBranch",
+          "Override",
+          "addChild",
+          "categories",
+          "children",
+          "collection",
+          "getParent",
+          "identifier",
+          "indexField",
+          "metadataqa",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "JsonBranch",
+          "addChild",
+          "getChildren",
+          "getJsonPath",
+          "getLabel",
+          "getParent",
+          "getSchema",
+          "setLabel",
+          "setParent",
+          "toString"
+        ],
+        "evidence_quality": 0.4,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 3,
+          "symbol": "JsonBranch",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "JsonBranch",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 313,
+          "symbol": "JsonBranch",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/utils/parser/BooleanParser.java",
+          "line": 47,
+          "symbol": "addChild",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/utils/parser/BooleanParser.java",
+          "line": 57,
+          "symbol": "addChild",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/utils/parser/BooleanParser.java",
+          "line": 65,
+          "symbol": "addChild",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.json.JsonBranch; removed_contract; 46 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n  public String toString()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public String toString()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java",
+          "symbols": [
+            "JsonBranch",
+            "de.gwdg.metadataqa.api.json.JsonBranch",
+            "toString"
+          ]
+        },
+        {
+          "old_text": "package de.gwdg.metadataqa.api.json;",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java",
+          "symbols": [
+            "JsonBranch",
+            "de.gwdg.metadataqa.api.json.JsonBranch"
+          ]
+        },
+        {
+          "old_text": "public JsonBranch addChild(JsonBranch child)",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java",
+          "symbols": [
+            "JsonBranch",
+            "addChild",
+            "de.gwdg.metadataqa.api.json.JsonBranch"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public String toString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 233; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java"
+          ],
+          "symbols": [
+            "JsonBranch",
+            "de.gwdg.metadataqa.api.json.JsonBranch",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package de.gwdg.metadataqa.api.json;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java"
+          ],
+          "symbols": [
+            "JsonBranch",
+            "de.gwdg.metadataqa.api.json.JsonBranch"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public JsonBranch addChild(JsonBranch child)",
+          "new_text": "",
+          "hunk_header": "old declaration line 151; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/json/JsonBranch.java"
+          ],
+          "symbols": [
+            "JsonBranch",
+            "addChild",
+            "de.gwdg.metadataqa.api.json.JsonBranch"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-9ebfa66720c266b4",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.BaseSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 10.48,
+      "matched_symbols": [
+        "addField",
+        "getCollectionPaths",
+        "getPaths",
+        "getRecordId",
+        "setRecordId"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "addField",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId",
+          "setRecordId"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "addField",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId",
+          "recordId",
+          "setRecordId"
+        ],
+        "strong_symbol_matches": [
+          "addField",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId",
+          "setRecordId"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/datastore/MarcSolrClient.java",
+          "line": 37,
+          "symbol": "addField",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/datastore/MarcSolrClient.java",
+          "line": 44,
+          "symbol": "addField",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/datastore/MarcSolrClient.java",
+          "line": 59,
+          "symbol": "addField",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 52,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.BaseSchema; signature_or_contract_change; 9 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public JsonBranch getPathByLabel(String label)` to `@Override\n  public DataElement getPathByLabel(String label)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java",
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java",
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getRecordId"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java",
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "hunk_header": "old declaration line 92; new 92",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java"
+          ],
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "hunk_header": "old declaration line 193; new 193",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java"
+          ],
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getRecordId"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 77; new 77",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/BaseSchema.java"
+          ],
+          "symbols": [
+            "BaseSchema",
+            "de.gwdg.metadataqa.api.schema.BaseSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8bfb3a34f981e34d",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 9.197,
+      "matched_symbols": [
+        "MarcJsonSchema",
+        "getCollectionPaths",
+        "getPaths",
+        "getRecordId"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "MarcJsonSchema",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "Override",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "strong_symbol_matches": [
+          "MarcJsonSchema",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 52,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 251,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java",
+          "line": 491,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/model/validation/ValidationError.java",
+          "line": 26,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.MarcJsonSchema; signature_or_contract_change; 7 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public JsonBranch getPathByLabel(String label)` to `@Override\n  public DataElement getPathByLabel(String label)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java",
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java",
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getRecordId"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java",
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public JsonBranch getPathByLabel(String label)",
+          "new_text": "@Override\n  public DataElement getPathByLabel(String label)",
+          "hunk_header": "old declaration line 472; new 467",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java"
+          ],
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public JsonBranch getRecordId()",
+          "new_text": "@Override\n  public DataElement getRecordId()",
+          "hunk_header": "old declaration line 477; new 472",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java"
+          ],
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getRecordId"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public List<JsonBranch> getCollectionPaths()",
+          "new_text": "@Override\n  public List<DataElement> getCollectionPaths()",
+          "hunk_header": "old declaration line 397; new 392",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/MarcJsonSchema.java"
+          ],
+          "symbols": [
+            "MarcJsonSchema",
+            "de.gwdg.metadataqa.api.schema.MarcJsonSchema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-27bc2c5213cfdc59",
+      "title": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper)",
+      "component": "de.gwdg.metadataqa.api.schema.Schema",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-21T13:10:29+01:00",
+        "end": "2022-11-21T13:10:29+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.542,
+      "matched_symbols": [
+        "getCollectionPaths",
+        "getPaths",
+        "getRecordId"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "contract_tokens": [
+          "DataElement",
+          "JsonBranch",
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "strong_symbol_matches": [
+          "getCollectionPaths",
+          "getPaths",
+          "getRecordId"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorTest.java",
+          "line": 121,
+          "symbol": "getCollectionPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFactory.java",
+          "line": 67,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 52,
+          "symbol": "getPaths",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcFieldExtractor.java",
+          "line": 251,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/dao/record/BibliographicRecord.java",
+          "line": 491,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/model/validation/ValidationError.java",
+          "line": 26,
+          "symbol": "getRecordId",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Renaming important classes (JsonBranch->DataElement, OaiPmhXPath->XpathWrapper) (de.gwdg.metadataqa.api.schema.Schema; signature_or_contract_change; 7 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `JsonBranch getPathByLabel(String label);` to `DataElement getPathByLabel(String label);`.",
+      "contract_evidence": [
+        {
+          "old_text": "JsonBranch getPathByLabel(String label);",
+          "new_text": "DataElement getPathByLabel(String label);",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java",
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getPathByLabel"
+          ]
+        },
+        {
+          "old_text": "JsonBranch getRecordId();",
+          "new_text": "DataElement getRecordId();",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java",
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getRecordId"
+          ]
+        },
+        {
+          "old_text": "List<JsonBranch> getCollectionPaths();",
+          "new_text": "List<DataElement> getCollectionPaths();",
+          "path": "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java",
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getCollectionPaths"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "JsonBranch getPathByLabel(String label);",
+          "new_text": "DataElement getPathByLabel(String label);",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java"
+          ],
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getPathByLabel"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "JsonBranch getRecordId();",
+          "new_text": "DataElement getRecordId();",
+          "hunk_header": "old declaration line 54; new 54",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java"
+          ],
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getRecordId"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "List<JsonBranch> getCollectionPaths();",
+          "new_text": "List<DataElement> getCollectionPaths();",
+          "hunk_header": "old declaration line 28; new 28",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/schema/Schema.java"
+          ],
+          "symbols": [
+            "Schema",
+            "de.gwdg.metadataqa.api.schema.Schema",
+            "getCollectionPaths"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a49ca9ffa10bd54b",
+      "title": "issue #95, #96: implement dependencies and other rule improvements",
+      "component": "de.gwdg.metadataqa.api.rule.singlefieldchecker.ImageDimensionChecker",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-17T15:45:26+01:00",
+        "end": "2022-11-17T15:45:26+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.123,
+      "matched_symbols": [
+        "fixedValues"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "fixedValues"
+        ],
+        "contract_tokens": [
+          "fixedValues"
+        ],
+        "strong_symbol_matches": [
+          "fixedValues"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 30,
+          "symbol": "fixedValues",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 51,
+          "symbol": "fixedValues",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/de/gwdg/metadataqa/marc/MarcIteratorTest.java",
+          "line": 56,
+          "symbol": "fixedValues",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "issue #95, #96: implement dependencies and other rule improvements (de.gwdg.metadataqa.api.rule.singlefieldchecker.ImageDimensionChecker; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `protected List<String> fixedValues;`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected List<String> fixedValues;",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/ImageDimensionChecker.java",
+          "symbols": [
+            "ImageDimensionChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.ImageDimensionChecker",
+            "fixedValues"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected List<String> fixedValues;",
+          "new_text": "",
+          "hunk_header": "old declaration line 22; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/rule/singlefieldchecker/ImageDimensionChecker.java"
+          ],
+          "symbols": [
+            "ImageDimensionChecker",
+            "de.gwdg.metadataqa.api.rule.singlefieldchecker.ImageDimensionChecker",
+            "fixedValues"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5a1970048875beca",
+      "title": "issue #94: implementing suggestions",
+      "component": "de.gwdg.metadataqa.api.calculator.LanguageCalculator",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-03-17T17:46:54+01:00",
+        "end": "2022-03-17T17:46:54+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.111,
+      "matched_symbols": [
+        "LanguageCalculator"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "LanguageCalculator"
+        ],
+        "contract_tokens": [
+          "LanguageCalculator"
+        ],
+        "strong_symbol_matches": [
+          "LanguageCalculator"
+        ],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorFacade.java",
+          "line": 7,
+          "symbol": "LanguageCalculator",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/de/gwdg/metadataqa/marc/MarcJsonCalculatorFacade.java",
+          "line": 86,
+          "symbol": "LanguageCalculator",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "issue #94: implementing suggestions (de.gwdg.metadataqa.api.calculator.LanguageCalculator; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public LanguageCalculator()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public LanguageCalculator()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/calculator/LanguageCalculator.java",
+          "symbols": [
+            "LanguageCalculator",
+            "de.gwdg.metadataqa.api.calculator.LanguageCalculator"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public LanguageCalculator()",
+          "new_text": "",
+          "hunk_header": "old declaration line 31; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/calculator/LanguageCalculator.java"
+          ],
+          "symbols": [
+            "LanguageCalculator",
+            "de.gwdg.metadataqa.api.calculator.LanguageCalculator"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f98dd1b8deb160d5",
+      "title": "issue #94: implementing suggestions",
+      "component": "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-03-17T15:43:58+01:00",
+        "end": "2022-03-17T15:43:58+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.835,
+      "matched_symbols": [
+        "ProblemCatalog"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ProblemCatalog"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ProblemCatalog"
+        ],
+        "evidence_quality": 0.225,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "issue #94: implementing suggestions (de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Object getJsonDocument()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Object getJsonDocument()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java",
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonDocument"
+          ]
+        },
+        {
+          "old_text": "public String getJsonString()",
+          "new_text": "",
+          "path": "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java",
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Object getJsonDocument()",
+          "new_text": "",
+          "hunk_header": "old declaration line 44; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java"
+          ],
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonDocument"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String getJsonString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 40; new absent",
+          "paths": [
+            "src/main/java/de/gwdg/metadataqa/api/problemcatalog/ProblemCatalog.java"
+          ],
+          "symbols": [
+            "ProblemCatalog",
+            "de.gwdg.metadataqa.api.problemcatalog.ProblemCatalog",
+            "getJsonString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/262c50dd01ca1d3dd1f1/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "de.gwdg.metadataqa",
+    "dependencyArtifactID": "metadata-qa-api",
+    "previousVersion": "0.8.1",
+    "newVersion": "0.9.0"
+  }
+}

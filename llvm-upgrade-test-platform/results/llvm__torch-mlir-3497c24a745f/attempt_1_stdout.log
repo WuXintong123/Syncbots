@@ -1,5 +1,0 @@
-Updated [InlineGlobalSlots.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp#L252) to finish adapting to the MLIR `getBackwardSlice` API change. The local helper now remains `FailureOr`-based, the transitive safety check handles failure explicitly, and the remaining stale caller in the inlining walk now unwraps the `FailureOr` instead of trying to assign it to `SmallVector`.
-
-I also added a clean pass failure path in the `GlobalSlotGetOp` walk at [InlineGlobalSlots.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/Torch/Transforms/InlineGlobalSlots.cpp#L358): if backward-slice computation fails, the pass emits an error on the op and stops instead of proceeding with invalid state.
-
-No build or tests were run, per your constraints.

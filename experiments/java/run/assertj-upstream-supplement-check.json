@@ -1,0 +1,123 @@
+{
+  "purpose": "Offline upstream coverage check, not agent call",
+  "cards": [
+    {
+      "card_id": "card-c826a5f59456f89b",
+      "title": "Remove Byte Buddy shading (#2477)",
+      "component": "net.bytebuddy",
+      "change_kind": "namespace_relocation_removed",
+      "valid_during": {
+        "start": "2022-02-12T11:26:47+01:00",
+        "end": "2022-02-12T11:26:47+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.489,
+      "matched_symbols": [
+        "bytebuddy"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "bytebuddy"
+        ],
+        "contract_tokens": [
+          "assertj",
+          "bytebuddy",
+          "internal"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.13,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 16,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 17,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/VavrAssumptions.java",
+          "line": 24,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 13,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 16,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 17,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Remove Byte Buddy shading (#2477) (net.bytebuddy; namespace_relocation_removed; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>`.",
+      "contract_evidence": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "path": "pom.xml",
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "hunk_header": "Exact Maven shade relocation element",
+          "paths": [
+            "pom.xml"
+          ],
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      },
+      "diagnostic_relevance": [
+        {
+          "kind": "diagnostic_namespace_relocation",
+          "namespaces": [
+            "org.assertj.core.internal.bytebuddy"
+          ],
+          "upstream_path": "pom.xml"
+        }
+      ],
+      "release_endpoint_checked": true
+    }
+  ]
+}

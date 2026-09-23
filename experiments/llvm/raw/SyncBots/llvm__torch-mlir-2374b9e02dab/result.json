@@ -1,0 +1,94 @@
+{
+  "instance_id": "llvm__torch-mlir-2374b9e02dab",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "2374b9e02dab4d2c9e138a11c1f71b18b604fdc1",
+  "parent_commit": "6e8c7bed4b12117764274e79bc60a93443d5bdd5",
+  "llvm_hash_before": "d418a03e01e6a31b51b0c9dd42ba46da6c47f89d",
+  "llvm_hash_after": "e813750354bbc08551cf23ff559a54b4a9ea1f29",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 6,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc \"apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: lib/Conversion/TorchToTosa/TorchToTosa.cpp\n@@\n-  auto transposeDimsConst = mlir::tosa::getConstTensor<int64_t>(\n-      rewriter, op.getOperation(), dimListInt, {selfRank});\n+  SmallVector<int32_t> dimListInt32;\n+  for (auto v : dimListInt)\n+    dimListInt32.push_back(v);\n+\n+  auto transposeDimsConst = mlir::tosa::getConstTensor<int32_t>(\n+      rewriter, op.getOperation(), dimListInt32, {selfRank});\n*** End Patch\nPATCH\ncmake --build build 2>&1 | tee /tmp/torch-mlir-llvm-upgrade/build-04.log\nbuild/bin/torch-mlir-opt < test/Conversion/TorchToTosa/basic.mlir -convert-torch-to-tosa -split-input-file -verify-diagnostics 2>&1 | FileCheck test/Conversion/TorchToTosa/basic.mlir 2>&1 | tee /tmp/torch-mlir-llvm-upgrade/tosa-focused-01.log\"",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-2374b9e02dab/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-2374b9e02dab/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+    "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-2374b9e02dab",
+  "diff_stat": {
+    "total": {
+      "insertions": 8,
+      "deletions": 5,
+      "files_changed": 4
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Conversion/TorchToTosa/TorchToTosa.cpp": {
+        "insertions": 6,
+        "deletions": 2
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "+ external/repos/torch-mlir/build/bin/torch-mlir-opt -split-input-file -tm-tensor-bufferize external/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir\n+ FileCheck external/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:16:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[OUT_TENSOR_NEW:.*]] = bufferization.to_tensor %[[OUT_MEMREF_NEW]] : memref<128xi32>\n              ^\n<stdin>:16:3: note: scanning from here\n...\n return %1, %2 : tensor<128xi32>, tensor<i32>\n            ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:44:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[OUT_TENSOR_NEW:.*]] = bufferization.to_tensor %[[OUT_MEMREF_NEW]] : memref<128xi32>\n              ^\n<stdin>:35:3: note: scanning from here\n...\n return %2, %3 : tensor<128xi32>, tensor<i32>\n            ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:72:11: error: CHECK: expected string not found in input\n// CHECK: %[[OUT_TENSOR:.*]] = bufferization.to_tensor %[[ORIG_MEMREF_NEW]] : memref<8xi32>\n          ^\n<stdin>:52:3: note: scanning from here\n...\n return %3 : tensor<8xi32>\n        ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:102:11: error: CHECK: expected string not found in input\n// CHECK: %[[OUT_TENSOR:.*]] = bufferization.to_tensor %[[ORIG_MEMREF_NEW]] : memref<8xi32>\n          ^\n<stdin>:67:3: note: scanning from here\n...\n+ external/repos/torch-mlir/build/bin/torch-mlir-opt -convert-torch-to-tosa -split-input-file -verify-diagnostics\n+ FileCheck external/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:699:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_6:.*]] = \"tosa.const\"() <{value = dense<[0, 2, 1]> : tensor<3xi64>}> : () -> tensor<3xi64>\n          ^\n<stdin>:514:110: note: scanning from here\n...\n %2 = \"tosa.const\"() <{value = dense<[0, 2, 1]> : tensor<3xi32>}> : () -> tensor<3xi32>\n ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:900:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_5:.*]] = torch_c.from_builtin_tensor %[[VAL_2]] : tensor<3x2x1xf32> -> !torch.vtensor<[3,2,1],f32>\n          ^\n<stdin>:650:97: note: scanning from here\n...\n %6 = torch_c.to_builtin_tensor %3 : !torch.vtensor<[3,2,1],f32> -> tensor<3x2x1xf32>\n ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:1389:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_9:.*]] = torch_c.from_builtin_tensor %[[VAL_5]] : tensor<3x2x1xf32> -> !torch.vtensor<[3,2,1],f32>\n          ^\n<stdin>:1007:97: note: scanning from here\n...\n>>>>>>\n\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (2):\n  TORCH_MLIR :: Conversion/TorchToTosa/basic.mlir\n  TORCH_MLIR :: Dialect/TMTensor/bufferize.mlir\n\n\nTesting Time: 5.22s\n\nTotal Discovered Tests: 106\n  Excluded: 17 (16.04%)\n  Passed  : 87 (82.08%)\n  Failed  :  2 (1.89%)\n\n",
+  "start_time": "2026-09-16T05:55:19.870739+08:00",
+  "end_time": "2026-09-16T06:09:05.736770+08:00",
+  "duration_sec": 825.87
+}

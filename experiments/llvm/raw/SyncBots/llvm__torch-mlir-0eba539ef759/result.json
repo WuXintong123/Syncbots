@@ -1,0 +1,89 @@
+{
+  "instance_id": "llvm__torch-mlir-0eba539ef759",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "0eba539ef759de13e533aa09e5320991ff484be7",
+  "parent_commit": "fe2f64919d28d8ea187cf6053085762b76aede97",
+  "llvm_hash_before": "6c64c8a6f3f77c30745c751d4163ff6bf2fc323b",
+  "llvm_hash_after": "813f7c3820d00349fe23bfc6ba26159764541540",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "validation_budget_exhausted",
+  "validation_budget": {
+    "reason": "validation_budget_exhausted",
+    "validation_budget_stop_reason": "validation_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc \"set -o pipefail\nsed -i '/TorchMLIRPythonModules/d' test/CMakeLists.txt\nsed -i 's/set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)/set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)/' CMakeLists.txt\ncmake -G Ninja -B build -S externals/llvm-project/llvm -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=mlir -DLLVM_EXTERNAL_PROJECTS='torch-mlir' -DLLVM_EXTERNAL_TORCH_MLIR_SOURCE_DIR=external/repos/torch-mlir -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=host -DMLIR_ENABLE_BINDINGS_PYTHON=OFF -DTORCH_MLIR_ENABLE_PYTORCH_EXTENSIONS=OFF 2>&1 | tee /tmp/torch-mlir-llvm-upgrade-configure-final.log\ncmake --build build 2>&1 | tee /tmp/torch-mlir-llvm-upgrade-build-final.log\"",
+    "validation_budget_attempt": 5,
+    "validation_budget_limit": 4,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 2,
+    "test_attempts": 2,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-0eba539ef759/validation_events.jsonl",
+    "wrapper_build_attempts": 2
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-0eba539ef759/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 2,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 2,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-0eba539ef759",
+  "diff_stat": {
+    "total": {
+      "insertions": 3,
+      "deletions": 4,
+      "files_changed": 3
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-16T05:19:15.169315+08:00",
+  "end_time": "2026-09-16T05:29:40.396850+08:00",
+  "duration_sec": 625.23
+}

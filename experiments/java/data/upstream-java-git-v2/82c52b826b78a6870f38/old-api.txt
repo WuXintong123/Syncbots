@@ -1,0 +1,441 @@
+
+// src/it-disabled/loggable/src/main/java/com/jcabi/LoggableThreading.java
+public final class LoggableThreading
+package com.jcabi;
+@Loggable(Loggable.DEBUG)
+    public int foo()
+
+// src/it-disabled/processor/src/main/java/com/jcabi/AsyncInvalid.java
+public final class AsyncInvalid
+package com.jcabi;
+@Async
+    public int foo()
+
+// src/it-disabled/processor/src/main/java/com/jcabi/AsyncValid.java
+public final class AsyncValid
+package com.jcabi;
+@Async
+    public void returnsVoid()
+@Async
+    public Future<Integer> returnsFuture()
+
+// src/it-disabled/processor/src/main/java/com/jcabi/QuietlyNonVoid.java
+public final class QuietlyNonVoid
+package com.jcabi;
+@Quietly
+    public int foo()
+
+// src/it-disabled/processor/src/main/java/com/jcabi/QuietlyVoid.java
+public final class QuietlyVoid
+package com.jcabi;
+@Quietly
+    public void foo()
+
+// src/it-disabled/weaving/src/main/java/com/jcabi/Counter.java
+public final class Counter
+package com.jcabi;
+public int get()
+@RetryOnFailure(attempts = 4, delay = 0, verbose = false)
+    public void ping()
+
+// src/it-disabled/weaving/src/main/java/com/jcabi/Document.java
+public final class Document
+package com.jcabi;
+public Document(@NotNull String txt)
+@Loggable
+    public String name() throws Exception
+@Loggable
+    public void exception()
+
+// src/it-disabled/weaving/src/main/java/com/jcabi/Page.java
+@ToString
+@EqualsAndHashCode(callSuper = false)
+public final class Page
+package com.jcabi;
+@Cacheable
+    public String downloadWithCache(final String text)
+@Cacheable(lifetime = 0)
+    public String downloadWithoutCache(final String text)
+public int counted()
+
+// src/it-disabled/weaving/src/main/java/com/jcabi/StaticPage.java
+public final class StaticPage
+package com.jcabi;
+@Cacheable
+    public static void download()
+public static int counted()
+
+// src/main/java/com/jcabi/aspects/Async.java
+@Documented
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Async
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/Cacheable.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Cacheable
+package com.jcabi.aspects;
+int lifetime() default 1;
+TimeUnit unit() default TimeUnit.MINUTES;
+boolean forever() default false;
+boolean asyncUpdate() default false;
+Class<?>[] before() default { };
+Class<?>[] after() default { };
+@Documented
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.METHOD)
+    @Deprecated
+    @interface Flush
+package com.jcabi.aspects;
+@Documented
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.METHOD)
+    @interface FlushBefore
+package com.jcabi.aspects;
+@Documented
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.METHOD)
+    @interface FlushAfter
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/Immutable.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+public @interface Immutable
+package com.jcabi.aspects;
+@Documented
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.FIELD)
+    @interface Array
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/LogExceptions.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface LogExceptions
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/Loggable.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ ElementType.METHOD, ElementType.TYPE })
+@SuppressWarnings({
+    "PMD.VariableNamingConventions", "PMD.RedundantFieldInitializer"
+})
+public @interface Loggable
+package com.jcabi.aspects;
+int TRACE = 0;
+int DEBUG = 1;
+int INFO = 2;
+int WARN = 3;
+int ERROR = 4;
+int value() default Loggable.INFO;
+int limit() default 1;
+TimeUnit unit() default TimeUnit.MINUTES;
+boolean trim() default true;
+boolean prepend() default false;
+Class<? extends Throwable>[] ignore() default { };
+boolean skipResult() default false;
+boolean skipArgs() default false;
+boolean logThis() default false;
+int precision() default 2;
+String name() default "";
+@Documented
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.TYPE)
+    @interface Quiet
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/Parallel.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Parallel
+package com.jcabi.aspects;
+int threads() default 1;
+
+// src/main/java/com/jcabi/aspects/Quietly.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Quietly
+package com.jcabi.aspects;
+
+// src/main/java/com/jcabi/aspects/RetryOnFailure.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface RetryOnFailure
+package com.jcabi.aspects;
+int attempts() default 3;
+long delay() default 50;
+TimeUnit unit() default TimeUnit.MILLISECONDS;
+Class<? extends Throwable>[] types() default {Throwable.class};
+Class<? extends Throwable>[] ignore() default {};
+boolean verbose() default true;
+boolean randomize() default true;
+
+// src/main/java/com/jcabi/aspects/ScheduleWithFixedDelay.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+public @interface ScheduleWithFixedDelay
+package com.jcabi.aspects;
+int delay() default 1;
+TimeUnit unit() default TimeUnit.MINUTES;
+int await() default 1;
+TimeUnit awaitUnit() default TimeUnit.MINUTES;
+int shutdownAttempts() default 1;
+int threads() default 1;
+boolean verbose() default true;
+
+// src/main/java/com/jcabi/aspects/Timeable.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Timeable
+package com.jcabi.aspects;
+int DEFAULT_LIMIT = 15;
+int limit() default Timeable.DEFAULT_LIMIT;
+TimeUnit unit() default TimeUnit.SECONDS;
+
+// src/main/java/com/jcabi/aspects/Tv.java
+public final class Tv
+package com.jcabi.aspects;
+public static final int THREE = 3;
+public static final int FOUR = 4;
+public static final int FIVE = 5;
+public static final int SIX = 6;
+public static final int SEVEN = 7;
+public static final int EIGHT = 8;
+public static final int NINE = 9;
+public static final int TEN = 10;
+public static final int FIFTEEN = 15;
+public static final int TWENTY = 20;
+public static final int THIRTY = 30;
+public static final int FORTY = 40;
+public static final int FIFTY = 50;
+public static final int SIXTY = 60;
+public static final int SEVENTY = 70;
+public static final int EIGHTY = 80;
+public static final int NINETY = 90;
+public static final int HUNDRED = 100;
+public static final int THOUSAND = 1000;
+public static final int MILLION = 1000000;
+public static final int BILLION = 1000000000;
+
+// src/main/java/com/jcabi/aspects/UnitedThrow.java
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface UnitedThrow
+package com.jcabi.aspects;
+class None extends Throwable
+package com.jcabi.aspects;
+Class<? extends Throwable> value() default UnitedThrow.None.class;
+
+// src/main/java/com/jcabi/aspects/aj/ExceptionsLogger.java
+@Aspect
+@Immutable
+public final class ExceptionsLogger
+package com.jcabi.aspects.aj;
+@Around
+        (
+            // @checkstyle StringLiteralsConcatenation (2 lines)
+            "execution(* * (..))"
+            + " && @annotation(com.jcabi.aspects.LogExceptions)"
+        )
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrap(final ProceedingJoinPoint point) throws Throwable
+
+// src/main/java/com/jcabi/aspects/aj/ImmutabilityChecker.java
+@Aspect
+public final class ImmutabilityChecker
+package com.jcabi.aspects.aj;
+@After("initialization((@com.jcabi.aspects.Immutable *).new(..))")
+    public void after(final JoinPoint point)
+
+// src/main/java/com/jcabi/aspects/aj/MethodAsyncRunner.java
+@Aspect
+public final class MethodAsyncRunner
+package com.jcabi.aspects.aj;
+@Around("execution(@com.jcabi.aspects.Async * * (..))")
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrap(final ProceedingJoinPoint point)
+
+// src/main/java/com/jcabi/aspects/aj/MethodCacher.java
+@Aspect
+@SuppressWarnings(
+    { "PMD.DoNotUseThreads", "PMD.TooManyMethods", "PMD.GodClass" }
+)
+public final class MethodCacher
+package com.jcabi.aspects.aj;
+public MethodCacher()
+@Around("execution(* *(..)) && @annotation(com.jcabi.aspects.Cacheable)")
+    public Object cache(final ProceedingJoinPoint point) throws Throwable
+@Deprecated
+    public Object flush(final ProceedingJoinPoint point) throws Throwable
+@Before(
+        // @checkstyle StringLiteralsConcatenation (3 lines)
+        "execution(* *(..))"
+        + " && (@annotation(com.jcabi.aspects.Cacheable.Flush)"
+        + " || @annotation(com.jcabi.aspects.Cacheable.FlushBefore))"
+    )
+    public void preflush(final JoinPoint point)
+@After(
+        // @checkstyle StringLiteralsConcatenation (2 lines)
+        "execution(* *(..))"
+        + " && @annotation(com.jcabi.aspects.Cacheable.FlushAfter)"
+    )
+    public void postflush(final JoinPoint point)
+
+// src/main/java/com/jcabi/aspects/aj/MethodInterrupter.java
+@Aspect
+@SuppressWarnings("PMD.DoNotUseThreads")
+public final class MethodInterrupter
+package com.jcabi.aspects.aj;
+public MethodInterrupter()
+@Around("execution(* * (..)) && @annotation(com.jcabi.aspects.Timeable)")
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrap(final ProceedingJoinPoint point) throws Throwable
+
+// src/main/java/com/jcabi/aspects/aj/MethodLogger.java
+@Aspect
+@SuppressWarnings
+    (
+        {
+            "PMD.AvoidCatchingThrowable",
+            "PMD.TooManyMethods",
+            "PMD.CyclomaticComplexity"
+        }
+    )
+public final class MethodLogger
+package com.jcabi.aspects.aj;
+@SuppressWarnings("PMD.DoNotUseThreads")
+    public MethodLogger()
+@Around
+        (
+            // @checkstyle StringLiteralsConcatenation (7 lines)
+            "execution(public * (@com.jcabi.aspects.Loggable *).*(..))"
+            + " && !execution(String *.toString())"
+            + " && !execution(int *.hashCode())"
+            + " && !execution(boolean *.canEqual(Object))"
+            + " && !execution(boolean *.equals(Object))"
+            + " && !cflow(call(com.jcabi.aspects.aj.MethodLogger.new()))"
+        )
+    public Object wrapClass(final ProceedingJoinPoint point) throws Throwable
+@Around
+        (
+            // @checkstyle StringLiteralsConcatenation (2 lines)
+            "(execution(* *(..)) || initialization(*.new(..)))"
+            + " && @annotation(com.jcabi.aspects.Loggable)"
+        )
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrapMethod(final ProceedingJoinPoint point) throws Throwable
+
+// src/main/java/com/jcabi/aspects/aj/MethodScheduler.java
+@Aspect
+@SuppressWarnings("PMD.DoNotUseThreads")
+public final class MethodScheduler
+package com.jcabi.aspects.aj;
+public MethodScheduler()
+@After("initialization((@com.jcabi.aspects.ScheduleWithFixedDelay *).new(..))")
+    public void instantiate(final JoinPoint point)
+@Before("execution(* (@com.jcabi.aspects.ScheduleWithFixedDelay *).close())")
+    public void close(final JoinPoint point)
+
+// src/main/java/com/jcabi/aspects/aj/MethodValidator.java
+@Aspect
+@SuppressWarnings({ "PMD.CyclomaticComplexity", "PMD.TooManyMethods" })
+public final class MethodValidator
+package com.jcabi.aspects.aj;
+@Before("execution(* *(.., @(javax.validation.* || javax.validation.constraints.*) (*), ..))")
+    public void beforeMethod(final JoinPoint point)
+@Before("preinitialization(*.new(.., @(javax.validation.* || javax.validation.constraints.*) (*), ..))")
+    public void beforeCtor(final JoinPoint point)
+@AfterReturning
+        (
+            // @checkstyle LineLength (1 line)
+            pointcut = "execution(@(javax.validation.* || javax.validation.constraints.*) * *(..))",
+            returning = "result"
+        )
+    public void after(final JoinPoint point, final Object result)
+
+// src/main/java/com/jcabi/aspects/aj/Parallelizer.java
+@Aspect
+@Immutable
+public final class Parallelizer
+package com.jcabi.aspects.aj;
+@Around("execution(@com.jcabi.aspects.Parallel * * (..))")
+    public Object wrap(final ProceedingJoinPoint point)
+        throws Parallelizer.ParallelException
+
+// src/main/java/com/jcabi/aspects/aj/QuietExceptionsLogger.java
+@Aspect
+@Immutable
+public final class QuietExceptionsLogger
+package com.jcabi.aspects.aj;
+@Around
+        (
+            // @checkstyle StringLiteralsConcatenation (2 lines)
+            "execution(* * (..))"
+            + " && @annotation(com.jcabi.aspects.Quietly)"
+        )
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrap(final ProceedingJoinPoint point)
+
+// src/main/java/com/jcabi/aspects/aj/Repeater.java
+@Aspect
+@Immutable
+public final class Repeater
+package com.jcabi.aspects.aj;
+@Around("execution(* * (..)) && @annotation(com.jcabi.aspects.RetryOnFailure)")
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    public Object wrap(final ProceedingJoinPoint point) throws Throwable
+
+// src/main/java/com/jcabi/aspects/aj/SingleException.java
+@Aspect
+@Immutable
+public final class SingleException
+package com.jcabi.aspects.aj;
+@Around
+        (
+            // @checkstyle StringLiteralsConcatenation (2 lines)
+            "execution(* * (..))"
+            + " && @annotation(com.jcabi.aspects.UnitedThrow)"
+        )
+    @SuppressWarnings("PMD.AvoidCatchingThrowable")
+    // @checkstyle IllegalThrowsCheck (1 line)
+    public Object wrap(final ProceedingJoinPoint point) throws Throwable
+
+// src/main/java/com/jcabi/aspects/apt/AsyncReturnTypeProcessor.java
+@SupportedAnnotationTypes("com.jcabi.aspects.Async")
+@SupportedSourceVersion(SourceVersion.RELEASE_8)
+public final class AsyncReturnTypeProcessor extends AbstractProcessor
+package com.jcabi.aspects.apt;
+@Override
+    public boolean process(final Set<? extends TypeElement> annotations,
+        final RoundEnvironment env)
+
+// src/main/java/com/jcabi/aspects/apt/QuietlyReturnTypeProcessor.java
+@SupportedAnnotationTypes("com.jcabi.aspects.Quietly")
+@SupportedSourceVersion(SourceVersion.RELEASE_8)
+public final class QuietlyReturnTypeProcessor extends AbstractProcessor
+package com.jcabi.aspects.apt;
+@Override
+    public boolean process(
+        final Set<? extends TypeElement> annotations,
+        final RoundEnvironment env
+    )
+
+// src/main/java-templates/com/jcabi/aspects/version/Version.java
+public enum Version
+package com.jcabi.aspects.version;
+CURRENT("${project.version}", "${buildNumber}")
+public String projectVersion()
+public String buildNumber()

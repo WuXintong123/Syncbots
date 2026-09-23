@@ -1,0 +1,70 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+index f6da74fccf..b0de4874a5 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp
+@@ -36,6 +36,7 @@
+ #include "mlir/Dialect/Linalg/Transforms/Transforms.h"
+ #include "mlir/Dialect/MemRef/IR/MemRef.h"
+ #include "mlir/Dialect/MemRef/Transforms/Transforms.h"
++#include "mlir/Dialect/Tensor/IR/Tensor.h"
+ #include "mlir/Dialect/Utils/IndexingUtils.h"
+ #include "mlir/Dialect/Utils/StaticValueUtils.h"
+ #include "mlir/IR/Attributes.h"
+@@ -209,7 +210,42 @@ static void getRangeBounds(TilingInterface op, SmallVectorImpl<int64_t> &lb,
+                            SmallVectorImpl<int64_t> &ub) {
+   OpBuilder builder(op.getContext());
+   builder.setInsertionPoint(op);
+-  SmallVector<Range> loopRange = op.getIterationDomain(builder);
++  SmallVector<Range> loopRange;
++  if (auto packOp = dyn_cast<linalg::PackOp>(op.getOperation())) {
++    SmallVector<OpFoldResult> sizes =
++        TypeSwitch<Type, SmallVector<OpFoldResult>>(
++            packOp.getSource().getType())
++            .Case<RankedTensorType>([&](RankedTensorType) {
++              return tensor::getMixedSizes(builder, packOp.getLoc(),
++                                           packOp.getSource());
++            })
++            .Case<MemRefType>([&](MemRefType) {
++              return memref::getMixedSizes(builder, packOp.getLoc(),
++                                           packOp.getSource());
++            });
++    loopRange = llvm::map_to_vector(
++        sizes, [&](OpFoldResult size) {
++          return Range{builder.getIndexAttr(0), size, builder.getIndexAttr(1)};
++        });
++  } else if (auto unpackOp = dyn_cast<linalg::UnPackOp>(op.getOperation())) {
++    SmallVector<OpFoldResult> sizes =
++        TypeSwitch<Type, SmallVector<OpFoldResult>>(
++            unpackOp.getDest().getType())
++            .Case<RankedTensorType>([&](RankedTensorType) {
++              return tensor::getMixedSizes(builder, unpackOp.getLoc(),
++                                           unpackOp.getDest());
++            })
++            .Case<MemRefType>([&](MemRefType) {
++              return memref::getMixedSizes(builder, unpackOp.getLoc(),
++                                           unpackOp.getDest());
++            });
++    loopRange = llvm::map_to_vector(
++        sizes, [&](OpFoldResult size) {
++          return Range{builder.getIndexAttr(0), size, builder.getIndexAttr(1)};
++        });
++  } else {
++    loopRange = op.getIterationDomain(builder);
++  }
+   auto getStaticValue = [](OpFoldResult ofr) -> int64_t {
+     std::optional<int64_t> intVal = getConstantIntValue(ofr);
+     if (!intVal) {
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
+index 24059dc9fd..37559df1f1 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/ConvertToLoops.cpp
+@@ -81,6 +81,9 @@ struct TilingInterfaceLowerToLoopsPattern : public RewritePattern {
+     if (isa<linalg::LinalgOp>(op)) {
+       return rewriter.notifyMatchFailure(op, "ignoring LinalgOps");
+     }
++    if (isa<linalg::PackOp, linalg::UnPackOp>(op)) {
++      return rewriter.notifyMatchFailure(op, "ignoring PackOp and UnPackOp");
++    }
+     if (llvm::any_of(tilableOp->getResults(),
+                      [&](Value v) { return isa<ShapedType>(v.getType()); })) {
+       return rewriter.notifyMatchFailure(

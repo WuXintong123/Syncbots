@@ -1,0 +1,282 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+index 474998d7c7..09f1b95455 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+@@ -22,36 +22,25 @@ namespace mlir::iree_compiler {
+ static void populateMathFunctionsRewritePatterns(
+     RewritePatternSet &patterns,
+     const std::function<bool(StringRef)> &predicate) {
+-  if (predicate(math::TanOp::getOperationName())) {
+-    populateExpandTanPattern(patterns);
+-  }
+-  if (predicate(math::SinhOp::getOperationName())) {
+-    populateExpandSinhPattern(patterns);
+-  }
+-  if (predicate(math::CoshOp::getOperationName())) {
+-    populateExpandCoshPattern(patterns);
+-  }
+-  if (predicate(math::AsinhOp::getOperationName())) {
+-    populateExpandAsinhPattern(patterns);
+-  }
+-  if (predicate(math::AcoshOp::getOperationName())) {
+-    populateExpandAcoshPattern(patterns);
+-  }
+-  if (predicate(math::AtanhOp::getOperationName())) {
+-    populateExpandAtanhPattern(patterns);
+-  }
+-  if (predicate(math::PowFOp::getOperationName())) {
+-    populateExpandPowFPattern(patterns);
+-  }
+-  if (predicate(math::FPowIOp::getOperationName())) {
+-    populateExpandFPowIPattern(patterns);
+-  }
+-  if (predicate(math::Exp2Op::getOperationName())) {
+-    populateExpandExp2FPattern(patterns);
+-  }
+-  if (predicate(math::RoundEvenOp::getOperationName())) {
+-    populateExpandRoundEvenPattern(patterns);
+-  }
++  SmallVector<StringRef> opMnemonics;
++  auto addIfSelected = [&](StringRef opName) {
++    if (!predicate(opName)) {
++      return;
++    }
++    opName.consume_front("math.");
++    opMnemonics.push_back(opName);
++  };
++  addIfSelected(math::TanOp::getOperationName());
++  addIfSelected(math::SinhOp::getOperationName());
++  addIfSelected(math::CoshOp::getOperationName());
++  addIfSelected(math::AsinhOp::getOperationName());
++  addIfSelected(math::AcoshOp::getOperationName());
++  addIfSelected(math::AtanhOp::getOperationName());
++  addIfSelected(math::PowFOp::getOperationName());
++  addIfSelected(math::FPowIOp::getOperationName());
++  addIfSelected(math::Exp2Op::getOperationName());
++  addIfSelected(math::RoundEvenOp::getOperationName());
++  math::populateExpansionPatterns(patterns, opMnemonics);
+ }
+ 
+ static bool predicateRewrite(StringRef name,
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 7824dc49dd..d84197ac2e 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -1054,7 +1054,7 @@ void ConvertToLLVMPass::runOnOperation() {
+   populateAffineToStdConversionPatterns(patterns);
+   populateSCFToControlFlowConversionPatterns(patterns);
+   cf::populateControlFlowToLLVMConversionPatterns(typeConverter, patterns);
+-  populateExpandTanhPattern(patterns);
++  math::populateExpansionPatterns(patterns, {"tanh"});
+ 
+   populateComplexToLLVMConversionPatterns(typeConverter, patterns);
+   populateMathToLLVMConversionPatterns(typeConverter, patterns);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir
+index a097a3d3df..7f5baf3bf1 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/apply_scale_lowering.mlir
+@@ -27,7 +27,7 @@ hal.executable private @apply_scale_no_vector_feature {
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : memref<2xi32>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) : memref<2xi32>
+         %2 = vector.load %0[%c0] : memref<2xi32>, vector<2xi32>
+-        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = "SINGLE_ROUND"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
++        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = SINGLE_ROUND} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
+         vector.store %3, %1[%c0] : memref<2xi32>, vector<2xi32>
+         return
+       }
+@@ -72,7 +72,7 @@ hal.executable private @apply_scale_v {
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : memref<2xi32>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) : memref<2xi32>
+         %2 = vector.load %0[%c0] : memref<2xi32>, vector<2xi32>
+-        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = "SINGLE_ROUND"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
++        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = SINGLE_ROUND} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
+         vector.store %3, %1[%c0] : memref<2xi32>, vector<2xi32>
+         return
+       }
+@@ -115,7 +115,7 @@ hal.executable private @apply_scale_zve64x {
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : memref<2xi32>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) : memref<2xi32>
+         %2 = vector.load %0[%c0] : memref<2xi32>, vector<2xi32>
+-        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = "SINGLE_ROUND"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
++        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = SINGLE_ROUND} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
+         vector.store %3, %1[%c0] : memref<2xi32>, vector<2xi32>
+         return
+       }
+@@ -158,7 +158,7 @@ hal.executable private @apply_scale_zve32x {
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : memref<2xi32>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) : memref<2xi32>
+         %2 = vector.load %0[%c0] : memref<2xi32>, vector<2xi32>
+-        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = "SINGLE_ROUND"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
++        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = SINGLE_ROUND} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
+         vector.store %3, %1[%c0] : memref<2xi32>, vector<2xi32>
+         return
+       }
+@@ -208,7 +208,7 @@ hal.executable private @apply_scale_zve32f {
+         %0 = hal.interface.binding.subspan layout(#pipeline_layout) binding(0) alignment(64) offset(%c0) : memref<2xi32>
+         %1 = hal.interface.binding.subspan layout(#pipeline_layout) binding(1) alignment(64) offset(%c0) : memref<2xi32>
+         %2 = vector.load %0[%c0] : memref<2xi32>, vector<2xi32>
+-        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = "SINGLE_ROUND"} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
++        %3 = tosa.apply_scale %2, %cst, %cst_0 {rounding_mode = SINGLE_ROUND} : (vector<2xi32>, vector<2xi32>, vector<2xi8>) -> vector<2xi32>
+         vector.store %3, %1[%c0] : memref<2xi32>, vector<2xi32>
+         return
+       }
+diff --git a/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir b/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir
+index 058c662997..a450880f63 100644
+--- a/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir
++++ b/compiler/src/iree/compiler/Codegen/VMVX/test/select_lowering_strategy.mlir
+@@ -127,7 +127,7 @@ func.func @fusion_quant_matmul_generic() attributes {hal.executable.target = #ex
+     %16 = arith.muli %in_1, %c-128_i32 : i32
+     %17 = arith.subi %in_0, %16 : i32
+     %18 = arith.addi %in, %17 : i32
+-    %19 = tosa.apply_scale %18, %c1101627623_i32, %c36_i8 {rounding_mode = "DOUBLE_ROUND"} : (i32, i32, i8) -> i32
++    %19 = tosa.apply_scale %18, %c1101627623_i32, %c36_i8 {rounding_mode = DOUBLE_ROUND} : (i32, i32, i8) -> i32
+     %20 = arith.addi %19, %c-128_i32 : i32
+     %21 = arith.cmpi slt, %20, %c-128_i32 : i32
+     %22 = arith.select %21, %c-128_i32, %20 : i32
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
+index 6f5a6bc838..c2ba7f54a6 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
+@@ -2289,6 +2289,8 @@ private:
+                                 ctx, "iree_byte_span_t")),
+                             memberName, call)
+                         .getResult();
++    auto byteSpanValue =
++        cast<TypedValue<emitc::LValueType>>(byteSpan);
+ 
+     // alloca_(0) returns NULL in some configurations on Windows. Make sure to
+     // allocate at least one byte to get a valid pointer.
+@@ -2329,13 +2331,13 @@ private:
+     // byteSpan.data_length = SIZE;
+     emitc_builders::structMemberAssign(builder, loc,
+                                        /*memberName=*/"data_length",
+-                                       /*operand=*/byteSpan,
++                                       /*operand=*/byteSpanValue,
+                                        /*value=*/size.value);
+ 
+     // byteSpan.data = byteSpan_data
+     emitc_builders::structMemberAssign(builder, loc,
+                                        /*memberName=*/"data",
+-                                       /*operand=*/byteSpan,
++                                       /*operand=*/byteSpanValue,
+                                        /*value=*/byteSpanData);
+ 
+     // memset(byteSpanData, 0, SIZE);
+@@ -2365,13 +2367,15 @@ private:
+                              /*memberName=*/"arguments",
+                              /*operand=*/call)
+                          .getResult();
++    auto argumentsValue =
++        cast<TypedValue<emitc::LValueType>>(arguments);
+ 
+     Type bytePtrType =
+         emitc::PointerType::get(builder.getIntegerType(8, false));
+     auto uint8Ptr = emitc_builders::structMember(builder, loc,
+                                                  /*type=*/bytePtrType,
+                                                  /*memberName=*/"data",
+-                                                 /*operand=*/arguments);
++                                                 /*operand=*/argumentsValue);
+     for (size_t i = 0; i < inputTypes.size(); i++) {
+       BlockArgument arg = funcOp.getArgument(i + inputOffset);
+ 
+@@ -2440,13 +2444,15 @@ private:
+         emitc::LValueType::get(emitc::OpaqueType::get(ctx, "iree_byte_span_t")),
+         /*memberName=*/"results",
+         /*operand=*/call);
++    auto resultsValue =
++        cast<TypedValue<emitc::LValueType>>(results.getResult());
+ 
+     Type bytePtrType =
+         emitc::PointerType::get(builder.getIntegerType(8, false));
+     auto uint8Ptr = emitc_builders::structMember(builder, loc,
+                                                  /*type=*/bytePtrType,
+                                                  /*memberName=*/"data",
+-                                                 /*operand=*/results);
++                                                 /*operand=*/resultsValue);
+ 
+     for (size_t i = 0; i < resultTypes.size(); i++) {
+       BlockArgument arg = funcOp.getArgument(i + resultOffset);
+@@ -2507,6 +2513,8 @@ private:
+             emitc::OpaqueType::get(ctx, "iree_vm_module_t"))),
+         /*memberName=*/"module",
+         /*operand=*/import);
++    auto importModuleValue =
++        cast<TypedValue<emitc::LValueType>>(importModule.getResult());
+ 
+     // EmitC can't emit function pointers, so we need to fallback to a typedef
+     // currently. This and the `EMITC_CALL_INDIRECT` macro can be replaced with
+@@ -2516,8 +2524,10 @@ private:
+     auto beginCall =
+         builder
+             .create<emitc::MemberOfPtrOp>(loc, emitc::LValueType::get(type),
+-                                          "begin_call", importModule)
++                                          "begin_call", importModuleValue)
+             .getResult();
++    auto beginCallValue =
++        cast<TypedValue<emitc::LValueType>>(beginCall);
+ 
+     returnIfError(
+         /*rewriter=*/builder,
+@@ -2525,8 +2535,8 @@ private:
+         /*callee=*/"EMITC_CALL_INDIRECT",
+         /*args=*/{},
+         /*operands=*/
+-        ArrayRef<Value>{emitc_builders::asRValue(builder, loc, beginCall),
+-                        emitc_builders::asRValue(builder, loc, importModule),
++        ArrayRef<Value>{emitc_builders::asRValue(builder, loc, beginCallValue),
++                        emitc_builders::asRValue(builder, loc, importModuleValue),
+                         stack, emitc_builders::asRValue(builder, loc, call)},
+         typeConverter.analysis);
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+index 94dbb13220..ade628d765 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+@@ -235,9 +235,10 @@ void structDefinition(OpBuilder builder, Location location,
+ Value structMember(OpBuilder builder, Location location, Type type,
+                    StringRef memberName,
+                    TypedValue<emitc::LValueType> operand) {
+-  TypedValue<emitc::LValueType> member = builder.create<emitc::MemberOp>(
++  auto member = builder.create<emitc::MemberOp>(
+       location, emitc::LValueType::get(type), memberName, operand);
+-  return builder.create<emitc::LoadOp>(location, type, member).getResult();
++  auto memberValue = cast<TypedValue<emitc::LValueType>>(member.getResult());
++  return builder.create<emitc::LoadOp>(location, type, memberValue).getResult();
+ }
+ 
+ TypedValue<emitc::PointerType>
+@@ -246,7 +247,9 @@ structMemberAddress(OpBuilder builder, Location location,
+                     TypedValue<emitc::LValueType> operand) {
+   auto member = builder.create<emitc::MemberOp>(location, type.getPointee(),
+                                                 memberName, operand);
+-  return addressOf(builder, location, member.getResult());
++  return addressOf(
++      builder, location,
++      cast<TypedValue<emitc::LValueType>>(member.getResult()));
+ }
+ 
+ void structMemberAssign(OpBuilder builder, Location location,
+@@ -260,9 +263,10 @@ void structMemberAssign(OpBuilder builder, Location location,
+ Value structPtrMember(OpBuilder builder, Location location, Type type,
+                       StringRef memberName,
+                       TypedValue<emitc::LValueType> operand) {
+-  TypedValue<emitc::LValueType> member = builder.create<emitc::MemberOfPtrOp>(
++  auto member = builder.create<emitc::MemberOfPtrOp>(
+       location, emitc::LValueType::get(type), memberName, operand);
+-  return builder.create<emitc::LoadOp>(location, type, member).getResult();
++  auto memberValue = cast<TypedValue<emitc::LValueType>>(member.getResult());
++  return builder.create<emitc::LoadOp>(location, type, memberValue).getResult();
+ }
+ 
+ TypedValue<emitc::PointerType>
+@@ -271,7 +275,9 @@ structPtrMemberAddress(OpBuilder builder, Location location,
+                        TypedValue<emitc::LValueType> operand) {
+   auto member = builder.create<emitc::MemberOfPtrOp>(
+       location, emitc::LValueType::get(type.getPointee()), memberName, operand);
+-  return addressOf(builder, location, member.getResult());
++  return addressOf(
++      builder, location,
++      cast<TypedValue<emitc::LValueType>>(member.getResult()));
+ }
+ 
+ void structPtrMemberAssign(OpBuilder builder, Location location,

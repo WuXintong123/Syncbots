@@ -1,0 +1,119 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+index cd8d08df66..ee5cb22520 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+@@ -70,6 +70,10 @@ static bool predicateRewrite(StringRef name,
+ static bool predicateF32Cast(StringRef name,
+                              IREE::HAL::ExecutableTargetAttr target) {
+   (void)target; // Currently unused.
++  StringRef acos = math::AcosOp::getOperationName();
++  StringRef acosh = math::AcoshOp::getOperationName();
++  StringRef asin = math::AsinOp::getOperationName();
++  StringRef asinh = math::AsinhOp::getOperationName();
+   StringRef atan = math::AtanOp::getOperationName();
+   StringRef atan2 = math::Atan2Op::getOperationName();
+   StringRef cos = math::CosOp::getOperationName();
+@@ -83,7 +87,8 @@ static bool predicateF32Cast(StringRef name,
+   StringRef cbrt = math::CbrtOp::getOperationName();
+   StringRef erf = math::ErfOp::getOperationName();
+   return llvm::is_contained(
+-      {atan, atan2, tanh, log, log2, log1p, erf, exp, expm1, cbrt, sin, cos},
++      {acos, acosh, asin, asinh, atan, atan2, tanh, log, log2, log1p, erf, exp,
++       expm1, cbrt, sin, cos},
+       name);
+ }
+ 
+@@ -169,7 +174,7 @@ public:
+ 
+     populateMathF32ExpansionPatterns(patterns, [target](StringRef name) {
+       return predicateF32Cast(name, target);
+-    });
++    }, PatternBenefit(2));
+ 
+     populateMathPolynomialApproximationPatterns(
+         patterns,
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/math_transform.mlir b/compiler/src/iree/compiler/Codegen/Common/test/math_transform.mlir
+index c1c4654929..066ba46327 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/math_transform.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/math_transform.mlir
+@@ -58,6 +58,62 @@ func.func @rewrite_erf(%arg0: f16) -> f16 attributes {
+ 
+ // -----
+ 
++// CHECK-LABEL: @rewrite_acos_f16
++func.func @rewrite_acos_f16(%arg0: f16) -> f16 attributes {
++  hal.executable.target = #hal.executable.target<"llvm-cpu", "xyz", {target_triple = "x86_64-xyz-xyz"}>
++} {
++  // CHECK: %[[EXT:.*]] = arith.extf %arg0 : f16 to f32
++  // CHECK: math.fma {{.*}} : f32
++  // CHECK: %[[TRUNC:.*]] = arith.truncf {{.*}} : f32 to f16
++  // CHECK: return %[[TRUNC]] : f16
++  %0 = math.acos %arg0 : f16
++  return %0 : f16
++}
++
++// -----
++
++// CHECK-LABEL: @rewrite_acosh_f16
++func.func @rewrite_acosh_f16(%arg0: f16) -> f16 attributes {
++  hal.executable.target = #hal.executable.target<"llvm-cpu", "xyz", {target_triple = "x86_64-xyz-xyz"}>
++} {
++  // CHECK: %[[EXT:.*]] = arith.extf %arg0 : f16 to f32
++  // CHECK: math.fma %[[EXT]], %[[EXT]], {{.*}} : f32
++  // CHECK: %[[TRUNC:.*]] = arith.truncf {{.*}} : f32 to f16
++  // CHECK: return %[[TRUNC]] : f16
++  %0 = math.acosh %arg0 : f16
++  return %0 : f16
++}
++
++// -----
++
++// CHECK-LABEL: @rewrite_asin_f16
++func.func @rewrite_asin_f16(%arg0: f16) -> f16 attributes {
++  hal.executable.target = #hal.executable.target<"llvm-cpu", "xyz", {target_triple = "x86_64-xyz-xyz"}>
++} {
++  // CHECK: %[[EXT:.*]] = arith.extf %arg0 : f16 to f32
++  // CHECK: math.fma {{.*}} : f32
++  // CHECK: %[[TRUNC:.*]] = arith.truncf {{.*}} : f32 to f16
++  // CHECK: return %[[TRUNC]] : f16
++  %0 = math.asin %arg0 : f16
++  return %0 : f16
++}
++
++// -----
++
++// CHECK-LABEL: @rewrite_asinh_f16
++func.func @rewrite_asinh_f16(%arg0: f16) -> f16 attributes {
++  hal.executable.target = #hal.executable.target<"llvm-cpu", "xyz", {target_triple = "x86_64-xyz-xyz"}>
++} {
++  // CHECK: %[[EXT:.*]] = arith.extf %arg0 : f16 to f32
++  // CHECK: math.fma %[[EXT]], %[[EXT]], {{.*}} : f32
++  // CHECK: %[[TRUNC:.*]] = arith.truncf {{.*}} : f32 to f16
++  // CHECK: return %[[TRUNC]] : f16
++  %0 = math.asinh %arg0 : f16
++  return %0 : f16
++}
++
++// -----
++
+ // CHECK-LABEL: func.func @erf_fastmath
+ func.func @erf_fastmath(%arg0: f32) -> f32 attributes {
+   hal.executable.target = #hal.executable.target<"rocm", "rocm-hsaco-fb", {target_triple = "amdgcn-amd-amdhsa"}>
+diff --git a/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp b/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
+index 50e8d44bca..efa5d2cb38 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
++++ b/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
+@@ -76,6 +76,13 @@ struct DropUnitDimsFromCollapseOfExpand
+     ArrayRef<int64_t> outShape = collapseOp.getType().getShape();
+     SmallVector<int64_t> interToOutMap(expandOp.getType().getRank());
+ 
++    if (outShape.empty()) {
++      rewriter.replaceOpWithNewOp<tensor::CollapseShapeOp>(
++          collapseOp, collapseOp.getType(), expandOp.getSrc(),
++          collapseReassoc);
++      return success();
++    }
++
+     // Construct a set of dimensions (with respect to the intermediate
+     // shape) that are unit length and get collapsed away by the final
+     // `collapseOp` op.

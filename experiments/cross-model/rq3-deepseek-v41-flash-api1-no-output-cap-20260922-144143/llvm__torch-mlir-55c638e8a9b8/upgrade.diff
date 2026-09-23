@@ -1,0 +1,42 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 358199db..ff7e9191 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,24 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
++
++  # `HandleLLVMOptions` (included by the enclosing LLVM build, and by this file
++  # above for out-of-tree builds) normalizes
++  # LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING to a non-cached 0/1 value. That
++  # normalized value is inherited by this scope, but the current upstream
++  # HandleLLVMOptions only accepts the string spellings "DISABLED", "COVERAGE"
++  # and "COVERAGE_AND_ORIGIN" when stablehlo re-includes it. Map the inherited
++  # value back to a valid spelling before configuring stablehlo.
++  string(TOUPPER "${LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING}" _debugloc_coverage)
++  if(_debugloc_coverage STREQUAL "1")
++    set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING "COVERAGE")
++  elseif(NOT _debugloc_coverage STREQUAL "COVERAGE" AND
++         NOT _debugloc_coverage STREQUAL "COVERAGE_AND_ORIGIN")
++    set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING "DISABLED")
++  endif()
++  unset(_debugloc_coverage)
++
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

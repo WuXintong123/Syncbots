@@ -1,0 +1,80 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+index 474998d7c7..5968be438c 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "iree/compiler/Codegen/Common/FastMathPatterns.h"
+ #include "iree/compiler/Codegen/Common/Passes.h"
++#include "llvm/ADT/SmallVector.h"
+ #include "mlir/Dialect/Arith/IR/Arith.h"
+ #include "mlir/Dialect/Math/Transforms/Approximation.h"
+ #include "mlir/Dialect/Math/Transforms/Passes.h"
+@@ -22,36 +23,24 @@ namespace mlir::iree_compiler {
+ static void populateMathFunctionsRewritePatterns(
+     RewritePatternSet &patterns,
+     const std::function<bool(StringRef)> &predicate) {
+-  if (predicate(math::TanOp::getOperationName())) {
+-    populateExpandTanPattern(patterns);
+-  }
+-  if (predicate(math::SinhOp::getOperationName())) {
+-    populateExpandSinhPattern(patterns);
+-  }
+-  if (predicate(math::CoshOp::getOperationName())) {
+-    populateExpandCoshPattern(patterns);
+-  }
+-  if (predicate(math::AsinhOp::getOperationName())) {
+-    populateExpandAsinhPattern(patterns);
+-  }
+-  if (predicate(math::AcoshOp::getOperationName())) {
+-    populateExpandAcoshPattern(patterns);
+-  }
+-  if (predicate(math::AtanhOp::getOperationName())) {
+-    populateExpandAtanhPattern(patterns);
+-  }
+-  if (predicate(math::PowFOp::getOperationName())) {
+-    populateExpandPowFPattern(patterns);
+-  }
+-  if (predicate(math::FPowIOp::getOperationName())) {
+-    populateExpandFPowIPattern(patterns);
+-  }
+-  if (predicate(math::Exp2Op::getOperationName())) {
+-    populateExpandExp2FPattern(patterns);
+-  }
+-  if (predicate(math::RoundEvenOp::getOperationName())) {
+-    populateExpandRoundEvenPattern(patterns);
+-  }
++  SmallVector<StringRef> opMnemonics;
++  auto addIfEnabled = [&](StringRef operationName) {
++    if (predicate(operationName)) {
++      opMnemonics.push_back(operationName.drop_front(5));
++    }
++  };
++
++  addIfEnabled(math::TanOp::getOperationName());
++  addIfEnabled(math::SinhOp::getOperationName());
++  addIfEnabled(math::CoshOp::getOperationName());
++  addIfEnabled(math::AsinhOp::getOperationName());
++  addIfEnabled(math::AcoshOp::getOperationName());
++  addIfEnabled(math::AtanhOp::getOperationName());
++  addIfEnabled(math::PowFOp::getOperationName());
++  addIfEnabled(math::FPowIOp::getOperationName());
++  addIfEnabled(math::Exp2Op::getOperationName());
++  addIfEnabled(math::RoundEvenOp::getOperationName());
++  math::populateExpansionPatterns(patterns, opMnemonics);
+ }
+ 
+ static bool predicateRewrite(StringRef name,
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 7824dc49dd..d84197ac2e 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -1054,7 +1054,7 @@ void ConvertToLLVMPass::runOnOperation() {
+   populateAffineToStdConversionPatterns(patterns);
+   populateSCFToControlFlowConversionPatterns(patterns);
+   cf::populateControlFlowToLLVMConversionPatterns(typeConverter, patterns);
+-  populateExpandTanhPattern(patterns);
++  math::populateExpansionPatterns(patterns, {"tanh"});
+ 
+   populateComplexToLLVMConversionPatterns(typeConverter, patterns);
+   populateMathToLLVMConversionPatterns(typeConverter, patterns);

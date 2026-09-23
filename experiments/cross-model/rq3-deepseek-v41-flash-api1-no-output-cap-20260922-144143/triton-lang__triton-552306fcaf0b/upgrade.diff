@@ -1,0 +1,19 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 4faf2ea91f..46ef2941aa 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-ac5dc54d509169d387fcfd495d71853d81c46484
++979132a02d146ec79e2f046e31877516d7f32d20
+diff --git a/python/src/llvm.cc b/python/src/llvm.cc
+index fa93102ff7..2941d87f97 100644
+--- a/python/src/llvm.cc
++++ b/python/src/llvm.cc
+@@ -133,7 +133,6 @@ createTargetMachine(llvm::Module *module, std::string proc,
+   bool disableLLVMOpt = mlir::triton::tools::getBoolEnv("DISABLE_LLVM_OPT");
+   if (enable_fp_fusion)
+     opt.AllowFPOpFusion = llvm::FPOpFusion::Fast;
+-  opt.NoInfsFPMath = false;
+   opt.NoNaNsFPMath = true;
+   opt.TrapUnreachable = true;
+   opt.MCOptions.AsmVerbose = true;

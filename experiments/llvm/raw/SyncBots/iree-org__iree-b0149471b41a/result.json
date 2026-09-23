@@ -1,0 +1,84 @@
+{
+  "instance_id": "iree-org__iree-b0149471b41a",
+  "repo": "iree-org/iree",
+  "commit_hash": "b0149471b41ac365001d36ef0c9a248b2ecd5311",
+  "parent_commit": "020f6bed41819712f47bf63702fa3472d464807e",
+  "llvm_hash_before": "f306525759aeb6b9c081e1885849fcb5fca0575f",
+  "llvm_hash_after": "8be29edc20dfb19245ab8cf49669c80125ece4f5",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 3,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'cmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-b0149471b41a/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-b0149471b41a/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-b0149471b41a",
+  "diff_stat": {
+    "total": {
+      "insertions": 6,
+      "deletions": 1,
+      "files_changed": 2
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/LLVMCPU/DispatchABI.cpp": {
+        "insertions": 5,
+        "deletions": 0
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "+ iree-opt '--pass-pipeline=builtin.module(hal.executable(hal.executable.variant(builtin.module(iree-convert-to-nvvm))))' --iree-gpu-test-target=sm_60 --split-input-file external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir:474:11: error: CHECK: expected string not found in input\n// CHECK: nvvm.barrier0\n          ^\n<stdin>:455:36: note: scanning from here\n...\n+ iree-opt --split-input-file --iree-gpu-test-target=sm_60 --iree-codegen-llvmgpu-configuration-pipeline --iree-codegen-llvmgpu-nvvm-lowering-pipeline external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir\n+ FileCheck external/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir:329:11: error: CHECK: expected string not found in input\n// CHECK: nvvm.barrier0\n          ^\n<stdin>:6636:73: note: scanning from here\n...\n nvvm.barrier\n ^\nexternal/repos/iree/compiler/src/iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir:375:11: error: CHECK: expected string not found in input\n// CHECK: nvvm.barrier0\n          ^\n<stdin>:6775:73: note: scanning from here\n...\n\nThe following tests FAILED:\n\t423 - iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir.test (Failed) iree/compiler/Codegen/LLVMGPU/test test-type=lit-test\n\t442 - iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir.test (Failed) iree/compiler/Codegen/LLVMGPU/test test-type=lit-test\n...\nnoasan                                                                 =   0.64 sec*proc (1 test)\nnomsan                                                                 =   0.64 sec*proc (1 test)\nnoriscv                                                                = 204.70 sec*proc (60 tests)\nnotsan                                                                 =   0.64 sec*proc (1 test)\nnoubsan                                                                =   0.64 sec*proc (1 test)\nnowasm                                                                 = 238.49 sec*proc (147 tests)\nrequires-dtz                                                           =   0.25 sec*proc (1 test)\nrequires-filesystem                                                    =   1.09 sec*proc (4 tests)\ntest-type=check-test                                                   = 146.21 sec*proc (423 tests)\ntest-type=lit-test                                                     = 647.55 sec*proc (1150 tests)\n\nTotal Test time (real) = 152.33 sec\n\nThe following tests FAILED:\n\t423 - iree/compiler/Codegen/LLVMGPU/test/convert_to_nvvm.mlir.test (Failed) iree/compiler/Codegen/LLVMGPU/test test-type=lit-test\n\t442 - iree/compiler/Codegen/LLVMGPU/test/nvvm_pipeline_test.mlir.test (Failed) iree/compiler/Codegen/LLVMGPU/test test-type=lit-test\n\n+ ctest --test-dir build --timeout 900 --output-on-failure --no-tests=error --label-exclude '(^nodocker$|^driver=vulkan$|^driver=metal$|^driver=cuda$|^driver=hip$|^vulkan_uses_vk_khr_shader_float16_int8$|^requires-gpu|^requires-gpu-sm80$|^requires-gpu-cdna3$|^requires-gpu-cdna4$|^requires-gpu-rdna3$|^requires-gpu-rdna4$|^requires-multiple-devices$)' --exclude-regex '(^iree/samples/custom_dispatch/cpu/embedded/example_hal.mlir.test$|^iree/samples/custom_dispatch/cpu/embedded/example_stream.mlir.test$|^iree/samples/custom_dispatch/cpu/embedded/example_transform.mlir.test$)'\nErrors while running CTest\n",
+  "start_time": "2026-09-17T08:12:43.363769+08:00",
+  "end_time": "2026-09-17T09:01:54.101373+08:00",
+  "duration_sec": 2950.74
+}

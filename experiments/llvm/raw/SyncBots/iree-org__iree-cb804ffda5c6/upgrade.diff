@@ -1,0 +1,26 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+index 23f2fb84a1..4034c5c14d 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+@@ -92,6 +92,8 @@ struct ConvertToNVVMPass final
+             return static_cast<unsigned>(NVVM::NVVMMemorySpace::Shared);
+           case gpu::AddressSpace::Private:
+             return 0;
++          case gpu::AddressSpace::Constant:
++            return static_cast<unsigned>(NVVM::NVVMMemorySpace::Constant);
+           }
+           llvm_unreachable("unknown address space enum value");
+           return 0;
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+index 47b09535f4..57af2c2021 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+@@ -273,6 +273,8 @@ struct ConvertToROCDLPass final
+             return 3;
+           case gpu::AddressSpace::Private:
+             return 5;
++          case gpu::AddressSpace::Constant:
++            return 4;
+           }
+           llvm_unreachable("unknown address space enum value");
+           return 0;

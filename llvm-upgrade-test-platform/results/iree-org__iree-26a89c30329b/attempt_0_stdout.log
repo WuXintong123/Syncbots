@@ -1,9 +1,0 @@
-Only the one file we already fixed. 
-
-Here's a summary of the change:
-
-**File modified:** `compiler/plugins/input/TOSA/InputConversion/Passes.cpp:56`
-
-**Change:** Updated TOSA profile names from the old enum values (`"bi"`, `"mi"`, `"mt"`) to the new ones (`"pro_int"`, `"pro_fp"`).
-
-**Reason:** The TOSA validation pass underwent a significant refactor in commit `11468c3b072c` ([mlir][tosa] Add profile-based operation validation). The old `TosaProfileEnum` with values `BaseInference`/`MainInference`/`MainTraining` (string aliases `bi`/`mi`/`mt`) was removed and replaced by a new `Profile` enum with values `pro_int`/`pro_fp`/`none`. Additionally, a new `extension` concept was added alongside profiles. The old profile strings would cause `symbolizeProfile()` to fail and `signalPassFailure()` in `configLevelAndProfile()`. Using `{"pro_int", "pro_fp"}` enables both integer and floating-point profiles, which is the equivalent of the old "accept all profiles" behavior.

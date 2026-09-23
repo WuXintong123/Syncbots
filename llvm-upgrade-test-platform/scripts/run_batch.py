@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
 批量运行 LLVM 升级测试：从 data/results.jsonl 中随机抽样，
-支持 claudecode / codex / custom 三种升级工具。
+仅支持 Codex，按三类消融类别运行。
 
 用法:
-  # 从 results.jsonl 随机抽取 20 条，用 Claude Code 测试
-  python run_batch.py --tool claudecode --sample-size 20 --seed 42
+  # category1: 有知识库，无 Codex 会话内编译驱动
+  python run_batch.py --test-category category1 --sample-size 20 --seed 42
 
   # 只测试 stablehlo 仓库，最多 5 条
   python run_batch.py --tool codex --repo-filter openxla/stablehlo --sample-size 5
 
-  # 用自定义工具跑全部（不抽样）
-  python run_batch.py --tool custom --sample-size 0
+  # category2: 无知识库，有编译驱动
+  python run_batch.py --test-category category2 --sample-size 20 --seed 42
+
+  # syncbots: 有知识库，有编译驱动
+  python run_batch.py --test-category syncbots --sample-size 20 --seed 42
 
 流程:
   1. 从 data/results.jsonl 加载全部实例，按需随机抽样
@@ -27,6 +30,13 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+_PLATFORM_ROOT = Path(__file__).resolve().parents[1]
+if str(_PLATFORM_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PLATFORM_ROOT))
+
+from codex_kb_runner import CATEGORY_PROFILES, EVALUATION_PROTOCOL, PROMPT_PROFILES, validate_result_profile
 
 _CST = timezone(timedelta(hours=8))
 
@@ -35,6 +45,18 @@ def load_pool(data_dir: str, repo_filter: list[str] | None = None) -> list[dict]
     """从 data/results.jsonl 加载全部候选实例。"""
     path = os.path.join(data_dir, "results.jsonl")
     if not os.path.isfile(path):
+        path = os.path.join(data_dir, "all-qualified.jsonl")
+    if not os.path.isfile(path):
+        paths = sorted(os.path.join(data_dir, n) for n in os.listdir(data_dir) if n.endswith("-qualified.jsonl")) if os.path.isdir(data_dir) else []
+        if paths:
+            pool = []
+            for candidate in paths:
+                with open(candidate) as f:
+                    for line in f:
+                        if line.strip():
+                            try: pool.append(json.loads(line))
+                            except json.JSONDecodeError: pass
+            return [x for x in pool if not repo_filter or x.get("repo") in repo_filter]
         return []
     pool = []
     with open(path) as f:
@@ -68,8 +90,14 @@ def sample_instances(
     return rng.sample(pool, sample_size)
 
 
-def load_existing_ids(results_dir: str, tool: str) -> set[str]:
-    """加载已有结果中属于指定 tool 的 instance_id。"""
+def load_existing_ids(
+    results_dir: str,
+    tool: str,
+    test_category: str,
+    evaluation_protocol: str = EVALUATION_PROTOCOL,
+    prompt_profile: str = "standard",
+) -> set[str]:
+    """加载已有结果中属于指定 tool/category 的 instance_id。"""
     path = os.path.join(results_dir, "results.jsonl")
     if not os.path.isfile(path):
         return set()
@@ -81,7 +109,10 @@ def load_existing_ids(results_dir: str, tool: str) -> set[str]:
                 continue
             try:
                 obj = json.loads(line)
-                if obj.get("tool", "custom") == tool:
+                if (obj.get("tool", "codex") == tool
+                        and obj.get("test_category", "category1") == test_category
+                        and obj.get("evaluation_protocol") == evaluation_protocol
+                        and obj.get("prompt_profile", "standard") == prompt_profile):
                     seen.add(obj.get("instance_id", ""))
             except json.JSONDecodeError:
                 continue
@@ -94,11 +125,12 @@ def run_one(
     results_dir: str,
     instance_id: str,
     tool: str,
-    max_attempts: int,
     timeout: int,
     config: str | None,
-    llm_config: str | None,
-    model: str | None,
+    test_category: str,
+    max_builds: int,
+    max_validations: int,
+    prompt_profile: str = "standard",
 ) -> int:
     cmd = [
         sys.executable, "-u",
@@ -107,17 +139,16 @@ def run_one(
         "--results-dir", results_dir,
         "--instance-id", instance_id,
         "--tool", tool,
-        "--max-attempts", str(max_attempts),
-        "--timeout", str(timeout),
     ]
     if config:
         cmd.extend(["--config", config])
-    if llm_config:
-        cmd.extend(["--llm-config", llm_config])
-    if model:
-        cmd.extend(["--model", model])
+    cmd.extend(["--test-category", test_category, "--prompt-profile", prompt_profile,
+                "--max-builds", str(max_builds),
+                "--max-validations", str(max_validations)])
 
     try:
+        cmd.extend(["--tool-timeout", str(timeout)])
+        # Allow a short process-cleanup margin beyond the Codex session limit.
         r = subprocess.run(cmd, timeout=timeout + 600)
         return r.returncode
     except subprocess.TimeoutExpired:
@@ -142,7 +173,7 @@ def load_all_results(results_dir: str, tool_filter: str | None = None) -> list[d
                 continue
             try:
                 obj = json.loads(line)
-                if tool_filter and obj.get("tool", "custom") != tool_filter:
+                if tool_filter and obj.get("tool", "codex") != tool_filter:
                     continue
                 results.append(obj)
             except json.JSONDecodeError:
@@ -156,15 +187,22 @@ def compute_summary(results: list[dict], tool: str) -> dict:
         return {
             "tool": tool, "total": 0, "passed": 0, "failed": 0,
             "build_success": 0, "test_success": 0, "test_ran": 0,
+            "knowledge_runs": 0, "knowledge_delivery_success": 0,
+            "knowledge_delivery_rate": 0,
             "pass_rate": 0, "build_success_rate": 0, "test_pass_rate": 0,
-            "avg_attempts": 0, "total_duration_sec": 0, "avg_duration_sec": 0,
+            "total_duration_sec": 0, "avg_duration_sec": 0,
         }
 
     passed = sum(1 for r in results if r.get("status") == "pass")
     build_ok = sum(1 for r in results if r.get("build_ok") is True)
     test_ok = sum(1 for r in results if r.get("test_ok") is True)
     test_ran = sum(1 for r in results if r.get("test_ok") is not None)
-    total_attempts = sum(r.get("upgrade_attempts", 0) for r in results)
+    knowledge_runs = sum(1 for r in results if r.get("knowledge_enabled") is True)
+    knowledge_delivery_success = sum(
+        1 for r in results
+        if r.get("knowledge_enabled") is True
+        and r.get("knowledge_delivery_ok") is True
+    )
     total_dur = sum(r.get("duration_sec", 0) for r in results)
 
     return {
@@ -175,10 +213,14 @@ def compute_summary(results: list[dict], tool: str) -> dict:
         "build_success": build_ok,
         "test_success": test_ok,
         "test_ran": test_ran,
+        "knowledge_runs": knowledge_runs,
+        "knowledge_delivery_success": knowledge_delivery_success,
+        "knowledge_delivery_rate": round(
+            knowledge_delivery_success / knowledge_runs, 4,
+        ) if knowledge_runs else 0,
         "pass_rate": round(passed / total, 4),
         "build_success_rate": round(build_ok / total, 4),
         "test_pass_rate": round(test_ok / test_ran, 4) if test_ran else 0,
-        "avg_attempts": round(total_attempts / total, 2),
         "total_duration_sec": round(total_dur, 2),
         "avg_duration_sec": round(total_dur / total, 2),
     }
@@ -186,12 +228,17 @@ def compute_summary(results: list[dict], tool: str) -> dict:
 
 def generate_report(results: list[dict], summary: dict, tool: str) -> str:
     now = datetime.now(_CST).strftime("%Y-%m-%d %H:%M CST")
-    tool_label = {"claudecode": "Claude Code", "codex": "Codex", "custom": "llvm-upgrader (custom)"}.get(tool, tool)
+    tool_label = "Codex"
 
     lines = [
         "# LLVM 升级测试报告",
         "",
         f"**升级工具:** {tool_label}",
+        f"**测试类别:** {summary.get('test_category', '?')}",
+        f"**类别语义:** {summary.get('label', '?')}",
+        f"**知识库:** {'启用' if summary.get('knowledge_enabled') else '禁用'}",
+        f"**Codex 编译驱动:** {'启用' if summary.get('compile_driver_enabled') else '禁用'}",
+        f"**评测协议:** {summary.get('evaluation_protocol', '?')}",
         f"**生成时间:** {now}",
         "",
         "## 汇总",
@@ -204,7 +251,8 @@ def generate_report(results: list[dict], summary: dict, tool: str) -> str:
         f"| 通过率 | {summary['pass_rate']:.2%} |",
         f"| 构建成功率 | {summary['build_success_rate']:.2%} |",
         f"| 测试通过率 | {summary['test_pass_rate']:.2%} |",
-        f"| 平均升级次数 | {summary['avg_attempts']:.1f} |",
+        f"| MCP 知识交付 | "
+        f"{summary['knowledge_delivery_success']}/{summary['knowledge_runs']} |",
         f"| 平均耗时 (秒) | {summary['avg_duration_sec']:.0f} |",
         f"| 总耗时 (秒) | {summary['total_duration_sec']:.0f} |",
         "",
@@ -231,22 +279,23 @@ def generate_report(results: list[dict], summary: dict, tool: str) -> str:
         "",
         "## 详细结果",
         "",
-        "| Instance ID | 仓库 | 状态 | 升级次数 | 构建 | 测试 | 耗时 | 开始时间 | 结束时间 |",
-        "|-------------|------|------|----------|------|------|------|----------|----------|",
+        "| Instance ID | 仓库 | 状态 | Codex 调用 | 最终测试次数 | 最终构建 | 最终测试 | 耗时 | 开始时间 | 结束时间 |",
+        "|-------------|------|------|------------|--------------|----------|----------|------|----------|----------|",
     ])
 
     for r in results:
         iid = r.get("instance_id", "?")
         repo = r.get("repo", "?")
         status = r.get("status", "?")
-        attempts = r.get("upgrade_attempts", "?")
+        codex_runs = r.get("codex_runs", "?")
+        test_runs = r.get("test_runs", "?")
         build = _status_icon(r.get("build_ok"))
         test = _status_icon(r.get("test_ok"))
         dur = f"{r.get('duration_sec', 0):.0f}s"
         start = _fmt_time(r.get("start_time", ""))
         end = _fmt_time(r.get("end_time", ""))
         lines.append(
-            f"| {iid} | {repo} | {status} | {attempts} "
+            f"| {iid} | {repo} | {status} | {codex_runs} | {test_runs} "
             f"| {build} | {test} | {dur} | {start} | {end} |"
         )
 
@@ -313,14 +362,17 @@ def main():
     ap = argparse.ArgumentParser(
         description="Batch run LLVM upgrade tests with random sampling from data/results.jsonl.",
     )
-    ap.add_argument("--data-dir", default="./data",
-                    help="Directory containing results.jsonl (default ./data)")
+    ap.add_argument("--data-dir", default="./data/qualified-dataset",
+                    help="Directory containing qualified JSONL files (default ./data/qualified-dataset)")
     ap.add_argument("--results-dir", default="./results",
                     help="Output directory for results and report")
     ap.add_argument("--config", default=None,
                     help="repos.yaml path")
-    ap.add_argument("--tool", choices=("claudecode", "codex", "custom"), default="custom",
-                    help="Upgrade tool to use (default: custom)")
+    ap.add_argument("--tool", choices=("codex",), default="codex",
+                    help="Only supported executor: codex")
+    ap.add_argument("--test-category", choices=tuple(CATEGORY_PROFILES), default="category1", help="Test category")
+    ap.add_argument("--prompt-profile", choices=PROMPT_PROFILES, default="standard",
+                    help="Opt-in prompt ablation; minimal-no-skill-v1 requires category2")
     ap.add_argument("--sample-size", type=int, default=20,
                     help="Number of instances to randomly sample (0 = all, default 20)")
     ap.add_argument("--seed", type=int, default=None,
@@ -333,19 +385,18 @@ def main():
                     help="Comma-separated indices (0-based) to pick from pool after repo-filter (skip sampling)")
     ap.add_argument("--pick", type=int, default=None,
                     help="Pick first N instances from pool (after repo-filter), no random sampling")
-    ap.add_argument("--max-attempts", type=int, default=3,
-                    help="Max upgrade attempts per instance (default 3)")
-    ap.add_argument("--timeout", type=int, default=14400,
-                    help="Timeout per instance in seconds (default 14400)")
+    ap.add_argument("--timeout", type=int, default=5400,
+                    help="Single Codex session timeout in seconds (default 5400)")
+    ap.add_argument("--max-builds", type=int, default=3,
+                    help="Maximum complete Codex build attempts (default 3)")
+    ap.add_argument("--max-validations", type=int, default=4,
+                    help="Maximum complete build/test validations in the Codex session (default 4)")
     ap.add_argument("--list", action="store_true", default=False,
                     help="List available instances (with indices) and exit without running")
     ap.add_argument("--skip-existing", action=argparse.BooleanOptionalAction, default=True,
-                    help="Skip instance_id already tested with this tool (default True, use --no-skip-existing to re-run)")
-    ap.add_argument("--llm-config", default=None,
-                    help="Path to llm_config.yaml (custom tool only)")
-    ap.add_argument("--model", default=None,
-                    help="Override LLM model (custom tool only)")
+                    help="Skip instance_id already tested with this tool/category (default True, use --no-skip-existing to re-run)")
     args = ap.parse_args()
+    validate_result_profile(args.results_dir, args.test_category, args.prompt_profile)
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
     data_dir = os.path.abspath(args.data_dir)
@@ -394,13 +445,15 @@ def main():
         print(f"Pool: {len(pool)} instances, sampled: {len(sampled)}, tool: {args.tool}")
 
     if args.skip_existing:
-        existing = load_existing_ids(results_dir, args.tool)
+        existing = load_existing_ids(results_dir, args.tool, args.test_category,
+                                     prompt_profile=args.prompt_profile)
         todo = [i for i in sampled if i.get("instance_id") not in existing]
         print(f"Already tested (this tool): {len(sampled) - len(todo)}, to run: {len(todo)}")
     else:
         todo = sampled
 
     run_ids: set[str] = set()
+    batch_rc = 0
 
     if not todo:
         print("Nothing to run.")
@@ -419,8 +472,10 @@ def main():
 
             code = run_one(
                 script_dir, data_dir, results_dir, iid,
-                args.tool, args.max_attempts, args.timeout,
-                args.config, args.llm_config, args.model,
+                args.tool, args.timeout,
+                args.config, args.test_category,
+                args.max_builds, args.max_validations,
+                args.prompt_profile,
             )
             inst_elapsed = time.time() - inst_start
             status = "PASS" if code == 0 else "FAIL"
@@ -428,6 +483,10 @@ def main():
                 passed += 1
             else:
                 failed += 1
+                # 1 means an ordinary instance validation failure. Negative
+                # values and run_instance's setup/configuration exits (2..5)
+                # indicate an execution/infrastructure failure.
+                batch_rc = max(batch_rc, 2 if code < 0 or code >= 2 else 1)
 
             batch_elapsed = time.time() - batch_start
             avg_per_inst = batch_elapsed / (idx + 1)
@@ -442,7 +501,12 @@ def main():
                 f"ETA={_fmt_duration(eta_sec)}"
             )
 
-    all_tool_results = load_all_results(results_dir, tool_filter=args.tool)
+    all_tool_results = [
+        result for result in load_all_results(results_dir, tool_filter=args.tool)
+        if (result.get("test_category", "category1") == args.test_category
+            and result.get("evaluation_protocol") == EVALUATION_PROTOCOL
+            and result.get("prompt_profile", "standard") == args.prompt_profile)
+    ]
     if run_ids:
         tool_results = [r for r in all_tool_results if r.get("instance_id") in run_ids]
     else:
@@ -451,12 +515,21 @@ def main():
 
     ts = datetime.now(_CST).strftime("%Y%m%d_%H%M%S")
 
-    summary_path = os.path.join(results_dir, f"summary_{args.tool}_{ts}.json")
+    summary["test_category"] = args.test_category
+    summary["prompt_profile"] = args.prompt_profile
+    summary["skill_enabled"] = args.prompt_profile == "standard"
+    summary["evaluation_protocol"] = EVALUATION_PROTOCOL
+    summary.update(CATEGORY_PROFILES[args.test_category])
+    summary_path = os.path.join(
+        results_dir, f"summary_{args.tool}_{args.test_category}_{ts}.json",
+    )
     with open(summary_path, "w") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
     report = generate_report(tool_results, summary, args.tool)
-    report_path = os.path.join(results_dir, f"test_report_{args.tool}_{ts}.md")
+    report_path = os.path.join(
+        results_dir, f"test_report_{args.tool}_{args.test_category}_{ts}.md",
+    )
     with open(report_path, "w") as f:
         f.write(report)
 
@@ -464,7 +537,7 @@ def main():
     print(f"Tool: {args.tool}")
     print(f"Summary: {json.dumps(summary, ensure_ascii=False, indent=2)}")
     print(f"Report: {report_path}")
-    sys.exit(0)
+    sys.exit(batch_rc)
 
 
 if __name__ == "__main__":

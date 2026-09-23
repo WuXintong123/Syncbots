@@ -1,0 +1,137 @@
+{
+  "status": "test_failure",
+  "passed": false,
+  "codex_exit_code": 0,
+  "validation": {
+    "status": "test_failure",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [],
+    "diagnostic_count": 0,
+    "duration_sec": 7.227558236569166,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "attempt": 1,
+    "fingerprint": "ea802774d19220271672184dd3ec1a056909c709f5dedf74ad5f6138ae1355de",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/platform-final/validation.log",
+    "evaluator": "independent_platform_after_agent_exit",
+    "feedback_returned_to_agent": false
+  },
+  "runtime": {
+    "repair_invocations": 3,
+    "calls": [
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      },
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      },
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      }
+    ],
+    "build_attempts": 1,
+    "validation_attempts": 1,
+    "max_builds": 1,
+    "max_validations": 1
+  },
+  "poms_preserved": true,
+  "repair_protocol": "one-feedback",
+  "agent_builds": 1,
+  "agent_validation": {
+    "attempt": 1,
+    "status": "compilation_failure",
+    "fingerprint": "b17527e336a3b1bb30587259e26b1416e0d54d5a915567f83836210cfe2782ab",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [
+      [
+        "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/checkout/src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java",
+        "90",
+        "53",
+        "cannot access com.fasterxml.jackson.core.exc.StreamReadException"
+      ]
+    ],
+    "diagnostic_count": 1,
+    "duration_sec": 3.5707121677696705,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/validation-1.log",
+    "fingerprint_after": "b17527e336a3b1bb30587259e26b1416e0d54d5a915567f83836210cfe2782ab"
+  },
+  "platform_builds": 1,
+  "source_changes": [
+    "src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java"
+  ],
+  "repair_rounds": {
+    "rounds": [
+      {
+        "round": 1,
+        "invocations": 2,
+        "changed_sources": [
+          "src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 2,
+          "calls_with_cards": 2,
+          "cards_returned": 2,
+          "card_ids": [
+            "card-1477cac043d1a589"
+          ]
+        },
+        "last_exit_code": 0
+      },
+      {
+        "round": 2,
+        "invocations": 1,
+        "changed_sources": [
+          "src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 3,
+          "calls_with_cards": 3,
+          "cards_returned": 3,
+          "card_ids": [
+            "card-1477cac043d1a589"
+          ]
+        },
+        "last_exit_code": 0
+      }
+    ],
+    "intermediate_builds": 1,
+    "delivery_complete": true,
+    "intermediate_status": "compilation_failure",
+    "changed_sources": [
+      "src/main/java/io/simplelocalize/cli/client/SimpleLocalizeClient.java"
+    ]
+  },
+  "post_feedback_edits": true,
+  "validation_passed": false,
+  "protocol_valid": true,
+  "reintroduced_upstream_types": [],
+  "knowledge_calls": 3,
+  "knowledge_delivery": {
+    "calls": 3,
+    "calls_with_cards": 3,
+    "cards_returned": 3,
+    "card_ids": [
+      "card-1477cac043d1a589"
+    ]
+  },
+  "validation_scope": "compile_and_test"
+}

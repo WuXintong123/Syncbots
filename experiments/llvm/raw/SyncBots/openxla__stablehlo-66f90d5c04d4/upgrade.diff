@@ -1,0 +1,96 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index f257fae4..11553a96 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-f01e760c08365426de95f02dc2c2dc670eb47352
++0230d63b4a8b9f420b0aaac373891df1199715a8
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+index b7cef8e2..9dff4fcd 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+@@ -43,15 +43,22 @@ namespace {
+ // create a tosa rescale op and return its result value
+ Value buildRescale(PatternRewriter &rewriter, Location loc,
+                    ShapedType outputType, Value inputVal, int32_t multiplier,
+-                   int32_t shift, int64_t inputZp, int64_t outputZp,
++  int32_t shift, int64_t inputZp, int64_t outputZp,
+                    bool doubleRound, bool scale32, bool perChannel) {
++  auto multiplierType = RankedTensorType::get({1}, rewriter.getI32Type());
++  auto shiftType = RankedTensorType::get({1}, rewriter.getI8Type());
++  Value multiplierValue = rewriter.create<ConstOp>(
++      loc, multiplierType,
++      DenseIntElementsAttr::get(multiplierType, {multiplier}));
++  Value shiftValue = rewriter.create<ConstOp>(
++      loc, shiftType, DenseIntElementsAttr::get(shiftType, {shift}));
++
+   auto rescale_op = rewriter.create<RescaleOp>(
+-      loc, outputType, inputVal,
++      loc, outputType, inputVal, multiplierValue, shiftValue,
+       rewriter.getI32IntegerAttr(static_cast<int32_t>(inputZp)),
+       rewriter.getI32IntegerAttr(static_cast<int32_t>(outputZp)),
+-      rewriter.getDenseI32ArrayAttr({multiplier}),
+-      rewriter.getDenseI8ArrayAttr({static_cast<int8_t>(shift)}),
+-      rewriter.getBoolAttr(scale32), rewriter.getBoolAttr(doubleRound),
++      rewriter.getBoolAttr(scale32),
++      rewriter.getStringAttr(doubleRound ? "DOUBLE_ROUND" : "SINGLE_ROUND"),
+       rewriter.getBoolAttr(perChannel),
+       /*input_unsigned=*/rewriter.getBoolAttr(false),
+       /*output_unsigned=*/rewriter.getBoolAttr(false));
+diff --git a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+index 11bc22ba..db2336dd 100644
+--- a/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
++++ b/stablehlo/conversions/tosa/transforms/TosaRescaleLegalizeToStablehlo.cpp
+@@ -65,13 +65,14 @@ LogicalResult ConvertTosaRescaleToStablehlo::matchAndRewrite(
+   }
+ 
+   bool scale32 = op.getScale32();
+-  bool doubleRound = op.getDoubleRound();
++  StringRef roundingMode = op.getRoundingMode();
+   bool perChannel = op.getPerChannel();
+ 
+-  if (perChannel || doubleRound || !scale32) {
++  if (perChannel || roundingMode != "SINGLE_ROUND" || !scale32) {
+     return rewriter.notifyMatchFailure(
+         op,
+-        "per_channel, double_round, or scale32=false are not yet supported");
++        "per_channel, non-single-round, or scale32=false are not yet "
++        "supported");
+   }
+ 
+   auto inputEType = inputType.getElementType();
+@@ -106,12 +107,30 @@ LogicalResult ConvertTosaRescaleToStablehlo::matchAndRewrite(
+   auto i32Type = inputType.clone(rewriter.getI32Type());
+   auto i64Type = inputType.clone(rewriter.getI64Type());
+ 
+-  // construct multiplier, shift constant values from op attrs
+-  // for scale32, multiplier is tensor of i32
++  auto multiplierConst = op.getMultiplier().getDefiningOp<ConstOp>();
++  auto shiftConst = op.getShift().getDefiningOp<ConstOp>();
++  if (!multiplierConst || !shiftConst) {
++    return rewriter.notifyMatchFailure(
++        op, "multiplier and shift must be defined by tosa.const");
++  }
++
++  auto multiplierAttr =
++      dyn_cast<DenseIntElementsAttr>(multiplierConst.getValues());
++  auto shiftAttr = dyn_cast<DenseIntElementsAttr>(shiftConst.getValues());
++  if (!multiplierAttr || !shiftAttr || multiplierAttr.getNumElements() != 1 ||
++      shiftAttr.getNumElements() != 1) {
++    return rewriter.notifyMatchFailure(
++        op, "multiplier and shift must be one-element integer constants");
++  }
++
++  // Construct multiplier and shift constant values from operand constants.
++  // For scale32, multiplier is a tensor of i32.
+   Value multiplier = getStablehloConstantOp(
+-      rewriter, loc, DenseElementsAttr::get(i32Type, op.getMultiplier()));
++      rewriter, loc,
++      DenseElementsAttr::get(i32Type, multiplierAttr.getValues<APInt>()[0]));
+   Value shift = getStablehloConstantOp(
+-      rewriter, loc, DenseElementsAttr::get(i8Type, op.getShift()));
++      rewriter, loc,
++      DenseElementsAttr::get(i8Type, shiftAttr.getValues<APInt>()[0]));
+ 
+   // construct inputZp and outputZp from op attrs
+   Value inputZpI32 = getStablehloConstantOp(

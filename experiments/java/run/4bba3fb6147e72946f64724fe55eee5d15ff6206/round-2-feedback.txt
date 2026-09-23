@@ -1,0 +1,164 @@
+
+ACTUAL INTERMEDIATE BUILD RESULT:
+{"attempt": 1, "status": "compilation_failure", "fingerprint": "184e04d06c69f6b596e27f4fd9d75b5cb9ed8459cf41e8084f723192cde26076", "passed": false, "exit_code": 1, "diagnostics": [["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java", "20", "2", "cannot find symbol"], ["${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java", "6", "24", "package javax.annotation does not exist"]], "diagnostic_count": 2, "duration_sec": 3.671404644846916, "diagnostic_metric": "observed only; not a semantic error-fix rate", "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/validation-1.log", "fingerprint_after": "184e04d06c69f6b596e27f4fd9d75b5cb9ed8459cf41e8084f723192cde26076"}
+ACTUAL INTERMEDIATE BUILD LOG:
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for de.hilling.junit.cdi:cdi-test-docs:jar:3.2.2-SNAPSHOT
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.hibernate:hibernate-entitymanager:jar -> version 5.5.7.Final vs 5.6.0.Final @ de.hilling.junit.cdi:cdi-test:3.2.2-SNAPSHOT, ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/pom.xml, line 250, column 25
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for de.hilling.junit.cdi:cdi-test:pom:3.2.2-SNAPSHOT
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.hibernate:hibernate-entitymanager:jar -> version 5.5.7.Final vs 5.6.0.Final @ line 250, column 25
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] Inspecting build with total of 11 modules...
+[INFO] Installing Nexus Staging features:
+[INFO]   ... total of 5 executions of maven-deploy-plugin replaced with nexus-staging-maven-plugin
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] CDI Test                                                           [pom]
+[INFO] cdi-test-docs                                                      [jar]
+[INFO] cdi-test-api                                                       [jar]
+[INFO] cdi-test-core                                                      [jar]
+[INFO] cdi-test-jee                                                       [jar]
+[INFO] CDI Test Microprofile Extension                                    [jar]
+[INFO] integration-tests                                                  [pom]
+[INFO] test-core                                                          [jar]
+[INFO] test-jee                                                           [jar]
+[INFO] test-jsf-war                                                       [war]
+[INFO] CDI Test Microprofile Integration Tests                            [war]
+[INFO] 
+[INFO] -------------------< de.hilling.junit.cdi:cdi-test >--------------------
+[INFO] Building CDI Test 3.2.2-SNAPSHOT                                  [1/11]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ cdi-test ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.7:prepare-agent (prepare-agent) @ cdi-test ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/target/jacoco.exec
+[INFO] 
+[INFO] --- jandex-maven-plugin:1.2.1:jandex (make-index) @ cdi-test ---
+[INFO] [SKIP] Cannot process fileset in directory: ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/target/classes. Directory does not exist!
+[INFO] 
+[INFO] -----------------< de.hilling.junit.cdi:cdi-test-docs >-----------------
+[INFO] Building cdi-test-docs 3.2.2-SNAPSHOT                             [2/11]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ cdi-test-docs ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.7:prepare-agent (prepare-agent) @ cdi-test-docs ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/docs/target/jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ cdi-test-docs ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/docs/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ cdi-test-docs ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- jandex-maven-plugin:1.2.1:jandex (make-index) @ cdi-test-docs ---
+[INFO] [SKIP] Cannot process fileset in directory: ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/docs/target/classes. Directory does not exist!
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ cdi-test-docs ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/docs/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:testCompile (default-testCompile) @ cdi-test-docs ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.22.2:test (default-test) @ cdi-test-docs ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -----------------< de.hilling.junit.cdi:cdi-test-api >------------------
+[INFO] Building cdi-test-api 3.2.2-SNAPSHOT                              [3/11]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ cdi-test-api ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.7:prepare-agent (prepare-agent) @ cdi-test-api ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-api/target/jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ cdi-test-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ cdi-test-api ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 7 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-api/target/classes
+[INFO] 
+[INFO] --- jandex-maven-plugin:1.2.1:jandex (make-index) @ cdi-test-api ---
+[INFO] Saving Jandex index: ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-api/target/classes/META-INF/jandex.idx
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ cdi-test-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-api/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:testCompile (default-testCompile) @ cdi-test-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.22.2:test (default-test) @ cdi-test-api ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] -----------------< de.hilling.junit.cdi:cdi-test-core >-----------------
+[INFO] Building cdi-test-core 3.2.2-SNAPSHOT                             [4/11]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ cdi-test-core ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.7:prepare-agent (prepare-agent) @ cdi-test-core ---
+[INFO] argLine set to -javaagent:${SYNCBOTS_WORKSPACE}/.m2/repository/org/jacoco/org.jacoco.agent/0.8.7/org.jacoco.agent-0.8.7-runtime.jar=destfile=${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/target/jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ cdi-test-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 3 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ cdi-test-core ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 23 source files to ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/target/classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java:[6,24] package javax.annotation does not exist
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java:[20,2] cannot find symbol
+  symbol: class Priority
+[INFO] 2 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for CDI Test 3.2.2-SNAPSHOT:
+[INFO] 
+[INFO] CDI Test ........................................... SUCCESS [  0.187 s]
+[INFO] cdi-test-docs ...................................... SUCCESS [  0.201 s]
+[INFO] cdi-test-api ....................................... SUCCESS [  0.868 s]
+[INFO] cdi-test-core ...................................... FAILURE [  0.434 s]
+[INFO] cdi-test-jee ....................................... SKIPPED
+[INFO] CDI Test Microprofile Extension .................... SKIPPED
+[INFO] integration-tests .................................. SKIPPED
+[INFO] test-core .......................................... SKIPPED
+[INFO] test-jee ........................................... SKIPPED
+[INFO] test-jsf-war ....................................... SKIPPED
+[INFO] CDI Test Microprofile Integration Tests ............ SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.092 s
+[INFO] Finished at: 2026-09-23T19:04:38+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project cdi-test-core: Compilation failure: Compilation failure: 
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java:[6,24] package javax.annotation does not exist
+[ERROR] ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout/cdi-test-core/src/main/java/de/hilling/junit/cdi/scope/CallRedirectionInterceptor.java:[20,2] cannot find symbol
+[ERROR]   symbol: class Priority
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :cdi-test-core
+

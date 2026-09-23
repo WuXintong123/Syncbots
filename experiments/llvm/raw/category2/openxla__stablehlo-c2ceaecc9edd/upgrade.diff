@@ -1,0 +1,78 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 7573673f..3189f626 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-87d42c13cd6b119240781f31e5869981d500a186
++b713aaedb6eedd7d20f666038d945e50eafd4c27
+diff --git a/stablehlo/conversions/linalg/tests/lit.cfg.py b/stablehlo/conversions/linalg/tests/lit.cfg.py
+index 440c48f5..39f93676 100644
+--- a/stablehlo/conversions/linalg/tests/lit.cfg.py
++++ b/stablehlo/conversions/linalg/tests/lit.cfg.py
+@@ -22,7 +22,7 @@ from lit.llvm import llvm_config
+ # Populate Lit configuration with the minimal required metadata.
+ # Some metadata is populated in lit.site.cfg.py.in.
+ config.name = 'STABLEHLO_LINALG_SUITE'
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest()
+ config.suffixes = ['.mlir']
+ config.test_source_root = os.path.dirname(__file__)
+ 
+diff --git a/stablehlo/conversions/tosa/tests/lit.cfg.py b/stablehlo/conversions/tosa/tests/lit.cfg.py
+index a09014e4..7d899c31 100644
+--- a/stablehlo/conversions/tosa/tests/lit.cfg.py
++++ b/stablehlo/conversions/tosa/tests/lit.cfg.py
+@@ -22,7 +22,7 @@ from lit.llvm import llvm_config
+ # Populate Lit configuration with the minimal required metadata.
+ # Some metadata is populated in lit.site.cfg.py.in.
+ config.name = 'STABLEHLO_TOSA_SUITE'
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest()
+ config.suffixes = ['.mlir']
+ config.test_source_root = os.path.dirname(__file__)
+ 
+diff --git a/stablehlo/dialect/StablehloOps.cpp b/stablehlo/dialect/StablehloOps.cpp
+index fb2e1bcd..ca4d89f4 100644
+--- a/stablehlo/dialect/StablehloOps.cpp
++++ b/stablehlo/dialect/StablehloOps.cpp
+@@ -3720,14 +3720,6 @@ enum NonSpatialDim : int64_t {
+ };
+ 
+ struct DenseMapInfoNonSpatialDim {
+-  static inline NonSpatialDim getEmptyKey() {
+-    return NonSpatialDim(DenseMapInfo<int64_t>::getEmptyKey());
+-  }
+-
+-  static inline NonSpatialDim getTombstoneKey() {
+-    return NonSpatialDim(DenseMapInfo<int64_t>::getTombstoneKey());
+-  }
+-
+   static unsigned getHashValue(const NonSpatialDim& key) {
+     return DenseMapInfo<int64_t>::getHashValue(key);
+   }
+diff --git a/stablehlo/testdata/lit.cfg.py b/stablehlo/testdata/lit.cfg.py
+index 84f1af81..e8cf0e4b 100644
+--- a/stablehlo/testdata/lit.cfg.py
++++ b/stablehlo/testdata/lit.cfg.py
+@@ -24,7 +24,7 @@ from lit.llvm import llvm_config
+ # Populate Lit configuration with the minimal required metadata.
+ # Some metadata is populated in lit.site.cfg.py.in.
+ config.name = 'STABLEHLO_TESTDATA_SUITE'
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest()
+ config.suffixes = ['.mlir']
+ config.test_source_root = os.path.dirname(__file__)
+ 
+diff --git a/stablehlo/tests/lit.cfg.py b/stablehlo/tests/lit.cfg.py
+index 8599a191..dcd02e1a 100644
+--- a/stablehlo/tests/lit.cfg.py
++++ b/stablehlo/tests/lit.cfg.py
+@@ -24,7 +24,7 @@ from lit.llvm import llvm_config
+ # Populate Lit configuration with the minimal required metadata.
+ # Some metadata is populated in lit.site.cfg.py.in.
+ config.name = 'STABLEHLO_TESTS_SUITE'
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest()
+ config.suffixes = ['.mlir']
+ config.test_source_root = os.path.dirname(__file__)
+ 

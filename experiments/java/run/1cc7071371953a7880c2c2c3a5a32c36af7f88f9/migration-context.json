@@ -1,0 +1,2912 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2022-01-03T02:34:56+00:00",
+    "until": "2022-05-30T22:56:42+00:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 1251,
+    "repository_components": [],
+    "candidate_cards": 15,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 2,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 15,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-9a9418bdab04d3fa",
+      "title": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504",
+      "component": "org.assertj.core.api.AssertionsForInterfaceTypes",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-03-12T23:49:27+13:00",
+        "end": "2022-03-12T23:49:27+13:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.094,
+      "matched_symbols": [
+        "assertThat"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "assertThat"
+        ],
+        "contract_tokens": [
+          "ACTUAL",
+          "AbstractAssert",
+          "AssertFactory",
+          "ELEMENT",
+          "ELEMENT_ASSERT",
+          "Iterable",
+          "SuppressWarnings",
+          "assertClass",
+          "assertFactory",
+          "assertThat",
+          "rawtypes",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [
+          "assertThat"
+        ],
+        "evidence_quality": 0.6,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 159,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 162,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 163,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 49,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 50,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 55,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504 (org.assertj.core.api.AssertionsForInterfaceTypes; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)` to `public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "hunk_header": "old declaration line 284; new 378",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "hunk_header": "old declaration line 277; new 372",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "hunk_header": "old declaration line 291; new 384",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8595128c7b5aacb5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Assertions",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.704,
+      "matched_symbols": [
+        "Assertions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Assertions"
+        ],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "rawtypes",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Assertions; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)` to `public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Assertions.java",
+          "symbols": [
+            "Assertions",
+            "assertThatComparable",
+            "org.assertj.core.api.Assertions"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 3507; new 3507",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Assertions.java"
+          ],
+          "symbols": [
+            "Assertions",
+            "assertThatComparable",
+            "org.assertj.core.api.Assertions"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c826a5f59456f89b",
+      "title": "Remove Byte Buddy shading (#2477)",
+      "component": "net.bytebuddy",
+      "change_kind": "namespace_relocation_removed",
+      "valid_during": {
+        "start": "2022-02-12T11:26:47+01:00",
+        "end": "2022-02-12T11:26:47+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.275,
+      "matched_symbols": [
+        "bytebuddy"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "bytebuddy"
+        ],
+        "contract_tokens": [
+          "assertj",
+          "bytebuddy",
+          "internal"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.13,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 16,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 17,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/VavrAssumptions.java",
+          "line": 24,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 13,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 16,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 17,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Remove Byte Buddy shading (#2477) (net.bytebuddy; namespace_relocation_removed; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>`.",
+      "contract_evidence": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "path": "pom.xml",
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "hunk_header": "Exact Maven shade relocation element",
+          "paths": [
+            "pom.xml"
+          ],
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ca107fd5a8013878",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Assumptions",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.772,
+      "matched_symbols": [
+        "Assumptions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Assumptions"
+        ],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Assumptions; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)` to `@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Assumptions.java",
+          "symbols": [
+            "Assumptions",
+            "assumeThatComparable",
+            "org.assertj.core.api.Assumptions"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 1002; new 1002",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Assumptions.java"
+          ],
+          "symbols": [
+            "Assumptions",
+            "assumeThatComparable",
+            "org.assertj.core.api.Assumptions"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-124d85fb145d55a5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeBetween",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeBetween; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd, ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        },
+        {
+          "old_text": "public static ErrorMessageFactory shouldBeBetween(Date actual, Date start, Date end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "hunk_header": "old declaration line 84; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd, ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 69; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static ErrorMessageFactory shouldBeBetween(Date actual, Date start, Date end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "hunk_header": "old declaration line 53; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2cdb621f0fe2aba5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeGreater",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeGreater; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreater.java",
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other,\n                                                                                      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreater.java",
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 34; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreater.java"
+          ],
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other,\n                                                                                      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 47; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreater.java"
+          ],
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a354998eddb8a1ea",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeLessOrEqual",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeLessOrEqual; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java",
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other,\n      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java",
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 33; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other,\n      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bda9e6c5274ebca7",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeGreaterOrEqual",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeGreaterOrEqual; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java",
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java",
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 46; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 34; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-9a9418bdab04d3fa",
+      "title": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504",
+      "component": "org.assertj.core.api.AssertionsForInterfaceTypes",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-03-12T23:49:27+13:00",
+        "end": "2022-03-12T23:49:27+13:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.094,
+      "matched_symbols": [
+        "assertThat"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "assertThat"
+        ],
+        "contract_tokens": [
+          "ACTUAL",
+          "AbstractAssert",
+          "AssertFactory",
+          "ELEMENT",
+          "ELEMENT_ASSERT",
+          "Iterable",
+          "SuppressWarnings",
+          "assertClass",
+          "assertFactory",
+          "assertThat",
+          "rawtypes",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [
+          "assertThat"
+        ],
+        "evidence_quality": 0.6,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 159,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 162,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 163,
+          "symbol": "assertThat",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 49,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 50,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 55,
+          "symbol": "ACTUAL",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504 (org.assertj.core.api.AssertionsForInterfaceTypes; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)` to `public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "path": "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java",
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         ClassBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(ACTUAL actual,\n                                                                                          Class<ELEMENT_ASSERT> assertClass)",
+          "hunk_header": "old declaration line 284; new 378",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends Iterable<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableIterableAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(Iterable<? extends ELEMENT> actual,\n                                                                                 AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "hunk_header": "old declaration line 277; new 372",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "new_text": "public static <ACTUAL extends List<? extends ELEMENT>, ELEMENT, ELEMENT_ASSERT extends AbstractAssert<ELEMENT_ASSERT, ELEMENT>>\n         FactoryBasedNavigableListAssert<?, ACTUAL, ELEMENT, ELEMENT_ASSERT> assertThat(List<? extends ELEMENT> actual,\n                                                                                        AssertFactory<ELEMENT, ELEMENT_ASSERT> assertFactory)",
+          "hunk_header": "old declaration line 291; new 384",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AssertionsForInterfaceTypes.java"
+          ],
+          "symbols": [
+            "AssertionsForInterfaceTypes",
+            "assertThat",
+            "org.assertj.core.api.AssertionsForInterfaceTypes"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8595128c7b5aacb5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Assertions",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.704,
+      "matched_symbols": [
+        "Assertions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Assertions"
+        ],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "rawtypes",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Assertions; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)` to `public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Assertions.java",
+          "symbols": [
+            "Assertions",
+            "assertThatComparable",
+            "org.assertj.core.api.Assertions"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@SuppressWarnings({ \"unchecked\", \"rawtypes\" })\n  public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "public static <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 3507; new 3507",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Assertions.java"
+          ],
+          "symbols": [
+            "Assertions",
+            "assertThatComparable",
+            "org.assertj.core.api.Assertions"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c826a5f59456f89b",
+      "title": "Remove Byte Buddy shading (#2477)",
+      "component": "net.bytebuddy",
+      "change_kind": "namespace_relocation_removed",
+      "valid_during": {
+        "start": "2022-02-12T11:26:47+01:00",
+        "end": "2022-02-12T11:26:47+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.275,
+      "matched_symbols": [
+        "bytebuddy"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "bytebuddy"
+        ],
+        "contract_tokens": [
+          "assertj",
+          "bytebuddy",
+          "internal"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.13,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 16,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/ClassLoadingStrategyFactory.java",
+          "line": 17,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/VavrAssumptions.java",
+          "line": 24,
+          "symbol": "bytebuddy",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 13,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 16,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 17,
+          "symbol": "assertj",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Remove Byte Buddy shading (#2477) (net.bytebuddy; namespace_relocation_removed; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>`.",
+      "contract_evidence": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "path": "pom.xml",
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "<relocation>\n                  <pattern>net.bytebuddy</pattern>\n                  <shadedPattern>org.assertj.core.internal.bytebuddy</shadedPattern>\n                  <excludes>\n                    <exclude>net/bytebuddy/experimental</exclude>\n                  </excludes>\n                </relocation>",
+          "new_text": "",
+          "hunk_header": "Exact Maven shade relocation element",
+          "paths": [
+            "pom.xml"
+          ],
+          "symbols": [
+            "bytebuddy",
+            "net.bytebuddy",
+            "org.assertj.core.internal.bytebuddy"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ca107fd5a8013878",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Assumptions",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.772,
+      "matched_symbols": [
+        "Assumptions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Assumptions"
+        ],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Assumptions; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)` to `@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Assumptions.java",
+          "symbols": [
+            "Assumptions",
+            "assumeThatComparable",
+            "org.assertj.core.api.Assumptions"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assumeThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  public static <T> AbstractUniversalComparableAssert<?, T> assumeThatComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 1002; new 1002",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Assumptions.java"
+          ],
+          "symbols": [
+            "Assumptions",
+            "assumeThatComparable",
+            "org.assertj.core.api.Assumptions"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-124d85fb145d55a5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeBetween",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeBetween; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd, ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        },
+        {
+          "old_text": "public static ErrorMessageFactory shouldBeBetween(Date actual, Date start, Date end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeBetween.java",
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "hunk_header": "old declaration line 84; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeBetween(T actual, T start, T end, boolean inclusiveStart,\n      boolean inclusiveEnd, ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 69; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static ErrorMessageFactory shouldBeBetween(Date actual, Date start, Date end, boolean inclusiveStart,\n      boolean inclusiveEnd)",
+          "new_text": "",
+          "hunk_header": "old declaration line 53; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeBetween.java"
+          ],
+          "symbols": [
+            "ShouldBeBetween",
+            "org.assertj.core.error.ShouldBeBetween",
+            "shouldBeBetween"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2cdb621f0fe2aba5",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeGreater",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeGreater; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreater.java",
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other,\n                                                                                      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreater.java",
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 34; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreater.java"
+          ],
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreater(T actual, T other,\n                                                                                      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 47; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreater.java"
+          ],
+          "symbols": [
+            "ShouldBeGreater",
+            "org.assertj.core.error.ShouldBeGreater",
+            "shouldBeGreater"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a354998eddb8a1ea",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeLessOrEqual",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeLessOrEqual; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java",
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other,\n      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java",
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 33; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLessOrEqual(T actual, T other,\n      ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLessOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeLessOrEqual",
+            "org.assertj.core.error.ShouldBeLessOrEqual",
+            "shouldBeLessOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bda9e6c5274ebca7",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeGreaterOrEqual",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeGreaterOrEqual; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java",
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java",
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other,\n                                                                                             ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 46; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<T>> ErrorMessageFactory shouldBeGreaterOrEqual(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 34; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeGreaterOrEqual.java"
+          ],
+          "symbols": [
+            "ShouldBeGreaterOrEqual",
+            "org.assertj.core.error.ShouldBeGreaterOrEqual",
+            "shouldBeGreaterOrEqual"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f47cde31e25482a8",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.error.ShouldBeLess",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.542,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "ComparisonStrategy",
+          "ErrorMessageFactory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 18,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 45,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 21,
+          "symbol": "ComparisonStrategy",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.error.ShouldBeLess; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLess(T actual, T other)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLess(T actual, T other)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLess.java",
+          "symbols": [
+            "ShouldBeLess",
+            "org.assertj.core.error.ShouldBeLess",
+            "shouldBeLess"
+          ]
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLess(T actual, T other,\n                                                                                   ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/error/ShouldBeLess.java",
+          "symbols": [
+            "ShouldBeLess",
+            "org.assertj.core.error.ShouldBeLess",
+            "shouldBeLess"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLess(T actual, T other)",
+          "new_text": "",
+          "hunk_header": "old declaration line 33; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLess.java"
+          ],
+          "symbols": [
+            "ShouldBeLess",
+            "org.assertj.core.error.ShouldBeLess",
+            "shouldBeLess"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static <T extends Comparable<? super T>> ErrorMessageFactory shouldBeLess(T actual, T other,\n                                                                                   ComparisonStrategy comparisonStrategy)",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/error/ShouldBeLess.java"
+          ],
+          "symbols": [
+            "ShouldBeLess",
+            "org.assertj.core.error.ShouldBeLess",
+            "shouldBeLess"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5de54387b5fc7ece",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Java6BDDSoftAssertionsProvider",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.52,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Java6BDDSoftAssertionsProvider; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> thenComparable(T actual)` to `@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> thenComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> thenComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> thenComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Java6BDDSoftAssertionsProvider.java",
+          "symbols": [
+            "Java6BDDSoftAssertionsProvider",
+            "org.assertj.core.api.Java6BDDSoftAssertionsProvider",
+            "thenComparable"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> thenComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> thenComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 267; new 265",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Java6BDDSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "Java6BDDSoftAssertionsProvider",
+            "org.assertj.core.api.Java6BDDSoftAssertionsProvider",
+            "thenComparable"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bf951a8b8fea6c1d",
+      "title": "Improve compatibility of `assertThatComparable` (#2532)",
+      "component": "org.assertj.core.api.Java6StandardSoftAssertionsProvider",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-19T00:15:04+02:00",
+        "end": "2022-05-19T00:15:04+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.52,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Comparable",
+          "SuppressWarnings",
+          "unchecked"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 201,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 204,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractSeqAssert.java",
+          "line": 205,
+          "symbol": "Comparable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 123,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 139,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractMapAssert.java",
+          "line": 155,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Improve compatibility of `assertThatComparable` (#2532) (org.assertj.core.api.Java6StandardSoftAssertionsProvider; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)` to `@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "path": "src/main/java/org/assertj/core/api/Java6StandardSoftAssertionsProvider.java",
+          "symbols": [
+            "Java6StandardSoftAssertionsProvider",
+            "assertThatComparable",
+            "org.assertj.core.api.Java6StandardSoftAssertionsProvider"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "default <T extends Comparable<? super T>> AbstractComparableAssert<?, T> assertThatComparable(T actual)",
+          "new_text": "@SuppressWarnings(\"unchecked\")\n  default <T> AbstractUniversalComparableAssert<?, T> assertThatComparable(Comparable<T> actual)",
+          "hunk_header": "old declaration line 265; new 265",
+          "paths": [
+            "src/main/java/org/assertj/core/api/Java6StandardSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "Java6StandardSoftAssertionsProvider",
+            "assertThatComparable",
+            "org.assertj.core.api.Java6StandardSoftAssertionsProvider"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4f828b0936ec2d00",
+      "title": "Sync assumptions and assertions methods Fix #2531",
+      "component": "org.assertj.core.api.BDDAssumptions",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-05-07T19:00:59+12:00",
+        "end": "2022-05-07T19:00:59+12:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.22,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Assumptions",
+          "CheckReturnValue"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/VavrAssumptions.java",
+          "line": 51,
+          "symbol": "Assumptions",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/VavrAssumptions.java",
+          "line": 240,
+          "symbol": "Assumptions",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 21,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 224,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 238,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Sync assumptions and assertions methods Fix #2531 (org.assertj.core.api.BDDAssumptions; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@CheckReturnValue\npublic final class BDDAssumptions` to `@CheckReturnValue\npublic final class BDDAssumptions extends Assumptions`.",
+      "contract_evidence": [
+        {
+          "old_text": "@CheckReturnValue\npublic final class BDDAssumptions",
+          "new_text": "@CheckReturnValue\npublic final class BDDAssumptions extends Assumptions",
+          "path": "src/main/java/org/assertj/core/api/BDDAssumptions.java",
+          "symbols": [
+            "BDDAssumptions",
+            "org.assertj.core.api.BDDAssumptions"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@CheckReturnValue\npublic final class BDDAssumptions",
+          "new_text": "@CheckReturnValue\npublic final class BDDAssumptions extends Assumptions",
+          "hunk_header": "old declaration line 103; new 101",
+          "paths": [
+            "src/main/java/org/assertj/core/api/BDDAssumptions.java"
+          ],
+          "symbols": [
+            "BDDAssumptions",
+            "org.assertj.core.api.BDDAssumptions"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9b319d96798e2b8",
+      "title": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504",
+      "component": "org.assertj.core.api.BDDSoftAssertionsProvider",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-03-12T23:49:27+13:00",
+        "end": "2022-03-12T23:49:27+13:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.144,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "CheckReturnValue"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.15,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 21,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 224,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 238,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504 (org.assertj.core.api.BDDSoftAssertionsProvider; removed_contract; 26 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@CheckReturnValue\n  default DoublePredicateAssert then(DoublePredicate actual)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@CheckReturnValue\n  default DoublePredicateAssert then(DoublePredicate actual)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java",
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ]
+        },
+        {
+          "old_text": "@CheckReturnValue\n  default DurationAssert then(Duration actual)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java",
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ]
+        },
+        {
+          "old_text": "@CheckReturnValue\n  default InstantAssert then(Instant actual)",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java",
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@CheckReturnValue\n  default DoublePredicateAssert then(DoublePredicate actual)",
+          "new_text": "",
+          "hunk_header": "old declaration line 289; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@CheckReturnValue\n  default DurationAssert then(Duration actual)",
+          "new_text": "",
+          "hunk_header": "old declaration line 207; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@CheckReturnValue\n  default InstantAssert then(Instant actual)",
+          "new_text": "",
+          "hunk_header": "old declaration line 195; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider",
+            "then"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-803a17dc0c1d5431",
+      "title": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504",
+      "component": "org.assertj.core.api.BDDSoftAssertionsProvider",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-03-12T23:49:27+13:00",
+        "end": "2022-03-12T23:49:27+13:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 0.968,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "CheckReturnValue"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 21,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 224,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractEitherAssert.java",
+          "line": 238,
+          "symbol": "CheckReturnValue",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Add assertThat{Interface}/then{Interface} methods to address ambiguous assertThat resolution when the object under test class implements several interfaces AssertJ provides assertions for Fix #2504 (org.assertj.core.api.BDDSoftAssertionsProvider; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider` to `@CheckReturnValue\npublic interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider`.",
+      "contract_evidence": [
+        {
+          "old_text": "public interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider",
+          "new_text": "@CheckReturnValue\npublic interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider",
+          "path": "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java",
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider",
+          "new_text": "@CheckReturnValue\npublic interface BDDSoftAssertionsProvider extends Java6BDDSoftAssertionsProvider",
+          "hunk_header": "old declaration line 46; new 46",
+          "paths": [
+            "src/main/java/org/assertj/core/api/BDDSoftAssertionsProvider.java"
+          ],
+          "symbols": [
+            "BDDSoftAssertionsProvider",
+            "org.assertj.core.api.BDDSoftAssertionsProvider"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-3483efacdff75a29",
+      "title": "Deprecate `getCause` and `getRootCause` for `Throwable` assertions",
+      "component": "org.assertj.core.api.AbstractThrowableAssert",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-02-06T10:46:16+01:00",
+        "end": "2022-02-06T10:46:16+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 4,
+      "retrieval_score": 3.124,
+      "matched_symbols": [
+        "getCause"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getCause"
+        ],
+        "contract_tokens": [
+          "getCause"
+        ],
+        "strong_symbol_matches": [
+          "getCause"
+        ],
+        "evidence_quality": 0.5,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractTryAssert.java",
+          "line": 224,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractTryAssert.java",
+          "line": 238,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/assertj/vavr/api/AbstractTryAssert.java",
+          "line": 249,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Deprecate `getCause` and `getRootCause` for `Throwable` assertions (org.assertj.core.api.AbstractThrowableAssert; removed_contract; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public AbstractThrowableAssert<?, ?> getCause()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public AbstractThrowableAssert<?, ?> getCause()",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/api/AbstractThrowableAssert.java",
+          "symbols": [
+            "AbstractThrowableAssert",
+            "getCause",
+            "org.assertj.core.api.AbstractThrowableAssert"
+          ]
+        },
+        {
+          "old_text": "public AbstractThrowableAssert<?, ?> getRootCause()",
+          "new_text": "",
+          "path": "src/main/java/org/assertj/core/api/AbstractThrowableAssert.java",
+          "symbols": [
+            "AbstractThrowableAssert",
+            "getRootCause",
+            "org.assertj.core.api.AbstractThrowableAssert"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public AbstractThrowableAssert<?, ?> getCause()",
+          "new_text": "",
+          "hunk_header": "old declaration line 178; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AbstractThrowableAssert.java"
+          ],
+          "symbols": [
+            "AbstractThrowableAssert",
+            "getCause",
+            "org.assertj.core.api.AbstractThrowableAssert"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public AbstractThrowableAssert<?, ?> getRootCause()",
+          "new_text": "",
+          "hunk_header": "old declaration line 201; new absent",
+          "paths": [
+            "src/main/java/org/assertj/core/api/AbstractThrowableAssert.java"
+          ],
+          "symbols": [
+            "AbstractThrowableAssert",
+            "getRootCause",
+            "org.assertj.core.api.AbstractThrowableAssert"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v3/3cadf37d66d7a60719dc/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1cc7071371953a7880c2c2c3a5a32c36af7f88f9/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1cc7071371953a7880c2c2c3a5a32c36af7f88f9/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1cc7071371953a7880c2c2c3a5a32c36af7f88f9/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "org.assertj",
+    "dependencyArtifactID": "assertj-core",
+    "previousVersion": "3.22.0",
+    "newVersion": "3.23.0"
+  }
+}

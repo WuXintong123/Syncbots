@@ -1,0 +1,92 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/IREEComprehensiveBufferizePass.cpp b/compiler/src/iree/compiler/Codegen/Common/IREEComprehensiveBufferizePass.cpp
+index 3aabe98df1..f27cf8ae2d 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/IREEComprehensiveBufferizePass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/IREEComprehensiveBufferizePass.cpp
+@@ -240,7 +240,20 @@ runIREEOneShotBufferize(Operation *op,
+   if (options.testAnalysisOnly) {
+     return success();
+   }
+-  return bufferization::runOneShotBufferize(op, options, state);
++  if (failed(bufferization::runOneShotBufferize(op, options, state))) {
++    return failure();
++  }
++
++  // All to_buffer ops on constants can be safely marked as read only since
++  // constants are immutable and any write conflicts would have already been
++  // resolved by the bufferization analysis (which inserts copies as needed).
++  op->walk([](bufferization::ToBufferOp toBuffer) {
++    if (toBuffer.getTensor().getDefiningOp<arith::ConstantOp>()) {
++      toBuffer.setReadOnly(true);
++    }
++  });
++
++  return success();
+ }
+ 
+ /// Run comprehensive bufferize.
+@@ -270,18 +283,6 @@ void IREEComprehensiveBufferizePass::runOnOperation() {
+     return signalPassFailure();
+   }
+ 
+-  // All to_buffer ops on single use constants will have already had any
+-  // write conflicts resolved by the analysis, so we can safely mark them as
+-  // read only.
+-  funcOp->walk([](bufferization::ToBufferOp toBuffer) {
+-    if (auto constant =
+-            toBuffer.getTensor().getDefiningOp<arith::ConstantOp>()) {
+-      if (constant->hasOneUse()) {
+-        toBuffer.setReadOnly(true);
+-      }
+-    }
+-  });
+-
+   // Remove redundant args and unused results.
+   {
+     RewritePatternSet patterns(&getContext());
+@@ -303,6 +304,15 @@ void IREEBufferizeConstantsPass::runOnOperation() {
+     signalPassFailure();
+     return;
+   }
++
++  // All to_buffer ops on constants can be safely marked as read only since
++  // constants are immutable and any write conflicts would have already been
++  // resolved by the bufferization analysis (which inserts copies as needed).
++  getOperation()->walk([](bufferization::ToBufferOp toBuffer) {
++    if (toBuffer.getTensor().getDefiningOp<arith::ConstantOp>()) {
++      toBuffer.setReadOnly(true);
++    }
++  });
+ }
+ 
+ std::unique_ptr<InterfacePass<mlir::FunctionOpInterface>>
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir b/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
+index fb9d0ef6bd..d57ebddf4d 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/iree_comprehensive_bufferize.mlir
+@@ -208,7 +208,7 @@ func.func @elementwise() {
+ }
+ //      CHECK: func.func @elementwise()
+ //  CHECK-DAG:   %[[CST_TENSOR:.+]] = arith.constant dense_resource<__elided__> : tensor<1x10xf32>
+-//  CHECK-DAG:   %[[CST_BUF:.+]] = bufferization.to_buffer %[[CST_TENSOR]]
++//  CHECK-DAG:   %[[CST_BUF:.+]] = bufferization.to_buffer %[[CST_TENSOR]] read_only
+ //  CHECK-DAG:   %[[IN_BUF:.+]] = hal.interface.binding.subspan layout({{.+}})  binding(0) {{.+}} : memref<1x10xf32, strided<[10, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>
+ //  CHECK-DAG:   %[[OUT_BUF:.+]] = hal.interface.binding.subspan layout({{.+}})  binding(1) {{.+}} : memref<1x10xf32, strided<[10, 1], offset: ?>, #hal.descriptor_type<storage_buffer>>
+ //      CHECK:   scf.for
+@@ -285,7 +285,7 @@ func.func @early_bufferized_copy_cst_ops() {
+ }
+ // CHECK: func.func @early_bufferized_copy_cst_ops
+ // CHECK:   %[[CST:.+]] = arith.constant dense<0> : tensor<2x3xi32>
+-// CHECK:   %{{.+}} = bufferization.to_buffer %[[CST]]
++// CHECK:   %{{.+}} = bufferization.to_buffer %[[CST]] read_only
+ 
+ // -----
+ 
+@@ -1089,7 +1089,7 @@ func.func @rhs_non_splat_constant() {
+ }
+ // CHECK-LABEL: func.func @rhs_non_splat_constant
+ //   CHECK-DAG:   %[[CONSTANT:.+]] = arith.constant {{.+}} : tensor<3x5xf32>
+-//   CHECK-DAG:   %[[RHS:.+]] = bufferization.to_buffer %[[CONSTANT]]
++//   CHECK-DAG:   %[[RHS:.+]] = bufferization.to_buffer %[[CONSTANT]] read_only
+ //   CHECK-DAG:   %[[LHS_INPUT:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(0) : memref<1x5x3x1xf32, #hal.descriptor_type<storage_buffer>>
+ //   CHECK-DAG:   %[[RETURN:.+]] = hal.interface.binding.subspan layout({{.+}}) binding(1) : memref<5x5xf32, #hal.descriptor_type<storage_buffer>>
+ //       CHECK:   %[[LHS:.+]] = memref.collapse_shape %[[LHS_INPUT]]

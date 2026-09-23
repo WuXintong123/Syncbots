@@ -1,0 +1,99 @@
+diff --git a/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp b/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
+index 84cc2c0eeb..aa31df0335 100644
+--- a/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
++++ b/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
+@@ -179,7 +179,7 @@ public:
+         "/out:" + artifacts.libraryFile.path,
+     };
+ 
+-    if (targetOptions.target.optimizerOptLevel.getSpeedupLevel() >= 2) {
++    if (static_cast<unsigned>(targetOptions.target.optimizerOptLevel) >= 2) {
+       // https://docs.microsoft.com/en-us/cpp/build/reference/opt-optimizations?view=vs-2019
+       // Enable all the fancy optimizations.
+       flags.push_back("/opt:ref,icf,lbr");
+@@ -233,7 +233,7 @@ public:
+     // We need to link against different libraries based on our configuration
+     // matrix (dynamic/static and debug/release).
+     int libIndex = 0;
+-    if (targetOptions.target.optimizerOptLevel.getSpeedupLevel() == 0) {
++    if (static_cast<unsigned>(targetOptions.target.optimizerOptLevel) == 0) {
+       libIndex += 0; // debug
+     } else {
+       libIndex += 2; // release
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 26ddfc2f1f..a0ed77d940 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -827,10 +827,18 @@ struct RewriteFuncOpABI : OpRewritePattern<LLVM::LLVMFuncOp> {
+         return cast<DictionaryAttr>(attr);
+       });
+     }
+-    LLVM::LLVMFuncOp::create(
++    auto functionEntryCount = funcOp.getFunctionEntryCount();
++    std::optional<uint64_t> functionEntryCountValue;
++    if (functionEntryCount) {
++      functionEntryCountValue = functionEntryCount->getEntryCount();
++    }
++    auto newFuncOp = LLVM::LLVMFuncOp::create(
+         rewriter, funcOp.getLoc(), funcOp.getName(), expectedType.value(),
+         funcOp.getLinkage(), funcOp.getDsoLocal(), funcOp.getCConv(),
+-        /*comdat=*/nullptr, attrs, argAttrs, funcOp.getFunctionEntryCount());
++        /*comdat=*/nullptr, attrs, argAttrs, functionEntryCountValue);
++    if (functionEntryCount) {
++      newFuncOp.setFunctionEntryCountAttr(*functionEntryCount);
++    }
+     rewriter.eraseOp(funcOp);
+     return success();
+   }
+diff --git a/compiler/src/iree/compiler/Utils/OptionUtils.cpp b/compiler/src/iree/compiler/Utils/OptionUtils.cpp
+index 94418d4fdc..dd650568cf 100644
+--- a/compiler/src/iree/compiler/Utils/OptionUtils.cpp
++++ b/compiler/src/iree/compiler/Utils/OptionUtils.cpp
+@@ -231,13 +231,13 @@ void llvm::cl::parser<llvm::OptimizationLevel>::printOptionDiff(
+   std::string Str;
+   {
+     llvm::raw_string_ostream SS(Str);
+-    SS << V.getSpeedupLevel();
++    SS << static_cast<unsigned>(V);
+   }
+   outs() << "= " << Str;
+   outs().indent(2) << " (default: ";
+   if (Default.hasValue()) {
+     auto defaultVal = Default.getValue();
+-    outs() << defaultVal.getSpeedupLevel();
++    outs() << static_cast<unsigned>(defaultVal);
+   } else {
+     outs() << "*no default*";
+   }
+diff --git a/compiler/src/iree/compiler/Utils/OptionUtils.h b/compiler/src/iree/compiler/Utils/OptionUtils.h
+index 7d655c179a..ecbf74c866 100644
+--- a/compiler/src/iree/compiler/Utils/OptionUtils.h
++++ b/compiler/src/iree/compiler/Utils/OptionUtils.h
+@@ -19,7 +19,7 @@
+ namespace llvm {
+ inline raw_ostream &operator<<(raw_ostream &os,
+                                const llvm::OptimizationLevel &opt) {
+-  return os << 'O' << opt.getSpeedupLevel();
++  return os << 'O' << static_cast<unsigned>(opt);
+ }
+ } // namespace llvm
+ 
+@@ -35,7 +35,7 @@ struct opt_initializer {
+                   const Ty &val)
+       : parentName(parentName), init(val), optLevel(opt) {}
+   void apply(const llvm::OptimizationLevel inLevel, Ty &val) const {
+-    if (inLevel.getSpeedupLevel() >= optLevel.getSpeedupLevel()) {
++    if (static_cast<unsigned>(inLevel) >= static_cast<unsigned>(optLevel)) {
+       val = init;
+     }
+   }
+@@ -162,7 +162,8 @@ public:
+                                                       inits.end());
+     llvm::sort(initsSorted, [](opt_initializer<T> &lhs,
+                                opt_initializer<T> &rhs) {
+-      return lhs.optLevel.getSpeedupLevel() < rhs.optLevel.getSpeedupLevel();
++      return static_cast<unsigned>(lhs.optLevel) <
++             static_cast<unsigned>(rhs.optLevel);
+     });
+ 
+     llvm::cl::desc &desc = filterDescription(Ms...);

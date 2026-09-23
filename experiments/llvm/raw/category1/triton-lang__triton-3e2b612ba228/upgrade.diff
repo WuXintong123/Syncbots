@@ -1,0 +1,81 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 978cdc8d81..ace3a4f2c4 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-27d654c4c4e6eb7c19e46af20500200e793da7c7
++278dba37d0acb40984ea1970288108c70ff11164
+diff --git a/include/triton/Dialect/Triton/IR/Dialect.h b/include/triton/Dialect/Triton/IR/Dialect.h
+index db54dcd708..545b7709d9 100644
+--- a/include/triton/Dialect/Triton/IR/Dialect.h
++++ b/include/triton/Dialect/Triton/IR/Dialect.h
+@@ -25,7 +25,7 @@ namespace mlir {
+ namespace triton {
+ 
+ struct GlobalMemory : public SideEffects::Resource::Base<GlobalMemory> {
+-  StringRef getName() final { return "<GlobalMemory>"; }
++  StringRef getName() const final { return "<GlobalMemory>"; }
+ };
+ 
+ class DialectInferLayoutInterface
+diff --git a/include/triton/Dialect/TritonGPU/IR/Dialect.h b/include/triton/Dialect/TritonGPU/IR/Dialect.h
+index e5e1de23e6..0a7866bf3e 100644
+--- a/include/triton/Dialect/TritonGPU/IR/Dialect.h
++++ b/include/triton/Dialect/TritonGPU/IR/Dialect.h
+@@ -101,7 +101,7 @@ using LinearEncodingCache = Cache<CacheKey, LinearEncodingAttr>;
+ 
+ namespace mlir::triton::gpu {
+ struct SharedMemory : public SideEffects::Resource::Base<SharedMemory> {
+-  StringRef getName() final { return "<SharedMemory>"; }
++  StringRef getName() const final { return "<SharedMemory>"; }
+ };
+ 
+ // Convert a distributed layout to a linear encoding
+diff --git a/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h b/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
+index 7aec5a2474..8902e0cad4 100644
+--- a/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
++++ b/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
+@@ -69,7 +69,7 @@ inline bool getModuleTwoCTAs(Operation *op) {
+ }
+ 
+ struct TensorMemory : public SideEffects::Resource::Base<TensorMemory> {
+-  StringRef getName() final { return "<TensorMemory>"; }
++  StringRef getName() const final { return "<TensorMemory>"; }
+ };
+ 
+ struct TMemAllocation {
+diff --git a/test/Conversion/tma_to_llvm.mlir b/test/Conversion/tma_to_llvm.mlir
+index 8552bebf02..34fd0b7ed1 100644
+--- a/test/Conversion/tma_to_llvm.mlir
++++ b/test/Conversion/tma_to_llvm.mlir
+@@ -64,7 +64,7 @@ tt.func @tma_gather_simple(%arg0: !tt.tensordesc<tensor<1x128xbf16, #shared1>>,
+   // CHECK: [[WARP_STRIDE:%.*]] = and i32 [[WARP_STRIDE_TMP]], 768
+ 
+   // CHECK: [[OFFSET0:%.*]] = zext nneg i32 [[WARP_STRIDE]] to i64
+-  // CHECK: [[BASEPTR0:%.*]] = getelementptr bfloat, ptr addrspace(3) [[BASE_PTR]], i64 [[OFFSET0]]
++  // CHECK: [[BASEPTR0:%.*]] = getelementptr [2 x i8], ptr addrspace(3) [[BASE_PTR]], i64 [[OFFSET0]]
+   // CHECK: "@$0 cp.async.bulk.tensor.2d.tile::gather4.shared::cta.global.mbarrier::complete_tx::bytes [$1], [$2, {$3, $4, $5, $6, $7}], [$8];", "b,r,l,r,r,r,r,r,r"
+   // CHECK-SAME: (i1 [[PRED]], ptr addrspace(3) [[BASEPTR0]], ptr nonnull %0, i32 [[Y0]], i32 [[IDX0]], i32 [[IDX1]], i32 [[IDX2]], i32 [[IDX3]], ptr addrspace(3) [[BAR]])
+ 
+@@ -100,7 +100,7 @@ tt.func @tma_gather_8_consecutive_indices(%arg0: !tt.tensordesc<tensor<1x128xbf1
+   // CHECK: [[OFFSET0:%.*]] = and i32 [[WARP_STRIDE_TMP]], 1536
+ 
+   // CHECK: zext nneg i32 [[OFFSET0]] to i64
+-  // CHECK: [[BASEPTR0:%.*]] = getelementptr bfloat, ptr addrspace(3)
++  // CHECK: [[BASEPTR0:%.*]] = getelementptr [2 x i8], ptr addrspace(3)
+   // CHECK: cp.async.bulk.tensor
+ 
+   // CHECK: [[OFFSET1:%.*]] = getelementptr i8, ptr addrspace(3) [[BASEPTR0]], i64 4096
+diff --git a/third_party/amd/include/Dialect/TritonAMDGPU/IR/Dialect.h b/third_party/amd/include/Dialect/TritonAMDGPU/IR/Dialect.h
+index a6b453e8c9..3d7696862d 100644
+--- a/third_party/amd/include/Dialect/TritonAMDGPU/IR/Dialect.h
++++ b/third_party/amd/include/Dialect/TritonAMDGPU/IR/Dialect.h
+@@ -35,7 +35,7 @@
+ 
+ namespace mlir::triton::amd {
+ struct L2Cache : public SideEffects::Resource::Base<L2Cache> {
+-  StringRef getName() final { return "<AMDGPU::L2Cache>"; }
++  StringRef getName() const final { return "<AMDGPU::L2Cache>"; }
+ };
+ } // namespace mlir::triton::amd
+ 

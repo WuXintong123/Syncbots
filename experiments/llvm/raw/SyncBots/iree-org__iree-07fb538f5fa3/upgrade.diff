@@ -1,0 +1,117 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
+index 8d7689b5ab..549f13b82e 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
+@@ -229,7 +229,7 @@ struct VectorReductionToGPUPass final
+     // TODO: Remove once MultiDimReduce is supported by distribute patterns.
+     {
+       RewritePatternSet patterns(ctx);
+-      vector::populateVectorMultiReductionReorderAndExpandPatterns(
++      vector::populateVectorMultiReductionReorderPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerReduction);
+       vector::populateVectorMultiReductionFlatteningPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerReduction);
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir
+index 8b3b420273..9619ce0e26 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_vector_distribution_multi_reduce.mlir
+@@ -155,18 +155,16 @@ builtin.module attributes { transform.with_named_sequence } {
+ // Thread reduction
+ // CHECK: %[[THREAD_RED0:.+]] = gpu.subgroup_reduce  maximumf %{{.*}} cluster(size = 4, stride = 16) : (f32) -> f32
+ // CHECK: %[[THREAD_RED2:.+]] = gpu.subgroup_reduce  maximumf %{{.*}} cluster(size = 4, stride = 16) : (f32) -> f32
+-// CHECK: %[[THREAD_RED3:.+]] = vector.from_elements %[[THREAD_RED0]], %[[THREAD_RED2]] : vector<2xf32>
+-// CHECK: %[[THREAD_RED4:.+]] = vector.shape_cast %[[THREAD_RED3]] : vector<2xf32> to vector<2x1x1xf32>
+ // Subgroup reduction
+ // CHECK-DAG: %[[ALLOC:.+]] = memref.alloc() : memref<32x2xf32, #gpu.address_space<workgroup>>
+ // CHECK: gpu.barrier memfence [#gpu.address_space<workgroup>]
+ // CHECK-DAG: %[[SGID:.+]]:3 = affine.delinearize_index %thread_id_x into (2, 64)
+ // CHECK-DAG: %[[TIDX:.+]]:2 = affine.delinearize_index %thread_id_x into (16)
+-// CHECK-DAG: %[[EXTRACT0:.+]] = vector.extract %[[THREAD_RED4]][0] : vector<1x1xf32> from vector<2x1x1xf32>
+-// CHECK-DAG: %[[EXTRACT1:.+]] = vector.extract %[[THREAD_RED4]][1] : vector<1x1xf32> from vector<2x1x1xf32>
++// CHECK-DAG: %[[BCAST0:.+]] = vector.broadcast %[[THREAD_RED0]] : f32 to vector<1x1xf32>
++// CHECK-DAG: %[[BCAST1:.+]] = vector.broadcast %[[THREAD_RED2]] : f32 to vector<1x1xf32>
+ // CHECK-DAG: %[[TIDX1:.+]] = affine.linearize_index disjoint [%c1, %[[TIDX]]#1] by (2, 16) : index
+-// CHECK-DAG: vector.transfer_write %[[EXTRACT0]], %[[ALLOC]][%[[TIDX]]#1, %[[SGID]]#1]
+-// CHECK-DAG: vector.transfer_write %[[EXTRACT1]], %[[ALLOC]][%[[TIDX1]], %[[SGID]]#1]
++// CHECK-DAG: vector.transfer_write %[[BCAST0]], %[[ALLOC]][%[[TIDX]]#1, %[[SGID]]#1]
++// CHECK-DAG: vector.transfer_write %[[BCAST1]], %[[ALLOC]][%[[TIDX1]], %[[SGID]]#1]
+ // CHECK: gpu.barrier memfence [#gpu.address_space<workgroup>]
+ // CHECK-DAG: %[[BATCH0:.+]]:3 = affine.delinearize_index %thread_id_x into (2, 16) : index, index, index
+ // CHECK-DAG: %[[SG_READ0:.+]] = vector.transfer_read %alloc[%[[BATCH0]]#2, %[[BATCH0]]#1], %{{.*}} : memref<32x2xf32, #gpu.address_space<workgroup>>, vector<1x1xf32>
+@@ -177,9 +175,8 @@ builtin.module attributes { transform.with_named_sequence } {
+ // CHECK-DAG: %[[RED0:.+]] = gpu.subgroup_reduce  maximumf %[[DISTR0]] cluster(size = 2, stride = 16) : (f32) -> f32
+ // CHECK-DAG: %[[DISTR1:.+]] = vector.extract %[[SG_READ1]][0, 0] : f32 from vector<1x1xf32>
+ // CHECK-DAG: %[[RED1:.+]] = gpu.subgroup_reduce  maximumf %[[DISTR1]] cluster(size = 2, stride = 16) : (f32) -> f32
+-// CHECK-DAG: %[[INS:.+]] = vector.from_elements %[[RED0]], %[[RED1]] : vector<2xf32>
+-// CHECK-DAG: %[[CAST:.+]] = vector.shape_cast %[[INS]] : vector<2xf32> to vector<2x1x1xf32>
+-// CHECK-DAG: arith.maximumf %[[CAST]], %[[ACC]] : vector<2x1x1xf32>
++// CHECK-DAG: %[[INS:.+]] = vector.from_elements %[[RED0]], %[[RED1]] : vector<2x1x1xf32>
++// CHECK-DAG: arith.maximumf %[[INS]], %[[ACC]] : vector<2x1x1xf32>
+ 
+ // -----
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVirtualVectorLowering.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVirtualVectorLowering.cpp
+index ca92626839..5074f01f6b 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVirtualVectorLowering.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVirtualVectorLowering.cpp
+@@ -90,7 +90,7 @@ void LLVMCPUVirtualVectorLoweringPass::runOnOperation() {
+     vector::populateScalarVectorTransferLoweringPatterns(
+         patterns, /*benefit=*/1, /*allowMultipleUses=*/true);
+     vector::populateVectorTransferPermutationMapLoweringPatterns(patterns);
+-    vector::populateVectorMultiReductionReorderAndExpandPatterns(
++    vector::populateVectorMultiReductionReorderPatterns(
+         patterns, vectorMultiReductionLowering);
+     vector::populateVectorMultiReductionFlatteningPatterns(
+         patterns, vectorMultiReductionLowering);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUVectorLowering.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUVectorLowering.cpp
+index 288adecbf7..2e6f2f5c33 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUVectorLowering.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUVectorLowering.cpp
+@@ -607,7 +607,7 @@ struct LLVMGPUVectorLoweringPass final
+       vector::populateVectorGatherLoweringPatterns(contractLoweringPatterns);
+       vector::populateVectorMaskOpLoweringPatterns(contractLoweringPatterns);
+       vector::populateVectorShapeCastLoweringPatterns(contractLoweringPatterns);
+-      vector::populateVectorMultiReductionReorderAndExpandPatterns(
++      vector::populateVectorMultiReductionReorderPatterns(
+           contractLoweringPatterns,
+           vector::VectorMultiReductionLowering::InnerReduction);
+       vector::populateVectorMultiReductionFlatteningPatterns(
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
+index 747ffa61cc..a15a7e788c 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
+@@ -500,7 +500,7 @@ static void populateMultiReductionLoweringPatterns(Operation *target,
+                                                    PatternBenefit benefit) {
+   assert(target->hasTrait<OpTrait::IsIsolatedFromAbove>());
+ 
+-  vector::populateVectorMultiReductionReorderAndExpandPatterns(
++  vector::populateVectorMultiReductionReorderPatterns(
+       patterns, vector::VectorMultiReductionLowering::InnerReduction, benefit);
+   vector::populateVectorMultiReductionFlatteningPatterns(
+       patterns, vector::VectorMultiReductionLowering::InnerReduction, benefit);
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVFinalVectorLowering.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVFinalVectorLowering.cpp
+index 0b22393747..166a3bd5de 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVFinalVectorLowering.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVFinalVectorLowering.cpp
+@@ -80,7 +80,7 @@ public:
+       vector::populateVectorBroadcastLoweringPatterns(patterns);
+       vector::populateVectorContractLoweringPatterns(
+           patterns, options.vectorContractLowering);
+-      vector::populateVectorMultiReductionReorderAndExpandPatterns(
++      vector::populateVectorMultiReductionReorderPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerParallel);
+       vector::populateVectorMultiReductionFlatteningPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerParallel);
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVInitialVectorLowering.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVInitialVectorLowering.cpp
+index c54c45547e..921489cb5d 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVInitialVectorLowering.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVInitialVectorLowering.cpp
+@@ -391,7 +391,7 @@ public:
+         return WalkResult::advance();
+       });
+       RewritePatternSet patterns(context);
+-      vector::populateVectorMultiReductionReorderAndExpandPatterns(
++      vector::populateVectorMultiReductionReorderPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerParallel);
+       vector::populateVectorMultiReductionFlatteningPatterns(
+           patterns, vector::VectorMultiReductionLowering::InnerParallel);

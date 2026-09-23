@@ -1,0 +1,764 @@
+diff --git a/compiler/plugins/target/ROCM/ROCMTarget.cpp b/compiler/plugins/target/ROCM/ROCMTarget.cpp
+index 9d1125e8c1..c4ccc36f5b 100644
+--- a/compiler/plugins/target/ROCM/ROCMTarget.cpp
++++ b/compiler/plugins/target/ROCM/ROCMTarget.cpp
+@@ -639,7 +639,6 @@ public:
+         }
+         llvm::TargetOptions opt;
+         opt.AllowFPOpFusion = llvm::FPOpFusion::Fast;
+-        opt.UnsafeFPMath = false;
+         opt.NoInfsFPMath = false;
+         opt.NoNaNsFPMath = true;
+         // Be extra cautious while this is less tested, and prevent unknown
+diff --git a/compiler/src/iree/compiler/API/Internal/LLDToolEntryPoint.cpp b/compiler/src/iree/compiler/API/Internal/LLDToolEntryPoint.cpp
+index 9d3711bbe9..b61f6f6cba 100644
+--- a/compiler/src/iree/compiler/API/Internal/LLDToolEntryPoint.cpp
++++ b/compiler/src/iree/compiler/API/Internal/LLDToolEntryPoint.cpp
+@@ -59,8 +59,8 @@ LLD_HAS_DRIVER(wasm)
+ 
+ static Flavor getFlavor(StringRef s) {
+   return StringSwitch<Flavor>(s)
+-      .CasesLower("ld", "ld.lld", "gnu", Gnu)
+-      .CasesLower("wasm", "ld-wasm", Wasm)
++      .CasesLower({"ld", "ld.lld", "gnu"}, Gnu)
++      .CasesLower({"wasm", "ld-wasm"}, Wasm)
+       .CaseLower("link", WinLink)
+       .CasesLower(
+           {"ld64", "ld64.lld", "darwin", "darwinnew", "ld64.lld.darwinnew"},
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir
+index 16622d1035..9ede6ae120 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_nested_layout_contract_amdgpu.mlir
+@@ -77,8 +77,7 @@ builtin.module attributes { transform.with_named_sequence } {
+ // CHECK:       %[[A_CAST:.+]] = vector.shape_cast %[[A_VEC]] : vector<1x1x1x4xf16> to vector<4xf16>
+ // CHECK:       %[[B_CAST:.+]] = vector.shape_cast %[[B_VEC]] : vector<1x1x4x1xf16> to vector<4xf16>
+ // CHECK:       %[[C_CAST:.+]] = vector.shape_cast %[[C_VEC]] : vector<4x1x4x1xf32> to vector<16xf32>
+-// CHECK:       %[[MFMA:.+]] = amdgpu.mfma %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none
++// CHECK:       %[[MFMA:.+]] = amdgpu.mfma 32x32x8 %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]] blgp =  none
+ // CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK:       %[[R_CAST:.+]] = vector.shape_cast %[[MFMA]] : vector<16xf32> to vector<4x1x4x1xf32>
+ // CHECK:       %[[B_OUT:.*]] = vector.broadcast %[[R_CAST]] : vector<4x1x4x1xf32> to vector<1x1x4x1x4x1xf32>
+@@ -154,8 +153,7 @@ builtin.module attributes { transform.with_named_sequence } {
+ //       CHECK:   %[[A_CAST:.+]] = vector.shape_cast %[[A_VEC]] : vector<1x1x1x4xf16> to vector<4xf16>
+ //       CHECK:   %[[B_CAST:.+]] = vector.shape_cast %[[B_VEC]] : vector<1x1x4x1xf16> to vector<4xf16>
+ //       CHECK:   %[[C_CAST:.+]] = vector.shape_cast %[[C_VEC]] : vector<1x1x4x1xf32> to vector<4xf32>
+-//       CHECK:   %[[MFMA:.+]] = amdgpu.mfma %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
+-//  CHECK-SAME:     {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none
++//       CHECK:   %[[MFMA:.+]] = amdgpu.mfma 16x16x16 %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]] blgp =  none
+ //  CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ 
+ //       CHECK:   %[[R_CAST:.+]] = vector.shape_cast %[[MFMA]]  : vector<4xf32> to vector<1x1x4x1xf32>
+@@ -238,13 +236,13 @@ builtin.module attributes { transform.with_named_sequence } {
+ //       CHECK:   %[[A_SLICE0:.+]] = vector.extract %[[A_SIMT]][0, 0] : vector<1x1x1x4xf16> from vector<2x1x1x1x1x4xf16>
+ //       CHECK:   %[[A0_CAST:.+]] = vector.shape_cast %[[A_SLICE0]] : vector<1x1x1x4xf16> to vector<4xf16>
+ //       CHECK:   %[[C0_CAST:.+]] = vector.shape_cast %[[C_SLICE0]] : vector<4x1x4x1xf32> to vector<16xf32>
+-//       CHECK:   %[[MFMA0:.+]] = amdgpu.mfma %[[A0_CAST]] * %{{.+}} + %[[C0_CAST]]
++//       CHECK:   %[[MFMA0:.+]] = amdgpu.mfma 32x32x8 %[[A0_CAST]] * %{{.+}} + %[[C0_CAST]]
+ //       CHECK:   %[[R0_CAST:.+]] = vector.shape_cast %[[MFMA0]] : vector<16xf32> to vector<4x1x4x1xf32>
+ //       CHECK:   %[[C_SLICE1:.+]] = vector.extract %[[C_SIMT]][1, 0] : vector<4x1x4x1xf32> from vector<2x1x4x1x4x1xf32>
+ //       CHECK:   %[[A_SLICE1:.+]] = vector.extract %[[A_SIMT]][1, 0] : vector<1x1x1x4xf16> from vector<2x1x1x1x1x4xf16>
+ //       CHECK:   %[[A1_CAST:.+]] = vector.shape_cast %[[A_SLICE1]] : vector<1x1x1x4xf16> to vector<4xf16>
+ //       CHECK:   %[[C1_CAST:.+]] = vector.shape_cast %[[C_SLICE1]] : vector<4x1x4x1xf32> to vector<16xf32>
+-//       CHECK:   %[[MFMA1:.+]] = amdgpu.mfma %[[A1_CAST]] * %{{.+}} + %[[C1_CAST]]
++//       CHECK:   %[[MFMA1:.+]] = amdgpu.mfma 32x32x8 %[[A1_CAST]] * %{{.+}} + %[[C1_CAST]]
+ //       CHECK:   %[[R1_CAST:.+]] = vector.shape_cast %[[MFMA1]] : vector<16xf32> to vector<4x1x4x1xf32>
+ //       CHECK:   %[[R0:.+]]:16 = vector.to_elements %[[R0_CAST]] : vector<4x1x4x1xf32>
+ //       CHECK:   %[[R1:.+]]:16 = vector.to_elements %[[R1_CAST]] : vector<4x1x4x1xf32>
+@@ -329,12 +327,12 @@ builtin.module attributes { transform.with_named_sequence } {
+ //       CHECK:   %[[B_SLICE0:.+]] = vector.extract %[[B_SIMT]][0, 0]
+ //       CHECK:   %[[A0_CAST:.+]] = vector.shape_cast %[[A_SLICE0]]
+ //       CHECK:   %[[B0_CAST:.+]] = vector.shape_cast %[[B_SLICE0]]
+-//       CHECK:   %[[MFMA0:.+]] = amdgpu.mfma %[[A0_CAST]] * %[[B0_CAST]] + %{{.+}}
++//       CHECK:   %[[MFMA0:.+]] = amdgpu.mfma 32x32x8 %[[A0_CAST]] * %[[B0_CAST]] + %{{.+}}
+ //       CHECK:   %[[A_SLICE1:.+]] = vector.extract %[[A_SIMT]][0, 1]
+ //       CHECK:   %[[B_SLICE1:.+]] = vector.extract %[[B_SIMT]][1, 0]
+ //       CHECK:   %[[A1_CAST:.+]] = vector.shape_cast %[[A_SLICE1]]
+ //       CHECK:   %[[B1_CAST:.+]] = vector.shape_cast %[[B_SLICE1]]
+-//       CHECK:   %[[MFMA1:.+]] = amdgpu.mfma %[[A1_CAST]] * %[[B1_CAST]] + %[[MFMA0]]
++//       CHECK:   %[[MFMA1:.+]] = amdgpu.mfma 32x32x8 %[[A1_CAST]] * %[[B1_CAST]] + %[[MFMA0]]
+ //       CHECK:   %[[R_CAST:.+]] = vector.shape_cast %[[MFMA1]]
+ 
+ // -----
+@@ -584,7 +582,7 @@ builtin.module attributes { transform.with_named_sequence } {
+ //       CHECK:   %[[A_CAST:.+]] = vector.shape_cast %[[A_VEC]] : vector<1x1x1x16xf16> to vector<16xf1
+ //       CHECK:   %[[B_CAST:.+]] = vector.shape_cast %[[B_VEC]] : vector<1x1x16x1xf16> to vector<16xf1
+ //       CHECK:   %[[C_CAST:.+]] = vector.shape_cast %[[C_VEC]] : vector<8x1x1x1xf32> to vector<8xf32>
+-//       CHECK:   %[[WMMA:.+]] = amdgpu.wmma %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
++//       CHECK:   %[[WMMA:.+]] = amdgpu.wmma 16x16x16 %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
+ //       CHECK:   %[[R_CAST:.+]] = vector.shape_cast %[[WMMA]] : vector<8xf32> to vector<8x1x1x1xf32>
+ //       CHECK:   %[[B_OUT:.*]] = vector.broadcast %[[R_CAST]] : vector<8x1x1x1xf32> to vector<1x1x8x1x1x1xf32>
+ //       CHECK:   %[[R_SIMD:.+]] = iree_vector_ext.to_simd %[[B_OUT]] : vector<1x1x8x1x1x1xf32> -> vector<16x16xf32>
+@@ -670,7 +668,7 @@ builtin.module attributes { transform.with_named_sequence } {
+ //       CHECK:   %[[A_CAST:.+]] = vector.shape_cast %[[A_VEC]] : vector<1x1x1x8xf16> to vector<8xf16>
+ //       CHECK:   %[[B_CAST:.+]] = vector.shape_cast %[[B_VEC]] : vector<1x1x8x1xf16> to vector<8xf16>
+ //       CHECK:   %[[C_CAST:.+]] = vector.shape_cast %[[C_VEC]] : vector<1x1x8x1xf32> to vector<8xf32>
+-//       CHECK:   %[[WMMA:.+]] = amdgpu.wmma %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
++//       CHECK:   %[[WMMA:.+]] = amdgpu.wmma 16x16x16 %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
+ //       CHECK:   %[[R_CAST:.+]] = vector.shape_cast %[[WMMA]] : vector<8xf32> to vector<1x1x8x1xf32>
+ //       CHECK:   %[[B_OUT:.*]] = vector.broadcast %[[R_CAST]] : vector<1x1x8x1xf32> to vector<1x1x1x1x8x1xf32>
+ //       CHECK:   %[[R_SIMD:.+]] = iree_vector_ext.to_simd %[[B_OUT]] : vector<1x1x1x1x8x1xf32> -> vector<16x16xf32>
+@@ -756,13 +754,11 @@ builtin.module attributes { transform.with_named_sequence } {
+ // CHECK:       %[[C_CAST:.+]] = vector.shape_cast %{{.+}} : vector<4x1x4x1xf32> to vector<16xf32>
+ // CHECK:       %[[A_SLICE_0:.+]] = vector.extract_strided_slice %[[A_CAST]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ // CHECK:       %[[B_SLICE_0:.+]] = vector.extract_strided_slice %[[B_CAST]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma %[[A_SLICE_0]] * %[[B_SLICE_0]] + %[[C_CAST]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none
++// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma 32x32x8 %[[A_SLICE_0]] * %[[B_SLICE_0]] + %[[C_CAST]] blgp =  none
+ // CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK:       %[[A_SLICE_1:.+]] = vector.extract_strided_slice %[[A_CAST]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ // CHECK:       %[[B_SLICE_1:.+]] = vector.extract_strided_slice %[[B_CAST]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-// CHECK:       %[[MFMA_1:.+]] = amdgpu.mfma %[[A_SLICE_1]] * %[[B_SLICE_1]] + %[[MFMA_0]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none
++// CHECK:       %[[MFMA_1:.+]] = amdgpu.mfma 32x32x8 %[[A_SLICE_1]] * %[[B_SLICE_1]] + %[[MFMA_0]] blgp =  none
+ // CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK:       %[[R_CAST:.+]] = vector.shape_cast %[[MFMA_1]] : vector<16xf32> to vector<4x1x4x1xf32>
+ // CHECK:       %[[B_OUT:.*]] = vector.broadcast %[[R_CAST]] : vector<4x1x4x1xf32> to vector<1x1x4x1x4x1xf32>
+@@ -831,20 +827,16 @@ builtin.module attributes { transform.with_named_sequence } {
+ // CHECK:       %[[A_CAST:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+ // CHECK:       %[[B_CAST:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+ // CHECK:       %[[C_CAST:.+]] = vector.shape_cast %{{.+}} : vector<1x1x4x1xf32> to vector<4xf32>
+-// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none
++// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma 16x16x32 %[[A_CAST]] * %[[B_CAST]] + %[[C_CAST]] blgp =  none
+ // CHECK:       %[[A_CAST_1:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+ // CHECK:       %[[B_CAST_1:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+-// CHECK:       %[[MFMA_1:.*]] = amdgpu.mfma %[[A_CAST_1]] * %[[B_CAST_1]] + %[[MFMA_0]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none
++// CHECK:       %[[MFMA_1:.*]] = amdgpu.mfma 16x16x32 %[[A_CAST_1]] * %[[B_CAST_1]] + %[[MFMA_0]] blgp =  none
+ // CHECK:       %[[MFMA_1_CAST:.*]] = vector.shape_cast %[[MFMA_1]] : vector<4xf32> to vector<1x1x4x1xf32>
+ // CHECK:       %[[B_CAST_2:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+ // CHECK:       %[[C_CAST_1:.+]] = vector.shape_cast %{{.+}} : vector<1x1x4x1xf32> to vector<4xf32>
+-// CHECK:       %[[MFMA_2:.*]] = amdgpu.mfma %[[A_CAST]] * %[[B_CAST_2]] + %[[C_CAST_1]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none
++// CHECK:       %[[MFMA_2:.*]] = amdgpu.mfma 16x16x32 %[[A_CAST]] * %[[B_CAST_2]] + %[[C_CAST_1]] blgp =  none
+ // CHECK:       %[[B_CAST_3:.+]] = vector.shape_cast %{{.+}} : vector<1x1x1x1x1x8xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+-// CHECK:       %[[MFMA_3:.*]] = amdgpu.mfma %[[A_CAST_1]] * %[[B_CAST_3]] + %[[MFMA_2]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none
++// CHECK:       %[[MFMA_3:.*]] = amdgpu.mfma 16x16x32 %[[A_CAST_1]] * %[[B_CAST_3]] + %[[MFMA_2]] blgp =  none
+ // CHECK:       %[[R_CAST:.+]] = vector.shape_cast %[[MFMA_3]] : vector<4xf32> to vector<1x1x4x1xf32>
+ // CHECK:       %[[R0:.+]]:4 = vector.to_elements %[[MFMA_1_CAST]] : vector<1x1x4x1xf32>
+ // CHECK:       %[[R1:.+]]:4 = vector.to_elements %[[R_CAST]] : vector<1x1x4x1xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp b/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp
+index 99f1b2f19d..ae9642277b 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUAttrs.cpp
+@@ -671,7 +671,8 @@ static Value createMmaOp(OpBuilder &builder, Location loc,
+         .getResult();
+   }
+   if (is_AMD_WMMA(intrinsic)) {
+-    return amdgpu::WMMAOp::create(builder, loc, resultType, lhs, rhs, acc)
++    return amdgpu::WMMAOp::create(builder, loc, resultType, layout.mSize,
++                                  layout.nSize, layout.kSize, lhs, rhs, acc)
+         .getResult();
+   }
+   return {};
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir b/compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir
+index f3d72daee7..4420cf6120 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir
++++ b/compiler/src/iree/compiler/Codegen/Dialect/GPU/TransformExtensions/test/lower_inner_tiled.mlir
+@@ -29,8 +29,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[LHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[RHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<4xf32>
+-//       CHECK:   amdgpu.mfma %[[LHS]] * %[[RHS]] + %[[ACC]]
+-//  CHECK-SAME:     blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++//       CHECK:   amdgpu.mfma 16x16x16 %[[LHS]] * %[[RHS]] + %[[ACC]]
+ //  CHECK-SAME:     blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ 
+ // -----
+@@ -64,8 +63,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[LHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[RHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<16xf32>
+-//       CHECK:   amdgpu.mfma %[[LHS]] * %[[RHS]] + %[[ACC]]
+-//  CHECK-SAME:     blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32
++//       CHECK:   amdgpu.mfma 32x32x8 %[[LHS]] * %[[RHS]] + %[[ACC]]
+ //  CHECK-SAME:     blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ 
+ // -----
+@@ -99,8 +97,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[LHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[RHS:[A-Za-z0-9]+]]: vector<4xf16>
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<16xf32>
+-//       CHECK:   amdgpu.mfma %[[RHS]] * %[[LHS]] + %[[ACC]]
+-//  CHECK-SAME:     blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32
++//       CHECK:   amdgpu.mfma 32x32x8 %[[RHS]] * %[[LHS]] + %[[ACC]]
+ //  CHECK-SAME:     blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ 
+ // -----
+@@ -137,12 +134,10 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<4xf32>
+ //  CHECK: %[[LHS0:.*]] = vector.extract_strided_slice %[[LHS]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ //  CHECK: %[[RHS0:.*]] = vector.extract_strided_slice %[[RHS]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-//  CHECK: %[[ACC0:.*]] = amdgpu.mfma %[[RHS0]] * %[[LHS0]] + %[[ACC]]
+-//  CHECK-SAME: {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32}
++//  CHECK: %[[ACC0:.*]] = amdgpu.mfma 16x16x16 %[[RHS0]] * %[[LHS0]] + %[[ACC]]
+ //  CHECK: %[[LHS1:.*]] = vector.extract_strided_slice %[[LHS]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ //  CHECK: %[[RHS1:.*]] = vector.extract_strided_slice %[[RHS]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-//  CHECK: %[[ACC1:.*]] = amdgpu.mfma %[[RHS1]] * %[[LHS1]] + %[[ACC0]]
+-//  CHECK-SAME: {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32}
++//  CHECK: %[[ACC1:.*]] = amdgpu.mfma 16x16x16 %[[RHS1]] * %[[LHS1]] + %[[ACC0]]
+ //  CHECK: return %[[ACC1]] : vector<4xf32>
+ 
+ // -----
+@@ -176,7 +171,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[LHS:[A-Za-z0-9]+]]: vector<16xf16>
+ //  CHECK-SAME:   %[[RHS:[A-Za-z0-9]+]]: vector<16xf16>
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<8xf32>
+-//       CHECK:   amdgpu.wmma %[[LHS]] * %[[RHS]] + %[[ACC]]
++//       CHECK:   amdgpu.wmma 16x16x16 %[[LHS]] * %[[RHS]] + %[[ACC]]
+ //  CHECK-SAME:     : vector<16xf16>, vector<16xf16>, vector<8xf32>
+ 
+ // -----
+@@ -210,7 +205,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK-SAME:   %[[LHS:[A-Za-z0-9]+]]: vector<8xf16>
+ //  CHECK-SAME:   %[[RHS:[A-Za-z0-9]+]]: vector<8xf16>
+ //  CHECK-SAME:   %[[ACC:[A-Za-z0-9]+]]: vector<8xf32>
+-//       CHECK:   amdgpu.wmma %[[LHS]] * %[[RHS]] + %[[ACC]]
++//       CHECK:   amdgpu.wmma 16x16x16 %[[LHS]] * %[[RHS]] + %[[ACC]]
+ //  CHECK-SAME:     : vector<8xf16>, vector<8xf16>, vector<8xf32>
+ 
+ // -----
+@@ -247,8 +242,7 @@ module attributes { transform.with_named_sequence } {
+ //   CHECK-DAG:   %[[LHSCAST:.+]] = vector.shape_cast %[[LHS]] : vector<1x4xf16> to vector<4xf16>
+ //   CHECK-DAG:   %[[RHSCAST:.+]] = vector.shape_cast %[[RHS]] : vector<4x1xf16> to vector<4xf16>
+ //   CHECK-DAG:   %[[ACCCAST:.+]] = vector.shape_cast %[[ACC]] : vector<4x1xf32> to vector<4xf32>
+-//       CHECK:   %[[MMA:.+]] = amdgpu.mfma %[[LHSCAST]] * %[[RHSCAST]] + %[[ACCCAST]]
+-//  CHECK-SAME:     blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++//       CHECK:   %[[MMA:.+]] = amdgpu.mfma 16x16x16 %[[LHSCAST]] * %[[RHSCAST]] + %[[ACCCAST]]
+ //  CHECK-SAME:     blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //       CHECK:   vector.shape_cast %[[MMA]] : vector<4xf32> to vector<4x1xf32>
+ 
+@@ -296,8 +290,7 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK: %[[LHS_SCALE_LONG:.+]] = vector.insert %[[LHS_SCALE_SCALAR]], %[[CST]] [0]
+ //  CHECK: %[[RHS_SCALE_SCALAR:.+]] = vector.extract %[[RHS_SCALE]][0]
+ //  CHECK: %[[RHS_SCALE_LONG:.+]] = vector.insert %[[RHS_SCALE_SCALAR]], %[[CST]] [0]
+-//  CHECK: amdgpu.scaled_mfma(%[[LHS_SCALE_LONG]][0] * %[[LHS]]) * (%[[RHS_SCALE_LONG]][0] * %[[RHS]]) + %[[ACC]]
+-//  CHECK-SAME: k = 128 : i32, m = 16 : i32, n = 16 : i32
++//  CHECK: amdgpu.scaled_mfma 16x16x128 (%[[LHS_SCALE_LONG]][0] * %[[LHS]]) * (%[[RHS_SCALE_LONG]][0] * %[[RHS]]) + %[[ACC]]
+ //  CHECK-SAME: vector<4xf8E8M0FNU>, vector<32xf4E2M1FN>, vector<4xf8E8M0FNU>, vector<32xf8E4M3FN>, vector<4xf32>
+ 
+ // -----
+@@ -344,6 +337,5 @@ module attributes { transform.with_named_sequence } {
+ //  CHECK: %[[LHS_SCALE_LONG:.+]] = vector.insert %[[LHS_SCALE_SCALAR]], %[[CST]] [0]
+ //  CHECK: %[[RHS_SCALE_SCALAR:.+]] = vector.extract %[[RHS_SCALE]][0]
+ //  CHECK: %[[RHS_SCALE_LONG:.+]] = vector.insert %[[RHS_SCALE_SCALAR]], %[[CST]] [0]
+-//  CHECK: amdgpu.scaled_mfma(%[[LHS_SCALE_LONG]][0] * %[[LHS]]) * (%[[RHS_SCALE_LONG]][0] * %[[RHS]]) + %[[ACC]]
+-//  CHECK-SAME: k = 64 : i32, m = 32 : i32, n = 32 : i32
++//  CHECK: amdgpu.scaled_mfma 32x32x64 (%[[LHS_SCALE_LONG]][0] * %[[LHS]]) * (%[[RHS_SCALE_LONG]][0] * %[[RHS]]) + %[[ACC]]
+ //  CHECK-SAME: vector<4xf8E8M0FNU>, vector<32xf4E2M1FN>, vector<4xf8E8M0FNU>, vector<32xf8E4M3FN>, vector<16xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir
+index 74d1ad7ae0..73e14cf058 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_direct_conv_tile_and_fuse.mlir
+@@ -77,6 +77,6 @@ hal.executable private @main {
+ //          CHECK:           gpu.barrier
+ //      CHECK-DAG:           %[[LHS_MM:.+]] = vector.transfer_read {{.*}} vector<4x4xf16>
+ //      CHECK-DAG:           %[[RHS_MM:.+]] = vector.transfer_read {{.*}} vector<4x4xf16>
+-//  CHECK-COUNT-4:           amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++//  CHECK-COUNT-4:           amdgpu.mfma 16x16x16
+ //          CHECK:     vector.transfer_write %{{.*}}, %[[BUF2]]
+ //          CHECK:   } {mapping = [#iree_codegen.workgroup_mapping<z>, #iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir
+index a745c2d5e6..a9a1010de2 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_igemm_tile_and_fuse.mlir
+@@ -76,7 +76,7 @@ hal.executable private @main {
+ //      CHECK-DAG:       %[[RHS_MM:.+]] = vector.transfer_read {{.*}} vector<2x4x4x1xf16>
+ //      CHECK-DAG:       vector.transpose %[[LHS_MM1]], [0, 1, 2, 4, 3, 5] : vector<1x4x1x1x2x4xf16> to vector<1x4x1x2x1x4xf16>
+ //      CHECK-DAG:       vector.transpose %[[RHS_MM]], [0, 2, 3, 1] : vector<2x4x4x1xf16> to vector<2x4x1x4xf16>
+-// CHECK-COUNT-32:       amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-32:       amdgpu.mfma 16x16x16
+ //          CHECK:     %[[LOOP_T:.+]] = vector.transpose %[[LOOP]], [0, 1, 2, 4, 3, 5] : vector<1x4x1x4x4x1xf32> to vector<1x4x1x4x4x1xf32>
+ //          CHECK:     %[[EXTRACT:.+]] = vector.extract %[[LOOP_T]][0] : vector<4x1x4x4x1xf32> from vector<1x4x1x4x4x1xf32>
+ //          CHECK:     vector.transfer_write %[[EXTRACT]], %[[BUF2]]
+@@ -154,7 +154,7 @@ hal.executable private @main {
+ //          CHECK:       gpu.barrier
+ //      CHECK-DAG:       %[[LHS_MM0:.+]] = vector.transfer_read {{.*}} vector<4xf16>
+ //      CHECK-DAG:       %[[RHS_MM:.+]] = vector.transfer_read {{.*}} vector<4xf16>
+-// CHECK-COUNT-1:       amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-1:       amdgpu.mfma 16x16x16
+ //          CHECK:     %[[LOOP_T:.+]] = vector.shape_cast %[[LOOP]] : vector<1x1x1x1x4x1xf32> to vector<4xf32>
+ //          CHECK:     vector.transfer_write %[[LOOP_T]]
+ // Note there is a writeback loop here that is skipped to simplify the test.
+@@ -231,7 +231,7 @@ hal.executable private @main {
+ //          CHECK:       gpu.barrier
+ //      CHECK-DAG:       %[[LHS_MM0:.+]] = vector.transfer_read {{.*}} vector<4xf16>
+ //      CHECK-DAG:       %[[RHS_MM:.+]] = vector.transfer_read {{.*}} vector<4xf16>
+-//  CHECK-COUNT-1:       amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++//  CHECK-COUNT-1:       amdgpu.mfma 16x16x16
+ //          CHECK:   } {mapping = [#iree_codegen.workgroup_mapping<z>, #iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+ 
+ // -----
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+index 4362876e6c..7a77f684ea 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse.mlir
+@@ -148,7 +148,7 @@ hal.executable public @main {
+ //   CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<2x1x2x4xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x4xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x4xf16>
+-// CHECK-COUNT-4:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-4:     amdgpu.mfma 16x16x16
+ //       CHECK:       scf.yield
+ //       CHECK:     %[[LOOP_T:.+]] = vector.transpose %[[LOOP]], [0, 2, 1, 3] : vector<2x2x4x1xf32> to vector<2x4x2x1xf32>
+ //       CHECK:     vector.transfer_write %[[LOOP_T]], %[[BUF2]]
+@@ -226,7 +226,7 @@ hal.executable public @main {
+ //   CHECK-DAG:       vector.transfer_read {{.*}} vector<2x1x2x16xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x16xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x16xf16>
+-// CHECK-COUNT-8:     amdgpu.wmma {{.*}} : vector<16xf16>, vector<16xf16>, vector<8xf32>
++// CHECK-COUNT-8:     amdgpu.wmma 16x16x16 {{.*}} : vector<16xf16>, vector<16xf16>, vector<8xf32>
+ //       CHECK:       scf.yield
+ //       CHECK:     %[[LOOP_T:.+]] = vector.transpose %[[LOOP]], [0, 2, 3, 1, 4] : vector<2x2x8x1x1xf32> to vector<2x8x1x2x1xf32>
+ //       CHECK:     vector.transfer_write %[[LOOP_T]], %[[BUF2]]
+@@ -289,7 +289,7 @@ hal.executable public @main {
+ //   CHECK-DAG:   memref.alloc() : memref<64x10xf32, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+ //       CHECK:     scf.for %{{.*}} = %c0 to %c320 step %c2 {{.*}} -> (vector<2x2x4x1xf32>)
+-// CHECK-COUNT-8:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 4 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-8:     amdgpu.mfma 16x16x4
+ //       CHECK:       scf.yield
+ //       CHECK:   } {mapping = [#iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+ 
+@@ -350,7 +350,7 @@ hal.executable public @main {
+ //   CHECK-DAG:   memref.alloc() : memref<64x72xf8E4M3FNUZ, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+ //       CHECK:     scf.for %{{.*}} = %c0 to %c40 step %c2 {{.*}} -> (vector<2x2x4x1xf32>)
+-// CHECK-COUNT-8:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-8:     amdgpu.mfma 16x16x32
+ //       CHECK:       scf.yield
+ //       CHECK:   } {mapping = [#iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+ 
+@@ -411,7 +411,7 @@ hal.executable public @main {
+ //   CHECK-DAG:   memref.alloc() : memref<64x40xi8, #gpu.address_space<workgroup>>
+ //       CHECK:   scf.forall ({{.*}}) in (32, 160) {
+ //       CHECK:     scf.for %{{.*}} = %c0 to %c80 step %c2 {{.*}} -> (vector<1x1x4x4x1xi32>)
+-// CHECK-COUNT-2:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 32 : i32, n = 32 : i32
++// CHECK-COUNT-2:     amdgpu.mfma 32x32x16
+ //       CHECK:       scf.yield
+ //       CHECK:   } {mapping = [#iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+ 
+@@ -829,22 +829,22 @@ hal.executable public @main {
+ // CHECK-DAG:  %[[B_EXTRACT11:.+]] = vector.extract %[[B_READ]][1, 0, 0, 1] : f32 from vector<2x1x1x4xf32>
+ // CHECK-DAG:  %[[B_EXTRACT12:.+]] = vector.extract %[[B_READ]][1, 0, 0, 2] : f32 from vector<2x1x1x4xf32>
+ // CHECK-DAG:  %[[B_EXTRACT13:.+]] = vector.extract %[[B_READ]][1, 0, 0, 3] : f32 from vector<2x1x1x4xf32>
+-// CHECK-DAG:  %[[C_00_1:.+]] = amdgpu.mfma %[[A_EXTRACT00]] * %[[B_EXTRACT00]] + %[[C_INIT]]
+-// CHECK-DAG:  %[[C_00_2:.+]] = amdgpu.mfma %[[A_EXTRACT01]] * %[[B_EXTRACT01]] + %[[C_00_1]]
+-// CHECK-DAG:  %[[C_00_3:.+]] = amdgpu.mfma %[[A_EXTRACT02]] * %[[B_EXTRACT02]] + %[[C_00_2]]
+-// CHECK-DAG:  %[[C_00_4:.+]] = amdgpu.mfma %[[A_EXTRACT03]] * %[[B_EXTRACT03]] + %[[C_00_3]]
+-// CHECK-DAG:  %[[C_01_1:.+]] = amdgpu.mfma %[[A_EXTRACT00]] * %[[B_EXTRACT10]] + %[[C_INIT]]
+-// CHECK-DAG:  %[[C_01_2:.+]] = amdgpu.mfma %[[A_EXTRACT01]] * %[[B_EXTRACT11]] + %[[C_01_1]]
+-// CHECK-DAG:  %[[C_01_3:.+]] = amdgpu.mfma %[[A_EXTRACT02]] * %[[B_EXTRACT12]] + %[[C_01_2]]
+-// CHECK-DAG:  %[[C_01_4:.+]] = amdgpu.mfma %[[A_EXTRACT03]] * %[[B_EXTRACT13]] + %[[C_01_3]]
+-// CHECK-DAG:  %[[C_70_1:.+]] = amdgpu.mfma %[[A_EXTRACT70]] * %[[B_EXTRACT00]] + %[[C_INIT]]
+-// CHECK-DAG:  %[[C_70_2:.+]] = amdgpu.mfma %[[A_EXTRACT71]] * %[[B_EXTRACT01]] + %[[C_70_1]]
+-// CHECK-DAG:  %[[C_70_3:.+]] = amdgpu.mfma %[[A_EXTRACT72]] * %[[B_EXTRACT02]] + %[[C_70_2]]
+-// CHECK-DAG:  %[[C_70_4:.+]] = amdgpu.mfma %[[A_EXTRACT73]] * %[[B_EXTRACT03]] + %[[C_70_3]]
+-// CHECK-DAG:  %[[C_71_1:.+]] = amdgpu.mfma %[[A_EXTRACT70]] * %[[B_EXTRACT10]] + %[[C_INIT]]
+-// CHECK-DAG:  %[[C_71_2:.+]] = amdgpu.mfma %[[A_EXTRACT71]] * %[[B_EXTRACT11]] + %[[C_71_1]]
+-// CHECK-DAG:  %[[C_71_3:.+]] = amdgpu.mfma %[[A_EXTRACT72]] * %[[B_EXTRACT12]] + %[[C_71_2]]
+-// CHECK-DAG:  %[[C_71_4:.+]] = amdgpu.mfma %[[A_EXTRACT73]] * %[[B_EXTRACT13]] + %[[C_71_3]]
++// CHECK-DAG:  %[[C_00_1:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT00]] * %[[B_EXTRACT00]] + %[[C_INIT]]
++// CHECK-DAG:  %[[C_00_2:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT01]] * %[[B_EXTRACT01]] + %[[C_00_1]]
++// CHECK-DAG:  %[[C_00_3:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT02]] * %[[B_EXTRACT02]] + %[[C_00_2]]
++// CHECK-DAG:  %[[C_00_4:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT03]] * %[[B_EXTRACT03]] + %[[C_00_3]]
++// CHECK-DAG:  %[[C_01_1:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT00]] * %[[B_EXTRACT10]] + %[[C_INIT]]
++// CHECK-DAG:  %[[C_01_2:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT01]] * %[[B_EXTRACT11]] + %[[C_01_1]]
++// CHECK-DAG:  %[[C_01_3:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT02]] * %[[B_EXTRACT12]] + %[[C_01_2]]
++// CHECK-DAG:  %[[C_01_4:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT03]] * %[[B_EXTRACT13]] + %[[C_01_3]]
++// CHECK-DAG:  %[[C_70_1:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT70]] * %[[B_EXTRACT00]] + %[[C_INIT]]
++// CHECK-DAG:  %[[C_70_2:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT71]] * %[[B_EXTRACT01]] + %[[C_70_1]]
++// CHECK-DAG:  %[[C_70_3:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT72]] * %[[B_EXTRACT02]] + %[[C_70_2]]
++// CHECK-DAG:  %[[C_70_4:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT73]] * %[[B_EXTRACT03]] + %[[C_70_3]]
++// CHECK-DAG:  %[[C_71_1:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT70]] * %[[B_EXTRACT10]] + %[[C_INIT]]
++// CHECK-DAG:  %[[C_71_2:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT71]] * %[[B_EXTRACT11]] + %[[C_71_1]]
++// CHECK-DAG:  %[[C_71_3:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT72]] * %[[B_EXTRACT12]] + %[[C_71_2]]
++// CHECK-DAG:  %[[C_71_4:.+]] = amdgpu.mfma 16x16x4 %[[A_EXTRACT73]] * %[[B_EXTRACT13]] + %[[C_71_3]]
+ // CHECK:  vector.insert_strided_slice %[[C_00_4]], {{.*}}offsets = [0, 0, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+ // CHECK:  vector.insert_strided_slice %[[C_01_4]], {{.*}}offsets = [0, 1, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+ // CHECK:  vector.insert_strided_slice %[[C_70_4]], {{.*}}offsets = [7, 0, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+@@ -1150,7 +1150,7 @@ hal.executable public @main {
+ //   CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<2x1x2x4xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x4xf16>
+ //   CHECK-DAG:       vector.transpose %{{.*}}, [0, 2, 1, 3] : vector<2x1x2x4xf16>
+-// CHECK-COUNT-4:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-4:     amdgpu.mfma 16x16x16
+ //       CHECK:       scf.yield
+ //       CHECK:     %[[LOOP_T:.+]] = vector.transpose %[[LOOP]], [0, 2, 1, 3] : vector<2x2x4x1xf32> to vector<2x4x2x1xf32>
+ //       CHECK:     vector.transfer_write %[[LOOP_T]]
+@@ -1223,7 +1223,7 @@ hal.executable public @main {
+ //       CHECK:       gpu.barrier
+ //   CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<1xf32>
+ //   CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<1xf32>
+-// CHECK-COUNT-1:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 4 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-1:     amdgpu.mfma 16x16x4
+ //       CHECK:       scf.yield
+ //       CHECK:     vector.transfer_write {{.*}} #gpu.address_space<workgroup>>
+ //       CHECK:     scf.for {{.*}} {
+@@ -1294,7 +1294,7 @@ hal.executable public @main {
+ //         CHECK:       gpu.barrier
+ //     CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<1xf32>
+ //     CHECK-DAG:       vector.transfer_read {{.*}} #gpu.address_space<workgroup>>, vector<1xf32>
+-// CHECK-COUNT-1:     amdgpu.mfma {{.*}}blocks = 1 : i32, k = 4 : i32, m = 16 : i32, n = 16 : i32
++// CHECK-COUNT-1:     amdgpu.mfma 16x16x4
+ //         CHECK:     scf.yield
+ //         CHECK: } {mapping = [#iree_codegen.workgroup_mapping<z>, #iree_codegen.workgroup_mapping<y>, #iree_codegen.workgroup_mapping<x>]}
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir
+index 1e86fb50af..6f24b112e6 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_tile_and_fuse_gfx950.mlir
+@@ -127,22 +127,22 @@ hal.executable public @main {
+ // CHECK-DAG:    %[[C_INIT01:.+]] = vector.extract %[[C_LOOP_INIT]][0, 0, 0, 0, 1, 0, 0] : vector<4xf32> from vector<1x1x1x8x2x1x1x4xf32>
+ // CHECK-DAG:    %[[C_INIT70:.+]] = vector.extract %[[C_LOOP_INIT]][0, 0, 0, 7, 0, 0, 0] : vector<4xf32> from vector<1x1x1x8x2x1x1x4xf32>
+ // CHECK-DAG:    %[[C_INIT71:.+]] = vector.extract %[[C_LOOP_INIT]][0, 0, 0, 7, 1, 0, 0] : vector<4xf32> from vector<1x1x1x8x2x1x1x4xf32>
+-// CHECK-DAG:    %[[C_00_1:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][0] * %[[A_EXTRACT00]]) * (%[[B_SCALE_VECTOR0]][0] * %[[B_EXTRACT00]]) + %[[C_INIT00]]
+-// CHECK-DAG:    %[[C_00_2:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][1] * %[[A_EXTRACT01]]) * (%[[B_SCALE_VECTOR0]][1] * %[[B_EXTRACT01]]) + %[[C_00_1]]
+-// CHECK-DAG:    %[[C_00_3:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][2] * %[[A_EXTRACT02]]) * (%[[B_SCALE_VECTOR0]][2] * %[[B_EXTRACT02]]) + %[[C_00_2]]
+-// CHECK-DAG:    %[[C_00_4:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][3] * %[[A_EXTRACT03]]) * (%[[B_SCALE_VECTOR0]][3] * %[[B_EXTRACT03]]) + %[[C_00_3]]
+-// CHECK-DAG:    %[[C_01_1:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][0] * %[[A_EXTRACT00]]) * (%[[B_SCALE_VECTOR1]][0] * %[[B_EXTRACT10]]) + %[[C_INIT01]]
+-// CHECK-DAG:    %[[C_01_2:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][1] * %[[A_EXTRACT01]]) * (%[[B_SCALE_VECTOR1]][1] * %[[B_EXTRACT11]]) + %[[C_01_1]]
+-// CHECK-DAG:    %[[C_01_3:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][2] * %[[A_EXTRACT02]]) * (%[[B_SCALE_VECTOR1]][2] * %[[B_EXTRACT12]]) + %[[C_01_2]]
+-// CHECK-DAG:    %[[C_01_4:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR0]][3] * %[[A_EXTRACT03]]) * (%[[B_SCALE_VECTOR1]][3] * %[[B_EXTRACT13]]) + %[[C_01_3]]
+-// CHECK-DAG:    %[[C_70_1:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][0] * %[[A_EXTRACT70]]) * (%[[B_SCALE_VECTOR0]][0] * %[[B_EXTRACT00]]) + %[[C_INIT70]]
+-// CHECK-DAG:    %[[C_70_2:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][1] * %[[A_EXTRACT71]]) * (%[[B_SCALE_VECTOR0]][1] * %[[B_EXTRACT01]]) + %[[C_70_1]]
+-// CHECK-DAG:    %[[C_70_3:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][2] * %[[A_EXTRACT72]]) * (%[[B_SCALE_VECTOR0]][2] * %[[B_EXTRACT02]]) + %[[C_70_2]]
+-// CHECK-DAG:    %[[C_70_4:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][3] * %[[A_EXTRACT73]]) * (%[[B_SCALE_VECTOR0]][3] * %[[B_EXTRACT03]]) + %[[C_70_3]]
+-// CHECK-DAG:    %[[C_71_1:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][0] * %[[A_EXTRACT70]]) * (%[[B_SCALE_VECTOR1]][0] * %[[B_EXTRACT10]]) + %[[C_INIT71]]
+-// CHECK-DAG:    %[[C_71_2:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][1] * %[[A_EXTRACT71]]) * (%[[B_SCALE_VECTOR1]][1] * %[[B_EXTRACT11]]) + %[[C_71_1]]
+-// CHECK-DAG:    %[[C_71_3:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][2] * %[[A_EXTRACT72]]) * (%[[B_SCALE_VECTOR1]][2] * %[[B_EXTRACT12]]) + %[[C_71_2]]
+-// CHECK-DAG:    %[[C_71_4:.+]] = amdgpu.scaled_mfma(%[[A_SCALE_VECTOR7]][3] * %[[A_EXTRACT73]]) * (%[[B_SCALE_VECTOR1]][3] * %[[B_EXTRACT13]]) + %[[C_71_3]]
++// CHECK-DAG:    %[[C_00_1:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][0] * %[[A_EXTRACT00]]) * (%[[B_SCALE_VECTOR0]][0] * %[[B_EXTRACT00]]) + %[[C_INIT00]]
++// CHECK-DAG:    %[[C_00_2:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][1] * %[[A_EXTRACT01]]) * (%[[B_SCALE_VECTOR0]][1] * %[[B_EXTRACT01]]) + %[[C_00_1]]
++// CHECK-DAG:    %[[C_00_3:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][2] * %[[A_EXTRACT02]]) * (%[[B_SCALE_VECTOR0]][2] * %[[B_EXTRACT02]]) + %[[C_00_2]]
++// CHECK-DAG:    %[[C_00_4:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][3] * %[[A_EXTRACT03]]) * (%[[B_SCALE_VECTOR0]][3] * %[[B_EXTRACT03]]) + %[[C_00_3]]
++// CHECK-DAG:    %[[C_01_1:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][0] * %[[A_EXTRACT00]]) * (%[[B_SCALE_VECTOR1]][0] * %[[B_EXTRACT10]]) + %[[C_INIT01]]
++// CHECK-DAG:    %[[C_01_2:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][1] * %[[A_EXTRACT01]]) * (%[[B_SCALE_VECTOR1]][1] * %[[B_EXTRACT11]]) + %[[C_01_1]]
++// CHECK-DAG:    %[[C_01_3:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][2] * %[[A_EXTRACT02]]) * (%[[B_SCALE_VECTOR1]][2] * %[[B_EXTRACT12]]) + %[[C_01_2]]
++// CHECK-DAG:    %[[C_01_4:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR0]][3] * %[[A_EXTRACT03]]) * (%[[B_SCALE_VECTOR1]][3] * %[[B_EXTRACT13]]) + %[[C_01_3]]
++// CHECK-DAG:    %[[C_70_1:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][0] * %[[A_EXTRACT70]]) * (%[[B_SCALE_VECTOR0]][0] * %[[B_EXTRACT00]]) + %[[C_INIT70]]
++// CHECK-DAG:    %[[C_70_2:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][1] * %[[A_EXTRACT71]]) * (%[[B_SCALE_VECTOR0]][1] * %[[B_EXTRACT01]]) + %[[C_70_1]]
++// CHECK-DAG:    %[[C_70_3:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][2] * %[[A_EXTRACT72]]) * (%[[B_SCALE_VECTOR0]][2] * %[[B_EXTRACT02]]) + %[[C_70_2]]
++// CHECK-DAG:    %[[C_70_4:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][3] * %[[A_EXTRACT73]]) * (%[[B_SCALE_VECTOR0]][3] * %[[B_EXTRACT03]]) + %[[C_70_3]]
++// CHECK-DAG:    %[[C_71_1:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][0] * %[[A_EXTRACT70]]) * (%[[B_SCALE_VECTOR1]][0] * %[[B_EXTRACT10]]) + %[[C_INIT71]]
++// CHECK-DAG:    %[[C_71_2:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][1] * %[[A_EXTRACT71]]) * (%[[B_SCALE_VECTOR1]][1] * %[[B_EXTRACT11]]) + %[[C_71_1]]
++// CHECK-DAG:    %[[C_71_3:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][2] * %[[A_EXTRACT72]]) * (%[[B_SCALE_VECTOR1]][2] * %[[B_EXTRACT12]]) + %[[C_71_2]]
++// CHECK-DAG:    %[[C_71_4:.+]] = amdgpu.scaled_mfma 16x16x128 (%[[A_SCALE_VECTOR7]][3] * %[[A_EXTRACT73]]) * (%[[B_SCALE_VECTOR1]][3] * %[[B_EXTRACT13]]) + %[[C_71_3]]
+ // CHECK:        vector.insert_strided_slice %[[C_00_4]], {{.*}}offsets = [0, 0, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+ // CHECK:        vector.insert_strided_slice %[[C_01_4]], {{.*}}offsets = [0, 1, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+ // CHECK:        vector.insert_strided_slice %[[C_70_4]], {{.*}}offsets = [7, 0, 0, 0, 0]{{.*}} : vector<4xf32> into vector<8x2x1x1x4xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
+index ab53eeedab..356fa7ce3e 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx942.mlir
+@@ -47,7 +47,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //          CHECK:   scf.for {{.*}} = %c0 to %c256 step %c128 iter_args({{.*}}) -> (vector<2x2x1x1x4x1xf32>)
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     scf.yield %{{.+}} : vector<2x2x1x1x4x1xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+@@ -89,7 +89,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_f16_f16()
+ //          CHECK:   scf.for {{.*}} = %c0 to %c256 step %c128 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<2x2x1x1x4x1xf16>)
+ //          CHECK:     arith.extf %[[ARG]] : vector<2x2x1x1x4x1xf16> to vector<2x2x1x1x4x1xf32>
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     %[[TRUNC:.+]] = arith.truncf %{{.*}} : vector<2x2x1x1x4x1xf32> to vector<2x2x1x1x4x1xf16>
+ //          CHECK:     scf.yield %[[TRUNC]] : vector<2x2x1x1x4x1xf16>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf16>, memref<256x256xf16, #amdgpu.address_space<fat_raw_buffer>>
+@@ -155,7 +155,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ // prefetching, we have one iteration peeled of so upper bound is 2048 - 128 = 1920.
+ //          CHECK:   scf.for {{.*}} = %c0 to %c1920 step %c128 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<4x1x1x1x4x1xf16>)
+ //          CHECK:     arith.extf %[[ARG]] : vector<4x1x1x1x4x1xf16> to vector<4x1x1x1x4x1xf32>
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     %[[TRUNC:.+]] = arith.truncf %{{.*}} : vector<4x1x1x1x4x1xf32> to vector<4x1x1x1x4x1xf16>
+ //          CHECK:     scf.yield %[[TRUNC]] : vector<4x1x1x1x4x1xf16>
+ // CHECK-COUNT-32:   amdgpu.mfma
+@@ -251,7 +251,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_16x16x32_f8_f32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<4xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -296,7 +296,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_i8_i32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xi8>, vector<8xi8>, vector<4xi32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xi8>, vector<8xi8>, vector<4xi32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xi32>, memref<256x256xi32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -341,7 +341,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_32x32x16_f8_f32()
+ // Each subgroup handles 1 * 1 tiles, and for each tile we accumulate (256/16) = 16 times
+ // along the K dimension. So in total 16 mfma ops.
+-//  CHECK-COUNT-16:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<16xf32>
++//  CHECK-COUNT-16:     amdgpu.mfma 32x32x16 {{.*}} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<16xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -393,7 +393,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_transpose_b_256x256x256_i8_i32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xi8>, vector<8xi8>, vector<4xi32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xi8>, vector<8xi8>, vector<4xi32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xi32>, memref<256x256xi32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -433,7 +433,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ 
+ //    CHECK-LABEL: func.func @conv_nhwc
+ //          CHECK:   scf.for {{.*}} = %c0 to %c215 step %c1 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<2x4x1x1x4x1xf32>)
+-// CHECK-COUNT-16:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-16:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     scf.yield
+ // CHECK-COUNT-16:   amdgpu.mfma
+ //  CHECK-COUNT-8:   vector.transfer_write {{.+}} : vector<4x1xf32>, memref<2x256x512x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+@@ -498,7 +498,7 @@ hal.executable public @main_dispatch_expanded_matmul {
+ //          CHECK:   scf.for {{.*}} = %c0 to %c1152 step %c128 iter_args({{.*}}) -> (vector<2x2x1x1x4x1xf16>)
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     scf.yield %{{.+}} : vector<2x2x1x1x4x1xf16>
+ // CHECK-COUNT-32:   amdgpu.mfma
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} : vector<4x1xf16>
+@@ -557,7 +557,7 @@ hal.executable public @contract_schedule_considering_read_layout {
+ // CHECK-DAG:     %[[LHS_SHARED:.+]] = memref.alloc() : memref<16x132xf16, #gpu.address_space<workgroup>>
+ // CHECK-DAG:     %[[LHS_SHARED_SUB:.+]] =  memref.subview %[[LHS_SHARED]][0, 0] [16, 128] [1, 1]
+ // CHECK:   scf.for {{.*}} = %c0 to %c1408 step %c128 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<1x2x1x1x4x1xf16>)
+-// CHECK-COUNT-16:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-16:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ // CHECK:     scf.yield
+ // CHECK-COUNT-16:   amdgpu.mfma
+ 
+@@ -609,13 +609,11 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ // CHECK:       %[[C_CAST:.+]] = vector.shape_cast %{{.+}} : vector<4x1x4x1xf32> to vector<16xf32>
+ // CHECK:       %[[A_SLICE_0:.+]] = vector.extract_strided_slice %[[A_CAST]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ // CHECK:       %[[B_SLICE_0:.+]] = vector.extract_strided_slice %[[B_CAST]] {offsets = [0], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma %[[A_SLICE_0]] * %[[B_SLICE_0]] + %[[C_CAST]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none
++// CHECK:       %[[MFMA_0:.*]] = amdgpu.mfma 32x32x8 %[[A_SLICE_0]] * %[[B_SLICE_0]] + %[[C_CAST]] blgp =  none
+ // CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK:       %[[A_SLICE_1:.+]] = vector.extract_strided_slice %[[A_CAST]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+ // CHECK:       %[[B_SLICE_1:.+]] = vector.extract_strided_slice %[[B_CAST]] {offsets = [4], sizes = [4], strides = [1]} : vector<8xf16> to vector<4xf16>
+-// CHECK:       %[[MFMA_1:.+]] = amdgpu.mfma %[[A_SLICE_1]] * %[[B_SLICE_1]] + %[[MFMA_0]]
+-// CHECK-SAME:     {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none
++// CHECK:       %[[MFMA_1:.+]] = amdgpu.mfma 32x32x8 %[[A_SLICE_1]] * %[[B_SLICE_1]] + %[[MFMA_0]] blgp =  none
+ // CHECK-SAME:     : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ 
+ // Ensure right number of instructions are being generated.
+@@ -668,7 +666,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //          CHECK:   scf.for {{.*}} = %c0 to %c256 step %c128 iter_args({{.*}}) ->  (vector<1x1x4x1x4x1xf32>)
+ // Each subgroup handles 1 * 1 tiles, and for each tile we accumulate (128 / 16) = 8 times
+ // along the K dimension. So in total 8 mfma ops.
+-// CHECK-COUNT-8:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<16xf32>
++// CHECK-COUNT-8:     amdgpu.mfma 32x32x16 {{.*}} blgp =  none : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<16xf32>
+ //          CHECK:     scf.yield %{{.+}} : vector<1x1x4x1x4x1xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+@@ -733,7 +731,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ 
+ // CHECK:       %[[LHS_CAST:.+]] = vector.shape_cast %[[EXTRACT_LHS]] : vector<1x2x1x4xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+ // CHECK:       %[[RHS_CAST:.+]] = vector.shape_cast %[[EXTRACT_RHS]] : vector<2x1x4x1xf8E4M3FNUZ> to vector<8xf8E4M3FNUZ>
+-// CHECK:       amdgpu.mfma %[[LHS_CAST]] * %[[RHS_CAST]] + %{{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32}
++// CHECK:       amdgpu.mfma 16x16x32 %[[LHS_CAST]] * %[[RHS_CAST]] + %{{.*}} blgp = none
+ // CHECK-SAME:     : vector<8xf8E4M3FNUZ>, vector<8xf8E4M3FNUZ>, vector<4xf32>
+ 
+ // Ensure right number of instructions are being generated.
+@@ -874,7 +872,7 @@ hal.executable private @attention_20x4096x64x4096x64 {
+ 
+ // CHECK: scf.for %{{.*}} = %c0 to %c4096 step %c64
+ // CHECK-SAME: -> (vector<2x1x1xf32>, vector<2x1x1xf32>, vector<2x4x1x1x1x4xf32>)
+-// CHECK-COUNT-48:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-48:  amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+@@ -941,7 +939,7 @@ hal.executable private @attention_multiple_m_transpose {
+ // CHECK-LABEL: func.func @attention_multiple_m_transpose()
+ // CHECK: scf.for %{{.*}} = %c0 to %c4608 step %c64
+ // CHECK-SAME: -> (vector<2x1x1xf32>, vector<2x1x1xf32>, vector<2x4x1x1x1x4xf32>)
+-// CHECK-COUNT-96:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-96:  amdgpu.mfma 16x16x16 {{.*}}blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+@@ -1008,7 +1006,7 @@ hal.executable private @attention_mfma_32x32x8 {
+ // CHECK-LABEL: func.func @attention_mfma_32x32x8()
+ // CHECK: scf.for %{{.*}} = %c0 to %c4608 step %c32
+ // CHECK-SAME: -> (vector<1x1x1xf32>, vector<1x1x1xf32>, vector<1x2x1x4x1x4xf32>)
+-// CHECK-COUNT-24:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
++// CHECK-COUNT-24:  amdgpu.mfma 32x32x8 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+@@ -1086,7 +1084,7 @@ hal.executable private @online_attention_split_k2 {
+ // CHECK-LABEL: func.func @online_attention_split_k2()
+ // CHECK: scf.for %{{.*}} = %c0 to %c256 step %c32
+ // CHECK-SAME: -> (vector<1x1x1xf32>, vector<1x1x1xf32>, vector<1x4x1x1x1x4xf32>)
+-// CHECK-COUNT-16:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-16:  amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+@@ -1257,7 +1255,7 @@ hal.executable.variant public @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //          CHECK:   %[[OUTPUT_BINDING_ALIGNED:.+]] = memref.assume_alignment %[[OUTPUT_BINDING]]
+ //          CHECK:   %[[OUTPUT_BUFFER:.+]] = amdgpu.fat_raw_buffer_cast %[[OUTPUT_BINDING_ALIGNED]]
+ //          CHECK:   %[[FOR_RESULT:.+]] = scf.for {{.*}} = %c0 to %c256 step %c128 iter_args({{.*}}) -> (vector<2x2x1x1x4x1xf32>)
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ //          CHECK:     scf.yield %{{.+}} : vector<2x2x1x1x4x1xf32>
+ //          CHECK:   %[[FLAT_OUTPUT_BUFFER:.+]] = memref.collapse_shape %[[OUTPUT_BUFFER]]
+ //  CHECK-COUNT-4:   vector.scatter %[[FLAT_OUTPUT_BUFFER]]{{.*}} : memref<65536xf32, #amdgpu.address_space<fat_raw_buffer>>, vector<4xindex>, vector<4xi1>, vector<4xf32>
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
+index 4e625da192..527e24dbc5 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/pipeline_vector_distribute_gfx950.mlir
+@@ -47,7 +47,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //          CHECK:   scf.for {{.*}} = %c0 to %c512 step %c256 iter_args({{.*}}) -> (vector<2x2x1x1x4x1xf32>)
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 8 times
+ // along the K dimension. So in total 32 mfma ops.
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
+ //          CHECK:     scf.yield %{{.+}} : vector<2x2x1x1x4x1xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+@@ -89,7 +89,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x512_f16_f16()
+ //          CHECK:   scf.for {{.*}} = %c0 to %c512 step %c256 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<2x2x1x1x4x1xf16>)
+ //          CHECK:     arith.extf %[[ARG]] : vector<2x2x1x1x4x1xf16> to vector<2x2x1x1x4x1xf32>
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
+ //          CHECK:     %[[TRUNC:.+]] = arith.truncf %{{.*}} : vector<2x2x1x1x4x1xf32> to vector<2x2x1x1x4x1xf16>
+ //          CHECK:     scf.yield %[[TRUNC]] : vector<2x2x1x1x4x1xf16>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf16>, memref<256x256xf16, #amdgpu.address_space<fat_raw_buffer>>
+@@ -155,7 +155,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ // prefetching, we have one iteration peeled of so upper bound is 2048 - 256 = 1792.
+ //          CHECK:   scf.for {{.*}} = %c0 to %c1792 step %c256 iter_args(%[[ARG:.+]] = {{.*}}) -> (vector<4x1x1x1x4x1xf16>)
+ //          CHECK:     arith.extf %[[ARG]] : vector<4x1x1x1x4x1xf16> to vector<4x1x1x1x4x1xf32>
+-// CHECK-COUNT-32:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
++// CHECK-COUNT-32:     amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
+ //          CHECK:     %[[TRUNC:.+]] = arith.truncf %{{.*}} : vector<4x1x1x1x4x1xf32> to vector<4x1x1x1x4x1xf16>
+ //          CHECK:     scf.yield %[[TRUNC]] : vector<4x1x1x1x4x1xf16>
+ // CHECK-COUNT-32:   amdgpu.mfma
+@@ -251,7 +251,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_16x16x128_f8_f32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 2 times
+ // along the K dimension. So in total 8 mfma ops.
+-// CHECK-COUNT-8:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 128 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<32xf8E4M3FN>, vector<32xf8E4M3FN>, vector<4xf32>
++// CHECK-COUNT-8:     amdgpu.mfma 16x16x128 {{.*}} blgp =  none : vector<32xf8E4M3FN>, vector<32xf8E4M3FN>, vector<4xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -296,7 +296,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_i8_i32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 4 times
+ // along the K dimension. So in total 16 mfma ops.
+-// CHECK-COUNT-16:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 64 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<16xi8>, vector<16xi8>, vector<4xi32>
++// CHECK-COUNT-16:     amdgpu.mfma 16x16x64 {{.*}} blgp =  none : vector<16xi8>, vector<16xi8>, vector<4xi32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xi32>, memref<256x256xi32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -341,7 +341,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_256x256x256_32x32x64_f8_f32()
+ // Each subgroup handles 1 * 1 tiles, and for each tile we accumulate (256/64) = 4 times
+ // along the K dimension. So in total 4 mfma ops.
+-//  CHECK-COUNT-4:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 64 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<32xf8E4M3FN>, vector<32xf8E4M3FN>, vector<16xf32>
++//  CHECK-COUNT-4:     amdgpu.mfma 32x32x64 {{.*}} blgp =  none : vector<32xf8E4M3FN>, vector<32xf8E4M3FN>, vector<16xf32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xf32>, memref<256x256xf32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -392,7 +392,7 @@ hal.executable.variant @rocm target(<"rocm", "rocm-hsaco-fb">) {
+ //    CHECK-LABEL: func.func @matmul_transpose_b_256x256x256_i8_i32()
+ // Each subgroup handles 2 * 2 tiles, and for each tile we accumulate 4 times
+ // along the K dimension. So in total 16 mfma ops.
+-// CHECK-COUNT-16:     amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 64 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<16xi8>, vector<16xi8>, vector<4xi32>
++// CHECK-COUNT-16:     amdgpu.mfma 16x16x64 {{.*}} blgp =  none : vector<16xi8>, vector<16xi8>, vector<4xi32>
+ //  CHECK-COUNT-4:   vector.transfer_write {{.+}} {in_bounds = [true, true]} : vector<4x1xi32>, memref<256x256xi32, #amdgpu.address_space<fat_raw_buffer>>
+ 
+ // -----
+@@ -458,8 +458,8 @@ hal.executable private @attention_20x4096x64x4096x64 {
+ 
+ // CHECK: scf.for %{{.*}} = %c0 to %c4096 step %c128
+ // CHECK-SAME: -> (vector<2x1x1xf32>, vector<2x1x1xf32>, vector<2x4x1x1x1x4xf32>)
+-// CHECK-COUNT-32:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 32 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
+-// CHECK-COUNT-16:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 16 : i32, n = 16 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
++// CHECK-COUNT-32:  amdgpu.mfma 16x16x32 {{.*}} blgp =  none : vector<8xf16>, vector<8xf16>, vector<4xf32>
++// CHECK-COUNT-16:  amdgpu.mfma 16x16x16 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<4xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+@@ -526,8 +526,8 @@ hal.executable private @attention_mfma_32x32x16 {
+ // CHECK-LABEL: func.func @attention_mfma_32x32x16()
+ // CHECK: scf.for %{{.*}} = %c0 to %c4608 step %c64
+ // CHECK-SAME: -> (vector<1x1x1xf32>, vector<1x1x1xf32>, vector<1x2x1x4x1x4xf32>)
+-// CHECK-COUNT-16:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 16 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<8xf16>, vector<8xf16>, vector<16xf32>
+-// CHECK-COUNT-8:  amdgpu.mfma {{.*}} {blocks = 1 : i32, k = 8 : i32, m = 32 : i32, n = 32 : i32} blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
++// CHECK-COUNT-16:  amdgpu.mfma 32x32x16 {{.*}} blgp =  none : vector<8xf16>, vector<8xf16>, vector<16xf32>
++// CHECK-COUNT-8:  amdgpu.mfma 32x32x8 {{.*}} blgp =  none : vector<4xf16>, vector<4xf16>, vector<16xf32>
+ // CHECK: scf.yield
+ 
+ // Check that we only use alloc for Q, K, and V. No shared memory for S is
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+index 5ec6abb901..919cf9133a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+@@ -283,14 +283,14 @@ module {
+     rocdl.s.setprio 2 { iree_gpu.swap_mfma = 1 }
+     rocdl.s.setprio 3 { iree_gpu.swap_mfma = 2 }
+     rocdl.s.setprio 4 { iree_gpu.swap_mfma = 5 }
+-    %0 = amdgpu.mfma %in * %in + %out {
+-      abid = 0 : i32, cbsz = 0 : i32, k = 1 : i32, m = 4 : i32, n = 4 : i32, blocks = 16 : i32
++    %0 = amdgpu.mfma 4x4x1 %in * %in + %out {
++      abid = 0 : i32, cbsz = 0 : i32, blocks = 16 : i32
+     }  blgp = none : f32, f32, vector<4xf32>
+-    %1 = amdgpu.mfma %in * %in + %0 {
+-      abid = 0 : i32, cbsz = 0 : i32, k = 1 : i32, m = 4 : i32, n = 4 : i32, blocks = 16 : i32
++    %1 = amdgpu.mfma 4x4x1 %in * %in + %0 {
++      abid = 0 : i32, cbsz = 0 : i32, blocks = 16 : i32
+     }  blgp = none : f32, f32, vector<4xf32>
+-    %2 = amdgpu.mfma %in * %in + %1 {
+-      abid = 0 : i32, cbsz = 0 : i32, k = 1 : i32, m = 4 : i32, n = 4 : i32, blocks = 16 : i32
++    %2 = amdgpu.mfma 4x4x1 %in * %in + %1 {
++      abid = 0 : i32, cbsz = 0 : i32, blocks = 16 : i32
+     }  blgp = none : f32, f32, vector<4xf32>
+     call @foo(%2) : (vector<4xf32>) -> ()
+     return
+diff --git a/samples/compiler_plugins/simple_io_sample/src/simple_io_sample/Transforms/LegalizeSimpleIO.cpp b/samples/compiler_plugins/simple_io_sample/src/simple_io_sample/Transforms/LegalizeSimpleIO.cpp
+index 4e60da207d..6ea2711c5b 100644
+--- a/samples/compiler_plugins/simple_io_sample/src/simple_io_sample/Transforms/LegalizeSimpleIO.cpp
++++ b/samples/compiler_plugins/simple_io_sample/src/simple_io_sample/Transforms/LegalizeSimpleIO.cpp
+@@ -28,17 +28,16 @@ class LegalizeSimpleIOPass
+     // Add imports.
+     auto m = getOperation();
+     auto importBuilder = OpBuilder::atBlockBegin(m.getBody());
+-    importBuilder
+-        .create<func::FuncOp>(m.getLoc(), "simple_io.print",
+-                              FunctionType::get(context, {}, {}))
++    func::FuncOp::create(importBuilder, m.getLoc(), "simple_io.print",
++                         FunctionType::get(context, {}, {}))
+         .setPrivate();
+ 
+     // Legalize operations.
+     m.walk([&](Operation *op) {
+       if (auto printOp = dyn_cast<IREE::SimpleIO::PrintOp>(op)) {
+         OpBuilder b(op);
+-        b.create<func::CallOp>(printOp.getLoc(), "simple_io.print",
+-                               TypeRange{});
++        func::CallOp::create(b, printOp.getLoc(), "simple_io.print",
++                             TypeRange{});
+         printOp.erase();
+       }
+     });

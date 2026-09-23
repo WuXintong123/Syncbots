@@ -1,0 +1,48 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index ace3a4f2c4..34f77b2e40 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-278dba37d0acb40984ea1970288108c70ff11164
++7f77ca0dbda4abbf9af06537b2c475f20ccd6007
+diff --git a/lib/Target/LLVMIR/LLVMDIUtils.cpp b/lib/Target/LLVMIR/LLVMDIUtils.cpp
+index 98c5ba11ab..d378c1223b 100644
+--- a/lib/Target/LLVMIR/LLVMDIUtils.cpp
++++ b/lib/Target/LLVMIR/LLVMDIUtils.cpp
+@@ -68,8 +68,9 @@ LLVM::DITypeAttr LLVMDIUtils::convertPtrType(MLIRContext *context,
+   LLVM::DITypeAttr diElTypeAttr = convertType(context, pointeeType);
+   LLVM::DITypeAttr diTypeAttr = mlir::LLVM::DIDerivedTypeAttr::get(
+       context, llvm::dwarf::DW_TAG_pointer_type,
+-      mlir::StringAttr::get(context, "pointer"), diElTypeAttr, sizeInBits,
+-      /*alignInBits=*/0, /*offset=*/0, addrSpace, mlir::LLVM::DIFlags::Zero,
++      mlir::StringAttr::get(context, "pointer"), /*file=*/nullptr, /*line=*/0,
++      /*scope=*/nullptr, diElTypeAttr, sizeInBits, /*alignInBits=*/0,
++      /*offset=*/0, addrSpace, mlir::LLVM::DIFlags::Zero,
+       /*extra data=*/nullptr);
+   return diTypeAttr;
+ }
+diff --git a/python/src/llvm.cc b/python/src/llvm.cc
+index ae1af723ef..ab5325b0f7 100644
+--- a/python/src/llvm.cc
++++ b/python/src/llvm.cc
+@@ -134,7 +134,6 @@ createTargetMachine(llvm::Module *module, std::string proc,
+   bool disableLLVMOpt = mlir::triton::tools::getBoolEnv("DISABLE_LLVM_OPT");
+   if (enable_fp_fusion)
+     opt.AllowFPOpFusion = llvm::FPOpFusion::Fast;
+-  opt.NoNaNsFPMath = true;
+   opt.TrapUnreachable = true;
+   opt.MCOptions.AsmVerbose = true;
+   opt.MCOptions.PreserveAsmComments = true;
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/ElementwiseOpToLLVM.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/ElementwiseOpToLLVM.cpp
+index fc36b3d94a..0786f1fa0e 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/ElementwiseOpToLLVM.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/ElementwiseOpToLLVM.cpp
+@@ -690,7 +690,7 @@ struct ClampFOpConversion
+     //   %160 = tt.clamp %158, %cst_6, %cst_7
+ 
+     auto getSplatInitializer = [](Value v) -> std::optional<double> {
+-      DenseIntOrFPElementsAttr denseAttr;
++      DenseTypedElementsAttr denseAttr;
+       if (matchPattern(v, m_Constant(&denseAttr))) {
+         if (denseAttr.isSplat()) {
+           return denseAttr.getSplatValue<APFloat>().convertToDouble();

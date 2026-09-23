@@ -1,0 +1,40 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 822afa0a..4f87d88b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -234,7 +234,7 @@ endif()
+ # do not even compile on all platforms.
+ if (TORCH_MLIR_ENABLE_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp b/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
+index 1e687953..39b92870 100644
+--- a/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
++++ b/lib/Dialect/TorchConversion/Transforms/UnpackQuantTensor.cpp
+@@ -100,8 +100,8 @@ public:
+     std::vector<APInt> newData(data.size() * packRatio,
+                                APInt(unpackedBitWidth, 0));
+     for (int i = 0, e = data.size(); i < e; ++i) {
+-      auto el = data[i];
+-      char mask = (1 << unpackedBitWidth) - 1;
++      unsigned int el = static_cast<unsigned char>(data[i]);
++      unsigned int mask = (1U << unpackedBitWidth) - 1;
+       for (int b = 0; b < packRatio; b++) {
+         newData[i * packRatio + b] =
+             APInt(unpackedBitWidth, (el & mask) >> (unpackedBitWidth * b));
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

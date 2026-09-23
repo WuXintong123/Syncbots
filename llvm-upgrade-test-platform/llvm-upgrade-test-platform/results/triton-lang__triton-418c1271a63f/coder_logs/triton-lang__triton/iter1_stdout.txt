@@ -1,9 +1,0 @@
-Here's a summary of the fix applied:
-
-**Fixed: `EquivalenceClasses` iterator API change** in `lib/Dialect/Triton/Transforms/LoopAwareCSE.cpp:126-129`
-
-The LLVM `EquivalenceClasses` iterator was changed so that dereferencing returns a value (`ECValue`) instead of a pointer (`ECValue*`). Updated:
-- `(*it)->isLeader()` → `(*it).isLeader()` 
-- `member_begin(**it)` → `member_begin(*it)`
-
-**Regarding the `.h.inc` missing file errors:** These are auto-generated tablegen files (`amd/include/Dialect/TritonAMDGPU/IR/Dialect.h.inc`). The errors indicate a build ordering issue where the tablegen generation step hasn't completed before compilation of dependent targets. This should resolve on a clean rebuild — it's not a source code issue that needs fixing.

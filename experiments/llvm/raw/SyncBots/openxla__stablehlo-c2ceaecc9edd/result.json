@@ -1,0 +1,103 @@
+{
+  "instance_id": "openxla__stablehlo-c2ceaecc9edd",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "c2ceaecc9eddccd090db51ed609454f34fa6157d",
+  "parent_commit": "4e62ae5d4f8f42f8c1c3d6304686fd9c6d164daf",
+  "llvm_hash_before": "87d42c13cd6b119240781f31e5869981d500a186",
+  "llvm_hash_after": "b713aaedb6eedd7d20f666038d945e50eafd4c27",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 3,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "validation_budget_exhausted",
+  "validation_budget": {
+    "reason": "validation_budget_exhausted",
+    "validation_budget_stop_reason": "validation_budget_exhausted",
+    "validation_budget_kind": "test",
+    "validation_budget_command": "/bin/bash -lc 'external/repos/stablehlo/llvm-build/bin/llvm-lit -sv external/repos/stablehlo/build/stablehlo/tests'",
+    "validation_budget_attempt": 5,
+    "validation_budget_limit": 4,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/openxla__stablehlo/three-way-mcp-v3/category3/openxla__stablehlo-c2ceaecc9edd/validation_events.jsonl",
+    "wrapper_build_attempts": 2
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/openxla__stablehlo/three-way-mcp-v3/category3/openxla__stablehlo-c2ceaecc9edd/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "build_tools/llvm_version.txt",
+    "stablehlo/conversions/linalg/tests/lit.cfg.py",
+    "stablehlo/conversions/tosa/tests/lit.cfg.py",
+    "stablehlo/dialect/StablehloOps.cpp",
+    "stablehlo/testdata/lit.cfg.py",
+    "stablehlo/tests/lit.cfg.py"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/openxla__stablehlo/three-way-mcp-v3/category3/openxla__stablehlo-c2ceaecc9edd",
+  "diff_stat": {
+    "total": {
+      "insertions": 5,
+      "deletions": 13,
+      "files_changed": 6
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/linalg/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/tosa/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/dialect/StablehloOps.cpp": {
+        "insertions": 0,
+        "deletions": 8
+      },
+      "stablehlo/testdata/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/tests/lit.cfg.py": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "-- Testing: 266 tests, 192 workers --\nTesting:  0.. 10\nFAIL: STABLEHLO_TESTS_SUITE :: interpret/probe.mlir (38 of 266)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: interpret/probe.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\n# RUN: at line 1\nexternal/repos/stablehlo/build/bin/stablehlo-translate --interpret --probe-output-dir=$(dirname external/repos/stablehlo/build/stablehlo/tests/interpret/Output/probe.mlir.tmp) -split-input-file external/repos/stablehlo/stablehlo/tests/interpret/probe.mlir\n# executed command: external/repos/stablehlo/build/bin/stablehlo-translate --interpret '--probe-output-dir=$(dirname' 'external/repos/stablehlo/build/stablehlo/tests/interpret/Output/probe.mlir.tmp)' -split-input-file external/repos/stablehlo/stablehlo/tests/interpret/probe.mlir\n# .---command stderr------------\n# | stablehlo-translate: Too many positional arguments specified!\n# | Can specify at most 1 positional arguments: See: external/repos/stablehlo/build/bin/stablehlo-translate --help\n# `-----------------------------\n# error: command failed with exit status: 1\n\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (1):\n  STABLEHLO_TESTS_SUITE :: interpret/probe.mlir\n\n\nTesting Time: 0.53s\n\nTotal Discovered Tests: 266\n  Unsupported:  34 (12.78%)\n  Passed     : 231 (86.84%)\n  Failed     :   1 (0.38%)\n\n",
+  "start_time": "2026-09-15T23:17:47.481281+08:00",
+  "end_time": "2026-09-15T23:39:51.770876+08:00",
+  "duration_sec": 1324.29
+}

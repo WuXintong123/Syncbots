@@ -1,0 +1,136 @@
+
+// api/src/main/java/jakarta/annotation/Generated.java
+@Documented
+@Retention(SOURCE)
+@Target({PACKAGE, TYPE, ANNOTATION_TYPE, METHOD, CONSTRUCTOR, FIELD, 
+        LOCAL_VARIABLE, PARAMETER})
+public @interface Generated
+package jakarta.annotation;
+String[] value();
+String date() default "";
+String comments() default "";
+
+// api/src/main/java/jakarta/annotation/ManagedBean.java
+@Target(TYPE)
+@Retention(RUNTIME)
+public @interface ManagedBean
+package jakarta.annotation;
+public String value() default "";
+
+// api/src/main/java/jakarta/annotation/PostConstruct.java
+@Documented
+@Retention (RUNTIME)
+@Target(METHOD)
+public @interface PostConstruct
+package jakarta.annotation;
+
+// api/src/main/java/jakarta/annotation/PreDestroy.java
+@Documented
+@Retention (RUNTIME)
+@Target(METHOD)
+public @interface PreDestroy
+package jakarta.annotation;
+
+// api/src/main/java/jakarta/annotation/Priority.java
+@Target({TYPE,PARAMETER})
+@Retention(RUNTIME)
+@Documented
+public @interface Priority
+package jakarta.annotation;
+int value();
+
+// api/src/main/java/jakarta/annotation/Resource.java
+@Target({TYPE, FIELD, METHOD})
+@Retention(RUNTIME)
+@Repeatable(Resources.class)
+public @interface Resource
+package jakarta.annotation;
+String name() default "";
+String lookup() default "";
+Class<?> type() default java.lang.Object.class;
+enum AuthenticationType
+package jakarta.annotation;
+CONTAINER
+APPLICATION
+AuthenticationType authenticationType() default AuthenticationType.CONTAINER;
+boolean shareable() default true;
+String mappedName() default "";
+String description() default "";
+
+// api/src/main/java/jakarta/annotation/Resources.java
+@Documented
+@Retention(RUNTIME)
+@Target(TYPE)
+public @interface Resources
+package jakarta.annotation;
+Resource[] value();
+
+// api/src/main/java/jakarta/annotation/security/DeclareRoles.java
+@Documented
+@Retention (RUNTIME)
+@Target(TYPE)
+public @interface DeclareRoles
+package jakarta.annotation.security;
+String[] value();
+
+// api/src/main/java/jakarta/annotation/security/DenyAll.java
+@Documented
+@Retention (RUNTIME)
+@Target({TYPE, METHOD})
+public @interface DenyAll
+package jakarta.annotation.security;
+
+// api/src/main/java/jakarta/annotation/security/PermitAll.java
+@Documented
+@Retention (RUNTIME)
+@Target({TYPE, METHOD})
+public @interface PermitAll
+package jakarta.annotation.security;
+
+// api/src/main/java/jakarta/annotation/security/RolesAllowed.java
+@Documented
+@Retention (RUNTIME)
+@Target({TYPE, METHOD})
+public @interface RolesAllowed
+package jakarta.annotation.security;
+String[] value();
+
+// api/src/main/java/jakarta/annotation/security/RunAs.java
+@Documented
+@Retention (RUNTIME)
+@Target(TYPE)
+public @interface RunAs
+package jakarta.annotation.security;
+String value();
+
+// api/src/main/java/jakarta/annotation/sql/DataSourceDefinition.java
+@Target({ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Repeatable(DataSourceDefinitions.class)
+public @interface DataSourceDefinition
+package jakarta.annotation.sql;
+String name();
+String className();
+String description() default "";
+String url() default "";
+String user() default "";
+String password() default "";
+String databaseName() default "";
+int portNumber() default -1;
+String serverName() default "localhost";
+int isolationLevel() default -1;
+boolean transactional() default true;
+int initialPoolSize() default -1;
+int maxPoolSize() default -1;
+int minPoolSize() default -1;
+int maxIdleTime() default -1;
+int maxStatements() default -1;
+String[] properties() default {};
+int loginTimeout() default 0;
+
+// api/src/main/java/jakarta/annotation/sql/DataSourceDefinitions.java
+@Target({ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DataSourceDefinitions
+package jakarta.annotation.sql;
+DataSourceDefinition[] value ();

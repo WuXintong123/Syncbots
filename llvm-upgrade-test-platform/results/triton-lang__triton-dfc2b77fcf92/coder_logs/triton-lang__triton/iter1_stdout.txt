@@ -1,7 +1,0 @@
-Only `TritonGPUTransforms` and the NVWS libraries themselves reference NVWS targets. The NVWS libraries already have proper dependencies. The only missing dependency was in `TritonGPUTransforms`, which I've now fixed.
-
-## Summary
-
-**Root cause:** The `TritonGPUTransforms` CMake target includes WarpSpecialization source files that `#include` NVWS dialect headers (which in turn `#include` tablegen-generated `.h.inc` files). However, the `DEPENDS` section only listed `TritonGPUTransformsIncGen`, not the NVWS tablegen targets. While `NVWSIR` and `NVWSTransforms` were listed under `LINK_LIBS`, this only creates a link-time dependency — it doesn't guarantee the tablegen step runs before compilation starts.
-
-**Fix:** Added `NVWSTableGen`, `NVWSAttrDefsIncGen`, and `NVWSTransformsIncGen` to the `DEPENDS` section of `TritonGPUTransforms` in `lib/Dialect/TritonGPU/Transforms/CMakeLists.txt`. This ensures all NVWS `.h.inc` files are generated before any source file in this target is compiled.

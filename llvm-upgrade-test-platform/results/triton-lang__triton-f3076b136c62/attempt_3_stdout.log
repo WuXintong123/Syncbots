@@ -1,6 +1,0 @@
-The change looks correct. The key modification:
-
-- **Old** (lines 51-52): `shl i32 [[TID]], 1` → `and [[result]], 24` — computed `(TID << 1) & 24`
-- **New** (lines 51-52): `and i32 [[TID]], 12` → `shl {{.*}} [[result]], 1` — computes `(TID & 12) << 1`
-
-Both produce the same result algebraically (`(TID & 12) << 1 == (TID << 1) & 24`), but the new LLVM InstCombine canonicalizes the `and` before the `shl`. The `{{.*}}` in the `shl` pattern allows matching the `nuw nsw` flags that the new LLVM may attach.

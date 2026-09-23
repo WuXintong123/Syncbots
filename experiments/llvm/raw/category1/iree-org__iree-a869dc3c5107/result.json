@@ -1,0 +1,92 @@
+{
+  "instance_id": "iree-org__iree-a869dc3c5107",
+  "repo": "iree-org/iree",
+  "commit_hash": "a869dc3c51071fe9942c59706ec193ca88395dc6",
+  "parent_commit": "9c7d2ae876b372b4b3304fec07e8f29df35979b1",
+  "llvm_hash_before": "abbcebe652841d4854aa9f47ff2ac2885a00ba89",
+  "llvm_hash_after": "59824b6607af7abfdee619507fdad94e14dd1964",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 3,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc 'test \"$(git -C third_party/llvm-project rev-parse HEAD)\" = 59824b6607af7abfdee619507fdad94e14dd1964 && ! rg -n \"getSpeedupLevel|getSizeLevel\" --glob '\"'\"'!third_party/**'\"' --glob '\"'!build/**'\"' --glob '\"'!out/**'\"' --glob '\"'!'\"\\\\.git/**' .\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp",
+    "compiler/src/iree/compiler/Utils/OptionUtils.cpp",
+    "compiler/src/iree/compiler/Utils/OptionUtils.h",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-iree70-20260921-010659/iree-org__iree/three-way-mcp-v3/category1/iree-org__iree-a869dc3c5107",
+  "diff_stat": {
+    "total": {
+      "insertions": 7,
+      "deletions": 7,
+      "files_changed": 3
+    },
+    "files": {
+      "compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Utils/OptionUtils.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Utils/OptionUtils.h": {
+        "insertions": 3,
+        "deletions": 3
+      }
+    }
+  },
+  "error_message": "FAILED: [code=1] compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o \n/usr/bin/clang++ -DIREE_ALLOCATOR_SYSTEM_CTL=iree_allocator_libc_ctl -Iexternal/repos/iree-category1 -Iexternal/repos/iree-category1/build -Iexternal/repos/iree-category1/third_party/llvm-project/llvm/include -Iexternal/repos/iree-category1/build/llvm-project/include -Iexternal/repos/iree-category1/third_party/llvm-project/mlir/include -Iexternal/repos/iree-category1/build/llvm-project/tools/mlir/include -Iexternal/repos/iree-category1/third_party/llvm-project/lld/include -Iexternal/repos/iree-category1/build/llvm-project/tools/lld/include -Iexternal/repos/iree-category1/compiler/src -Iexternal/repos/iree-category1/build/compiler/src -Iexternal/repos/iree-category1/runtime/src -Iexternal/repos/iree-category1/build/runtime/src -Iexternal/repos/iree-category1/build/runtime/src/iree/base/internal/flatcc -Iexternal/repos/iree-category1/compiler/bindings/c/. -Iexternal/repos/iree-category1/build/compiler/bindings/c/. -isystem external/repos/iree-category1/third_party/flatcc/include -O2 -g   -gsplit-dwarf -ggnu-pubnames -std=c++17 -fPIC -fvisibility=hidden -fno-rtti -fno-exceptions -Werror -Wall -Wno-error=deprecated-declarations -Wno-extern-c-compat -Wno-invalid-offsetof -Wno-unused-const-variable -Wno-unused-function -Wno-unused-lambda-capture -Wno-unused-private-field -Wno-pointer-sign -Wno-char-subscripts -Wctad-maybe-unsupported -Wfloat-overflow-conversion -Wfloat-zero-conversion -Wfor-loop-analysis -Wformat-security -Wgnu-redeclared-enum -Wimplicit-fallthrough -Winfinite-recursion -Wliteral-conversion -Wlogical-op-parentheses -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wself-assign -Wstring-conversion -Wtautological-overlap-compare -Wthread-safety -Wthread-safety-beta -Wunused-comparison -Wvla -fno-lax-vector-conversions -fno-omit-frame-pointer -fmacro-prefix-map=external/repos/iree-category1=iree-category1 -DIREE_THREADING_ENABLE=1 -Iexternal/repos/iree-category1/third_party/flatcc/include/ -Iexternal/repos/iree-category1/third_party/flatcc/include/flatcc/reflection/ -MD -MT compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o -MF compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o.d -o compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o -c external/repos/iree-category1/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp\nexternal/repos/iree-category1/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp:830:5: error: no matching function for call to 'create'\n  830 |     LLVM::LLVMFuncOp::create(\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/iree-category1/build/llvm-project/tools/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.h.inc:19082:21: note: candidate function not viable: no known conversion from 'optional<::mlir::LLVM::FunctionEntryCountAttr>' to 'optional<uint64_t>' for 11th argument\n...\n[7300/9388] Building CXX object compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o\nFAILED: [code=1] compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o \n/usr/bin/clang++ -DIREE_ALLOCATOR_SYSTEM_CTL=iree_allocator_libc_ctl -Iexternal/repos/iree-category1 -Iexternal/repos/iree-category1/build -Iexternal/repos/iree-category1/third_party/llvm-project/llvm/include -Iexternal/repos/iree-category1/build/llvm-project/include -Iexternal/repos/iree-category1/third_party/llvm-project/mlir/include -Iexternal/repos/iree-category1/build/llvm-project/tools/mlir/include -Iexternal/repos/iree-category1/third_party/llvm-project/lld/include -Iexternal/repos/iree-category1/build/llvm-project/tools/lld/include -Iexternal/repos/iree-category1/compiler/src -Iexternal/repos/iree-category1/build/compiler/src -Iexternal/repos/iree-category1/runtime/src -Iexternal/repos/iree-category1/build/runtime/src -Iexternal/repos/iree-category1/build/runtime/src/iree/base/internal/flatcc -Iexternal/repos/iree-category1/compiler/bindings/c/. -Iexternal/repos/iree-category1/build/compiler/bindings/c/. -isystem external/repos/iree-category1/third_party/flatcc/include -O2 -g   -gsplit-dwarf -ggnu-pubnames -std=c++17 -fPIC -fvisibility=hidden -fno-rtti -fno-exceptions -Werror -Wall -Wno-error=deprecated-declarations -Wno-extern-c-compat -Wno-invalid-offsetof -Wno-unused-const-variable -Wno-unused-function -Wno-unused-lambda-capture -Wno-unused-private-field -Wno-pointer-sign -Wno-char-subscripts -Wctad-maybe-unsupported -Wfloat-overflow-conversion -Wfloat-zero-conversion -Wfor-loop-analysis -Wformat-security -Wgnu-redeclared-enum -Wimplicit-fallthrough -Winfinite-recursion -Wliteral-conversion -Wlogical-op-parentheses -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wself-assign -Wstring-conversion -Wtautological-overlap-compare -Wthread-safety -Wthread-safety-beta -Wunused-comparison -Wvla -fno-lax-vector-conversions -fno-omit-frame-pointer -fmacro-prefix-map=external/repos/iree-category1=iree-category1 -DIREE_THREADING_ENABLE=1 -Iexternal/repos/iree-category1/third_party/flatcc/include/ -Iexternal/repos/iree-category1/third_party/flatcc/include/flatcc/reflection/ -MD -MT compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeFiles/iree_compiler_Codegen_LLVMCPU_LLVMCPU.objects.dir/ConvertToLLVM.cpp.o -MF compiler",
+  "start_time": "2026-09-21T02:01:20.598438+08:00",
+  "end_time": "2026-09-21T02:24:24.142425+08:00",
+  "duration_sec": 1383.54
+}

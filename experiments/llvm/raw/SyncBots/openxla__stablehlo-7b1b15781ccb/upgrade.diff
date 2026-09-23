@@ -1,0 +1,79 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 3189f626..417349b7 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-b713aaedb6eedd7d20f666038d945e50eafd4c27
++6d1ace547c9f9ecf7df9ab87e2db74b5bd3f199d
+diff --git a/stablehlo/tests/ops_sparse.mlir b/stablehlo/tests/ops_sparse.mlir
+index babd97a8..ff10beca 100644
+--- a/stablehlo/tests/ops_sparse.mlir
++++ b/stablehlo/tests/ops_sparse.mlir
+@@ -319,13 +319,12 @@ func.func @sparse_zero_preserving_math(%arg0: tensor<64xf64, #SV>) -> tensor<64x
+ }
+ 
+ //
+-// Combination of quantization and sparse.
++// Combination of integer storage and sparse.
+ //
+ 
+-// CHECK-LABEL: func @quantization_and_sparse(
+-//  CHECK-SAME: %[[A:.*]]: tensor<1x!quant.uniform<i8:f32, 1.000000e+00:17>, #{{.*}}>)
+-//       CHECK: return %[[A]] : tensor<1x!quant.uniform<i8:f32, 1.000000e+00:17>, #{{.*}}>
+-func.func @quantization_and_sparse(%arg0: tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV>)
+-                                       -> tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV> {
+-  func.return %arg0 : tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV>
++// CHECK-LABEL: func @integer_and_sparse(
++//  CHECK-SAME: %[[A:.*]]: tensor<1xi8, #{{.*}}>)
++//       CHECK: return %[[A]] : tensor<1xi8, #{{.*}}>
++func.func @integer_and_sparse(%arg0: tensor<1xi8, #SV>) -> tensor<1xi8, #SV> {
++  func.return %arg0 : tensor<1xi8, #SV>
+ }
+diff --git a/stablehlo/tests/ops_stablehlo_roundtrip.mlir b/stablehlo/tests/ops_stablehlo_roundtrip.mlir
+index 074f8f2a..4fac3368 100644
+--- a/stablehlo/tests/ops_stablehlo_roundtrip.mlir
++++ b/stablehlo/tests/ops_stablehlo_roundtrip.mlir
+@@ -182,7 +182,7 @@ func.func @test_constants() {
+   %cst_3 = arith.constant dense<[1, 2, 3, 4]> : tensor<4xi32>
+   %cst_4 = arith.constant dense<[[1, 2], [3, 4]]> : tensor<2x2xi32>
+   %cst_5 = arith.constant dense<[[3, 2], [1, 4]]> : tensor<2x2xi32>
+-  %cst_6 = arith.constant dense<[[1, 2], [4, 8]]> : tensor<2x2xui32>
++  %cst_6 = stablehlo.constant dense<[[1, 2], [4, 8]]> : tensor<2x2xui32>
+   %cst_18 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf4E2M1FN>
+   %cst_19 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf6E2M3FN>
+   %cst_20 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf6E3M2FN>
+diff --git a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+index 65a52ac2..602d9d0f 100644
+--- a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
++++ b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+@@ -17,10 +17,10 @@ func.func @uint16_to_int16(%arg0: memref<*xui16>) -> memref<ui16> {
+ // -----
+ 
+ func.func @stablehlo_uint8_add(%arg0: tensor<3xui8>) -> tensor<3xui8> {
+-  // CHECK: %[[CST:.*]] = arith.constant dense<[0, 1, -1]> : tensor<3xi8>
++  // CHECK: %[[CST:.*]] = stablehlo.constant dense<[0, 1, -1]> : tensor<3xi8>
+   // CHECK: %[[ADD:.*]] = stablehlo.add %arg0, %[[CST]] : tensor<3xi8>
+   // CHECK: return %[[ADD]] : tensor<3xi8>
+-  %cst = arith.constant dense<[0, 1, 255]> : tensor<3xui8>
++  %cst = stablehlo.constant dense<[0, 1, 255]> : tensor<3xui8>
+   %0 = stablehlo.add %arg0, %cst : tensor<3xui8>
+   return %0 : tensor<3xui8>
+ }
+diff --git a/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir b/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
+index 97e49e95..fc9334fc 100644
+--- a/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
++++ b/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
+@@ -97,12 +97,9 @@ func.func @uniform_quantize_and_dequantize_type_exensions(%arg0: tensor<?x?xf32,
+ 
+ #SV = #sparse_tensor.encoding<{ map = (d0) -> (d0 : compressed) }>
+ 
+-// CHECK: #[[$SV:.*]] = #sparse_tensor.encoding<{ map = (d0) -> (d0 : compressed) }>
+-// CHECK-LABEL: func @uniform_quantize_and_dequantize_sparse_tensor_encoding
+ func.func @uniform_quantize_and_dequantize_sparse_tensor_encoding(%arg0: tensor<?xf32, #SV>) -> () {
+-  // CHECK: %[[QUANTIZED:.*]] = stablehlo.convert %[[VAL0:.*]] : (tensor<?xf32, #[[$SV]]>) -> tensor<?xi8, #[[$SV]]>
++  // expected-error@+1 {{invalid primary type}}
+   %0 = stablehlo.uniform_quantize %arg0 : (tensor<?xf32, #SV>) -> tensor<?x!quant.uniform<i8:f32, 1.000000e+00:3>, #SV>
+-  // CHECK: %[[DEQUANTIZED:.*]] = chlo.broadcast_multiply %[[VAL1:.*]], %[[CONST_SCALE:.*]] : (tensor<?xf32, #[[$SV]]>, tensor<f32>) -> tensor<?xf32, #[[$SV]]>
+   %1 = stablehlo.uniform_dequantize %0 : (tensor<?x!quant.uniform<i8:f32, 1.000000e+00:3>, #SV>) -> tensor<?xf32, #SV>
+   return
+ }

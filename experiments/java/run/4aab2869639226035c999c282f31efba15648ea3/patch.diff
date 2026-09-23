@@ -1,0 +1,40 @@
+diff --git a/src/main/java/com/artipie/security/policy/YamlPolicyFactory.java b/src/main/java/com/artipie/security/policy/YamlPolicyFactory.java
+index 09abad4..1b3333a 100644
+--- a/src/main/java/com/artipie/security/policy/YamlPolicyFactory.java
++++ b/src/main/java/com/artipie/security/policy/YamlPolicyFactory.java
+@@ -6,7 +6,10 @@ package com.artipie.security.policy;
+ 
+ import com.amihaiemil.eoyaml.Yaml;
+ import com.artipie.asto.blocking.BlockingStorage;
+-import com.artipie.asto.factory.Storages;
++import java.util.ServiceLoader;
++import com.artipie.asto.Storage;
++import com.artipie.asto.factory.StorageFactory;
++import com.artipie.asto.factory.ArtipieStorageFactory;
+ import java.io.IOException;
+ import java.io.UncheckedIOException;
+ 
+@@ -38,13 +41,16 @@ public final class YamlPolicyFactory implements PolicyFactory {
+     public Policy<?> getPolicy(final PolicyConfig config) {
+         final PolicyConfig sub = config.config("storage");
+         try {
+-            return new YamlPolicy(
+-                new BlockingStorage(
+-                    new Storages().newStorage(
+-                        sub.string("type"), Yaml.createYamlInput(sub.toString()).readYamlMapping()
+-                    )
+-                )
+-            );
++            final String type = sub.string("type");
++final com.amihaiemil.eoyaml.YamlMapping cfg = Yaml.createYamlInput(sub.toString()).readYamlMapping();
++final StorageFactory factory = ServiceLoader.load(StorageFactory.class)
++    .stream()
++    .map(ServiceLoader.Provider::get)
++            .filter(f -> type.equals(f.getClass().getAnnotation(ArtipieStorageFactory.class).value()))
++    .findFirst()
++    .orElseThrow(() -> new IllegalStateException("No StorageFactory for type: " + type));
++final com.artipie.asto.Storage storage = factory.newStorage(cfg);
++return new YamlPolicy(new BlockingStorage(storage));
+         } catch (final IOException err) {
+             throw new UncheckedIOException(err);
+         }

@@ -1,7 +1,0 @@
-## Summary of Changes
-
-Both test failures were caused by LLVM's new `nsw` (no-signed-wrap) overflow attribute propagation. The new LLVM version now annotates certain integer multiply operations with overflow flags:
-
-1. **`nvvm_extract_address_computation.mlir:47`** — `llvm.mul` now emits `overflow<nsw>` for the `TID_Y_EXT * C64` multiplication. Updated the CHECK-DAG pattern from `llvm.mul %[[TID_Y_EXT]], %[[C64]]  : i64` to `llvm.mul %[[TID_Y_EXT]], %[[C64]] overflow<nsw> : i64`.
-
-2. **`pipeline_matvec.mlir:202-206`** — Three `spirv.IMul` operations now have `{no_signed_wrap}` attributes. Updated CHECK patterns for `C64`, `C5504`, and `C2` multiplications to include `{no_signed_wrap}`.

@@ -1,7 +1,0 @@
-No changes in any of those commonly used headers. The diff between these two LLVM versions contains:
-
-1. **Additive changes only** (new enums, new methods, new files) that don't break existing code
-2. **NFC changes** (namespace qualification in `PatternMatch.h`, comment updates)
-3. **Breaking changes in APIs not used by stablehlo** (NVVM, ROCDL, UnrankedMemRef)
-
-**No code changes are needed in the stablehlo repository for this LLVM version upgrade.** The update from `fc44a4fcd3c5` to `cb2f0d0a5f14` is safe - all API changes are either additive (with backward-compatible defaults) or affect MLIR components that stablehlo doesn't use.

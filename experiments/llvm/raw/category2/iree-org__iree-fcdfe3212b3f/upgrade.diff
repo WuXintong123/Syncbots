@@ -1,0 +1,15 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/GlobalTable.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/GlobalTable.cpp
+index 70387f6de5..ee98e0db67 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/GlobalTable.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/GlobalTable.cpp
+@@ -175,9 +175,9 @@ void GlobalTable::eraseGlobal(StringRef globalName) {
+   assert(global.loadOps.empty() && "must not be used");
+   assert(global.referencingOps.empty() && "must not be referenced");
+   global.eraseStores();
++  global.op.erase();
+   globalMap.erase(globalName);
+   llvm::erase(globalOrder, globalName);
+-  global.op.erase();
+ }
+ 
+ } // namespace mlir::iree_compiler::IREE::Util

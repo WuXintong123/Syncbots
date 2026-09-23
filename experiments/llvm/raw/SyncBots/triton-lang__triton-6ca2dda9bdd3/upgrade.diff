@@ -1,0 +1,285 @@
+diff --git a/bin/CMakeLists.txt b/bin/CMakeLists.txt
+index da29264604..726c281713 100644
+--- a/bin/CMakeLists.txt
++++ b/bin/CMakeLists.txt
+@@ -16,6 +16,7 @@ target_link_libraries(triton-opt PRIVATE
+   TritonAMDGPUTestAnalysis
+   TritonTestProton
+   # MLIR core
++  MLIRRegisterAllPasses
+   MLIROptLib
+   MLIRPass
+   MLIRTransforms
+@@ -37,6 +38,7 @@ target_link_libraries(triton-reduce PRIVATE
+   TritonAMDGPUTestAnalysis
+   TritonTestProton
+   # MLIR core
++  MLIRRegisterAllPasses
+   MLIRReduceLib
+   MLIRPass
+   MLIRTransforms
+@@ -57,6 +59,7 @@ target_link_libraries(triton-lsp PRIVATE
+   TritonAMDGPUTestAnalysis
+   TritonTestProton
+   # MLIR core
++  MLIRRegisterAllPasses
+   MLIRLspServerLib
+   MLIRPass
+   MLIRTransforms
+@@ -94,4 +97,5 @@ target_link_libraries(triton-tensor-layout PRIVATE
+   TritonTestDialect
+   TritonTestProton
+   TritonAMDGPUTestAnalysis
++  MLIRRegisterAllPasses
+   )
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 625f323787..dc717ba4b7 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-570885128351868c1308bb22e8ca351d318bc4a1
++bc773632355b3cebde350b0341624e88be40b744
+diff --git a/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp b/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
+index 2780ad2f5a..7f3a19d7f5 100644
+--- a/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
++++ b/lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp
+@@ -166,7 +166,7 @@ Value generateMaskFromOffsetRanges(OpBuilder &builder, const Location &loc,
+ 
+     // Compare with lower bound
+     Value lowerBound = builder.create<mlir::arith::ConstantIntOp>(
+-        loc, 0, builder.getI64Type());
++        loc, builder.getI64Type(), 0);
+     Value splatLowerBound = builder.create<triton::SplatOp>(
+         loc, offsetWithRange.getType(), lowerBound);
+     Value cmpLower = builder.create<arith::CmpIOp>(
+diff --git a/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp b/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
+index 83a0711627..05d27fadfd 100644
+--- a/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
++++ b/lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp
+@@ -135,7 +135,7 @@ public:
+ 
+       // Compare with lower bound
+       Value lowerBound = builder.create<mlir::arith::ConstantIntOp>(
+-          loc, 0, builder.getI64Type());
++          loc, builder.getI64Type(), 0);
+       Value splatLowerBound = builder.create<triton::SplatOp>(
+           loc, offsetWithRange.getType(), lowerBound);
+       Value cmpLower = builder.create<arith::CmpIOp>(
+diff --git a/lib/Dialect/TritonGPU/IR/Ops.cpp b/lib/Dialect/TritonGPU/IR/Ops.cpp
+index e579b39d79..ff2036b626 100644
+--- a/lib/Dialect/TritonGPU/IR/Ops.cpp
++++ b/lib/Dialect/TritonGPU/IR/Ops.cpp
+@@ -41,6 +41,19 @@ static void printOffsets(mlir::OpAsmPrinter &p, mlir::Operation *op,
+ 
+ namespace mlir::triton::gpu {
+ 
++void AsyncCopyGlobalToLocalOp::build(OpBuilder &builder, OperationState &state,
++                                     Value src, Value result,
++                                     triton::CacheModifier cache,
++                                     triton::EvictionPolicy evict,
++                                     bool isVolatile) {
++  build(builder, state, src, result, Value(), Value(), cache, evict,
++        isVolatile);
++}
++
++void MaskOp::build(OpBuilder &builder, OperationState &state, Value pred) {
++  build(builder, state, TypeRange(), pred);
++}
++
+ namespace {
+ 
+ template <typename T> bool hasEncoding(Value value) {
+diff --git a/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp b/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
+index 50eb4b7b6e..8eace5bd7a 100644
+--- a/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp
+@@ -67,11 +67,11 @@ static void expandLoops(ModuleOp moduleOp) {
+       if (isEpilogue) {
+         // Return false for the predicate of the peeled iteration
+         return rewriter.create<mlir::arith::ConstantIntOp>(
+-            predOp.getLoc(), 0, predOp.getResult().getType());
++            predOp.getLoc(), predOp.getResult().getType(), 0);
+       } else {
+         if (predOp.getStage() == predOp.getMaxStage() - 1) {
+           return rewriter.create<mlir::arith::ConstantIntOp>(
+-              predOp.getLoc(), 1, predOp.getResult().getType());
++              predOp.getLoc(), predOp.getResult().getType(), 1);
+         } else {
+           OpBuilder::InsertionGuard guard(rewriter);
+           rewriter.setInsertionPoint(op);
+diff --git a/python/src/ir.cc b/python/src/ir.cc
+index 879bd29167..30fb9606c9 100644
+--- a/python/src/ir.cc
++++ b/python/src/ir.cc
+@@ -790,53 +790,53 @@ void init_triton_ir(py::module &&m) {
+       .def("get_int1",
+            [](TritonOpBuilder &self, bool v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI1Type()));
++                 self.getBuilder().getI1Type(), v));
+            })
+       .def("get_int8",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI8Type()));
++                 self.getBuilder().getI8Type(), v));
+            })
+       .def("get_int16",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI16Type()));
++                 self.getBuilder().getI16Type(), v));
+            })
+       .def("get_int32",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI32Type()));
++                 self.getBuilder().getI32Type(), v));
+            })
+       .def("get_int64",
+            [](TritonOpBuilder &self, int64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI64Type()));
++                 self.getBuilder().getI64Type(), v));
+            })
+       .def("get_uint8",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI8Type()));
++                 self.getBuilder().getI8Type(), v));
+            })
+       .def("get_uint16",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI16Type()));
++                 self.getBuilder().getI16Type(), v));
+            })
+       .def("get_uint32",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI32Type()));
++                 self.getBuilder().getI32Type(), v));
+            })
+       .def("get_uint64",
+            [](TritonOpBuilder &self, uint64_t v) -> Value {
+              return Value(self.create<arith::ConstantIntOp>(
+-                 v, self.getBuilder().getI64Type()));
++                 self.getBuilder().getI64Type(), v));
+            })
+       .def("get_bf16",
+            [](TritonOpBuilder &self, float v) -> Value {
+              auto type = self.getBuilder().getBF16Type();
+              return self.create<arith::ConstantFloatOp>(
+-                 APFloat(type.getFloatSemantics(), std::to_string(v)), type);
++                 type, APFloat(type.getFloatSemantics(), std::to_string(v)));
+            })
+       .def("get_fp16",
+            [](TritonOpBuilder &self, float v) -> Value {
+@@ -857,17 +857,17 @@ void init_triton_ir(py::module &&m) {
+            [](TritonOpBuilder &self, Type type) -> Value {
+              if (auto floatTy = dyn_cast<FloatType>(type))
+                return self.create<arith::ConstantFloatOp>(
+-                   APFloat(floatTy.getFloatSemantics(), 0), floatTy);
+-             else if (auto intTy = dyn_cast<IntegerType>(type))
+-               return self.create<arith::ConstantIntOp>(0, intTy);
++                   floatTy, APFloat(floatTy.getFloatSemantics(), 0));
++            else if (auto intTy = dyn_cast<IntegerType>(type))
++               return self.create<arith::ConstantIntOp>(intTy, 0);
+              else
+                throw std::runtime_error("Not implemented");
+            })
+       .def("get_all_ones_value",
+            [](TritonOpBuilder &self, Type type) -> Value {
+              uint64_t val = 0xFFFFFFFFFFFFFFFF;
+-             if (auto intTy = dyn_cast<IntegerType>(type))
+-               return self.create<arith::ConstantIntOp>(val, intTy);
++            if (auto intTy = dyn_cast<IntegerType>(type))
++               return self.create<arith::ConstantIntOp>(intTy, val);
+              else
+                throw std::runtime_error("Not implemented");
+            })
+diff --git a/python/src/llvm.cc b/python/src/llvm.cc
+index 9092baeb78..b5913f2004 100644
+--- a/python/src/llvm.cc
++++ b/python/src/llvm.cc
+@@ -320,7 +320,7 @@ void init_triton_llvm(py::module &&m) {
+         ModuleAnalysisManager mam;
+ 
+         if (arch.empty()) {
+-          llvm::TargetLibraryInfoImpl TLII;
++          llvm::TargetLibraryInfoImpl TLII(mod->getTargetTriple());
+           TLII.disableAllFunctions();
+           fam.registerPass([TLII = std::move(TLII)] {
+             return llvm::TargetLibraryAnalysis(TLII);
+diff --git a/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h b/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
+index 4a777d6ee3..22d10f135e 100644
+--- a/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
++++ b/third_party/amd/include/TritonAMDGPUToLLVM/Passes.h
+@@ -5,6 +5,7 @@
+ #include "mlir/Dialect/LLVMIR/LLVMDialect.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/DialectConversion.h"
++#include "llvm/IR/Function.h"
+ 
+ #include <memory>
+ 
+diff --git a/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp b/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
+index 3e90fe9927..eeb53bedcf 100644
+--- a/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
++++ b/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
+@@ -61,6 +61,12 @@ void mlir::triton::amdgpu::TritonAMDGPUDialect::initialize() {
+ 
+ namespace mlir::triton::amdgpu {
+ 
++void ExtractSliceOp::build(OpBuilder &builder, OperationState &state,
++                           RankedTensorType resultType, Value source,
++                           ArrayRef<int64_t> staticOffsets) {
++  build(builder, state, static_cast<Type>(resultType), source, staticOffsets);
++}
++
+ // Check that the source and destination tensor layouts match on a CTA tile.
+ // This means that lane and warp bases of linear layout must match, and the
+ // register basis must be the same up to a number of registers contained within
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
+index 5ada6459d5..f23fb67db0 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp
+@@ -407,10 +407,12 @@ Value AtomicRMWEmitter::atomicIntraWaveReduce(RewriterBase &rewriter,
+   Value cnt = b.trunc(i32_ty, generatePopcount64(rewriter, mask));
+   Value mbcntLoRes = rewriter
+                          .create<ROCDL::MbcntLoOp>(
+-                             loc, i32_ty, b.trunc(i32_ty, mask), b.i32_val(0))
++                             loc, i32_ty, b.trunc(i32_ty, mask), b.i32_val(0),
++                             ArrayAttr(), ArrayAttr())
+                          ->getResult(0);
+   Value idx = rewriter.create<ROCDL::MbcntHiOp>(
+-      loc, i32_ty, b.trunc(i32_ty, b.lshr(mask, b.i64_val(32))), mbcntLoRes);
++      loc, i32_ty, b.trunc(i32_ty, b.lshr(mask, b.i64_val(32))), mbcntLoRes,
++      ArrayAttr(), ArrayAttr());
+   Value base = b.add(start, cnt);
+   Value leader = b.icmp_eq(idx, b.i32_val(0));
+   cnt = b.sub(cnt, idx);
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
+index 98fa952f50..1210bd4f49 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp
+@@ -122,7 +122,7 @@ Value permute(Location loc, RewriterBase &rewriter, Value a, Value b,
+ 
+ /// Create a predicate with just single active thread.
+ Value createElectPredicate(Location loc, RewriterBase &rewriter) {
+-  return rewriter.create<NVVM::ElectSyncOp>(loc, i1_ty);
++  return rewriter.create<NVVM::ElectSyncOp>(loc, i1_ty, Value());
+ }
+ 
+ void createSyncWarp(Location loc, OpBuilder &rewriter) {
+@@ -349,7 +349,9 @@ LogicalResult lowerLdStMatrix(
+           }
+           inputs.push_back(b.bitcast(input, i32_ty));
+         }
+-        rewriter.create<NVVM::StMatrixOp>(loc, vecAddr, inputs, layout);
++        auto shape = NVVM::LdStMatrixShapeAttr::get(ctx, 8, 8);
++        rewriter.create<NVVM::StMatrixOp>(loc, vecAddr, inputs, layout, shape,
++                                          NVVM::LdStMatrixEltType::B16);
+       } else {
+         Type matTy = nVecs == 1
+                          ? i32_ty

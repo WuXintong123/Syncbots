@@ -1,0 +1,4605 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2019-08-10T14:39:06-07:00",
+    "until": "2021-11-08T15:18:29-06:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 517,
+    "repository_components": [],
+    "candidate_cards": 27,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 0,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 27,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-37ee9466e982b229",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.ConstraintDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.249,
+      "matched_symbols": [
+        "ConstraintDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ConstraintDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "ConstraintDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.ConstraintDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/ConstraintDescriptor.java",
+          "symbols": [
+            "ConstraintDescriptor",
+            "jakarta.validation.metadata.ConstraintDescriptor",
+            "javax.validation.metadata.ConstraintDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/ConstraintDescriptor.java"
+          ],
+          "symbols": [
+            "ConstraintDescriptor",
+            "jakarta.validation.metadata.ConstraintDescriptor",
+            "javax.validation.metadata.ConstraintDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-da481722cabd84b9",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.PropertyDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.249,
+      "matched_symbols": [
+        "PropertyDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PropertyDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "PropertyDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.PropertyDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/PropertyDescriptor.java",
+          "symbols": [
+            "PropertyDescriptor",
+            "jakarta.validation.metadata.PropertyDescriptor",
+            "javax.validation.metadata.PropertyDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/PropertyDescriptor.java"
+          ],
+          "symbols": [
+            "PropertyDescriptor",
+            "jakarta.validation.metadata.PropertyDescriptor",
+            "javax.validation.metadata.PropertyDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-3276820bc903e181",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.BeanDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.485,
+      "matched_symbols": [
+        "BeanDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "BeanDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "BeanDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.BeanDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/BeanDescriptor.java",
+          "symbols": [
+            "BeanDescriptor",
+            "jakarta.validation.metadata.BeanDescriptor",
+            "javax.validation.metadata.BeanDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/BeanDescriptor.java"
+          ],
+          "symbols": [
+            "BeanDescriptor",
+            "jakarta.validation.metadata.BeanDescriptor",
+            "javax.validation.metadata.BeanDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5ae2bb168804f5ef",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.ElementDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.485,
+      "matched_symbols": [
+        "ElementDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ElementDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "ElementDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.ElementDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/ElementDescriptor.java",
+          "symbols": [
+            "ElementDescriptor",
+            "jakarta.validation.metadata.ElementDescriptor",
+            "javax.validation.metadata.ElementDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/ElementDescriptor.java"
+          ],
+          "symbols": [
+            "ElementDescriptor",
+            "jakarta.validation.metadata.ElementDescriptor",
+            "javax.validation.metadata.ElementDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5842810ed770160c",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NotBlank",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.433,
+      "matched_symbols": [
+        "NotBlank",
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NotBlank",
+          "message"
+        ],
+        "contract_tokens": [
+          "NotBlank",
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "NotBlank"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "NotBlank",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 139,
+          "symbol": "NotBlank",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NotBlank; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NotBlank.message}\";` to `String message() default \"{jakarta.validation.constraints.NotBlank.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotBlank.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotBlank.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NotBlank.java",
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NotBlank.java",
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotBlank.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotBlank.message}\";",
+          "hunk_header": "old declaration line 42; new 42",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotBlank.java"
+          ],
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotBlank.java"
+          ],
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-65d02560e0f0e514",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NotEmpty",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.433,
+      "matched_symbols": [
+        "NotEmpty",
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NotEmpty",
+          "message"
+        ],
+        "contract_tokens": [
+          "NotEmpty",
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "NotEmpty"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "NotEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 138,
+          "symbol": "NotEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NotEmpty; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NotEmpty.message}\";` to `String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotEmpty.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NotEmpty.java",
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NotEmpty.java",
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotEmpty.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";",
+          "hunk_header": "old declaration line 49; new 49",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotEmpty.java"
+          ],
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotEmpty.java"
+          ],
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-70971c2d7206772a",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.Validator",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.061,
+      "matched_symbols": [
+        "Validator"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Validator"
+        ],
+        "contract_tokens": [
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 40,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 152,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/CollectionControlGroup.java",
+          "line": 31,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.Validator; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation;` to `package jakarta.validation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation;",
+          "new_text": "package jakarta.validation;",
+          "path": "src/main/java/jakarta/validation/Validator.java",
+          "symbols": [
+            "Validator",
+            "jakarta.validation.Validator",
+            "javax.validation.Validator"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation;",
+          "new_text": "package jakarta.validation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/Validator.java"
+          ],
+          "symbols": [
+            "Validator",
+            "jakarta.validation.Validator",
+            "javax.validation.Validator"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-27949389722b84e1",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.AssertFalse",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.AssertFalse; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.AssertFalse.message}\";` to `String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertFalse.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/AssertFalse.java",
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/AssertFalse.java",
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertFalse.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";",
+          "hunk_header": "old declaration line 41; new 41",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertFalse.java"
+          ],
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertFalse.java"
+          ],
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-37ee9466e982b229",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.ConstraintDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.249,
+      "matched_symbols": [
+        "ConstraintDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ConstraintDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "ConstraintDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.ConstraintDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/ConstraintDescriptor.java",
+          "symbols": [
+            "ConstraintDescriptor",
+            "jakarta.validation.metadata.ConstraintDescriptor",
+            "javax.validation.metadata.ConstraintDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/ConstraintDescriptor.java"
+          ],
+          "symbols": [
+            "ConstraintDescriptor",
+            "jakarta.validation.metadata.ConstraintDescriptor",
+            "javax.validation.metadata.ConstraintDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-da481722cabd84b9",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.PropertyDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.249,
+      "matched_symbols": [
+        "PropertyDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PropertyDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "PropertyDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.PropertyDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/PropertyDescriptor.java",
+          "symbols": [
+            "PropertyDescriptor",
+            "jakarta.validation.metadata.PropertyDescriptor",
+            "javax.validation.metadata.PropertyDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/PropertyDescriptor.java"
+          ],
+          "symbols": [
+            "PropertyDescriptor",
+            "jakarta.validation.metadata.PropertyDescriptor",
+            "javax.validation.metadata.PropertyDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-3276820bc903e181",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.BeanDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.485,
+      "matched_symbols": [
+        "BeanDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "BeanDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "BeanDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.BeanDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/BeanDescriptor.java",
+          "symbols": [
+            "BeanDescriptor",
+            "jakarta.validation.metadata.BeanDescriptor",
+            "javax.validation.metadata.BeanDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/BeanDescriptor.java"
+          ],
+          "symbols": [
+            "BeanDescriptor",
+            "jakarta.validation.metadata.BeanDescriptor",
+            "javax.validation.metadata.BeanDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5ae2bb168804f5ef",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.metadata.ElementDescriptor",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.485,
+      "matched_symbols": [
+        "ElementDescriptor"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ElementDescriptor"
+        ],
+        "contract_tokens": [
+          "metadata",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "ElementDescriptor"
+        ],
+        "evidence_quality": 0.36,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 41,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 42,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 43,
+          "symbol": "metadata",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.metadata.ElementDescriptor; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation.metadata;` to `package jakarta.validation.metadata;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "path": "src/main/java/jakarta/validation/metadata/ElementDescriptor.java",
+          "symbols": [
+            "ElementDescriptor",
+            "jakarta.validation.metadata.ElementDescriptor",
+            "javax.validation.metadata.ElementDescriptor"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation.metadata;",
+          "new_text": "package jakarta.validation.metadata;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/metadata/ElementDescriptor.java"
+          ],
+          "symbols": [
+            "ElementDescriptor",
+            "jakarta.validation.metadata.ElementDescriptor",
+            "javax.validation.metadata.ElementDescriptor"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5842810ed770160c",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NotBlank",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.433,
+      "matched_symbols": [
+        "NotBlank",
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NotBlank",
+          "message"
+        ],
+        "contract_tokens": [
+          "NotBlank",
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "NotBlank"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "NotBlank",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 139,
+          "symbol": "NotBlank",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NotBlank; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NotBlank.message}\";` to `String message() default \"{jakarta.validation.constraints.NotBlank.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotBlank.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotBlank.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NotBlank.java",
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NotBlank.java",
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotBlank.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotBlank.message}\";",
+          "hunk_header": "old declaration line 42; new 42",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotBlank.java"
+          ],
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotBlank.java"
+          ],
+          "symbols": [
+            "NotBlank",
+            "jakarta.validation.constraints.NotBlank",
+            "javax.validation.constraints.NotBlank"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-65d02560e0f0e514",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NotEmpty",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.433,
+      "matched_symbols": [
+        "NotEmpty",
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NotEmpty",
+          "message"
+        ],
+        "contract_tokens": [
+          "NotEmpty",
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "NotEmpty"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "NotEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 138,
+          "symbol": "NotEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NotEmpty; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NotEmpty.message}\";` to `String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotEmpty.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NotEmpty.java",
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NotEmpty.java",
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotEmpty.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotEmpty.message}\";",
+          "hunk_header": "old declaration line 49; new 49",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotEmpty.java"
+          ],
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotEmpty.java"
+          ],
+          "symbols": [
+            "NotEmpty",
+            "jakarta.validation.constraints.NotEmpty",
+            "javax.validation.constraints.NotEmpty"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-70971c2d7206772a",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.Validator",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.061,
+      "matched_symbols": [
+        "Validator"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Validator"
+        ],
+        "contract_tokens": [
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/IObjectRenderer.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/LabelProperty.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/CrudifierEntitySettings.java",
+          "line": 19,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 40,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 152,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/CollectionControlGroup.java",
+          "line": 31,
+          "symbol": "validation",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.Validator; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.validation;` to `package jakarta.validation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.validation;",
+          "new_text": "package jakarta.validation;",
+          "path": "src/main/java/jakarta/validation/Validator.java",
+          "symbols": [
+            "Validator",
+            "jakarta.validation.Validator",
+            "javax.validation.Validator"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.validation;",
+          "new_text": "package jakarta.validation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/Validator.java"
+          ],
+          "symbols": [
+            "Validator",
+            "jakarta.validation.Validator",
+            "javax.validation.Validator"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-27949389722b84e1",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.AssertFalse",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.AssertFalse; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.AssertFalse.message}\";` to `String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertFalse.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/AssertFalse.java",
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/AssertFalse.java",
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertFalse.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertFalse.message}\";",
+          "hunk_header": "old declaration line 41; new 41",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertFalse.java"
+          ],
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertFalse.java"
+          ],
+          "symbols": [
+            "AssertFalse",
+            "jakarta.validation.constraints.AssertFalse",
+            "javax.validation.constraints.AssertFalse"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-49ce6699599e9338",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.DecimalMin",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.DecimalMin; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.DecimalMin.message}\";` to `String message() default \"{jakarta.validation.constraints.DecimalMin.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.DecimalMin.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.DecimalMin.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/DecimalMin.java",
+          "symbols": [
+            "DecimalMin",
+            "jakarta.validation.constraints.DecimalMin",
+            "javax.validation.constraints.DecimalMin",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/DecimalMin.java",
+          "symbols": [
+            "DecimalMin",
+            "jakarta.validation.constraints.DecimalMin",
+            "javax.validation.constraints.DecimalMin"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.DecimalMin.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.DecimalMin.message}\";",
+          "hunk_header": "old declaration line 52; new 52",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/DecimalMin.java"
+          ],
+          "symbols": [
+            "DecimalMin",
+            "jakarta.validation.constraints.DecimalMin",
+            "javax.validation.constraints.DecimalMin",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/DecimalMin.java"
+          ],
+          "symbols": [
+            "DecimalMin",
+            "jakarta.validation.constraints.DecimalMin",
+            "javax.validation.constraints.DecimalMin"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-50bb6816eb672474",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.PositiveOrZero",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.PositiveOrZero; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.PositiveOrZero.message}\";` to `String message() default \"{jakarta.validation.constraints.PositiveOrZero.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.PositiveOrZero.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.PositiveOrZero.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/PositiveOrZero.java",
+          "symbols": [
+            "PositiveOrZero",
+            "jakarta.validation.constraints.PositiveOrZero",
+            "javax.validation.constraints.PositiveOrZero",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/PositiveOrZero.java",
+          "symbols": [
+            "PositiveOrZero",
+            "jakarta.validation.constraints.PositiveOrZero",
+            "javax.validation.constraints.PositiveOrZero"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.PositiveOrZero.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.PositiveOrZero.message}\";",
+          "hunk_header": "old declaration line 49; new 49",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/PositiveOrZero.java"
+          ],
+          "symbols": [
+            "PositiveOrZero",
+            "jakarta.validation.constraints.PositiveOrZero",
+            "javax.validation.constraints.PositiveOrZero",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/PositiveOrZero.java"
+          ],
+          "symbols": [
+            "PositiveOrZero",
+            "jakarta.validation.constraints.PositiveOrZero",
+            "javax.validation.constraints.PositiveOrZero"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5df2be831424e314",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NegativeOrZero",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NegativeOrZero; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NegativeOrZero.message}\";` to `String message() default \"{jakarta.validation.constraints.NegativeOrZero.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NegativeOrZero.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NegativeOrZero.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NegativeOrZero.java",
+          "symbols": [
+            "NegativeOrZero",
+            "jakarta.validation.constraints.NegativeOrZero",
+            "javax.validation.constraints.NegativeOrZero",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NegativeOrZero.java",
+          "symbols": [
+            "NegativeOrZero",
+            "jakarta.validation.constraints.NegativeOrZero",
+            "javax.validation.constraints.NegativeOrZero"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NegativeOrZero.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NegativeOrZero.message}\";",
+          "hunk_header": "old declaration line 49; new 49",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NegativeOrZero.java"
+          ],
+          "symbols": [
+            "NegativeOrZero",
+            "jakarta.validation.constraints.NegativeOrZero",
+            "javax.validation.constraints.NegativeOrZero",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NegativeOrZero.java"
+          ],
+          "symbols": [
+            "NegativeOrZero",
+            "jakarta.validation.constraints.NegativeOrZero",
+            "javax.validation.constraints.NegativeOrZero"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-6958fb62fa24cb47",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.PastOrPresent",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.PastOrPresent; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.PastOrPresent.message}\";` to `String message() default \"{jakarta.validation.constraints.PastOrPresent.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.PastOrPresent.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.PastOrPresent.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/PastOrPresent.java",
+          "symbols": [
+            "PastOrPresent",
+            "jakarta.validation.constraints.PastOrPresent",
+            "javax.validation.constraints.PastOrPresent",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/PastOrPresent.java",
+          "symbols": [
+            "PastOrPresent",
+            "jakarta.validation.constraints.PastOrPresent",
+            "javax.validation.constraints.PastOrPresent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.PastOrPresent.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.PastOrPresent.message}\";",
+          "hunk_header": "old declaration line 73; new 73",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/PastOrPresent.java"
+          ],
+          "symbols": [
+            "PastOrPresent",
+            "jakarta.validation.constraints.PastOrPresent",
+            "javax.validation.constraints.PastOrPresent",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/PastOrPresent.java"
+          ],
+          "symbols": [
+            "PastOrPresent",
+            "jakarta.validation.constraints.PastOrPresent",
+            "javax.validation.constraints.PastOrPresent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-86b85862ee7c7d2e",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.FutureOrPresent",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.FutureOrPresent; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.FutureOrPresent.message}\";` to `String message() default \"{jakarta.validation.constraints.FutureOrPresent.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.FutureOrPresent.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.FutureOrPresent.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/FutureOrPresent.java",
+          "symbols": [
+            "FutureOrPresent",
+            "jakarta.validation.constraints.FutureOrPresent",
+            "javax.validation.constraints.FutureOrPresent",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/FutureOrPresent.java",
+          "symbols": [
+            "FutureOrPresent",
+            "jakarta.validation.constraints.FutureOrPresent",
+            "javax.validation.constraints.FutureOrPresent"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.FutureOrPresent.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.FutureOrPresent.message}\";",
+          "hunk_header": "old declaration line 73; new 73",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/FutureOrPresent.java"
+          ],
+          "symbols": [
+            "FutureOrPresent",
+            "jakarta.validation.constraints.FutureOrPresent",
+            "javax.validation.constraints.FutureOrPresent",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/FutureOrPresent.java"
+          ],
+          "symbols": [
+            "FutureOrPresent",
+            "jakarta.validation.constraints.FutureOrPresent",
+            "javax.validation.constraints.FutureOrPresent"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-cbbd5c4b38721686",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.AssertTrue",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.AssertTrue; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.AssertTrue.message}\";` to `String message() default \"{jakarta.validation.constraints.AssertTrue.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertTrue.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertTrue.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/AssertTrue.java",
+          "symbols": [
+            "AssertTrue",
+            "jakarta.validation.constraints.AssertTrue",
+            "javax.validation.constraints.AssertTrue",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/AssertTrue.java",
+          "symbols": [
+            "AssertTrue",
+            "jakarta.validation.constraints.AssertTrue",
+            "javax.validation.constraints.AssertTrue"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.AssertTrue.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.AssertTrue.message}\";",
+          "hunk_header": "old declaration line 41; new 41",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertTrue.java"
+          ],
+          "symbols": [
+            "AssertTrue",
+            "jakarta.validation.constraints.AssertTrue",
+            "javax.validation.constraints.AssertTrue",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/AssertTrue.java"
+          ],
+          "symbols": [
+            "AssertTrue",
+            "jakarta.validation.constraints.AssertTrue",
+            "javax.validation.constraints.AssertTrue"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-dea52cc7d62744a2",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.DecimalMax",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.305,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.DecimalMax; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.DecimalMax.message}\";` to `String message() default \"{jakarta.validation.constraints.DecimalMax.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.DecimalMax.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.DecimalMax.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/DecimalMax.java",
+          "symbols": [
+            "DecimalMax",
+            "jakarta.validation.constraints.DecimalMax",
+            "javax.validation.constraints.DecimalMax",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/DecimalMax.java",
+          "symbols": [
+            "DecimalMax",
+            "jakarta.validation.constraints.DecimalMax",
+            "javax.validation.constraints.DecimalMax"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.DecimalMax.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.DecimalMax.message}\";",
+          "hunk_header": "old declaration line 52; new 52",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/DecimalMax.java"
+          ],
+          "symbols": [
+            "DecimalMax",
+            "jakarta.validation.constraints.DecimalMax",
+            "javax.validation.constraints.DecimalMax",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/DecimalMax.java"
+          ],
+          "symbols": [
+            "DecimalMax",
+            "jakarta.validation.constraints.DecimalMax",
+            "javax.validation.constraints.DecimalMax"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0eb39c82580190c8",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Future",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Future; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Future.message}\";` to `String message() default \"{jakarta.validation.constraints.Future.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Future.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Future.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Future.java",
+          "symbols": [
+            "Future",
+            "jakarta.validation.constraints.Future",
+            "javax.validation.constraints.Future",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Future.java",
+          "symbols": [
+            "Future",
+            "jakarta.validation.constraints.Future",
+            "javax.validation.constraints.Future"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Future.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Future.message}\";",
+          "hunk_header": "old declaration line 67; new 67",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Future.java"
+          ],
+          "symbols": [
+            "Future",
+            "jakarta.validation.constraints.Future",
+            "javax.validation.constraints.Future",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Future.java"
+          ],
+          "symbols": [
+            "Future",
+            "jakarta.validation.constraints.Future",
+            "javax.validation.constraints.Future"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-1abe38cfc732d40e",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Pattern",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Pattern; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Pattern.message}\";` to `String message() default \"{jakarta.validation.constraints.Pattern.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Pattern.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Pattern.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Pattern.java",
+          "symbols": [
+            "Pattern",
+            "jakarta.validation.constraints.Pattern",
+            "javax.validation.constraints.Pattern",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Pattern.java",
+          "symbols": [
+            "Pattern",
+            "jakarta.validation.constraints.Pattern",
+            "javax.validation.constraints.Pattern"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Pattern.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Pattern.message}\";",
+          "hunk_header": "old declaration line 55; new 55",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Pattern.java"
+          ],
+          "symbols": [
+            "Pattern",
+            "jakarta.validation.constraints.Pattern",
+            "javax.validation.constraints.Pattern",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Pattern.java"
+          ],
+          "symbols": [
+            "Pattern",
+            "jakarta.validation.constraints.Pattern",
+            "javax.validation.constraints.Pattern"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-335af55e01f6b17c",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Email",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Email; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Email.message}\";` to `String message() default \"{jakarta.validation.constraints.Email.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Email.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Email.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Email.java",
+          "symbols": [
+            "Email",
+            "jakarta.validation.constraints.Email",
+            "javax.validation.constraints.Email",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Email.java",
+          "symbols": [
+            "Email",
+            "jakarta.validation.constraints.Email",
+            "javax.validation.constraints.Email"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Email.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Email.message}\";",
+          "hunk_header": "old declaration line 44; new 44",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Email.java"
+          ],
+          "symbols": [
+            "Email",
+            "jakarta.validation.constraints.Email",
+            "javax.validation.constraints.Email",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Email.java"
+          ],
+          "symbols": [
+            "Email",
+            "jakarta.validation.constraints.Email",
+            "javax.validation.constraints.Email"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-522281e89e0fb471",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Max",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Max; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Max.message}\";` to `String message() default \"{jakarta.validation.constraints.Max.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Max.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Max.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Max.java",
+          "symbols": [
+            "Max",
+            "jakarta.validation.constraints.Max",
+            "javax.validation.constraints.Max",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Max.java",
+          "symbols": [
+            "Max",
+            "jakarta.validation.constraints.Max",
+            "javax.validation.constraints.Max"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Max.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Max.message}\";",
+          "hunk_header": "old declaration line 51; new 51",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Max.java"
+          ],
+          "symbols": [
+            "Max",
+            "jakarta.validation.constraints.Max",
+            "javax.validation.constraints.Max",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Max.java"
+          ],
+          "symbols": [
+            "Max",
+            "jakarta.validation.constraints.Max",
+            "javax.validation.constraints.Max"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5a2e34fbfc284a00",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Negative",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Negative; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Negative.message}\";` to `String message() default \"{jakarta.validation.constraints.Negative.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Negative.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Negative.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Negative.java",
+          "symbols": [
+            "Negative",
+            "jakarta.validation.constraints.Negative",
+            "javax.validation.constraints.Negative",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Negative.java",
+          "symbols": [
+            "Negative",
+            "jakarta.validation.constraints.Negative",
+            "javax.validation.constraints.Negative"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Negative.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Negative.message}\";",
+          "hunk_header": "old declaration line 50; new 50",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Negative.java"
+          ],
+          "symbols": [
+            "Negative",
+            "jakarta.validation.constraints.Negative",
+            "javax.validation.constraints.Negative",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Negative.java"
+          ],
+          "symbols": [
+            "Negative",
+            "jakarta.validation.constraints.Negative",
+            "javax.validation.constraints.Negative"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8692f2ecc4e89743",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Past",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Past; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Past.message}\";` to `String message() default \"{jakarta.validation.constraints.Past.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Past.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Past.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Past.java",
+          "symbols": [
+            "Past",
+            "jakarta.validation.constraints.Past",
+            "javax.validation.constraints.Past",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Past.java",
+          "symbols": [
+            "Past",
+            "jakarta.validation.constraints.Past",
+            "javax.validation.constraints.Past"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Past.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Past.message}\";",
+          "hunk_header": "old declaration line 67; new 67",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Past.java"
+          ],
+          "symbols": [
+            "Past",
+            "jakarta.validation.constraints.Past",
+            "javax.validation.constraints.Past",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Past.java"
+          ],
+          "symbols": [
+            "Past",
+            "jakarta.validation.constraints.Past",
+            "javax.validation.constraints.Past"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-95889493dc010cc7",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Positive",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Positive; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Positive.message}\";` to `String message() default \"{jakarta.validation.constraints.Positive.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Positive.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Positive.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Positive.java",
+          "symbols": [
+            "Positive",
+            "jakarta.validation.constraints.Positive",
+            "javax.validation.constraints.Positive",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Positive.java",
+          "symbols": [
+            "Positive",
+            "jakarta.validation.constraints.Positive",
+            "javax.validation.constraints.Positive"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Positive.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Positive.message}\";",
+          "hunk_header": "old declaration line 50; new 50",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Positive.java"
+          ],
+          "symbols": [
+            "Positive",
+            "jakarta.validation.constraints.Positive",
+            "javax.validation.constraints.Positive",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Positive.java"
+          ],
+          "symbols": [
+            "Positive",
+            "jakarta.validation.constraints.Positive",
+            "javax.validation.constraints.Positive"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-a2ab0978b211af80",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Min",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Min; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Min.message}\";` to `String message() default \"{jakarta.validation.constraints.Min.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Min.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Min.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Min.java",
+          "symbols": [
+            "Min",
+            "jakarta.validation.constraints.Min",
+            "javax.validation.constraints.Min",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Min.java",
+          "symbols": [
+            "Min",
+            "jakarta.validation.constraints.Min",
+            "javax.validation.constraints.Min"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Min.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Min.message}\";",
+          "hunk_header": "old declaration line 51; new 51",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Min.java"
+          ],
+          "symbols": [
+            "Min",
+            "jakarta.validation.constraints.Min",
+            "javax.validation.constraints.Min",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Min.java"
+          ],
+          "symbols": [
+            "Min",
+            "jakarta.validation.constraints.Min",
+            "javax.validation.constraints.Min"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b4f70302d93c2547",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Null",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Null; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Null.message}\";` to `String message() default \"{jakarta.validation.constraints.Null.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Null.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Null.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Null.java",
+          "symbols": [
+            "Null",
+            "jakarta.validation.constraints.Null",
+            "javax.validation.constraints.Null",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Null.java",
+          "symbols": [
+            "Null",
+            "jakarta.validation.constraints.Null",
+            "javax.validation.constraints.Null"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Null.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Null.message}\";",
+          "hunk_header": "old declaration line 39; new 39",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Null.java"
+          ],
+          "symbols": [
+            "Null",
+            "jakarta.validation.constraints.Null",
+            "javax.validation.constraints.Null",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Null.java"
+          ],
+          "symbols": [
+            "Null",
+            "jakarta.validation.constraints.Null",
+            "javax.validation.constraints.Null"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-e1dedbe78a2ebadf",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Digits",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Digits; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Digits.message}\";` to `String message() default \"{jakarta.validation.constraints.Digits.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Digits.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Digits.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Digits.java",
+          "symbols": [
+            "Digits",
+            "jakarta.validation.constraints.Digits",
+            "javax.validation.constraints.Digits",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Digits.java",
+          "symbols": [
+            "Digits",
+            "jakarta.validation.constraints.Digits",
+            "javax.validation.constraints.Digits"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Digits.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Digits.message}\";",
+          "hunk_header": "old declaration line 49; new 49",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Digits.java"
+          ],
+          "symbols": [
+            "Digits",
+            "jakarta.validation.constraints.Digits",
+            "javax.validation.constraints.Digits",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Digits.java"
+          ],
+          "symbols": [
+            "Digits",
+            "jakarta.validation.constraints.Digits",
+            "javax.validation.constraints.Digits"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f75bd62d44a5f43e",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.Size",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.293,
+      "matched_symbols": [
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "message"
+        ],
+        "contract_tokens": [
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 38,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 39,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "constraints",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.Size; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.Size.message}\";` to `String message() default \"{jakarta.validation.constraints.Size.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Size.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Size.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/Size.java",
+          "symbols": [
+            "Size",
+            "jakarta.validation.constraints.Size",
+            "javax.validation.constraints.Size",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/Size.java",
+          "symbols": [
+            "Size",
+            "jakarta.validation.constraints.Size",
+            "javax.validation.constraints.Size"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.Size.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.Size.message}\";",
+          "hunk_header": "old declaration line 48; new 48",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Size.java"
+          ],
+          "symbols": [
+            "Size",
+            "jakarta.validation.constraints.Size",
+            "javax.validation.constraints.Size",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/Size.java"
+          ],
+          "symbols": [
+            "Size",
+            "jakarta.validation.constraints.Size",
+            "javax.validation.constraints.Size"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-ba3124043a1fe334",
+      "title": "Change the package name from javax.validation to jakarta.validation",
+      "component": "javax.validation.constraints.NotNull",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-02-03T15:45:55+01:00",
+        "end": "2020-02-03T15:45:55+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.925,
+      "matched_symbols": [
+        "NotNull",
+        "message"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NotNull",
+          "message"
+        ],
+        "contract_tokens": [
+          "NotNull",
+          "constraints",
+          "message",
+          "package",
+          "validation"
+        ],
+        "strong_symbol_matches": [
+          "NotNull"
+        ],
+        "evidence_quality": 0.44,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 40,
+          "symbol": "NotNull",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java",
+          "line": 137,
+          "symbol": "NotNull",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/com/premiumminds/wicket/crudifier/BootstrapCrudifierFormTest.java",
+          "line": 27,
+          "symbol": "NotNull",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 165,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 167,
+          "symbol": "message",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/com/premiumminds/wicket/crudifier/form/elements/AbstractControlGroup.java",
+          "line": 171,
+          "symbol": "message",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Change the package name from javax.validation to jakarta.validation (javax.validation.constraints.NotNull; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `String message() default \"{javax.validation.constraints.NotNull.message}\";` to `String message() default \"{jakarta.validation.constraints.NotNull.message}\";`.",
+      "contract_evidence": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotNull.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotNull.message}\";",
+          "path": "src/main/java/jakarta/validation/constraints/NotNull.java",
+          "symbols": [
+            "NotNull",
+            "jakarta.validation.constraints.NotNull",
+            "javax.validation.constraints.NotNull",
+            "message"
+          ]
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "path": "src/main/java/jakarta/validation/constraints/NotNull.java",
+          "symbols": [
+            "NotNull",
+            "jakarta.validation.constraints.NotNull",
+            "javax.validation.constraints.NotNull"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "String message() default \"{javax.validation.constraints.NotNull.message}\";",
+          "new_text": "String message() default \"{jakarta.validation.constraints.NotNull.message}\";",
+          "hunk_header": "old declaration line 39; new 39",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotNull.java"
+          ],
+          "symbols": [
+            "NotNull",
+            "jakarta.validation.constraints.NotNull",
+            "javax.validation.constraints.NotNull",
+            "message"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package javax.validation.constraints;",
+          "new_text": "package jakarta.validation.constraints;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "src/main/java/jakarta/validation/constraints/NotNull.java"
+          ],
+          "symbols": [
+            "NotNull",
+            "jakarta.validation.constraints.NotNull",
+            "javax.validation.constraints.NotNull"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/ec2ff59cee6a7f4cde6c/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1a2fb9f65e12d6c43a8472b9b035299b29a75ce8/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1a2fb9f65e12d6c43a8472b9b035299b29a75ce8/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1a2fb9f65e12d6c43a8472b9b035299b29a75ce8/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "jakarta.validation",
+    "dependencyArtifactID": "jakarta.validation-api",
+    "previousVersion": "2.0.2",
+    "newVersion": "3.0.1"
+  }
+}

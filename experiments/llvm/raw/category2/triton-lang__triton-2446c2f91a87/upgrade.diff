@@ -1,0 +1,23 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index be0c83e16a..6bdc3d72df 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-ebf5d9ef7de29b55fd9e9d504f83689b4013e0de
++a992f29451b9e140424f35ac5e20177db4afbdc0
+diff --git a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+index 7e8aeb24b7..78af323208 100644
+--- a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
++++ b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+@@ -115,7 +115,10 @@ public:
+         // clang-format on
+         >(typeConverter, context);
+ 
+-    if (failed(applyPartialConversion(mod, target, std::move(patterns))))
++    ConversionConfig config;
++    config.allowPatternRollback = false;
++    if (failed(
++            applyPartialConversion(mod, target, std::move(patterns), config)))
+       return signalPassFailure();
+   }
+ };

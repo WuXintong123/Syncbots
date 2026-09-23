@@ -1,5 +1,0 @@
-Both test failures have been fixed:
-
-1. **basic.mlir** - Updated two `tosa.negate` CHECK lines to account for the new NegateOp signature that now takes 3 operands (input, input_zp, output_zp) instead of just 1. The zero point tensors are `tosa.const` ops with `dense<0.000000e+00> : tensor<1xf32>`.
-
-2. **invalid.mlir** - The MLIR module verifier now reports the "there must be only one global slot initializer" error on **both** `torch.global_slot.module_initializer` ops (not just the second one). Added `expected-error` on the first initializer as well.

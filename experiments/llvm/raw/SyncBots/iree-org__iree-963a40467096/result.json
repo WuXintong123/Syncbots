@@ -1,0 +1,120 @@
+{
+  "instance_id": "iree-org__iree-963a40467096",
+  "repo": "iree-org/iree",
+  "commit_hash": "963a40467096144f2a9b79712a67f97185a7a2c8",
+  "parent_commit": "bbd7080627002b111a76623d49d3ab41c10c410b",
+  "llvm_hash_before": "8292a057931882ed2b1e9abdcb5c1512a7e7babf",
+  "llvm_hash_after": "75b7809248cca443085c1c3fb572ae38add4c500",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 5,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'cmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-963a40467096/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-963a40467096/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp",
+    "compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp",
+    "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp",
+    "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp",
+    "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp",
+    "third_party/llvm-project",
+    "third_party/torch-mlir"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-963a40467096",
+  "diff_stat": {
+    "total": {
+      "insertions": 27,
+      "deletions": 34,
+      "files_changed": 9
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp": {
+        "insertions": 10,
+        "deletions": 10
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp": {
+        "insertions": 4,
+        "deletions": 3
+      },
+      "compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp": {
+        "insertions": 5,
+        "deletions": 13
+      }
+    }
+  },
+  "error_message": "FAILED: [code=1] samples/emitc_modules/import_module_a.h external/repos/iree/build/samples/emitc_modules/import_module_a.h \ncd external/repos/iree/build/samples/emitc_modules && external/repos/iree/build/tools/iree-compile --output-format=vm-c --compile-mode=vm external/repos/iree/samples/emitc_modules/import_module_a.mlir -o import_module_a.h\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:2:3: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n  vm.import private @module_b.square(%arg : i32) -> i32\n  ^\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:2:3: note: see current operation: %11 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n...\n  ^\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:2:3: note: see current operation: %11 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:1:1: error: failed during transform passes\nvm.module @module_a {\n^\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:1:1: note: see current operation: \n...\n  \"vm.module_terminator\"() : () -> ()\n}) : () -> ()\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:1:1: error: failed to canonicalize vm.module to a serializable form\nvm.module @module_a {\n^\nexternal/repos/iree/samples/emitc_modules/import_module_a.mlir:1:1: note: see current operation: \n...\nFAILED: [code=1] samples/static_library/simple_mul_c_module.h samples/static_library/simple_mul_c_module.o samples/static_library/simple_mul_emitc.h external/repos/iree/build/samples/static_library/simple_mul_c_module.h external/repos/iree/build/samples/static_library/simple_mul_c_module.o external/repos/iree/build/samples/static_library/simple_mul_emitc.h \ncd external/repos/iree/build/samples/static_library && external/repos/iree/build/tools/iree-compile --output-format=vm-c --iree-hal-target-device=local --iree-hal-local-target-device-backends=llvm-cpu --iree-llvmcpu-target-cpu=generic --iree-llvmcpu-link-embedded=false --iree-llvmcpu-link-static --iree-llvmcpu-static-library-output-path=simple_mul_c_module.o --iree-vm-target-index-bits=32 external/repos/iree/samples/static_library/simple_mul.mlir -o simple_mul_emitc.h\n-:66:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:66:1: note: see current operation: %29 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:130:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:130:1: note: see current operation: %37 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n...\n-:66:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:66:1: note: see current operation: %29 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:130:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:130:1: note: see current operation: %37 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:141:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:141:1: note: see current operation: %27 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n...\n-:130:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:130:1: note: see current operation: %37 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:141:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:141:1: note: see current operation: %27 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:150:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:150:1: note: see current operation: %19 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n...\n-:141:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:141:1: note: see current operation: %27 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:150:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:150:1: note: see current operation: %19 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:222:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:222:1: note: see current operation: %29 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n...\n-:150:1: error: 'emitc.load' op operand #0 must be EmitC lvalue type, but got '!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>'\n-:150:1: note: see current operation: %19 = \"emitc.load\"(%arg1) : (!emitc.ptr<!emitc.opaque<\"iree_vm_function_t\">>) -> !emitc.opaque<\"iree_vm_function_t\">\n-:222:1: error: 'em",
+  "start_time": "2026-09-17T04:13:01.413058+08:00",
+  "end_time": "2026-09-17T04:38:02.240743+08:00",
+  "duration_sec": 1500.83
+}

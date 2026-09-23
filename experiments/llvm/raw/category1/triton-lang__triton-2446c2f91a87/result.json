@@ -1,0 +1,81 @@
+{
+  "instance_id": "triton-lang__triton-2446c2f91a87",
+  "repo": "triton-lang/triton",
+  "commit_hash": "2446c2f91a87b20a84a350fa46ce4435bdcd833f",
+  "parent_commit": "9073370d5979218d1afa44ec895bbd80e7419a8c",
+  "llvm_hash_before": "ebf5d9ef7de29b55fd9e9d504f83689b4013e0de",
+  "llvm_hash_after": "a992f29451b9e140424f35ac5e20177db4afbdc0",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"printf '%s\\\\n' '-- .agents --'; find .agents -maxdepth 3 -type f -print -exec sed -n '1,220p' {} \\\\; 2>/dev/null; printf '%s\\\\n' '-- root files --'; ls -la | sed -n '1,120p'; printf '%s\\\\n' '-- git operations --'; for p in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do test -e .git/\"'$p && echo \"$p\"; done; test -d .git/rebase-merge && echo rebase-merge; test -d .git/rebase-apply && echo rebase-apply'",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "cmake/llvm-hash.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/triton-lang__triton/three-way-mcp-v3/category1/triton-lang__triton-2446c2f91a87",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 1,
+      "files_changed": 1
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "  Failed     :   2 (0.92%)\nFAILED: [code=1] test/CMakeFiles/check-triton-lit-tests external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests \ncd external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test && ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/python ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/lit -Dfilecheck=external/repos/triton/.llvm-project/build/./lib/../bin/FileCheck -sv external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test\nninja: build stopped: subcommand failed.\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (2):\n  TRITON :: Conversion/relayout_tritongpu.mlir\n  TRITON :: TritonGPU/optimize-partition-warps.mlir\n\n\nTesting Time: 2.54s\n\nTotal Discovered Tests: 217\n  Unsupported:   1 (0.46%)\n  Passed     : 214 (98.62%)\n  Failed     :   2 (0.92%)\nFAILED: [code=1] test/CMakeFiles/check-triton-lit-tests external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests \ncd external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test && ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/python ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/lit -Dfilecheck=external/repos/triton/.llvm-project/build/./lib/../bin/FileCheck -sv external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test\nninja: build stopped: subcommand failed.\n\nmake: *** [Makefile:26: test-lit] Error 1\n",
+  "start_time": "2026-09-20T17:26:08.650249+08:00",
+  "end_time": "2026-09-20T17:40:56.265662+08:00",
+  "duration_sec": 887.62
+}

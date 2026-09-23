@@ -1,0 +1,269 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributeSharedMemoryCopy.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributeSharedMemoryCopy.cpp
+index a31551966f..ee8e0f0eb6 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributeSharedMemoryCopy.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributeSharedMemoryCopy.cpp
+@@ -451,8 +451,9 @@ LogicalResult gpuDistributeSharedMemoryCopy(mlir::FunctionOpInterface funcOp) {
+     debugPrint(funcOp, "After tiling for unaligned case");
+ 
+     // Apply canonicalization patterns.
+-    RewritePatternSet threadTilingCanonicalizationPatterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(context);
++    RewritePatternSet threadTilingCanonicalizationPatterns(context);
++    linalg::populateLinalgTilingCanonicalizationPatterns(
++        threadTilingCanonicalizationPatterns);
+     populateAffineMinSCFCanonicalizationPattern(
+         threadTilingCanonicalizationPatterns);
+     if (failed(applyPatternsGreedily(
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUTensorTile.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUTensorTile.cpp
+index 65e73ce7b0..6fef476b9a 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUTensorTile.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUTensorTile.cpp
+@@ -224,8 +224,9 @@ LogicalResult tileReductionToSerialLoops(mlir::FunctionOpInterface funcOp,
+   }
+ 
+   {
+-    RewritePatternSet wgTilingCanonicalizationPatterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(funcOp.getContext());
++    RewritePatternSet wgTilingCanonicalizationPatterns(funcOp.getContext());
++    linalg::populateLinalgTilingCanonicalizationPatterns(
++        wgTilingCanonicalizationPatterns);
+     populateAffineMinSCFCanonicalizationPattern(
+         wgTilingCanonicalizationPatterns);
+     scf::populateSCFForLoopCanonicalizationPatterns(
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
+index a0effc9d0f..8d7689b5ab 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/VectorReductionToGPU.cpp
+@@ -328,8 +328,8 @@ struct VectorReductionToGPUPass final
+       RewritePatternSet patterns(ctx);
+       vector::WarpExecuteOnLane0LoweringOptions options;
+       options.warpAllocationFn = allocateGlobalSharedMemory;
+-      options.warpSyncronizationFn = [](Location loc, OpBuilder &builder,
+-                                        gpu::WarpExecuteOnLane0Op warpOp) {
++      options.warpSynchronizationFn = [](Location loc, OpBuilder &builder,
++                                         gpu::WarpExecuteOnLane0Op warpOp) {
+         // There's no communication via global memory occurring, so we only need
+         // to fence on workgroup memory.
+         gpu::BarrierOp::create(builder, loc, gpu::AddressSpace::Workgroup);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/BUILD.bazel b/compiler/src/iree/compiler/Codegen/LLVMCPU/BUILD.bazel
+index e1220d5167..25183a9130 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/BUILD.bazel
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/BUILD.bazel
+@@ -184,7 +184,7 @@ iree_compiler_cc_library(
+         "@llvm-project//mlir:VectorToLLVM",
+         "@llvm-project//mlir:VectorToSCF",
+         "@llvm-project//mlir:VectorTransforms",
+-        "@llvm-project//mlir:X86VectorTransforms",
++        "@llvm-project//mlir:X86Transforms",
+     ],
+ )
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeLists.txt b/compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeLists.txt
+index ebd8d7d937..22c570fc22 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeLists.txt
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/CMakeLists.txt
+@@ -151,7 +151,7 @@ iree_cc_library(
+     MLIRVectorToLLVM
+     MLIRVectorToSCF
+     MLIRVectorTransforms
+-    MLIRX86VectorTransforms
++    MLIRX86Transforms
+     iree::compiler::Codegen::Common
+     iree::compiler::Codegen::Common::CPU::CommonCPUPasses
+     iree::compiler::Codegen::Common::TransformDialectInterpreterPass
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTile.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTile.cpp
+index 14bd061c54..2e786ac503 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTile.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTile.cpp
+@@ -112,8 +112,8 @@ void LLVMCPUTilePass::runOnOperation() {
+     rewriter.replaceOp(op, tiledResults->replacements);
+   }
+ 
+-  RewritePatternSet patterns =
+-      linalg::getLinalgTilingCanonicalizationPatterns(context);
++  RewritePatternSet patterns(context);
++  linalg::populateLinalgTilingCanonicalizationPatterns(patterns);
+   scf::populateSCFForLoopCanonicalizationPatterns(patterns);
+   tensor::populateFoldTensorEmptyPatterns(patterns);
+   memref::populateResolveRankedShapedTypeResultDimsPatterns(patterns);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileAndFuseProducerConsumer.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileAndFuseProducerConsumer.cpp
+index ab6d13a6f1..0d26f70b85 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileAndFuseProducerConsumer.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileAndFuseProducerConsumer.cpp
+@@ -293,8 +293,8 @@ void LLVMCPUTileAndFuseProducerConsumer::runOnOperation() {
+     }
+   }
+ 
+-  RewritePatternSet patterns =
+-      linalg::getLinalgTilingCanonicalizationPatterns(context);
++  RewritePatternSet patterns(context);
++  linalg::populateLinalgTilingCanonicalizationPatterns(patterns);
+   scf::populateSCFForLoopCanonicalizationPatterns(patterns);
+   scf::ForallOp::getCanonicalizationPatterns(patterns, context);
+   tensor::populateFoldTensorEmptyPatterns(patterns);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
+index a8160719d1..78c5d648a6 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
+@@ -175,8 +175,8 @@ void LLVMCPUTileToVectorSizePass::runOnOperation() {
+     rewriter.replaceOp(op, tiledResults->replacements);
+   }
+ 
+-  RewritePatternSet patterns =
+-      linalg::getLinalgTilingCanonicalizationPatterns(context);
++  RewritePatternSet patterns(context);
++  linalg::populateLinalgTilingCanonicalizationPatterns(patterns);
+   scf::populateSCFForLoopCanonicalizationPatterns(patterns);
+   tensor::populateFoldTensorEmptyPatterns(patterns);
+   memref::populateResolveRankedShapedTypeResultDimsPatterns(patterns);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVectorTransposeLowering.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVectorTransposeLowering.cpp
+index 83768362d7..a987053492 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVectorTransposeLowering.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUVectorTransposeLowering.cpp
+@@ -7,7 +7,7 @@
+ #include "iree/compiler/Codegen/LLVMCPU/Passes.h"
+ #include "mlir/Dialect/Vector/Transforms/LoweringPatterns.h"
+ #include "mlir/Dialect/Vector/Transforms/VectorTransforms.h"
+-#include "mlir/Dialect/X86Vector/Transforms.h"
++#include "mlir/Dialect/X86/Transforms.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
+ 
+@@ -76,11 +76,11 @@ void LLVMCPUVectorTransposeLoweringPass::runOnOperation() {
+ 
+   if (lowerVectorTransposeToAVX2) {
+     auto avx2LoweringOptions =
+-        x86vector::avx2::LoweringOptions().setTransposeOptions(
+-            x86vector::avx2::TransposeLoweringOptions()
++        x86::avx2::LoweringOptions().setTransposeOptions(
++            x86::avx2::TransposeLoweringOptions()
+                 .lower4x8xf32()
+                 .lower8x8xf32());
+-    x86vector::avx2::populateSpecializedTransposeLoweringPatterns(
++    x86::avx2::populateSpecializedTransposeLoweringPatterns(
+         patterns, avx2LoweringOptions, kSpecializedBenefit);
+   }
+   (void)applyPatternsGreedily(funcOp, std::move(patterns));
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUTileAndDistribute.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUTileAndDistribute.cpp
+index 1ee77ac9bb..42ef5c3b22 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUTileAndDistribute.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/LLVMGPUTileAndDistribute.cpp
+@@ -75,8 +75,9 @@ static LogicalResult tileToSerialLoops(mlir::FunctionOpInterface funcOp) {
+   }
+ 
+   {
+-    RewritePatternSet wgTilingCanonicalizationPatterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(funcOp.getContext());
++    RewritePatternSet wgTilingCanonicalizationPatterns(funcOp.getContext());
++    linalg::populateLinalgTilingCanonicalizationPatterns(
++        wgTilingCanonicalizationPatterns);
+     populateAffineMinSCFCanonicalizationPattern(
+         wgTilingCanonicalizationPatterns);
+     scf::populateSCFForLoopCanonicalizationPatterns(
+@@ -264,8 +265,9 @@ public:
+     }
+ 
+     {
+-      RewritePatternSet promotionCanonicalization =
+-          linalg::getLinalgTilingCanonicalizationPatterns(context);
++      RewritePatternSet promotionCanonicalization(context);
++      linalg::populateLinalgTilingCanonicalizationPatterns(
++          promotionCanonicalization);
+       if (failed(applyPatternsGreedily(funcOp,
+                                        std::move(promotionCanonicalization)))) {
+         return signalPassFailure();
+@@ -291,8 +293,9 @@ public:
+     }
+     {
+       // Apply canonicalization patterns.
+-      RewritePatternSet threadTilingCanonicalizationPatterns =
+-          linalg::getLinalgTilingCanonicalizationPatterns(context);
++      RewritePatternSet threadTilingCanonicalizationPatterns(context);
++      linalg::populateLinalgTilingCanonicalizationPatterns(
++          threadTilingCanonicalizationPatterns);
+       populateAffineMinSCFCanonicalizationPattern(
+           threadTilingCanonicalizationPatterns);
+       if (failed(applyPatternsGreedily(
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
+index 738ed5342d..6a3781f0e4 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/TransformExtensions/LLVMGPUExtensions.cpp
+@@ -632,7 +632,7 @@ transform_dialect::VectorWarpDistributionOp::applyToOne(
+   RewritePatternSet endPatterns(ctx);
+   vector::WarpExecuteOnLane0LoweringOptions options;
+   options.warpAllocationFn = allocateGlobalSharedMemory;
+-  options.warpSyncronizationFn = warpSynchronizationFn;
++  options.warpSynchronizationFn = warpSynchronizationFn;
+   populateWarpExecuteOnLane0ToScf(target, endPatterns, options,
+                                   /*benefit=*/0);
+   if (failed(applyPatternsGreedily(target, std::move(endPatterns), config))) {
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndDistribute.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndDistribute.cpp
+index 8665bb9619..1b3c619028 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndDistribute.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndDistribute.cpp
+@@ -154,8 +154,9 @@ void SPIRVTileAndDistributePass::runOnOperation() {
+   }
+ 
+   {
+-    RewritePatternSet canonicalizationPatterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(context);
++    RewritePatternSet canonicalizationPatterns(context);
++    linalg::populateLinalgTilingCanonicalizationPatterns(
++        canonicalizationPatterns);
+ 
+     SmallVector<int64_t> numWorkgroups = getStaticNumWorkgroups(funcOp);
+     populateFoldAffineMinInDistributedLoopsPatterns(canonicalizationPatterns,
+@@ -183,8 +184,9 @@ void SPIRVTileAndDistributePass::runOnOperation() {
+       return signalPassFailure();
+     }
+ 
+-    RewritePatternSet canonicalizationPatterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(context);
++    RewritePatternSet canonicalizationPatterns(context);
++    linalg::populateLinalgTilingCanonicalizationPatterns(
++        canonicalizationPatterns);
+     scf::populateSCFForLoopCanonicalizationPatterns(canonicalizationPatterns);
+     if (failed(applyPatternsGreedily(funcOp,
+                                      std::move(canonicalizationPatterns)))) {
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndPromote.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndPromote.cpp
+index 6a41bc1cc7..4d414aa1c9 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndPromote.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndPromote.cpp
+@@ -163,8 +163,8 @@ void SPIRVTileAndPromotePass::runOnOperation() {
+     }
+   }
+   {
+-    RewritePatternSet patterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(context);
++    RewritePatternSet patterns(context);
++    linalg::populateLinalgTilingCanonicalizationPatterns(patterns);
+     scf::populateSCFForLoopCanonicalizationPatterns(patterns);
+     if (failed(applyPatternsGreedily(funcOp, std::move(patterns)))) {
+       return signalPassFailure();
+@@ -253,8 +253,8 @@ void SPIRVTileAndPromotePass::runOnOperation() {
+       return signalPassFailure();
+     }
+ 
+-    RewritePatternSet patterns =
+-        linalg::getLinalgTilingCanonicalizationPatterns(context);
++    RewritePatternSet patterns(context);
++    linalg::populateLinalgTilingCanonicalizationPatterns(patterns);
+     SmallVector<int64_t> numWorkgroups = getStaticNumWorkgroups(funcOp);
+     populateFoldAffineMinInDistributedLoopsPatterns(patterns, numWorkgroups);
+     if (failed(applyPatternsGreedily(funcOp, std::move(patterns)))) {
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndVectorizeToCooperativeOps.cpp b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndVectorizeToCooperativeOps.cpp
+index a9d4619495..a4987d5b7f 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndVectorizeToCooperativeOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/SPIRVTileAndVectorizeToCooperativeOps.cpp
+@@ -389,8 +389,9 @@ public:
+         return signalPassFailure();
+       }
+ 
+-      RewritePatternSet canonicalizationPatterns =
+-          linalg::getLinalgTilingCanonicalizationPatterns(context);
++      RewritePatternSet canonicalizationPatterns(context);
++      linalg::populateLinalgTilingCanonicalizationPatterns(
++          canonicalizationPatterns);
+       SmallVector<int64_t> numWorkgroups = getStaticNumWorkgroups(funcOp);
+       populateFoldAffineMinInDistributedLoopsPatterns(canonicalizationPatterns,
+                                                       numWorkgroups);

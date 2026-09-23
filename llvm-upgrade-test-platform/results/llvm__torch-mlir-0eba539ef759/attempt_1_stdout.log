@@ -1,6 +1,0 @@
-The fix addresses the root cause: the `APInt` constructor's `implicitTrunc` parameter default changed from `true` to `false` in the new LLVM. The old code had sign-extension bugs when `char` values had the high bit set (e.g., byte value 249 = `0xF9`), causing the shifted/masked result to exceed the target bit width. With `implicitTrunc=true` this was silently truncated; now it asserts.
-
-Changes made:
-1. Cast `data[i]` to `uint8_t` to avoid sign extension
-2. Use `unsigned` for the mask instead of `char` 
-3. Shift first, then mask — simpler and avoids the shifting-mask pattern that was error-prone

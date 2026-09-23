@@ -1,0 +1,122 @@
+{
+  "instance_id": "iree-org__iree-3df06b73d17b",
+  "repo": "iree-org/iree",
+  "commit_hash": "3df06b73d17bb327204e9ebfa5f18c091da82fc2",
+  "parent_commit": "c2951bafc2516a680907371fabdb3a6c409f1035",
+  "llvm_hash_before": "7caf2d7443737d3516cab8ac67083b18db0bf41b",
+  "llvm_hash_after": "9a14b1d254a43dc0d4445c3ffa3d393bca007ba3",
+  "tool": "codex",
+  "test_category": "category3",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 4,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-20260918/test-deps.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-3df06b73d17b/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-3df06b73d17b/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp",
+    "compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp",
+    "compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp",
+    "compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp",
+    "compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp",
+    "compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp",
+    "compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-iree-one-year-api1-20260917-1157/three-way-mcp-v3/category3/iree-org__iree-3df06b73d17b",
+  "diff_stat": {
+    "total": {
+      "insertions": 52,
+      "deletions": 28,
+      "files_changed": 9
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Common/BlockDynamicDimensions.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Codegen/Common/GPU/GPUGeneralizeNamedOps.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMCPU/KernelDispatch.cpp": {
+        "insertions": 4,
+        "deletions": 2
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/KernelConfig.cpp": {
+        "insertions": 6,
+        "deletions": 3
+      },
+      "compiler/src/iree/compiler/Codegen/SPIRV/KernelConfig.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/GlobalOptimization/DemoteContractionInputsToBF16.cpp": {
+        "insertions": 34,
+        "deletions": 17
+      },
+      "compiler/src/iree/compiler/GlobalOptimization/GeneralizeLinalgNamedOps.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/GlobalOptimization/PropagateLinalgTranspose.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "compiler/src/iree/compiler/Preprocessing/Common/GeneralizeLinalgMatMul.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "[246/1138] Generating external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.vmfb from e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.mlir\nFAILED: [code=134] tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.vmfb external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.vmfb \ncd external/repos/iree/build/tests/e2e/matmul && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-opt-data-tiling --iree-llvmcpu-enable-ukernels=all --iree-llvmcpu-target-cpu-features=+avx,+avx2,+fma,+f16c,+avx512f,+avx512vl,+avx512cd,+avx512bw,+avx512dq external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.mlir -o external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_avx512_matmul.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\" --iree-llvmcpu-embedded-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\" --iree-llvmcpu-wasm-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\"\niree-compile: iree/third_party/llvm-project/llvm/include/llvm/Support/Casting.h:578: decltype(auto) llvm::cast(From *) [To = mlir::linalg::MatmulTransposeBOp, From = mlir::Operation]: Assertion `isa<To>(Val) && \"cast<Ty>() argument of incompatible type!\"' failed.\n...\n[247/1138] Generating external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.vmfb from e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.mlir\nFAILED: [code=134] tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.vmfb external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.vmfb \ncd external/repos/iree/build/tests/e2e/matmul && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-opt-data-tiling --iree-llvmcpu-enable-ukernels=all --iree-llvmcpu-target-cpu=generic external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.mlir -o external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f32_f32_llvm-cpu_local-task_generic_matmul.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\" --iree-llvmcpu-embedded-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\" --iree-llvmcpu-wasm-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\"\niree-compile: iree/third_party/llvm-project/llvm/include/llvm/Support/Casting.h:578: decltype(auto) llvm::cast(From *) [To = mlir::linalg::MatmulTransposeBOp, From = mlir::Operation]: Assertion `isa<To>(Val) && \"cast<Ty>() argument of incompatible type!\"' failed.\n...\n[248/1138] Generating external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.vmfb from e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.mlir\nFAILED: [code=134] tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.vmfb external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.vmfb \ncd external/repos/iree/build/tests/e2e/matmul && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-opt-data-tiling --iree-llvmcpu-enable-ukernels=all --iree-llvmcpu-target-cpu-features=+avx,+avx2,+fma,+f16c,+avx512f,+avx512vl,+avx512cd,+avx512bw,+avx512dq external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.mlir -o external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_uk_f16_f16_llvm-cpu_local-task_avx512_matmul.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\" --iree-llvmcpu-embedded-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\" --iree-llvmcpu-wasm-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\"\niree-compile: iree/third_party/llvm-project/llvm/include/llvm/Support/Casting.h:578: decltype(auto) llvm::cast(From *) [To = mlir::linalg::MatmulTransposeBOp, From = mlir::Operation]: Assertion `isa<To>(Val) && \"cast<Ty>() argument of incompatible type!\"' failed.\n...\n[249/1138] Generating external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.vmfb from e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.mlir\nFAILED: [code=134] tests/e2e/matmul/e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.vmfb external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.vmfb \ncd external/repos/iree/build/tests/e2e/matmul && external/repos/iree/build/tools/iree-compile --output-format=vm-bytecode --mlir-print-op-on-diagnostic=false --iree-hal-target-backends=llvm-cpu --iree-opt-data-tiling --iree-llvmcpu-enable-ukernels=none --iree-llvmcpu-target-cpu=generic external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.mlir -o external/repos/iree/build/tests/e2e/matmul/e2e_matmul_cpu_dt_i8_i32_llvm-cpu_local-task_generic_matmul.vmfb --iree-hal-executable-object-search-path=\\\"external/repos/iree/build\\\" --iree-llvmcpu-embedded-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\" --iree-llvmcpu-wasm-linker-path=\\\"external/repos/iree/build/llvm-project/bin/lld\\\"\niree-co",
+  "start_time": "2026-09-18T20:12:19.983089+08:00",
+  "end_time": "2026-09-18T20:53:51.571708+08:00",
+  "duration_sec": 2491.59
+}

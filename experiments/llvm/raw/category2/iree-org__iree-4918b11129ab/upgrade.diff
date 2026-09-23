@@ -1,0 +1,15 @@
+diff --git a/compiler/src/iree/compiler/ConstEval/Runtime.cpp b/compiler/src/iree/compiler/ConstEval/Runtime.cpp
+index db59da95d0..5397b0aa7b 100644
+--- a/compiler/src/iree/compiler/ConstEval/Runtime.cpp
++++ b/compiler/src/iree/compiler/ConstEval/Runtime.cpp
+@@ -103,9 +103,7 @@ static TypedAttr createAttributeFromRawData(Location loc,
+   // loading support of DenseElementsAttr.
+   if (elementType.isIntOrFloat() &&
+       elementType.getIntOrFloatBitWidth() % 8 == 0) {
+-    bool detectedSplat = false;
+-    if (DenseElementsAttr::isValidRawBuffer(tensorType, rawBuffer,
+-                                            detectedSplat)) {
++    if (DenseElementsAttr::isValidRawBuffer(tensorType, rawBuffer)) {
+       return DenseElementsAttr::getFromRawBuffer(tensorType, rawBuffer);
+     } else {
+       emitError(loc) << "mapped memory region was not valid for constructing "

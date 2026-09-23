@@ -1,49 +1,65 @@
-# LLVM 升级测试平台 ── 仓库配置
-#
-# 构建/测试命令由 llvm-upgrader (SyncBots/llvm_upgrader/config.py) 提供，
-# 本文件仅定义各仓库的本地路径、LLVM 依赖信息及清理命令。
-#
-# syncbots_path: llvm_upgrader 所在目录（用于设置 PYTHONPATH）
-
-syncbots_path: "/home/wuxintong/SyncBots"
-llvm_project_path: "/home/wuxintong/SyncBots/llvm-project"
-
+# Portable experiment configuration. See docs/REPRODUCING.md.
+syncbots_path: ${SYNCBOTS_ROOT}/SyncBots
+conda_executable: ${CONDA_EXE}
+llvm_project_path: ${SYNCBOTS_REPOS}/llvm-project
+breaking_change_knowledge_base_path: ${SYNCBOTS_ROOT}/mcp/knowledge/llvm-migration-cards.sqlite
+migration_context_limit: 30
+codex:
+  connection:
+    model: GPT-5.6-Sol
+    base_url: ${SYNCBOTS_API_BASE}
+    env_key: SYNCBOTS_API_KEY
+    reasoning_effort: high
+  upgrade_skill_name: upgrade-llvm-dependencies
+  upgrade_skill_path: ${SYNCBOTS_ROOT}/skills/upgrade-llvm-dependencies/SKILL.md
+  repeated_failure_limit: 2
+  max_builds: 3
+  max_validations: 4
 repos:
   openxla/stablehlo:
-    local_path: "/home/wuxintong/SyncBots/stablehlo"
+    local_path: ${SYNCBOTS_REPOS}/stablehlo
+    conda_env: llvm-upgrade-stablehlo
+    conda_env_file: environments/stablehlo.yml
+    env:
+      CC: /usr/bin/clang-19
+      CXX: /usr/bin/clang++-19
     llvm_dep_type: hash_file
     llvm_dep_path: build_tools/llvm_version.txt
     clean_commands:
-      - "rm -rf build"
-      - "rm -rf llvm-build"
-
+    - rm -rf build
+    - rm -rf llvm-build
+    repair_policy: stablehlo-evidence-v2
   llvm/torch-mlir:
-    local_path: "/home/wuxintong/SyncBots/torch-mlir"
+    local_path: ${SYNCBOTS_REPOS}/torch-mlir
+    conda_env: llvm-upgrade-torch-mlir
+    conda_env_file: environments/torch-mlir.yml
     llvm_dep_type: submodule
     llvm_dep_path: externals/llvm-project
     clean_commands:
-      - "rm -rf build"
-
+    - rm -rf build
   triton-lang/triton:
-    local_path: "/home/wuxintong/SyncBots/triton"
+    local_path: ${SYNCBOTS_REPOS}/triton
+    conda_env: llvm-upgrade-triton
+    conda_env_file: environments/triton.yml
     llvm_dep_type: hash_file
     llvm_dep_path: cmake/llvm-hash.txt
     clean_commands:
-      - "rm -rf build"
-      - "find .llvm-project/build -mindepth 1 -delete 2>/dev/null; rm -rf .llvm-project/build"
-      - "rm -rf python/triton.egg-info"
-      - "rm -rf /tmp/pip-ephem-wheel-cache-* /tmp/pip-modern-metadata-*"
-
+    - rm -rf build
+    - find .llvm-project/build -mindepth 1 -delete 2>/dev/null; rm -rf .llvm-project/build
+    - rm -rf python/triton.egg-info
   iree-org/iree:
-    local_path: "/home/wuxintong/SyncBots/iree"
+    local_path: ${SYNCBOTS_REPOS}/iree
+    conda_env: llvm-upgrade-iree
+    conda_env_file: environments/iree.yml
     llvm_dep_type: submodule
     llvm_dep_path: third_party/llvm-project
     clean_commands:
-      - "rm -rf build"
-
+    - rm -rf build
   llvm/circt:
-    local_path: "/home/wuxintong/SyncBots/circt"
+    local_path: ${SYNCBOTS_REPOS}/circt
+    conda_env: llvm-upgrade-circt
+    conda_env_file: environments/circt.yml
     llvm_dep_type: submodule
     llvm_dep_path: llvm
     clean_commands:
-      - "rm -rf build"
+    - rm -rf build

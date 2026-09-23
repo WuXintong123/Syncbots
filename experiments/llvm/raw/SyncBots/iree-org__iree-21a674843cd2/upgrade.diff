@@ -1,0 +1,245 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+index 6eb1c3bc51..ab6d82df5f 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/TilingInterfaceImpl.cpp
+@@ -141,6 +141,12 @@ InnerTiledOp::getTiledImplementation(OpBuilder &builder,
+       {tiledMmaOp}, SmallVector<Value>(tiledMmaOp->getResults()), slices};
+ }
+ 
++FailureOr<TilingResult> InnerTiledOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
+ LogicalResult InnerTiledOp::getResultTilePosition(
+     OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
+     ArrayRef<OpFoldResult> sizes, SmallVector<OpFoldResult> &resultOffsets,
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+index d51bf6e380..59cffc1936 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/IR/TilingInterfaceImpl.cpp
+@@ -4009,6 +4009,11 @@ namespace {
+ struct ConcatOpTilingExternalModel
+     : TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
+                                      tensor::ConcatOp> {
++  using TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
++                                       tensor::ConcatOp>::generateResultTileValue;
++  using TilingInterface::ExternalModel<ConcatOpTilingExternalModel,
++                                       tensor::ConcatOp>::getTiledImplementation;
++
+   SmallVector<utils::IteratorType> getLoopIteratorTypes(Operation *op) const {
+     auto concatOp = cast<tensor::ConcatOp>(op);
+     SmallVector<utils::IteratorType> iteratorTypes(
+@@ -4106,4 +4111,211 @@ void registerConcatOpTilingInterfaceExternalModel(MLIRContext *ctx) {
+   tensor::ConcatOp::attachInterface<ConcatOpTilingExternalModel>(*ctx);
+ }
+ 
++FailureOr<TilingResult> ArgCompareOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ArgCompareOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> AttentionOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> AttentionOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> CustomOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ExpReductionOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ExpReductionOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> FftOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> GatherOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> GatherOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> Im2colOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> Im2colOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> MapLoadOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> MapLoadOp::generateResultTileValue(
++    OpBuilder &builder, unsigned resultNumber, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return generateResultTileValue(builder, resultNumber, offsets, sizes);
++}
++
++FailureOr<TilingResult> MapLoadOp::getTiledImplementationFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementationFromOperandTiles(builder, operandNumbers,
++                                                 allOffsets, allSizes);
++}
++
++LogicalResult MapLoadOp::getIterationDomainTileFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    SmallVectorImpl<OpFoldResult> &iterDomainOffsets,
++    SmallVectorImpl<OpFoldResult> &iterDomainSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getIterationDomainTileFromOperandTiles(
++      builder, operandNumbers, allOffsets, allSizes, iterDomainOffsets,
++      iterDomainSizes);
++}
++
++FailureOr<TilingResult> MapStoreOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> MapStoreOp::getTiledImplementationFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementationFromOperandTiles(builder, operandNumbers,
++                                                 allOffsets, allSizes);
++}
++
++LogicalResult MapStoreOp::getIterationDomainTileFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    SmallVectorImpl<OpFoldResult> &iterDomainOffsets,
++    SmallVectorImpl<OpFoldResult> &iterDomainSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getIterationDomainTileFromOperandTiles(
++      builder, operandNumbers, allOffsets, allSizes, iterDomainOffsets,
++      iterDomainSizes);
++}
++
++FailureOr<TilingResult> OnlineAttentionOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ScanOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ScatterOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> ScatterOp::getTiledImplementationFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementationFromOperandTiles(builder, operandNumbers,
++                                                 allOffsets, allSizes);
++}
++
++LogicalResult ScatterOp::getIterationDomainTileFromOperandTiles(
++    OpBuilder &builder, ArrayRef<unsigned> operandNumbers,
++    ArrayRef<SmallVector<OpFoldResult>> allOffsets,
++    ArrayRef<SmallVector<OpFoldResult>> allSizes,
++    SmallVectorImpl<OpFoldResult> &iterDomainOffsets,
++    SmallVectorImpl<OpFoldResult> &iterDomainSizes,
++    ArrayRef<InnerTileAlignment>) {
++  return getIterationDomainTileFromOperandTiles(
++      builder, operandNumbers, allOffsets, allSizes, iterDomainOffsets,
++      iterDomainSizes);
++}
++
++FailureOr<TilingResult> SortOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> TopkOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> TopkV2Op::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> WinogradFilterTransformOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> WinogradInputTransformOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
++FailureOr<TilingResult> WinogradOutputTransformOp::getTiledImplementation(
++    OpBuilder &builder, ArrayRef<OpFoldResult> offsets,
++    ArrayRef<OpFoldResult> sizes, ArrayRef<InnerTileAlignment>) {
++  return getTiledImplementation(builder, offsets, sizes);
++}
++
+ } // namespace mlir::iree_compiler::IREE::LinalgExt

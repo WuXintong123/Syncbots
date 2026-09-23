@@ -1,6 +1,0 @@
-The fix is straightforward: `llvm::Triple` no longer implicitly converts to `StringRef`, so I added explicit `.str()` calls at all four locations where `triple` was passed to functions expecting `StringRef`:
-
-- Line 409: `target->createMCRegInfo(triple.str())`
-- Line 411: `target->createMCAsmInfo(*mri, triple.str(), mcOptions)`
-- Line 413: `target->createMCSubtargetInfo(triple.str(), arch, features)`
-- Line 462: `target->createMCSubtargetInfo(triple.str(), arch, "")`

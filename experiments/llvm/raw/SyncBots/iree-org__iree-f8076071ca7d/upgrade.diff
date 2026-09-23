@@ -1,0 +1,12 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 5a005394f3..ff99e0f6a8 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -985,6 +985,7 @@ void ConvertToLLVMPass::runOnOperation() {
+     vector::populateBubbleVectorBitCastOpPatterns(patterns);
+     vector::populateVectorBroadcastLoweringPatterns(patterns);
+     vector::populateVectorGatherToConditionalLoadPatterns(patterns);
++    vector::populateVectorFromElementsLoweringPatterns(patterns);
+     vector::populateVectorInterleaveLoweringPatterns(patterns);
+     // TODO: doubtful that the "default" does what one want here, it is likely
+     // better to use outerproduct.

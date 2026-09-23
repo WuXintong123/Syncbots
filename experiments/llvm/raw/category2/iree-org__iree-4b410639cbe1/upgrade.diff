@@ -1,0 +1,46 @@
+diff --git a/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp b/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
+index 3bf018a15b..84cc2c0eeb 100644
+--- a/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
++++ b/compiler/plugins/target/LLVMCPU/internal/WindowsLinkerTool.cpp
+@@ -179,8 +179,7 @@ public:
+         "/out:" + artifacts.libraryFile.path,
+     };
+ 
+-    if (targetOptions.target.optimizerOptLevel.getSpeedupLevel() >= 2 ||
+-        targetOptions.target.optimizerOptLevel.getSizeLevel() >= 2) {
++    if (targetOptions.target.optimizerOptLevel.getSpeedupLevel() >= 2) {
+       // https://docs.microsoft.com/en-us/cpp/build/reference/opt-optimizations?view=vs-2019
+       // Enable all the fancy optimizations.
+       flags.push_back("/opt:ref,icf,lbr");
+diff --git a/compiler/src/iree/compiler/Utils/OptionUtils.cpp b/compiler/src/iree/compiler/Utils/OptionUtils.cpp
+index 3ed11228ef..286c37ebd5 100644
+--- a/compiler/src/iree/compiler/Utils/OptionUtils.cpp
++++ b/compiler/src/iree/compiler/Utils/OptionUtils.cpp
+@@ -233,13 +233,13 @@ void llvm::cl::parser<llvm::OptimizationLevel>::printOptionDiff(
+   std::string Str;
+   {
+     llvm::raw_string_ostream SS(Str);
+-    SS << V.getSpeedupLevel() << "/" << V.getSizeLevel();
++    SS << V;
+   }
+   outs() << "= " << Str;
+   outs().indent(2) << " (default: ";
+   if (Default.hasValue()) {
+     auto defaultVal = Default.getValue();
+-    outs() << defaultVal.getSpeedupLevel() << "/" << defaultVal.getSizeLevel();
++    outs() << defaultVal;
+   } else {
+     outs() << "*no default*";
+   }
+diff --git a/compiler/src/iree/compiler/Utils/OptionUtils.h b/compiler/src/iree/compiler/Utils/OptionUtils.h
+index 2801a63c27..7d655c179a 100644
+--- a/compiler/src/iree/compiler/Utils/OptionUtils.h
++++ b/compiler/src/iree/compiler/Utils/OptionUtils.h
+@@ -35,7 +35,6 @@ struct opt_initializer {
+                   const Ty &val)
+       : parentName(parentName), init(val), optLevel(opt) {}
+   void apply(const llvm::OptimizationLevel inLevel, Ty &val) const {
+-    assert(inLevel.getSizeLevel() == 0 && "size level not implemented");
+     if (inLevel.getSpeedupLevel() >= optLevel.getSpeedupLevel()) {
+       val = init;
+     }

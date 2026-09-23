@@ -1,3 +1,0 @@
-The fix is simple. The new LLVM commit `4bcc414af378` added a check in `mlir-tblgen` that errors on raw `APInt` parameters without a custom comparator, because `APInt`'s equality operator asserts when comparing values with different bit widths (which can happen in `StorageUniquer` hash collisions).
-
-**Change made:** In `externals/stablehlo/stablehlo/dialect/VhloAttrs.td:105`, changed `"APInt":$value` to `APIntParameter<"">:$value`. The `APIntParameter` class (defined in MLIR's `AttrTypeBase.td`) provides a safe comparator that checks bit widths before comparing values.

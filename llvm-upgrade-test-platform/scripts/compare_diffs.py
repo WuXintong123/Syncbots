@@ -44,11 +44,11 @@ NORMALIZATION_DENOMINATORS = {
 }
 
 REPO_PATHS = {
-    "iree-org/iree": "/home/wuxintong/SyncBots/iree",
-    "llvm/circt": "/home/wuxintong/SyncBots/circt",
-    "llvm/torch-mlir": "/home/wuxintong/SyncBots/torch-mlir",
-    "openxla/stablehlo": "/home/wuxintong/SyncBots/stablehlo",
-    "triton-lang/triton": "/home/wuxintong/SyncBots/triton",
+    "iree-org/iree": "external/repos/iree",
+    "llvm/circt": "external/repos/circt",
+    "llvm/torch-mlir": "external/repos/torch-mlir",
+    "openxla/stablehlo": "external/repos/stablehlo",
+    "triton-lang/triton": "external/repos/triton",
 }
 
 

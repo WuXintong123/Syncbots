@@ -1,0 +1,46 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 29009fd6..dca3e345 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-f8287f6c373fcf993643dd6f0e30dde304c1be73
++0e779ad4998ef65907502101c5b82ede05ddfa4e
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+index ec16ac3b..fd5e71df 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.cpp
+@@ -171,13 +171,13 @@ LogicalResult rewriteSimpleDotOp(DotOpTy op, PatternRewriter& rewriter) {
+       RankedTensorType::get(lhsReshape, lhsType.getElementType());
+   auto lhsReshapeOp = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), lhsReshapeType, op.getLhs(),
+-      rewriter.getDenseI64ArrayAttr(lhsReshape));
++      getTosaConstShape(rewriter, op->getLoc(), lhsReshape));
+ 
+   auto rhsReshapeType =
+       RankedTensorType::get(rhsReshape, rhsType.getElementType());
+   auto rhsReshapeOp = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), rhsReshapeType, op.getRhs(),
+-      rewriter.getDenseI64ArrayAttr(rhsReshape));
++      getTosaConstShape(rewriter, op->getLoc(), rhsReshape));
+ 
+   auto matMulType =
+       RankedTensorType::get(matMulShape, lhsType.getElementType());
+@@ -186,7 +186,8 @@ LogicalResult rewriteSimpleDotOp(DotOpTy op, PatternRewriter& rewriter) {
+ 
+   // Reshape the matmul result back to the original result shape.
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+-      op, resultType, matMulOp, rewriter.getDenseI64ArrayAttr(resultShape));
++      op, resultType, matMulOp,
++      getTosaConstShape(rewriter, op->getLoc(), resultShape));
+   return success();
+ }
+ 
+@@ -385,7 +386,7 @@ struct ConvertStablehloReduceOp : public OpRewritePattern<stablehlo::ReduceOp> {
+ 
+     rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+         op, op.getResultTypes().front(), reduceOpResult,
+-        rewriter.getDenseI64ArrayAttr(outputShape));
++        getTosaConstShape(rewriter, op->getLoc(), outputShape));
+ 
+     return success();
+   }

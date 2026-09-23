@@ -1,0 +1,20 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 74049297..0b33eb58 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-43d71baae36c8d8b5a9995aa35efebe09cc9c2d6
++d23da7d6300ec6732b462d475c331f289170cb83
+diff --git a/stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir b/stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir
+index 38a6113c..211edab2 100644
+--- a/stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir
++++ b/stablehlo/tests/ops_stablehlo_bounded_dynamism.mlir
+@@ -57,7 +57,7 @@ func.func @constant_splat_broadcast() -> tensor<1x?xf32, #stablehlo.bounds<?, 5>
+ // -----
+ 
+ func.func @constant_with_dynamic_shape() -> tensor<1x?xf32, #stablehlo.bounds<?, 5>> {
+-  // expected-error@+2 {{elements literal type must have static shape}}
++  // expected-error@+1 {{elements literal type must have static shape}}
+   %c = stablehlo.constant dense<1> : tensor<1x?xf32, #stablehlo.bounds<?, 5>>
+   return %c : tensor<1x?xf32, #stablehlo.bounds<?, 5>>
+ }

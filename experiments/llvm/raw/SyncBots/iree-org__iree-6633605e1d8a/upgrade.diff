@@ -1,0 +1,249 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+index 474998d7c7..f85fda1288 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/MathTransformPass.cpp
+@@ -13,6 +13,7 @@
+ #include "mlir/IR/PatternMatch.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
++#include "llvm/ADT/SmallVector.h"
+ 
+ namespace mlir::iree_compiler {
+ 
+@@ -22,36 +23,23 @@ namespace mlir::iree_compiler {
+ static void populateMathFunctionsRewritePatterns(
+     RewritePatternSet &patterns,
+     const std::function<bool(StringRef)> &predicate) {
+-  if (predicate(math::TanOp::getOperationName())) {
+-    populateExpandTanPattern(patterns);
+-  }
+-  if (predicate(math::SinhOp::getOperationName())) {
+-    populateExpandSinhPattern(patterns);
+-  }
+-  if (predicate(math::CoshOp::getOperationName())) {
+-    populateExpandCoshPattern(patterns);
+-  }
+-  if (predicate(math::AsinhOp::getOperationName())) {
+-    populateExpandAsinhPattern(patterns);
+-  }
+-  if (predicate(math::AcoshOp::getOperationName())) {
+-    populateExpandAcoshPattern(patterns);
+-  }
+-  if (predicate(math::AtanhOp::getOperationName())) {
+-    populateExpandAtanhPattern(patterns);
+-  }
+-  if (predicate(math::PowFOp::getOperationName())) {
+-    populateExpandPowFPattern(patterns);
+-  }
+-  if (predicate(math::FPowIOp::getOperationName())) {
+-    populateExpandFPowIPattern(patterns);
+-  }
+-  if (predicate(math::Exp2Op::getOperationName())) {
+-    populateExpandExp2FPattern(patterns);
+-  }
+-  if (predicate(math::RoundEvenOp::getOperationName())) {
+-    populateExpandRoundEvenPattern(patterns);
++  SmallVector<StringRef> opMnemonics;
++  for (StringRef name : {math::TanOp::getOperationName(),
++                         math::SinhOp::getOperationName(),
++                         math::CoshOp::getOperationName(),
++                         math::AsinhOp::getOperationName(),
++                         math::AcoshOp::getOperationName(),
++                         math::AtanhOp::getOperationName(),
++                         math::PowFOp::getOperationName(),
++                         math::FPowIOp::getOperationName(),
++                         math::Exp2Op::getOperationName(),
++                         math::RoundEvenOp::getOperationName()}) {
++    if (predicate(name)) {
++      name.consume_front("math.");
++      opMnemonics.push_back(name);
++    }
+   }
++  math::populateExpansionPatterns(patterns, opMnemonics);
+ }
+ 
+ static bool predicateRewrite(StringRef name,
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 7824dc49dd..8ed11d149a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -15,6 +15,7 @@
+ #include "iree/compiler/Dialect/Util/IR/UtilDialect.h"
+ #include "iree/compiler/Dialect/Util/IR/UtilOps.h"
+ #include "iree/schemas/instruments/dispatch.h"
++#include "llvm/ADT/SmallVector.h"
+ #include "llvm/Support/Mutex.h"
+ #include "llvm/Support/raw_ostream.h"
+ #include "llvm/TargetParser/Triple.h"
+@@ -1054,7 +1055,8 @@ void ConvertToLLVMPass::runOnOperation() {
+   populateAffineToStdConversionPatterns(patterns);
+   populateSCFToControlFlowConversionPatterns(patterns);
+   cf::populateControlFlowToLLVMConversionPatterns(typeConverter, patterns);
+-  populateExpandTanhPattern(patterns);
++  SmallVector<StringRef> mathExpansionOps = {math::TanhOp::getOperationName()};
++  math::populateExpansionPatterns(patterns, mathExpansionOps);
+ 
+   populateComplexToLLVMConversionPatterns(typeConverter, patterns);
+   populateMathToLLVMConversionPatterns(typeConverter, patterns);
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
+index 6f5a6bc838..fb952bc70d 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/ConvertVMToEmitC.cpp
+@@ -2282,13 +2282,14 @@ private:
+     auto ctx = builder.getContext();
+ 
+     // byteSpan = call.<memberName>;
+-    auto byteSpan = builder
+-                        .create<emitc::MemberOp>(
+-                            loc,
+-                            emitc::LValueType::get(emitc::OpaqueType::get(
+-                                ctx, "iree_byte_span_t")),
+-                            memberName, call)
+-                        .getResult();
++    auto byteSpan = cast<TypedValue<emitc::LValueType>>(
++        builder
++            .create<emitc::MemberOp>(
++                loc,
++                emitc::LValueType::get(
++                    emitc::OpaqueType::get(ctx, "iree_byte_span_t")),
++                memberName, call)
++            .getResult());
+ 
+     // alloca_(0) returns NULL in some configurations on Windows. Make sure to
+     // allocate at least one byte to get a valid pointer.
+@@ -2356,15 +2357,15 @@ private:
+ 
+     size_t inputOffset = 2;
+ 
+-    auto arguments = builder
+-                         .create<emitc::MemberOp>(
+-                             loc,
+-                             /*type=*/
+-                             emitc::LValueType::get(emitc::OpaqueType::get(
+-                                 ctx, "iree_byte_span_t")),
+-                             /*memberName=*/"arguments",
+-                             /*operand=*/call)
+-                         .getResult();
++    auto arguments = cast<TypedValue<emitc::LValueType>>(
++        builder
++            .create<emitc::MemberOp>(
++                loc,
++                /*type=*/emitc::LValueType::get(
++                    emitc::OpaqueType::get(ctx, "iree_byte_span_t")),
++                /*memberName=*/"arguments",
++                /*operand=*/call)
++            .getResult());
+ 
+     Type bytePtrType =
+         emitc::PointerType::get(builder.getIntegerType(8, false));
+@@ -2434,12 +2435,15 @@ private:
+     // The last N arguments are the results.
+     size_t resultOffset = funcOp.getNumArguments() - resultTypes.size();
+ 
+-    auto results = builder.create<emitc::MemberOp>(
+-        loc,
+-        /*type=*/
+-        emitc::LValueType::get(emitc::OpaqueType::get(ctx, "iree_byte_span_t")),
+-        /*memberName=*/"results",
+-        /*operand=*/call);
++    auto results = cast<TypedValue<emitc::LValueType>>(
++        builder
++            .create<emitc::MemberOp>(
++                loc,
++                /*type=*/emitc::LValueType::get(
++                    emitc::OpaqueType::get(ctx, "iree_byte_span_t")),
++                /*memberName=*/"results",
++                /*operand=*/call)
++            .getResult());
+ 
+     Type bytePtrType =
+         emitc::PointerType::get(builder.getIntegerType(8, false));
+@@ -2500,24 +2504,26 @@ private:
+     auto ctx = builder.getContext();
+ 
+     // RETURN_IF_ERROR(import->module->begin_call(import->module, stack, call));
+-    auto importModule = builder.create<emitc::MemberOfPtrOp>(
+-        loc,
+-        /*type=*/
+-        emitc::LValueType::get(emitc::PointerType::get(
+-            emitc::OpaqueType::get(ctx, "iree_vm_module_t"))),
+-        /*memberName=*/"module",
+-        /*operand=*/import);
++    auto importModule = cast<TypedValue<emitc::LValueType>>(
++        builder
++            .create<emitc::MemberOfPtrOp>(
++                loc,
++                /*type=*/emitc::LValueType::get(emitc::PointerType::get(
++                    emitc::OpaqueType::get(ctx, "iree_vm_module_t"))),
++                /*memberName=*/"module",
++                /*operand=*/import)
++            .getResult());
+ 
+     // EmitC can't emit function pointers, so we need to fallback to a typedef
+     // currently. This and the `EMITC_CALL_INDIRECT` macro can be replaced with
+     // a new `emitc.call_indirect` op once it has been added upstream.
+     emitc::OpaqueType type = emitc::OpaqueType::get(ctx, "begin_call_t");
+ 
+-    auto beginCall =
++    auto beginCall = cast<TypedValue<emitc::LValueType>>(
+         builder
+             .create<emitc::MemberOfPtrOp>(loc, emitc::LValueType::get(type),
+                                           "begin_call", importModule)
+-            .getResult();
++            .getResult());
+ 
+     returnIfError(
+         /*rewriter=*/builder,
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+index 94dbb13220..84b603073d 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+@@ -235,8 +235,10 @@ void structDefinition(OpBuilder builder, Location location,
+ Value structMember(OpBuilder builder, Location location, Type type,
+                    StringRef memberName,
+                    TypedValue<emitc::LValueType> operand) {
+-  TypedValue<emitc::LValueType> member = builder.create<emitc::MemberOp>(
+-      location, emitc::LValueType::get(type), memberName, operand);
++  TypedValue<emitc::LValueType> member = cast<TypedValue<emitc::LValueType>>(
++      builder.create<emitc::MemberOp>(location, emitc::LValueType::get(type),
++                                      memberName, operand)
++          .getResult());
+   return builder.create<emitc::LoadOp>(location, type, member).getResult();
+ }
+ 
+@@ -246,7 +248,8 @@ structMemberAddress(OpBuilder builder, Location location,
+                     TypedValue<emitc::LValueType> operand) {
+   auto member = builder.create<emitc::MemberOp>(location, type.getPointee(),
+                                                 memberName, operand);
+-  return addressOf(builder, location, member.getResult());
++  return addressOf(builder, location,
++                   cast<TypedValue<emitc::LValueType>>(member.getResult()));
+ }
+ 
+ void structMemberAssign(OpBuilder builder, Location location,
+@@ -260,8 +263,13 @@ void structMemberAssign(OpBuilder builder, Location location,
+ Value structPtrMember(OpBuilder builder, Location location, Type type,
+                       StringRef memberName,
+                       TypedValue<emitc::LValueType> operand) {
+-  TypedValue<emitc::LValueType> member = builder.create<emitc::MemberOfPtrOp>(
+-      location, emitc::LValueType::get(type), memberName, operand);
++  TypedValue<emitc::LValueType> member =
++      cast<TypedValue<emitc::LValueType>>(builder
++                                             .create<emitc::MemberOfPtrOp>(
++                                                 location,
++                                                 emitc::LValueType::get(type),
++                                                 memberName, operand)
++                                             .getResult());
+   return builder.create<emitc::LoadOp>(location, type, member).getResult();
+ }
+ 
+@@ -271,7 +279,8 @@ structPtrMemberAddress(OpBuilder builder, Location location,
+                        TypedValue<emitc::LValueType> operand) {
+   auto member = builder.create<emitc::MemberOfPtrOp>(
+       location, emitc::LValueType::get(type.getPointee()), memberName, operand);
+-  return addressOf(builder, location, member.getResult());
++  return addressOf(builder, location,
++                   cast<TypedValue<emitc::LValueType>>(member.getResult()));
+ }
+ 
+ void structPtrMemberAssign(OpBuilder builder, Location location,

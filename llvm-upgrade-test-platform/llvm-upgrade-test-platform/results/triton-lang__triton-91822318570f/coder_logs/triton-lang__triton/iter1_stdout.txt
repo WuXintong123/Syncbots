@@ -1,3 +1,0 @@
-Good, no other uses. The `.h.inc` errors are cascading from tablegen/build artifacts not being generated yet - those will resolve on the next build.
-
-The fix replaces `SetVector<T>(llvm::from_range_t{}, range)` with the iterator-pair constructor `SetVector<T>(range.begin(), range.end())`, which is compatible with all LLVM versions. The temporary variables are needed because `flatten()` returns an rvalue that we need to keep alive for the iterators.

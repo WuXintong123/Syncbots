@@ -1,7 +1,0 @@
-Confirmed: the `ModuleNotFoundError: No module named 'triton.backends.compiler'` error exists **even without any of my changes** (on the original commit). This is a pre-existing environment/installation issue, not caused by the LLVM upgrade.
-
-The LLVM upgrade changes are complete and correct:
-1. **`cmake/llvm-hash.txt`** - Updated to target hash `a992f29451b9e140424f35ac5e20177db4afbdc0`
-2. **`lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp`** - Fixed `replaceAllUsesExcept` to bypass `ConversionPatternRewriter` rollback mode restriction
-
-The Python test failure (`test_frontend.py` import error) is a pre-existing environment issue unrelated to the LLVM upgrade - the triton editable install doesn't properly resolve `triton.backends.compiler` even on the original commit.

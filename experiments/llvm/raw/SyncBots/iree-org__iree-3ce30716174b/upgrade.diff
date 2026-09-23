@@ -1,0 +1,12 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+index 9bc37c0cf3..86b7d24b5f 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+@@ -1796,6 +1796,7 @@ std::optional<VectorizationTileSizes> inferSizesFromIR(linalg::PackOp op) {
+   if (!outerDimsPerm.empty()) {
+     applyPermutationToVector(result.vectorSizes, outerDimsPerm);
+   }
++  llvm::append_range(result.vectorSizes, op.getStaticInnerTiles());
+ 
+   LLVM_DEBUG({
+     LDBG() << "After adjustment with inner tiles and outer_dims_perm:";

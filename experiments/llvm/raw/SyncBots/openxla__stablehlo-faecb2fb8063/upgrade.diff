@@ -1,0 +1,32 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index d3e86faf..d31f6816 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-1053047a4be7d1fece3adaf5e7597f838058c947
++e30aa40aa677ea967db9d2d20e43b64902070e56
+diff --git a/stablehlo/dialect/StablehloOps.h b/stablehlo/dialect/StablehloOps.h
+index d6bd0a3e..bac1f3ef 100644
+--- a/stablehlo/dialect/StablehloOps.h
++++ b/stablehlo/dialect/StablehloOps.h
+@@ -141,16 +141,16 @@ ParseResult parseWindowAttributes(OpAsmParser& parser,
+ namespace side_effects {
+ 
+ struct SendResource : ::mlir::SideEffects::Resource::Base<SendResource> {
+-  StringRef getName() final { return "SendResource"; }
++  StringRef getName() const final { return "SendResource"; }
+ };
+ struct RecvResource : ::mlir::SideEffects::Resource::Base<RecvResource> {
+-  StringRef getName() final { return "RecvResource"; }
++  StringRef getName() const final { return "RecvResource"; }
+ };
+ struct InfeedResource : ::mlir::SideEffects::Resource::Base<InfeedResource> {
+-  StringRef getName() final { return "InfeedResource"; }
++  StringRef getName() const final { return "InfeedResource"; }
+ };
+ struct OutfeedResource : ::mlir::SideEffects::Resource::Base<OutfeedResource> {
+-  StringRef getName() final { return "OutfeedResource"; }
++  StringRef getName() const final { return "OutfeedResource"; }
+ };
+ 
+ }  // end namespace side_effects

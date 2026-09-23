@@ -1,0 +1,153 @@
+diff --git a/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/ApplyBuiltinPDLPatterns.cpp b/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/ApplyBuiltinPDLPatterns.cpp
+index 3d19d7e185..eedb9b43b0 100644
+--- a/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/ApplyBuiltinPDLPatterns.cpp
++++ b/compiler/plugins/target/ROCM/Dialect/ROCM/Transforms/ApplyBuiltinPDLPatterns.cpp
+@@ -171,7 +171,7 @@ static LogicalResult dimIsBound(RewriterBase &rewriter, Value value,
+     FailureOr<int64_t> constantLb =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::LB, {value, /*dim=*/dimInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedLB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantLb)) {
+       return failure();
+     }
+@@ -183,7 +183,7 @@ static LogicalResult dimIsBound(RewriterBase &rewriter, Value value,
+     FailureOr<int64_t> constantUb =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::UB, {value, /*dim=*/dimInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedUB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantUb)) {
+       return failure();
+     }
+@@ -219,11 +219,11 @@ static LogicalResult dimsMultipliedIsBound(RewriterBase &rewriter, Value value,
+     FailureOr<int64_t> constantLbA =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::LB, {value, /*dim=*/dimAInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedLB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     FailureOr<int64_t> constantLbB =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::LB, {value, /*dim=*/dimBInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedLB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantLbA) || failed(constantLbB)) {
+       return failure();
+     }
+@@ -235,11 +235,11 @@ static LogicalResult dimsMultipliedIsBound(RewriterBase &rewriter, Value value,
+     FailureOr<int64_t> constantUbA =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::UB, {value, /*dim=*/dimAInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedUB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     FailureOr<int64_t> constantUbB =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::UB, {value, /*dim=*/dimBInt.getInt()},
+-            /*stopCondition=*/nullptr, /*closedUB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantUbA) || failed(constantUbB)) {
+       return failure();
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp b/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
+index ca19ef072d..da65e0a82d 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
+@@ -354,8 +354,7 @@ foldPadIntoMapStore(RewriterBase &rewriter, tensor::PadOp padOp,
+     auto ubConstantBound = ValueBoundsConstraintSet::computeConstantBound(
+         presburger::BoundType::UB,
+         ValueBoundsConstraintSet::Variable(diffMap, ValueRange{ub, lb}),
+-        /*stopCondition=*/stopConditionFn,
+-        /*addConservativeSemiAffineBounds=*/true);
++        /*stopCondition=*/stopConditionFn);
+     return succeeded(ubConstantBound) && *ubConstantBound <= 0;
+   };
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
+index 78c5d648a6..de248694b8 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/LLVMCPUTileToVectorSize.cpp
+@@ -101,7 +101,7 @@ getTileSizesForEachDims(linalg::LinalgOp op) {
+       FailureOr<int64_t> maybeDimBoundSize =
+           ValueBoundsConstraintSet::computeConstantBound(
+               presburger::BoundType::UB, {operand, operandDim},
+-              /*stopCondition=*/nullptr, /*closedUB=*/true);
++              /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+       if (succeeded(maybeDimBoundSize)) {
+         maybeDimSize = maybeDimBoundSize.value();
+         break;
+diff --git a/compiler/src/iree/compiler/Codegen/Transforms/Transforms.cpp b/compiler/src/iree/compiler/Codegen/Transforms/Transforms.cpp
+index dfb7e606f6..cbec03fb72 100644
+--- a/compiler/src/iree/compiler/Codegen/Transforms/Transforms.cpp
++++ b/compiler/src/iree/compiler/Codegen/Transforms/Transforms.cpp
+@@ -179,8 +179,7 @@ std::optional<Value> hoistOneStaticallyBoundAllocation(
+     // Non-scalable target: Assume everything is fixed-size.
+     auto ub = ValueBoundsConstraintSet::computeConstantBound(
+         presburger::BoundType::UB, {value, std::nullopt},
+-        /*stopCondition=*/nullptr,
+-        /*closedUB=*/true);
++        /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(ub)) {
+       return failure();
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+index 84152d34d8..3f011c2449 100644
+--- a/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
++++ b/compiler/src/iree/compiler/Codegen/Utils/Utils.cpp
+@@ -1163,7 +1163,7 @@ FailureOr<int64_t> getDynamicUpperBound(Value value,
+   // Fallback to ValueBoundsConstraintSet for complex cases.
+   auto ub = ValueBoundsConstraintSet::computeConstantBound(
+       presburger::BoundType::UB, {value, std::nullopt},
+-      /*stopCondition=*/nullptr, /*closedUB=*/true);
++      /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+   if (succeeded(ub)) {
+     return ub.value();
+   }
+@@ -1791,7 +1791,7 @@ computeDimUpperBound(Value shapedValue, unsigned dimNum,
+     FailureOr<int64_t> maybeDimBoundSize =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::UB, {shapedValue, dimNum},
+-            /*stopCondition=*/nullptr, /*closedUB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (succeeded(maybeDimBoundSize)) {
+       return DimBoundSize{/*baseSize=*/*maybeDimBoundSize,
+                           /*scalable=*/false};
+@@ -2124,7 +2124,7 @@ inferSizesFromIR(IREE::Codegen::UKernelGenericOp ukernelOp, OpResult opResult) {
+       FailureOr<int64_t> maybeDimBound =
+           ValueBoundsConstraintSet::computeConstantBound(
+               presburger::BoundType::UB, {opResult, static_cast<unsigned>(idx)},
+-              /*stopCondition=*/nullptr, /*closedUB=*/true);
++              /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+       if (failed(maybeDimBound)) {
+         LDBG() << "failed to infer bounds for dynamic dim";
+         return std::nullopt;
+@@ -2153,7 +2153,7 @@ std::optional<VectorizationTileSizes> static inferSizesFromMixedSizes(
+     FailureOr<int64_t> maybeDimBound =
+         ValueBoundsConstraintSet::computeConstantBound(
+             presburger::BoundType::UB, dim,
+-            /*stopCondition=*/nullptr, /*closedUB=*/true);
++            /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(maybeDimBound)) {
+       LDBG() << "failed to infer bounds for dim #" << dim;
+       return std::nullopt;
+diff --git a/compiler/src/iree/compiler/Preprocessing/TransformExtensions/PreprocessingExtensions.cpp b/compiler/src/iree/compiler/Preprocessing/TransformExtensions/PreprocessingExtensions.cpp
+index c9b2ebbc8a..591812c963 100644
+--- a/compiler/src/iree/compiler/Preprocessing/TransformExtensions/PreprocessingExtensions.cpp
++++ b/compiler/src/iree/compiler/Preprocessing/TransformExtensions/PreprocessingExtensions.cpp
+@@ -669,7 +669,7 @@ IREE::transform_dialect::MatchDimBoundsOp::matchValue(
+   if (std::optional<int64_t> lb = getLowerBound()) {
+     auto constantLb = ValueBoundsConstraintSet::computeConstantBound(
+         presburger::BoundType::LB, {current, /*dim=*/dim},
+-        /*stopCondition=*/nullptr, /*closedLB=*/true);
++        /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantLb)) {
+       return emitSilenceableError()
+              << "failed to compute constant lower bound for dim " << dim;
+@@ -682,7 +682,7 @@ IREE::transform_dialect::MatchDimBoundsOp::matchValue(
+   if (std::optional<int64_t> ub = getUpperBound()) {
+     auto constantUb = ValueBoundsConstraintSet::computeConstantBound(
+         presburger::BoundType::UB, {current, /*dim=*/dim},
+-        /*stopCondition=*/nullptr, /*closedUB=*/true);
++        /*stopCondition=*/nullptr, ValueBoundsOptions{/*closedUB=*/true});
+     if (failed(constantUb)) {
+       return emitSilenceableError()
+              << "failed to compute constant upper bound for dim " << dim;

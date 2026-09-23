@@ -1,7 +1,0 @@
-Only the three files I already fixed create `LLVM::InlineAsmOp`. The fix adds `LLVM::TailCallKind::None` as the new `tail_call_kind` positional argument between `is_align_stack` and `asm_dialect` in all three call sites:
-
-1. **`third_party/amd/lib/TritonAMDGPUToLLVM/GCNAsmFormat.cpp:83`** - Added `LLVM::TailCallKind::None`
-2. **`third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/PTXAsmFormat.cpp:106`** - Added `LLVM::TailCallKind::None`
-3. **`lib/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVM.cpp:301`** - Added `LLVM::TailCallKind::None`
-
-The root cause is LLVM commit `05494f3bad03` which added a `tail_call_kind` field to `LLVM::InlineAsmOp` (with default `TailCallKind::None`). Since these call sites use positional arguments, the new parameter must be explicitly passed.

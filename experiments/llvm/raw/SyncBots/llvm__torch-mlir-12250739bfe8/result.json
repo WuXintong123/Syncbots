@@ -1,0 +1,129 @@
+{
+  "instance_id": "llvm__torch-mlir-12250739bfe8",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "12250739bfe85b702f9503cad45c2e535ea8eb18",
+  "parent_commit": "af8514c92cf1ce34d450c299a644fd4369590eec",
+  "llvm_hash_before": "813f7c3820d00349fe23bfc6ba26159764541540",
+  "llvm_hash_after": "e2402615a5a76d46a433dfcc1de10b38a1263c9d",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 7,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "validation_budget_exhausted",
+  "validation_budget": {
+    "reason": "validation_budget_exhausted",
+    "validation_budget_stop_reason": "validation_budget_exhausted",
+    "validation_budget_kind": "test",
+    "validation_budget_command": "/bin/bash -lc \"ninja -C build bin/torch-mlir-opt && build/bin/llvm-lit -sv build/tools/torch-mlir/test --filter 'adjust-calling-conventions|torch-function-to-torch-backend-pipeline' 2>&1 | tee /tmp/torch-mlir-calling-conventions-test.log\"",
+    "validation_budget_attempt": 5,
+    "validation_budget_limit": 4,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-12250739bfe8/validation_events.jsonl",
+    "wrapper_build_attempts": 3
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-12250739bfe8/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "CMakeLists.txt",
+    "externals/llvm-project",
+    "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h",
+    "lib/Conversion/TorchToLinalg/Uncategorized.cpp",
+    "lib/Conversion/TorchToTosa/TorchToTosa.cpp",
+    "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp",
+    "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp",
+    "lib/Dialect/TMTensor/Transforms/Bufferize.cpp",
+    "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp",
+    "lib/Dialect/Torch/Utils/Utils.cpp",
+    "lib/RefBackend/RefBackend.cpp",
+    "test/CMakeLists.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-stablehlo-api2-torch-20260915-225553/llvm__torch-mlir/three-way-mcp-v3/category3/llvm__torch-mlir-12250739bfe8",
+  "diff_stat": {
+    "total": {
+      "insertions": 141,
+      "deletions": 33,
+      "files_changed": 11
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h": {
+        "insertions": 8,
+        "deletions": 0
+      },
+      "lib/Conversion/TorchToLinalg/Uncategorized.cpp": {
+        "insertions": 3,
+        "deletions": 3
+      },
+      "lib/Conversion/TorchToTosa/TorchToTosa.cpp": {
+        "insertions": 29,
+        "deletions": 15
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp": {
+        "insertions": 4,
+        "deletions": 2
+      },
+      "lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp": {
+        "insertions": 43,
+        "deletions": 0
+      },
+      "lib/Dialect/TMTensor/Transforms/Bufferize.cpp": {
+        "insertions": 38,
+        "deletions": 1
+      },
+      "lib/Dialect/Torch/Transforms/AdjustCallingConventions.cpp": {
+        "insertions": 12,
+        "deletions": 7
+      },
+      "lib/Dialect/Torch/Utils/Utils.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "lib/RefBackend/RefBackend.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "+ external/repos/torch-mlir/build/bin/torch-mlir-opt external/repos/torch-mlir/test/RefBackend/mlprogram-bufferize.mlir -refback-mlprogram-bufferize -split-input-file -verify-diagnostics\n+ FileCheck external/repos/torch-mlir/test/RefBackend/mlprogram-bufferize.mlir\nexternal/repos/torch-mlir/test/RefBackend/mlprogram-bufferize.mlir:12:11: error: CHECK: expected string not found in input\n// CHECK: %[[MEMREF:.*]] = bufferization.to_memref %[[INSERTED]] : memref<i64>\n          ^\n<stdin>:10:51: note: scanning from here\n...\n+ external/repos/torch-mlir/build/bin/torch-mlir-opt -split-input-file -tm-tensor-bufferize external/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir\n+ FileCheck external/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:7:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[IN_MEMREF:.*]] = bufferization.to_memref %[[IN_TENSOR]] : memref<128xi32>\n              ^\n<stdin>:6:134: note: scanning from here\n...\n %0 = bufferization.to_memref %arg0 : tensor<128xi32> to memref<128xi32>\n ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:33:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[IN_MEMREF:.*]] = bufferization.to_memref %[[IN_TENSOR]] : memref<128xi32>\n              ^\n<stdin>:23:134: note: scanning from here\n...\n %1 = bufferization.to_memref %arg0 : tensor<128xi32> to memref<128xi32>\n ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:62:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[UPDATES_MEMREF:.*]] = bufferization.to_memref %[[UPDATES_TENSOR]] : memref<3xi32>\n              ^\n<stdin>:42:124: note: scanning from here\n...\n %2 = bufferization.to_memref %arg2 : tensor<3xi32> to memref<3xi32>\n ^\nexternal/repos/torch-mlir/test/Dialect/TMTensor/bufferize.mlir:90:15: error: CHECK-DAG: expected string not found in input\n// CHECK-DAG: %[[UPDATES_MEMREF:.*]] = bufferization.to_memref %[[UPDATES_TENSOR]] : memref<3xi32>\n              ^\n<stdin>:55:121: note: scanning from here\n...\n+ external/repos/torch-mlir/build/bin/torch-mlir-opt -convert-torch-to-tosa -split-input-file -verify-diagnostics\n+ FileCheck external/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:1922:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_7:.*]] = tosa.tile %[[VAL_6]] {multiples = array<i64: 4, 5, 1>} : (tensor<1x1x2xi32>) -> tensor<4x5x2xi32>\n          ^\n<stdin>:1392:95: note: scanning from here\n...\n %17 = tosa.reshape %16 {new_shape = array<i64: 4, 5, 2>} : (tensor<1x40x1xf32>) -> tensor<4x5x2xf32>\n ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:1967:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_4:.*]] = tosa.tile %[[VAL_3]] {multiples = array<i64: 1, 12, 128, 128>} : (tensor<1x1x1x1xi32>) -> tensor<1x12x128x128xi32>\n          ^\n<stdin>:1427:100: note: scanning from here\n...\n %1 = tosa.reshape %0 {new_shape = array<i64: 1, 1, 1, 1>} : (tensor<1xi32>) -> tensor<1x1x1x1xi32>\n                                                                                                   ^\nexternal/repos/torch-mlir/test/Conversion/TorchToTosa/basic.mlir:2587:11: error: CHECK: expected string not found in input\n// CHECK: %[[VAL_5:.*]] = tosa.tile %[[VAL_4]] {multiples = array<i64: 1, 4>} : (tensor<3x1xf32>) -> tensor<3x4xf32>\n          ^\n<stdin>:1856:90: note: scanning from here\n...\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (4):\n  TORCH_MLIR :: Conversion/TorchToTosa/basic.mlir\n  TORCH_MLIR :: Dialect/TMTensor/bufferize.mlir\n  TORCH_MLIR :: Dialect/Torch/adjust-calling-conventions.mlir\n  TORCH_MLIR :: RefBackend/mlprogram-bufferize.mlir\n\n\nTesting Time: 5.44s\n\nTotal Discovered Tests: 112\n  Excluded: 18 (16.07%)\n  Passed  : 90 (80.36%)\n  Failed  :  4 (3.57%)\n\n",
+  "start_time": "2026-09-16T04:53:17.265170+08:00",
+  "end_time": "2026-09-16T05:19:14.944775+08:00",
+  "duration_sec": 1557.68
+}

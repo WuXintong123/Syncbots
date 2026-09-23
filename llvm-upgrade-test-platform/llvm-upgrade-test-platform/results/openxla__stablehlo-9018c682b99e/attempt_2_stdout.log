@@ -1,7 +1,0 @@
-Here's a summary of the fix:
-
-**Root cause**: MLIR commit `b6a98b934f63` (`[mlir] Report line number from file rather than split`) changed how `--verify-diagnostics` works with `--split-input-file`. Previously, each split chunk was processed as an independent file with its own `SourceMgrDiagnosticVerifierHandler`. Now, a single verifier operates on the whole file, and split chunks reference memory in the original buffer (zero-copy). This means module-level errors for chunks after `// -----` separators are now reported at the `// -----` line itself, rather than at a virtual "before-chunk" position.
-
-**Fix**: In all 11 `vhlo_to_version_downgrade_invalid.*.mlir` test files that have multiple split chunks, changed `// expected-error @-3` to `// expected-error @-2` for annotations that appear after `// -----` separators. This adjusts the expected error location from 3 lines before (pointing to the line before `// -----`) to 2 lines before (pointing to the `// -----` line itself), matching where the module-level "failed to convert VHLO" error is now reported.
-
-**29 occurrences** were updated across 11 files. The first-chunk annotations (at line 3 of each file) were left unchanged at `@-3` since they still correctly reference the implicit module start location.

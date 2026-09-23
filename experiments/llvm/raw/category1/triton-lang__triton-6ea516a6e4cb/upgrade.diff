@@ -1,0 +1,309 @@
+diff --git a/.github/workflows/llvm-build.yml b/.github/workflows/llvm-build.yml
+index 4f489a6d6e..68e3608ed9 100644
+--- a/.github/workflows/llvm-build.yml
++++ b/.github/workflows/llvm-build.yml
+@@ -115,8 +115,6 @@ jobs:
+     - name: Configure, Build, Test, and Install LLVM (Ubuntu, CentOS, and macOS)
+       if: matrix.config.target-os == 'ubuntu' || matrix.config.target-os == 'almalinux' || matrix.config.target-os == 'macos'
+       run: >
+-        python3 -m pip install -r llvm-project/mlir/python/requirements.txt
+-
+         cmake -GNinja -Bllvm-project/build
+         -DCMAKE_BUILD_TYPE=Release
+         -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+@@ -141,8 +139,6 @@ jobs:
+     - name: Configure, Build, Test, and Install LLVM (Windows)
+       if: matrix.config.arch == 'x64' && (matrix.config.target-os == 'windows')
+       run: >
+-        python3 -m pip install -r llvm-project/mlir/python/requirements.txt
+-
+         cmake -GNinja -Bllvm-project/build
+         -DCMAKE_BUILD_TYPE=Release
+         -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 34f77b2e40..ffce6cbdf3 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-7f77ca0dbda4abbf9af06537b2c475f20ccd6007
++87717bf9f81f7b29466c5d9a30a3453bdfc93941
+diff --git a/include/triton/Dialect/Triton/IR/Dialect.h b/include/triton/Dialect/Triton/IR/Dialect.h
+index f9e0fa6c6a..54e3961ddf 100644
+--- a/include/triton/Dialect/Triton/IR/Dialect.h
++++ b/include/triton/Dialect/Triton/IR/Dialect.h
+@@ -26,6 +26,7 @@ namespace triton {
+ 
+ struct GlobalMemory : public SideEffects::Resource::Base<GlobalMemory> {
+   StringRef getName() const final { return "<GlobalMemory>"; }
++  SideEffects::Resource *getParent() const override { return nullptr; }
+ };
+ 
+ class DialectInferLayoutInterface
+diff --git a/include/triton/Dialect/TritonGPU/IR/Dialect.h b/include/triton/Dialect/TritonGPU/IR/Dialect.h
+index fce1f71cb2..5a13748bb2 100644
+--- a/include/triton/Dialect/TritonGPU/IR/Dialect.h
++++ b/include/triton/Dialect/TritonGPU/IR/Dialect.h
+@@ -5,6 +5,7 @@
+ #include "mlir/Dialect/Tensor/IR/Tensor.h"
+ #include "mlir/IR/BuiltinOps.h"
+ #include "mlir/IR/Dialect.h"
++#include "mlir/Interfaces/SideEffectInterfaces.h"
+ 
+ // TritonGPU depends on Triton
+ #include "triton/Dialect/Triton/IR/Dialect.h"
+@@ -102,6 +103,7 @@ using LinearEncodingCache = Cache<CacheKey, LinearEncodingAttr>;
+ namespace mlir::triton::gpu {
+ struct SharedMemory : public SideEffects::Resource::Base<SharedMemory> {
+   StringRef getName() const final { return "<SharedMemory>"; }
++  SideEffects::Resource *getParent() const override { return nullptr; }
+ };
+ 
+ // Convert a distributed layout to a linear encoding
+diff --git a/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h b/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
+index fe3783d6ec..e6abc1e6ae 100644
+--- a/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
++++ b/include/triton/Dialect/TritonNvidiaGPU/IR/Dialect.h
+@@ -30,6 +30,7 @@
+ #include "mlir/IR/BuiltinOps.h"
+ #include "mlir/IR/BuiltinTypes.h"
+ #include "mlir/IR/Dialect.h"
++#include "mlir/Interfaces/SideEffectInterfaces.h"
+ #include "llvm/Support/ErrorHandling.h"
+ 
+ // TritonNvidiaGPU depends on Triton
+@@ -70,6 +71,7 @@ inline bool getModuleTwoCTAs(Operation *op) {
+ 
+ struct TensorMemory : public SideEffects::Resource::Base<TensorMemory> {
+   StringRef getName() const final { return "<TensorMemory>"; }
++  SideEffects::Resource *getParent() const override { return nullptr; }
+ };
+ 
+ struct TMemAllocation {
+diff --git a/lib/Dialect/Triton/IR/Ops.cpp b/lib/Dialect/Triton/IR/Ops.cpp
+index 009bda8954..8280f30cd9 100644
+--- a/lib/Dialect/Triton/IR/Ops.cpp
++++ b/lib/Dialect/Triton/IR/Ops.cpp
+@@ -237,7 +237,7 @@ TransOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+ LogicalResult
+ DotOp::inferReturnTypes(MLIRContext *context, std::optional<Location> location,
+                         ValueRange operands, DictionaryAttr attributes,
+-                        OpaqueProperties properties, RegionRange regions,
++                        PropertyRef properties, RegionRange regions,
+                         SmallVectorImpl<Type> &inferredReturnTypes) {
+   // type is the same as the accumulator
+   auto accTy = cast<RankedTensorType>(operands[2].getType());
+@@ -504,7 +504,7 @@ inferReduceReturnShape(std::optional<Location> loc, RankedTensorType argTy,
+ LogicalResult
+ ReduceOp::inferReturnTypes(MLIRContext *context, std::optional<Location> loc,
+                            ValueRange operands, DictionaryAttr attributes,
+-                           OpaqueProperties properties, RegionRange regions,
++                           PropertyRef properties, RegionRange regions,
+                            SmallVectorImpl<Type> &inferredReturnTypes) {
+   Properties *prop = properties.as<Properties *>();
+   int axis = prop->axis.getInt();
+@@ -659,7 +659,7 @@ void ScanOp::build(OpBuilder &builder, OperationState &state,
+ LogicalResult
+ ScanOp::inferReturnTypes(MLIRContext *context, std::optional<Location> location,
+                          ValueRange operands, DictionaryAttr attributes,
+-                         OpaqueProperties properties, RegionRange regions,
++                         PropertyRef properties, RegionRange regions,
+                          SmallVectorImpl<Type> &inferredReturnTypes) {
+   for (auto arg : operands)
+     inferredReturnTypes.push_back(arg.getType());
+@@ -758,7 +758,7 @@ LogicalResult UnsplatOp::verify() {
+ 
+ LogicalResult UnsplatOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   auto dstTy = cast<RankedTensorType>(operands[0].getType()).getElementType();
+   inferredReturnTypes.push_back(dstTy);
+@@ -768,7 +768,7 @@ LogicalResult UnsplatOp::inferReturnTypes(
+ //-- ExpandDimsOp --
+ LogicalResult ExpandDimsOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> loc, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   // infer shape
+   auto arg = operands[0];
+@@ -1499,7 +1499,7 @@ LogicalResult GatherOp::verify() {
+ 
+ LogicalResult GatherOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   GatherOpAdaptor adaptor(operands, attributes, properties, regions);
+   auto indicesType = cast<RankedTensorType>(adaptor.getIndices().getType());
+diff --git a/lib/Dialect/TritonNvidiaGPU/IR/Ops.cpp b/lib/Dialect/TritonNvidiaGPU/IR/Ops.cpp
+index 62d43f5b3d..7882df9793 100644
+--- a/lib/Dialect/TritonNvidiaGPU/IR/Ops.cpp
++++ b/lib/Dialect/TritonNvidiaGPU/IR/Ops.cpp
+@@ -50,7 +50,7 @@ namespace nvidia_gpu {
+ // -- WarpGroupDotOp --
+ LogicalResult WarpGroupDotOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   // type is the same as the accumulator
+   auto accTy = cast<RankedTensorType>(operands[2].getType());
+@@ -157,7 +157,7 @@ bool WarpGroupDotOp::verifyDims() {
+ // -- WarpGroupDotWaitOp --
+ LogicalResult WarpGroupDotWaitOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   for (Value operand : operands)
+     inferredReturnTypes.push_back(operand.getType());
+diff --git a/python/test/unit/runtime/test_autotuner.py b/python/test/unit/runtime/test_autotuner.py
+index d9b972d6bf..779d7bf360 100644
+--- a/python/test/unit/runtime/test_autotuner.py
++++ b/python/test/unit/runtime/test_autotuner.py
+@@ -6,7 +6,7 @@ import pytest
+ 
+ import pathlib
+ import uuid
+-from triton._internal_testing import is_cuda
++from triton._internal_testing import is_cuda, is_hip_cdna2
+ 
+ 
+ def do_bench(kernel_call, quantiles, use_cuda_graph=False):
+@@ -84,6 +84,7 @@ def test_restore(pass_kwargs_to_kernel, device):
+     triton.testing.assert_close(src, torch.ones_like(src))
+ 
+ 
++@pytest.mark.skipif(is_hip_cdna2(), reason="Hit LLVM assertion in splitLiveThroughBlock")
+ def test_hooks(device):
+     # Autotuner's pre- and post- hooks should be called the same number of times
+     N = 4096
+@@ -103,7 +104,7 @@ def test_hooks(device):
+         assert values["counter"] == 0
+ 
+     @triton.autotune(configs=configs, key=['N'], do_bench=do_bench, pre_hook=_pre_hook, post_hook=_post_hook)
+-    @triton.heuristics({"N_STAGES": lambda nargs: 100 if nargs['N'] == 4096 else 4})
++    @triton.heuristics({"N_STAGES": lambda nargs: 64 if nargs['N'] == 4096 else 4})
+     @triton.jit
+     def _kernel(src, N, N_STAGES: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+         offsets = tl.arange(0, BLOCK_SIZE)
+@@ -116,12 +117,12 @@ def test_hooks(device):
+     _kernel[(1, )](src, N)
+ 
+     # On NVIDIA GPUs:
+-    # The tuning knob `num_stages` can be set by users.
+-    # This will cause out of resources when N_STAGES = 100
++    # This will cause out of resources when N_STAGES = 64
+     # shared memory bytes = N_STAGES * BLOCK_SIZE * sizeof(float)
+     # On AMD GPUs:
+-    # `num_stages` is a fixed value of 2, so it won't cause out of resources
+-    if triton.runtime.driver.active.get_current_target().backend == "cuda":
++    # Software pipeliner logic anchors on dot to figure out shared layout
++    # so it will effectively ignore pipeling pure load/store right now.
++    if is_cuda():
+         assert values["has_exception"] is True
+     else:
+         assert values["has_exception"] is False
+diff --git a/test/Conversion/amd/tritongpu_wmma_dot_to_llvm.mlir b/test/Conversion/amd/tritongpu_wmma_dot_to_llvm.mlir
+index 4d61ecbc10..8a29068696 100644
+--- a/test/Conversion/amd/tritongpu_wmma_dot_to_llvm.mlir
++++ b/test/Conversion/amd/tritongpu_wmma_dot_to_llvm.mlir
+@@ -244,7 +244,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.thr
+     // GFX1250-COUNT-8: llvm.insertelement {{.*}} : vector<8xf32>
+     // GFX1250-COUNT-16: llvm.insertelement {{.*}} : vector<16xbf16>
+     // GFX1250-COUNT-16: llvm.insertelement {{.*}} : vector<16xbf16>
+-    // GFX1250: wmma.f32.16x16x32.bf16{{.*}} : (i1, vector<16xbf16>, i1, vector<16xbf16>, i16, vector<8xf32>, i1, i1) -> vector<8xf32>
++    // GFX1250: wmma.f32.16x16x32.bf16{{.*}} : (vector<16xbf16>, vector<16xbf16>, i16, vector<8xf32>, i1, i1) -> vector<8xf32>
+     %0 = tt.dot %arg0, %arg1, %arg2, inputPrecision = ieee : tensor<16x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma3, kWidth = 8}>> * tensor<32x16xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma3, kWidth = 8}>> -> tensor<16x16xf32, #mma3>
+ 
+     %ptr0 = tt.splat %arg3 : !tt.ptr<f32> -> tensor<16x16x!tt.ptr<f32>, #mma3>
+@@ -258,7 +258,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.thr
+     // GFX1250-COUNT-8: llvm.insertelement {{.*}} : vector<8xf32>
+     // GFX1250-COUNT-16: llvm.insertelement {{.*}} : vector<16xbf16>
+     // GFX1250-COUNT-16: llvm.insertelement {{.*}} : vector<16xbf16>
+-    // GFX1250: wmma.f32.16x16x32.bf16{{.*}} : (i1, vector<16xbf16>, i1, vector<16xbf16>, i16, vector<8xf32>, i1, i1) -> vector<8xf32>
++    // GFX1250: wmma.f32.16x16x32.bf16{{.*}} : (vector<16xbf16>, vector<16xbf16>, i16, vector<8xf32>, i1, i1) -> vector<8xf32>
+     %0 = tt.dot %arg0, %arg1, %arg2, inputPrecision = ieee : tensor<16x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma3_transposed, kWidth = 8}>> * tensor<32x16xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma3_transposed, kWidth = 8}>> -> tensor<16x16xf32, #mma3_transposed>
+ 
+     %ptr0 = tt.splat %arg3 : !tt.ptr<f32> -> tensor<16x16x!tt.ptr<f32>, #mma3_transposed>
+diff --git a/test/Conversion/tritongpu_to_ptx_mmav3.mlir b/test/Conversion/tritongpu_to_ptx_mmav3.mlir
+index 14b5ebe544..824c2636e6 100644
+--- a/test/Conversion/tritongpu_to_ptx_mmav3.mlir
++++ b/test/Conversion/tritongpu_to_ptx_mmav3.mlir
+@@ -8,7 +8,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32} {
+ 
+     // As there are 64 elements per lane, we don't use variables to track them.
+ 
+-    // CHECK-COUNT-64: ld.param.b8
++    // CHECK-COUNT-64: ld.param::entry.b8
+ 
+     // Intra-warp layout conversions can be viewed as permutations of register
+     // and lane basis vectors. This can be read off from the linear layouts:
+diff --git a/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp b/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
+index 19acad29df..c2011f238f 100644
+--- a/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
++++ b/third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp
+@@ -898,7 +898,7 @@ LogicalResult AsyncCopyMbarrierArriveOp::verify() {
+ // prefetch instruction.
+ LogicalResult TDMPrefetchOp::inferReturnTypes(
+     MLIRContext *context, std::optional<Location> location, ValueRange operands,
+-    DictionaryAttr attributes, OpaqueProperties properties, RegionRange regions,
++    DictionaryAttr attributes, PropertyRef properties, RegionRange regions,
+     SmallVectorImpl<Type> &inferredReturnTypes) {
+   TDMPrefetchOp::Adaptor ad(operands, attributes, properties, regions);
+ 
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/WMMA.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/WMMA.cpp
+index 169ed81795..ff2ca4e1f7 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/WMMA.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/WMMA.cpp
+@@ -250,30 +250,27 @@ Value generateWMMAIntrinsic(ConversionPatternRewriter &rewriter, Location loc,
+       operands.push_back(b.int_val(1, tiedLower.value_or(false)));
+   } else {
+     assert(wmmaVer == 3 && "unexpected wmma version");
+-    // arguments for v3:
+-    // int:          %A_mod, %A, %B_mod, %B, %C, %A_reuse, %B_reuse, clamp
+-    // f32/f16/bf16: %A_mod, %A, %B_mod, %B, %C_mod, %C, %A_reuse, %B_reuse
+-    // f8/bf8:       %A, %B, %C_mod, %C, %A_reuse, %B_reuse
+-    if (aElType.isInteger())
++    // LLVM AMDGPU intrinsics use one of:
++    // - AMDGPUWmmaIntrinsicModsC (f16/bf16/f32 acc, fp8 packed int, etc.):
++    //   %A, %B, %C_mod, %C, matrix_a_reuse, matrix_b_reuse
++    // - AMDGPUWmmaIntrinsicModsABClamp (e.g. i32_16x16x64_iu8):
++    //   %A_mod, %A, %B_mod, %B, %C, reuse, reuse, clamp
++    const bool isIntDot = aElType.isInteger() && bElType.isInteger();
++    if (isIntDot) {
+       operands.push_back(b.int_val(1, !aElType.isUnsignedInteger()));
+-    else if (aElType.isFloat(16) || aElType.isF32())
+-      operands.push_back(b.int_val(1, 0));
+-    operands.push_back(valA);
+-
+-    if (bElType.isInteger())
++      operands.push_back(valA);
+       operands.push_back(b.int_val(1, !bElType.isUnsignedInteger()));
+-    else if (bElType.isFloat(16) || bElType.isF32())
+-      operands.push_back(b.int_val(1, 0));
+-    operands.push_back(valB);
+-
+-    if (bElType.isFloat(16) || bElType.isF32() || aElType.isFloat(8))
++      operands.push_back(valB);
++      operands.push_back(valC);
++      operands.push_back(b.i1_val(0));
++      operands.push_back(b.i1_val(0));
++      operands.push_back(b.i1_val(0));
++    } else {
++      operands.push_back(valA);
++      operands.push_back(valB);
+       operands.push_back(b.int_val(16, 0));
+-    operands.push_back(valC);
+-
+-    operands.push_back(b.i1_val(0));
+-    operands.push_back(b.i1_val(0));
+-    // Add clamp for int types
+-    if (aElType.isInteger()) {
++      operands.push_back(valC);
++      operands.push_back(b.i1_val(0));
+       operands.push_back(b.i1_val(0));
+     }
+   }

@@ -1,0 +1,85 @@
+{
+  "instance_id": "llvm__torch-mlir-169032010793",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "169032010793ee7fe3e305ab920e4119fdfc3b11",
+  "parent_commit": "4b9b97215fcf260df5a67d4777149ec7acba4489",
+  "llvm_hash_before": "e2402615a5a76d46a433dfcc1de10b38a1263c9d",
+  "llvm_hash_after": "5d6d982df61d16b6d498e6d59dd91c059679d3d8",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"pwd && printf '\\\\n-- status --\\\\n' && git status --short --branch && printf '\\\\n-- active operation --\\\\n' && test -f .git/MERGE_HEAD && echo MERGE_HEAD || true && test -f .git/CHERRY_PICK_HEAD && echo CHERRY_PICK_HEAD || true && test -f .git/rebase-merge/head-name && echo REBASE_MERGE || true && test -f .git/rebase-apply/applying && echo REBASE_APPLY || true\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "externals/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/llvm__torch-mlir/three-way-mcp-v3/category1/llvm__torch-mlir-169032010793",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 2,
+      "files_changed": 2
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/lib/Conversion/TorchToTosa -Iexternal/repos/torch-mlir/lib/Conversion/TorchToTosa -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=c++17  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TosaLegalizeUtils.cpp.o -MF tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TosaLegalizeUtils.cpp.o.d -o tools/torch-mlir/lib/Conversion/TorchToTosa/CMakeFiles/obj.TorchMLIRTorchToTosa.dir/TosaLegalizeUtils.cpp.o -c external/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp: In function ‘llvm::LogicalResult mlir::tosa::checkValidityOfCast(mlir::Type, mlir::Type)’:\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:304:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n  304 |       (src.isF32() && dest.isFloat8E4M3()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:305:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n...\n  304 |       (src.isF32() && dest.isFloat8E4M3()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:305:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n  305 |       (src.isF32() && dest.isFloat8E5M2()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:312:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n...\n  305 |       (src.isF32() && dest.isFloat8E5M2()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:312:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n  312 |       (src.isF16() && dest.isFloat8E4M3()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:313:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n...\n  312 |       (src.isF16() && dest.isFloat8E4M3()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:313:28: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n  313 |       (src.isF16() && dest.isFloat8E5M2()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:319:29: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n...\n  313 |       (src.isF16() && dest.isFloat8E5M2()) ||\n      |                            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:319:29: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n  319 |       (src.isBF16() && dest.isFloat8E4M3()) ||\n      |                             ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:320:29: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n...\n  319 |       (src.isBF16() && dest.isFloat8E4M3()) ||\n      |                             ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:320:29: error: ‘class mlir::Type’ has no member named ‘isFloat8E5M2’\n  320 |       (src.isBF16() && dest.isFloat8E5M2()) ||\n      |                             ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:322:12: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n...\n  320 |       (src.isBF16() && dest.isFloat8E5M2()) ||\n      |                             ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:322:12: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n  322 |       (src.isFloat8E4M3() && dest.isBF16()) ||\n      |            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:323:12: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n...\n  322 |       (src.isFloat8E4M3() && dest.isBF16()) ||\n      |            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:323:12: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n  323 |       (src.isFloat8E4M3() && dest.isF32()) ||\n      |            ^~~~~~~~~~~~\nexternal/repos/torch-mlir/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp:324:12: error: ‘class mlir::Type’ has no member named ‘isFloat8E4M3’\n...\n  323 |       (src.isFloat8E4M3() && dest.isF32()) ||\n",
+  "start_time": "2026-09-20T13:25:01.107198+08:00",
+  "end_time": "2026-09-20T13:31:57.402789+08:00",
+  "duration_sec": 416.3
+}

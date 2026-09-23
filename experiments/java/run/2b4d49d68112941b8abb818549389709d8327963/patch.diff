@@ -1,0 +1,103 @@
+diff --git a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusterListener.java b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusterListener.java
+index d037623..9839d28 100644
+--- a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusterListener.java
++++ b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusterListener.java
+@@ -15,15 +15,15 @@
+  */
+ package org.jivesoftware.openfire.plugin.util.cache;
+ 
+-import com.hazelcast.core.Cluster;
++import com.hazelcast.cluster.Cluster;
+ import com.hazelcast.core.EntryListener;
+ import com.hazelcast.core.LifecycleEvent;
+ import com.hazelcast.core.LifecycleEvent.LifecycleState;
+ import com.hazelcast.core.LifecycleListener;
+-import com.hazelcast.core.Member;
+-import com.hazelcast.core.MemberAttributeEvent;
+-import com.hazelcast.core.MembershipEvent;
+-import com.hazelcast.core.MembershipListener;
++import com.hazelcast.cluster.Member;
++
++import com.hazelcast.cluster.MembershipEvent;
++import com.hazelcast.cluster.MembershipListener;
+ import org.jivesoftware.openfire.XMPPServer;
+ import org.jivesoftware.openfire.cluster.ClusterManager;
+ import org.jivesoftware.openfire.cluster.ClusterNodeInfo;
+@@ -267,14 +267,6 @@ public class ClusterListener implements MembershipListener, LifecycleListener {
+         }
+     }
+ 
+-    @Override
+-    public void memberAttributeChanged(final MemberAttributeEvent event) {
+-        logger.info("Received a Hazelcast memberAttributeChanged event {}", event);
+-        isSenior = isSeniorClusterMember();
+-        final ClusterNodeInfo priorNodeInfo = clusterNodesInfo.get(ClusteredCacheFactory.getNodeID(event.getMember()));
+-        clusterNodesInfo.put(ClusteredCacheFactory.getNodeID(event.getMember()),
+-                new HazelcastClusterNodeInfo(event.getMember(), priorNodeInfo.getJoinedTime()));
+-    }
+ 
+     boolean isClusterMember() {
+         return clusterMember;
+diff --git a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCache.java b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCache.java
+index d72e01a..aa85f7f 100644
+--- a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCache.java
++++ b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCache.java
+@@ -17,10 +17,10 @@ package org.jivesoftware.openfire.plugin.util.cache;
+ 
+ import com.hazelcast.core.EntryEvent;
+ import com.hazelcast.core.EntryListener;
+-import com.hazelcast.core.IMap;
+-import com.hazelcast.core.MapEvent;
++import com.hazelcast.map.IMap;
++import com.hazelcast.map.MapEvent;
+ import com.hazelcast.map.listener.MapListener;
+-import com.hazelcast.monitor.LocalMapStats;
++
+ import org.jivesoftware.openfire.XMPPServer;
+ import org.jivesoftware.openfire.cluster.ClusteredCacheEntryListener;
+ import org.jivesoftware.openfire.cluster.NodeID;
+diff --git a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCacheFactory.java b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCacheFactory.java
+index 2bc522a..3ff57ed 100644
+--- a/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCacheFactory.java
++++ b/src/java/org/jivesoftware/openfire/plugin/util/cache/ClusteredCacheFactory.java
+@@ -19,15 +19,15 @@ package org.jivesoftware.openfire.plugin.util.cache;
+ import com.hazelcast.config.ClasspathXmlConfig;
+ import com.hazelcast.config.Config;
+ import com.hazelcast.config.MapConfig;
+-import com.hazelcast.config.MaxSizeConfig;
++import com.hazelcast.config.EvictionConfig;
+ import com.hazelcast.config.MemberAttributeConfig;
+ import com.hazelcast.config.MemcacheProtocolConfig;
+ import com.hazelcast.config.NetworkConfig;
+ import com.hazelcast.config.RestApiConfig;
+-import com.hazelcast.core.Cluster;
++import com.hazelcast.cluster.Cluster;
+ import com.hazelcast.core.Hazelcast;
+ import com.hazelcast.core.HazelcastInstance;
+-import com.hazelcast.core.Member;
++import com.hazelcast.cluster.Member;
+ import org.jivesoftware.openfire.JMXManager;
+ import org.jivesoftware.openfire.XMPPServer;
+ import org.jivesoftware.openfire.cluster.ClusterEventListener;
+@@ -285,7 +285,7 @@ public class ClusteredCacheFactory implements CacheFactoryStrategy {
+         if (staticConfig == null) {
+             final MapConfig dynamicConfig = new MapConfig(name);
+             dynamicConfig.setTimeToLiveSeconds(hazelcastLifetimeInSeconds);
+-            dynamicConfig.setMaxSizeConfig(new MaxSizeConfig(hazelcastMaxCacheSizeInMegaBytes, MaxSizeConfig.MaxSizePolicy.USED_HEAP_SIZE));
++            dynamicConfig.setEvictionConfig(new EvictionConfig(hazelcastMaxCacheSizeInMegaBytes, MaxSizeConfig.MaxSizePolicy.USED_HEAP_SIZE));
+             logger.debug("Creating dynamic map config for cache={}, dynamicConfig={}", name, dynamicConfig);
+             hazelcast.getConfig().addMapConfig(dynamicConfig);
+         } else {
+diff --git a/src/java/org/jivesoftware/openfire/plugin/util/cluster/HazelcastClusterNodeInfo.java b/src/java/org/jivesoftware/openfire/plugin/util/cluster/HazelcastClusterNodeInfo.java
+index 1436f11..4aa8848 100644
+--- a/src/java/org/jivesoftware/openfire/plugin/util/cluster/HazelcastClusterNodeInfo.java
++++ b/src/java/org/jivesoftware/openfire/plugin/util/cluster/HazelcastClusterNodeInfo.java
+@@ -21,7 +21,7 @@ import org.jivesoftware.openfire.cluster.ClusterNodeInfo;
+ import org.jivesoftware.openfire.cluster.NodeID;
+ import org.jivesoftware.openfire.plugin.util.cache.ClusteredCacheFactory;
+ 
+-import com.hazelcast.core.Member;
++import com.hazelcast.cluster.Member;
+ 
+ /**
+  * Cluster Node information as provided by Hazelcast.

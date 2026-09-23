@@ -1,9 +1,0 @@
-## Summary
-
-After analyzing both verified API changes against the IREE codebase, **no downstream code modifications are required**:
-
-1. **`add_custom_target` / `setup_host_tool` change** — The change from `${target_var_name}` to `${${target_var_name}}` is internal to LLVM's `setup_host_tool()` function in `AddLLVM.cmake`. IREE does not call `setup_host_tool` anywhere in its own code. All 22 pre-scanned `add_custom_target` hits use literal target names (e.g., `iree-doc`, `iree-sample-deps`), not variable dereferences. No fix needed.
-
-2. **`mlir_configure_python_dev_packages` change** — The macro now checks `MLIR_DISABLE_CONFIGURE_PYTHON_DEV_PACKAGES` internally. IREE already sets this variable to `ON` in `build_tools/cmake/iree_llvm.cmake:166`. The call site at `llvm-external-projects/iree-dialects/CMakeLists.txt:52` needs no changes — it will automatically benefit from the new guard in the macro.
-
-The LLVM submodule has already been updated to the target commit. The upgrade should be ready for build testing.

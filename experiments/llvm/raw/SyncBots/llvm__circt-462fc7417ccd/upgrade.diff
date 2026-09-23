@@ -1,0 +1,113 @@
+diff --git a/lib/Dialect/LLHD/Transforms/DeseqUtils.h b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+index fc680baa5..898a82f50 100644
+--- a/lib/Dialect/LLHD/Transforms/DeseqUtils.h
++++ b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+@@ -314,9 +314,6 @@ template <>
+ struct DenseMapInfo<circt::llhd::deseq::FixedValue> {
+   using Value = mlir::Value;
+   using FixedValue = circt::llhd::deseq::FixedValue;
+-  static inline FixedValue getEmptyKey() {
+-    return FixedValue{DenseMapInfo<Value>::getEmptyKey(), false, false};
+-  }
+   static unsigned getHashValue(const FixedValue &key) {
+     return hash_value(key);
+   }
+@@ -330,9 +327,6 @@ template <>
+ struct DenseMapInfo<circt::llhd::deseq::FixedValues> {
+   using FixedValue = circt::llhd::deseq::FixedValue;
+   using FixedValues = circt::llhd::deseq::FixedValues;
+-  static inline FixedValues getEmptyKey() {
+-    return {DenseMapInfo<FixedValue>::getEmptyKey()};
+-  }
+   static unsigned getHashValue(const FixedValues &key) {
+     return hash_value(key);
+   }
+@@ -345,9 +339,6 @@ struct DenseMapInfo<circt::llhd::deseq::FixedValues> {
+ template <>
+ struct DenseMapInfo<circt::llhd::deseq::ValueField> {
+   using VF = circt::llhd::deseq::ValueField;
+-  static inline VF getEmptyKey() {
+-    return VF(DenseMapInfo<mlir::Value>::getEmptyKey(), ~0ULL);
+-  }
+   static unsigned getHashValue(const VF &key) {
+     return DenseMapInfo<mlir::Value>::getHashValue(key.value) ^
+            DenseMapInfo<uint64_t>::getHashValue(key.fieldID) ^
+diff --git a/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp b/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
+index eafbb3192..a0abe2b45 100644
+--- a/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
++++ b/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
+@@ -34,25 +34,38 @@ struct IncludeEmitter : OpEmissionPattern<IncludeOp> {
+   }
+ };
+ 
+-/// Emit emitc.apply operations.
+-struct ApplyOpEmitter : OpEmissionPattern<ApplyOp> {
++/// Emit emitc.address_of operations.
++struct AddressOfOpEmitter : OpEmissionPattern<AddressOfOp> {
+   using OpEmissionPattern::OpEmissionPattern;
+ 
+   MatchResult matchInlinable(Value value) override {
+-    if (value.getDefiningOp<ApplyOp>()) {
+-      // We would need to check the 'applicableOperator' to select the
+-      // precedence to return. However, since the dereference and address_of
+-      // operators have the same precedence, we can omit that (for better
+-      // performance).
++    if (value.getDefiningOp<AddressOfOp>())
++      return Precedence::ADDRESS_OF;
++    return {};
++  }
++
++  void emitInlined(Value value, EmissionPrinter &p) override {
++    auto addressOfOp = value.getDefiningOp<AddressOfOp>();
++    p << "&";
++    p.getInlinable(addressOfOp.getReference())
++        .emitWithParensOnLowerPrecedence(Precedence::ADDRESS_OF);
++  }
++};
++
++/// Emit emitc.dereference operations.
++struct DereferenceOpEmitter : OpEmissionPattern<DereferenceOp> {
++  using OpEmissionPattern::OpEmissionPattern;
++
++  MatchResult matchInlinable(Value value) override {
++    if (value.getDefiningOp<DereferenceOp>())
+       return Precedence::ADDRESS_OF;
+-    }
+     return {};
+   }
+ 
+   void emitInlined(Value value, EmissionPrinter &p) override {
+-    auto applyOp = value.getDefiningOp<ApplyOp>();
+-    p << applyOp.getApplicableOperator();
+-    p.getInlinable(applyOp.getOperand())
++    auto dereferenceOp = value.getDefiningOp<DereferenceOp>();
++    p << "*";
++    p.getInlinable(dereferenceOp.getPointer())
+         .emitWithParensOnLowerPrecedence(Precedence::ADDRESS_OF);
+   }
+ };
+@@ -237,8 +250,9 @@ struct OpaqueAttrEmitter : AttrEmissionPattern<OpaqueAttr> {
+ 
+ void circt::ExportSystemC::populateEmitCOpEmitters(
+     OpEmissionPatternSet &patterns, MLIRContext *context) {
+-  patterns.add<IncludeEmitter, ApplyOpEmitter, CallOpEmitter, CastOpEmitter,
+-               ConstantEmitter, VariableEmitter>(context);
++  patterns.add<IncludeEmitter, AddressOfOpEmitter, DereferenceOpEmitter,
++               CallOpEmitter, CastOpEmitter, ConstantEmitter, VariableEmitter>(
++      context);
+ }
+ 
+ void circt::ExportSystemC::populateEmitCTypeEmitters(
+diff --git a/test/lit.cfg.py b/test/lit.cfg.py
+index b621dfe4d..4f09b37a1 100644
+--- a/test/lit.cfg.py
++++ b/test/lit.cfg.py
+@@ -19,7 +19,7 @@ from lit.llvm.subst import FindTool
+ # name: The name of this test suite.
+ config.name = 'CIRCT'
+ 
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest()
+ 
+ # suffixes: A list of file extensions to treat as test files.
+ config.suffixes = [

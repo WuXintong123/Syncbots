@@ -1,0 +1,55 @@
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
+index a4a9450ced..53ff9b0f94 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/ArithToVM/Patterns.cpp
+@@ -436,6 +436,39 @@ struct BinaryArithmeticOpConversion : OpConversionPattern<SrcOpTy> {
+   }
+ };
+ 
++template <typename SrcOpTy, typename Dst32OpTy, typename Dst64OpTy>
++struct MinMaxNumFOpConversion : OpConversionPattern<SrcOpTy> {
++  using OpConversionPattern<SrcOpTy>::OpConversionPattern;
++  LogicalResult
++  matchAndRewrite(SrcOpTy srcOp, typename SrcOpTy::Adaptor adaptor,
++                  ConversionPatternRewriter &rewriter) const override {
++    Type resultType = adaptor.getLhs().getType();
++    switch (resultType.getIntOrFloatBitWidth()) {
++    case 32: {
++      Value minMax = rewriter.createOrFold<Dst32OpTy>(
++          srcOp.getLoc(), resultType, adaptor.getLhs(), adaptor.getRhs());
++      Value lhsIsNaN = rewriter.createOrFold<IREE::VM::CmpNaNF32Op>(
++          srcOp.getLoc(), rewriter.getI32Type(), adaptor.getLhs());
++      rewriter.replaceOpWithNewOp<IREE::VM::SelectF32Op>(
++          srcOp, resultType, lhsIsNaN, adaptor.getRhs(), minMax);
++      break;
++    }
++    case 64: {
++      Value minMax = rewriter.createOrFold<Dst64OpTy>(
++          srcOp.getLoc(), resultType, adaptor.getLhs(), adaptor.getRhs());
++      Value lhsIsNaN = rewriter.createOrFold<IREE::VM::CmpNaNF64Op>(
++          srcOp.getLoc(), rewriter.getI32Type(), adaptor.getLhs());
++      rewriter.replaceOpWithNewOp<IREE::VM::SelectF64Op>(
++          srcOp, resultType, lhsIsNaN, adaptor.getRhs(), minMax);
++      break;
++    }
++    default:
++      return rewriter.notifyMatchFailure(srcOp, "unsupported type");
++    }
++    return success();
++  }
++};
++
+ template <typename SrcOpTy, typename Dst32OpTy, typename Dst64OpTy>
+ struct ShiftArithmeticOpConversion : OpConversionPattern<SrcOpTy> {
+   using OpConversionPattern<SrcOpTy>::OpConversionPattern;
+@@ -960,6 +993,10 @@ void populateArithToVMPatterns(MLIRContext *context,
+                                    IREE::VM::RemF64Op>,
+       BinaryArithmeticOpConversion<arith::SubFOp, IREE::VM::SubF32Op,
+                                    IREE::VM::SubF64Op>,
++      MinMaxNumFOpConversion<arith::MinNumFOp, IREE::VM::MinF32Op,
++                             IREE::VM::MinF64Op>,
++      MinMaxNumFOpConversion<arith::MaxNumFOp, IREE::VM::MaxF32Op,
++                             IREE::VM::MaxF64Op>,
+       BinaryArithmeticOpConversion<arith::MinimumFOp, IREE::VM::MinF32Op,
+                                    IREE::VM::MinF64Op>,
+       BinaryArithmeticOpConversion<arith::MaximumFOp, IREE::VM::MaxF32Op,

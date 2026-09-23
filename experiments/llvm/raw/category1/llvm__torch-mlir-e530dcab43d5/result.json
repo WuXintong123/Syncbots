@@ -1,0 +1,85 @@
+{
+  "instance_id": "llvm__torch-mlir-e530dcab43d5",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "e530dcab43d5137fc5617a066708b44410c75bbe",
+  "parent_commit": "327b6b793241a8aff8a3524e1f21c29cfd1f0457",
+  "llvm_hash_before": "21473462f762a9a2d3140eb8ecaea034f83d9a7c",
+  "llvm_hash_after": "8007c56fa699040c6c921906a5fbfcd5c9bb0953",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"set -o pipefail\nrg -No --glob '\"'!externals/**'\"' --glob '\"'!build/**'\"' '#include [<\\\"]((mlir|llvm)/[\"'^>\"]+)[>\"]'\"' -r '\"'$1'\"' include lib projects python tools test CMakeLists.txt 2>/dev/null | sort -u | while read -r header; do\n  case \\\"\"'$header\" in\n    mlir/*) path=\"externals/llvm-project/mlir/include/$header\" ;;\n    llvm/*) path=\"externals/llvm-project/llvm/include/$header\" ;;\n  esac\n  test -e \"$path\" || printf '\"'%s\\\\n' \\\"\"'$header\"\ndone'",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "externals/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/llvm__torch-mlir/three-way-mcp-v3/category1/llvm__torch-mlir-e530dcab43d5",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 2,
+      "files_changed": 2
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "   75 |       rewriter.getBoolAttr(output_unsigned));\n      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~          \nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Tosa/Utils/ConversionUtils.h:94:27: error: no matching function for call to ‘mlir::tosa::RescaleOp::create(mlir::ImplicitLocOpBuilder&, mlir::Type&, mlir::Value&, mlir::Value&, mlir::Value&, const mlir::Value&, const mlir::Value&, mlir::BoolAttr&, mlir::StringAttr&, mlir::BoolAttr&, mlir::BoolAttr&, mlir::BoolAttr&)’\n   94 |   auto op = TosaOp::create(builder, resultTy, args...);\n      |             ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\nIn file included from external/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Dialect/Tosa/IR/TosaOps.h:166,\n...\n/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -DTORCH_MLIR_ENABLE_TOSA -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GLIBCXX_USE_CXX11_ABI=1 -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/lib/RefBackend -Iexternal/repos/torch-mlir/lib/RefBackend -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-dangling-reference -Wno-redundant-move -Wno-pessimizing-move -Wno-array-bounds -Wno-stringop-overread -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=c++17  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT tools/torch-mlir/lib/RefBackend/CMakeFiles/obj.TorchMLIRRefBackend.dir/RefBackend.cpp.o -MF tools/torch-mlir/lib/RefBackend/CMakeFiles/obj.TorchMLIRRefBackend.dir/RefBackend.cpp.o.d -o tools/torch-mlir/lib/RefBackend/CMakeFiles/obj.TorchMLIRRefBackend.dir/RefBackend.cpp.o -c external/repos/torch-mlir/lib/RefBackend/RefBackend.cpp\nexternal/repos/torch-mlir/lib/RefBackend/RefBackend.cpp: In member function ‘virtual void {anonymous}::ExpandOpsForLLVM::runOnOperation()’:\nexternal/repos/torch-mlir/lib/RefBackend/RefBackend.cpp:364:5: error: ‘populateExpandTanhPattern’ was not declared in this scope\n  364 |     populateExpandTanhPattern(patterns);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~\n[4954/5410] Building CXX object tools/torch-mlir/stablehlo/stablehlo/dialect/CMakeFiles/obj.ChloOps.dir/ChloOps.cpp.o\n...\nIn file included from external/repos/torch-mlir/externals/stablehlo/stablehlo/dialect/ChloOps.cpp:747:\nexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/dialect/ChloOps.cpp.inc: In lambda function:\nexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/dialect/ChloOps.cpp.inc:96:1676: error: ‘isa’ was not declared in this scope\n   96 |   if (!((((::llvm::isa<::mlir::TensorType>(type))) && ((mlir::hlo::isValidQuantizedDimension(type)))) && ([](::mlir::Type elementType) { return (((::llvm::isa<::mlir::Float4E2M1FNType>(elementType))) || ((::llvm::isa<::mlir::Float6E2M3FNType>(elementType))) || ((::llvm::isa<::mlir::Float6E3M2FNType>(elementType))) || ((::llvm::isa<::mlir::Float8E3M4Type>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3Type>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3FNType>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E4M3B11FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E5M2Type>(elementType))) || ((::llvm::isa<::mlir::Float8E5M2FNUZType>(elementType))) || ((::llvm::isa<::mlir::Float8E8M0FNUType>(elementType))) || ((elementType.isF16())) || ((elementType.isF32())) || ((elementType.isF64())) || ((::llvm::isa<::mlir::BFloat16Type>(elementType)))) || ((elementType.isSignlessInteger(1))) || ((((elementType.isSignlessInteger(2))) || ((elementType.isSignlessInteger(4))) || ((elementType.isSignlessInteger(8))) || ((elementType.isSignlessInteger(16))) || ((elementType.isSignlessInteger(32))) || ((elementType.isSignlessInteger(64)))) || (((elementType.isUnsignedInteger(2))) || ((elementType.isUnsignedInteger(4))) || ((elementType.isUnsignedInteger(8))) || ((elementType.isUnsignedInteger(16))) || ((elementType.isUnsignedInteger(32))) || ((elementType.isUnsignedInteger(64))))) || (((::llvm::isa<::mlir::ComplexType>(elementType))) && (((::llvm::cast<::mlir::ComplexType>(elementType).getElementType().isF32())) || ((::llvm::cast<::mlir::ComplexType>(elementType).getElementType().isF64())))) || (((((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 2)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 4)) && ((cast<mlir::IntegerType>(cast<mlir::quant::UniformQuantizedType>(elementType).getStorageType()).isSignless())) && ((mlir::hlo::isValidStablehloQuantizedElementType(elementType)))) || (((isa<mlir::quant::UniformQuantizedType>(elementType))) && ((cast<mlir::quant::UniformQuantizedType>(elementType).getStorageTypeIntegralWidth() == 8)) && ((cast<mlir::IntegerType>(c",
+  "start_time": "2026-09-20T11:40:38.999757+08:00",
+  "end_time": "2026-09-20T11:48:29.598887+08:00",
+  "duration_sec": 470.6
+}

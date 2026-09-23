@@ -1,0 +1,239 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 8b1460806f..4faf2ea91f 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-2eb709b95d8f521aa15401e159fac0729d56a677
++ac5dc54d509169d387fcfd495d71853d81c46484
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 2298160893..1d54081c58 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -146,15 +146,13 @@ private:
+ 
+   void visitNonControlFlowArguments(
+       Operation *op, const RegionSuccessor &successor,
+-      ValueRange successorInputs,
+-      ArrayRef<dataflow::Lattice<AxisInfo> *> argLattices,
+-      unsigned firstIndex) override {
++      ValueRange nonSuccessorInputs,
++      ArrayRef<dataflow::Lattice<AxisInfo> *> nonSuccessorInputLattices)
++      override {
+     if (auto forOp = dyn_cast<scf::ForOp>(op)) {
+-      visitForOpInductionVar(forOp, argLattices);
++      visitForOpInductionVar(forOp, nonSuccessorInputLattices);
+     } else {
+-      setAllToEntryStates(argLattices.take_front(firstIndex));
+-      setAllToEntryStates(
+-          argLattices.drop_front(firstIndex + successorInputs.size()));
++      setAllToEntryStates(nonSuccessorInputLattices);
+     }
+   }
+ 
+diff --git a/lib/Target/LLVMIR/LLVMDIUtils.cpp b/lib/Target/LLVMIR/LLVMDIUtils.cpp
+index 779d9c620d..2939bdaf7c 100644
+--- a/lib/Target/LLVMIR/LLVMDIUtils.cpp
++++ b/lib/Target/LLVMIR/LLVMDIUtils.cpp
+@@ -69,7 +69,8 @@ LLVM::DITypeAttr LLVMDIUtils::convertPtrType(MLIRContext *context,
+   LLVM::DITypeAttr diTypeAttr = mlir::LLVM::DIDerivedTypeAttr::get(
+       context, llvm::dwarf::DW_TAG_pointer_type,
+       mlir::StringAttr::get(context, "pointer"), diElTypeAttr, sizeInBits,
+-      /*alignInBits=*/0, /*offset=*/0, addrSpace, /*extra data=*/nullptr);
++      /*alignInBits=*/0, /*offset=*/0, addrSpace, LLVM::DIFlags::Zero,
++      /*extra data=*/nullptr);
+   return diTypeAttr;
+ }
+ 
+diff --git a/test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir b/test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir
+index f79a22a105..8c884b5b77 100644
+--- a/test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir
++++ b/test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir
+@@ -8,7 +8,8 @@ module attributes {"ttg.target" = "hip:gfx1250", "ttg.num-ctas" = 1 : i32, "ttg.
+     // GFX1250: %[[INIT_VAL1:.+]] = llvm.mlir.constant(4294967297 : i64) : i64
+     // GFX1250: %[[ALLOC_PTR:.+]] = llvm.extractvalue %arg0[0] : !llvm.struct<(ptr<3>, i32)>
+     // GFX1250: llvm.store %[[INIT_VAL1]], %[[ALLOC_PTR]] : i64, !llvm.ptr<3>
+-    // GFX1250: rocdl.barrier
++    // GFX1250: rocdl.s.barrier.signal id = -1
++    // GFX1250: rocdl.s.barrier.wait id = -1
+     amdg.init_barrier %alloc, 2 : !ttg.memdesc<1xi64, #shared, #smem, mutable>
+     tt.return
+   }
+diff --git a/third_party/amd/lib/Analysis/RangeAnalysis.cpp b/third_party/amd/lib/Analysis/RangeAnalysis.cpp
+index 891ef47303..4cf65d1165 100644
+--- a/third_party/amd/lib/Analysis/RangeAnalysis.cpp
++++ b/third_party/amd/lib/Analysis/RangeAnalysis.cpp
+@@ -709,26 +709,27 @@ void TritonIntegerRangeAnalysis::visitRegionSuccessors(
+     assert(inputs.size() == operands->size() &&
+            "expected the same number of successor inputs as operands");
+ 
++    auto valueToLattice = [&](Value value) { return getLatticeElement(value); };
+     unsigned firstIndex = 0;
+     if (inputs.size() != lattices.size()) {
+-      if (successor.isParent()) {
++      if (!point->isBlockStart()) {
+         if (!inputs.empty()) {
+           firstIndex = cast<OpResult>(inputs.front()).getResultNumber();
+         }
+-        visitNonControlFlowArguments(
+-            branch, successor,
+-            branch->getResults().slice(firstIndex, inputs.size()), lattices,
+-            firstIndex);
++        successor = RegionSuccessor::parent();
+       } else {
+         if (!inputs.empty()) {
+           firstIndex = cast<BlockArgument>(inputs.front()).getArgNumber();
+         }
+-        visitNonControlFlowArguments(
+-            branch, successor,
+-            successor.getSuccessor()->getArguments().slice(firstIndex,
+-                                                           inputs.size()),
+-            lattices, firstIndex);
++        successor = RegionSuccessor(point->getBlock()->getParent());
+       }
++      SmallVector<Value> nonSuccessorInputs =
++          branch.getNonSuccessorInputs(successor);
++      SmallVector<dataflow::IntegerValueRangeLattice *>
++          nonSuccessorInputLattices =
++              llvm::map_to_vector(nonSuccessorInputs, valueToLattice);
++      visitNonControlFlowArguments(branch, successor, nonSuccessorInputs,
++                                   nonSuccessorInputLattices);
+     }
+ 
+     for (auto [oper, argLat] :
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp
+index 94d21e9e7b..a5ee5c3dca 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp
+@@ -83,16 +83,13 @@ struct DotOpMFMAConversionHelper {
+     assert(abid >= 0 && abid <= 15);
+     assert(blgp >= 0 && blgp <= 7);
+ 
+-    auto b = TritonLLVMOpBuilder(loc, rewriter);
+-    Value zeroFlag = b.i32_val(0);
+-    Value cbszFlag = cbsz != 0 ? b.i32_val(cbsz) : zeroFlag;
+-    Value abidFlag = abid != 0 ? b.i32_val(abid) : zeroFlag;
+-    Value blgpFlag = blgp != 0 ? b.i32_val(blgp) : zeroFlag;
+-
+     auto resType = valC.getType();
+     OperationState loweredOp(loc, intrinsicName);
+     loweredOp.addTypes(resType);
+-    loweredOp.addOperands({valA, valB, valC, cbszFlag, abidFlag, blgpFlag});
++    loweredOp.addOperands({valA, valB, valC});
++    loweredOp.addAttribute("cbsz", rewriter.getI32IntegerAttr(cbsz));
++    loweredOp.addAttribute("abid", rewriter.getI32IntegerAttr(abid));
++    loweredOp.addAttribute("blgp", rewriter.getI32IntegerAttr(blgp));
+     return rewriter.create(loweredOp)->getResult(0);
+   }
+ 
+@@ -534,16 +531,16 @@ struct ScaledDotOpMFMAConversionHelper : DotOpMFMAConversionHelper {
+                              Value valC, Type elemTypeA, Type elemTypeB) const {
+     auto b = TritonLLVMOpBuilder(loc, rewriter);
+     auto resType = valC.getType();
+-    Value zeroFlag = b.i32_val(0);
+     OperationState loweredOp(loc, intrinsicName);
+     int32_t cbsz = getMfmaF8F6F4MatrixFormat(elemTypeA);
+     int32_t blgp = getMfmaF8F6F4MatrixFormat(elemTypeB);
+     assert((cbsz != -1) && (blgp != -1));
+     loweredOp.addTypes(resType);
+-    // If both scales are constant 0, the LLVM backend will use V_MFMA_*_F8F6F4
+-    // instructions instead of V_MFMA_SCALE_*_F8F6F4 to reduce memory access.
+-    loweredOp.addOperands({valA, valB, valC, b.i32_val(cbsz), b.i32_val(blgp),
+-                           zeroFlag, zeroFlag, zeroFlag, zeroFlag});
++    loweredOp.addOperands({valA, valB, valC, b.i32_val(0), b.i32_val(0)});
++    loweredOp.addAttribute("cbsz", rewriter.getI32IntegerAttr(cbsz));
++    loweredOp.addAttribute("blgp", rewriter.getI32IntegerAttr(blgp));
++    loweredOp.addAttribute("opselA", rewriter.getI32IntegerAttr(0));
++    loweredOp.addAttribute("opselB", rewriter.getI32IntegerAttr(0));
+     return rewriter.create(loweredOp)->getResult(0);
+   }
+ 
+@@ -551,17 +548,17 @@ struct ScaledDotOpMFMAConversionHelper : DotOpMFMAConversionHelper {
+                              Value valC, Value valScaleA, Value valScaleB,
+                              Type elemTypeA, Type elemTypeB, int opSelA,
+                              int opSelB) const {
+-    auto b = TritonLLVMOpBuilder(loc, rewriter);
+     auto resType = valC.getType();
+-    Value valOpSelA = b.i32_val(opSelA);
+-    Value valOpSelB = b.i32_val(opSelB);
+     OperationState loweredOp(loc, intrinsicName);
+     int32_t cbsz = getMfmaF8F6F4MatrixFormat(elemTypeA);
+     int32_t blgp = getMfmaF8F6F4MatrixFormat(elemTypeB);
+     assert((cbsz != -1) && (blgp != -1));
+     loweredOp.addTypes(resType);
+-    loweredOp.addOperands({valA, valB, valC, b.i32_val(cbsz), b.i32_val(blgp),
+-                           valOpSelA, valScaleA, valOpSelB, valScaleB});
++    loweredOp.addOperands({valA, valB, valC, valScaleA, valScaleB});
++    loweredOp.addAttribute("cbsz", rewriter.getI32IntegerAttr(cbsz));
++    loweredOp.addAttribute("blgp", rewriter.getI32IntegerAttr(blgp));
++    loweredOp.addAttribute("opselA", rewriter.getI32IntegerAttr(opSelA));
++    loweredOp.addAttribute("opselB", rewriter.getI32IntegerAttr(opSelB));
+     return rewriter.create(loweredOp)->getResult(0);
+   }
+ 
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
+index 245f50f51b..87479eb6b9 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
+@@ -86,9 +86,9 @@ LLVM::LLVMFuncOp getAssertfailDeclaration(RewriterBase &rewriter) {
+ namespace mlir::triton::NVIDIA {
+ 
+ // Check if the reduction can use a redux op and return the kind.
+-static std::optional<NVVM::ReduxKind> matchReduxKind(triton::ReduceOp op,
+-                                                     int computeCapability,
+-                                                     bool &useNanQualifier) {
++static std::optional<NVVM::ReductionKind>
++matchReduxKind(triton::ReduceOp op, int computeCapability,
++               bool &useNanQualifier) {
+   useNanQualifier = false;
+   if (computeCapability < 80)
+     return std::nullopt;
+@@ -99,29 +99,29 @@ static std::optional<NVVM::ReduxKind> matchReduxKind(triton::ReduceOp op,
+     if (isa<arith::MinimumFOp, arith::MaximumFOp>(reduceOp))
+       useNanQualifier = true;
+     if (isa<arith::MaxNumFOp, arith::MaximumFOp>(reduceOp))
+-      return NVVM::ReduxKind::FMAX;
++      return NVVM::ReductionKind::FMAX;
+     if (isa<arith::MinNumFOp, arith::MinimumFOp>(reduceOp))
+-      return NVVM::ReduxKind::FMIN;
++      return NVVM::ReductionKind::FMIN;
+   }
+   auto intType = dyn_cast<IntegerType>(reduceOp->getResultTypes()[0]);
+   if (!intType || intType.getWidth() > 32)
+     return std::nullopt;
+   if (isa<arith::AddIOp>(reduceOp))
+-    return NVVM::ReduxKind::ADD;
++    return NVVM::ReductionKind::ADD;
+   if (isa<arith::AndIOp>(reduceOp))
+-    return NVVM::ReduxKind::AND;
++    return NVVM::ReductionKind::AND;
+   if (isa<arith::OrIOp>(reduceOp))
+-    return NVVM::ReduxKind::OR;
++    return NVVM::ReductionKind::OR;
+   if (isa<arith::XOrIOp>(reduceOp))
+-    return NVVM::ReduxKind::XOR;
++    return NVVM::ReductionKind::XOR;
+   if (isa<arith::MinSIOp>(reduceOp))
+-    return NVVM::ReduxKind::MIN;
++    return NVVM::ReductionKind::MIN;
+   if (isa<arith::MinUIOp>(reduceOp))
+-    return NVVM::ReduxKind::UMIN;
++    return NVVM::ReductionKind::UMIN;
+   if (isa<arith::MaxSIOp>(reduceOp))
+-    return NVVM::ReduxKind::MAX;
++    return NVVM::ReductionKind::MAX;
+   if (isa<arith::MaxUIOp>(reduceOp))
+-    return NVVM::ReduxKind::UMAX;
++    return NVVM::ReductionKind::UMAX;
+   return std::nullopt;
+ }
+ 
+@@ -489,7 +489,8 @@ bool TargetInfo::warpReduce(RewriterBase &rewriter, Location loc,
+         unsigned bitwidth = acc[i].getType().getIntOrFloatBitWidth();
+         if (acc[i].getType().isInteger()) {
+           if (bitwidth < 32) {
+-            if (*kind == NVVM::ReduxKind::MIN || *kind == NVVM::ReduxKind::MAX)
++            if (*kind == NVVM::ReductionKind::MIN ||
++                *kind == NVVM::ReductionKind::MAX)
+               acc[i] = b.sext(i32_ty, acc[i]);
+             else
+               acc[i] = b.zext(i32_ty, acc[i]);

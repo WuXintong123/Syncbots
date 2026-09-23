@@ -1,0 +1,29 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp b/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
+index 4dc1a6a4b5..1ccc280a97 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/CombineLayoutTransformation.cpp
+@@ -555,8 +555,8 @@ combineLayoutTransformation(MLIRContext *ctx, FunctionOpInterface funcOp,
+           return consumerOperand.getDefiningOp<tensor::EmptyOp>();
+         });
+   };
+-  linalg::populateDataLayoutPropagationPatterns(propagationPatterns,
+-                                                controlPropagationFn);
++  linalg::populateDataLayoutPropagationPatterns(
++      propagationPatterns, controlPropagationFn, /*PoisonPaddingOk=*/true);
+   // TODO(Max191): The propagation patterns could be applied at the same time as
+   // relayout ops are folded into the map_scatter, which may enable even more
+   // folding. This requires the relayout op folding to be done as pattern
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUPackToIntrinsics.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUPackToIntrinsics.cpp
+index 3ad3eaefe8..056312b94a 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUPackToIntrinsics.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUPackToIntrinsics.cpp
+@@ -314,7 +314,8 @@ void GPUPackToIntrinsicsPass::runOnOperation() {
+            consumer->getBlock() == producer->getBlock();
+   };
+ 
+-  linalg::populateDataLayoutPropagationPatterns(patterns, control);
++  linalg::populateDataLayoutPropagationPatterns(
++      patterns, control, /*PoisonPaddingOk=*/true);
+   linalg::populateExtractSliceSinkingPatterns(patterns, controlExtract);
+   patterns.add<PackDestinationForOp>(context);
+   linalg::UnPackOp::getCanonicalizationPatterns(patterns, context);

@@ -1,0 +1,61 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+index 81dffa4798..fdc2186991 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/test/convert_to_rocdl.mlir
+@@ -31,7 +31,7 @@ builtin.module {
+ //    CHECK-SAME:  %{{[a-zA-Z0-9]*}}: !llvm.ptr {llvm.align = 16 : i32, llvm.noalias, llvm.nonnull, llvm.noundef},
+ //    CHECK-SAME:  %{{[a-zA-Z0-9]*}}: !llvm.ptr {llvm.align = 16 : i32, llvm.noalias, llvm.nonnull, llvm.noundef},
+ //    CHECK-SAME:  %{{[a-zA-Z0-9]*}}: !llvm.ptr {llvm.align = 16 : i32, llvm.noalias, llvm.nonnull, llvm.noundef, llvm.readnone})
+-//         CHECK:    rocdl.workgroup.dim.x
++//         CHECK:    llvm.call @__ockl_get_local_size
+ //         CHECK:    llvm.getelementptr inbounds|nuw %{{.*}} : (!llvm.ptr, i64) -> !llvm.ptr, f32
+ //       INDEX32:    llvm.getelementptr inbounds|nuw %{{.*}} : (!llvm.ptr, i32) -> !llvm.ptr, f32
+ //         CHECK:    llvm.fadd
+@@ -119,8 +119,10 @@ builtin.module attributes {} {
+   }
+ }
+ // CHECK-LABEL: llvm.func @interface_wg_size
+-//       CHECK:   %[[WGDIMX:.+]] = rocdl.workgroup.dim.x
+-//       CHECK:   %[[WGDIMY:.+]] = rocdl.workgroup.dim.y
++//       CHECK:   %[[DIMX:.+]] = llvm.mlir.constant(0 : i32) : i32
++//       CHECK:   %[[WGDIMX:.+]] = llvm.call @__ockl_get_local_size(%[[DIMX]])
++//       CHECK:   %[[DIMY:.+]] = llvm.mlir.constant(1 : i32) : i32
++//       CHECK:   %[[WGDIMY:.+]] = llvm.call @__ockl_get_local_size(%[[DIMY]])
+ 
+ // -----
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/test/vectorize_gather.mlir b/compiler/src/iree/compiler/Codegen/SPIRV/test/vectorize_gather.mlir
+index 52c86cd636..8cfaa0a3bc 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/test/vectorize_gather.mlir
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/test/vectorize_gather.mlir
+@@ -40,21 +40,24 @@ func.func @vector_gather(%arg0: memref<16x1082x1922xi8>, %index_vec: vector<16xi
+ // CHECK-SAME:  %[[ARG0:.+]]: memref<16x1082x1922xi8>
+ // CHECK-SAME:  %[[INDEX_VEC:.+]]: vector<16xindex>
+ // CHECK-DAG:   %[[INIT:.+]] = arith.constant dense<0> : vector<16xi8>
+-// CHECK-DAG:   %[[C0:.+]] = arith.constant 0 : index
+ 
+ // CHECK:       %[[IND0:.+]] = vector.extract %[[INDEX_VEC]][0] : index from vector<16xindex>
+-// CHECK:       %[[LOAD0:.+]] = vector.load %[[ARG0]][%[[C0]], %[[C0]], %[[IND0]]] : memref<16x1082x1922xi8>, vector<1xi8>
++// CHECK:       %[[DELIN0:.+]]:3 = affine.delinearize_index %[[IND0]] into (16, 1082, 1922) : index, index, index
++// CHECK:       %[[LOAD0:.+]] = vector.load %[[ARG0]][%[[DELIN0]]#0, %[[DELIN0]]#1, %[[DELIN0]]#2] : memref<16x1082x1922xi8>, vector<1xi8>
+ // CHECK:       %[[EXTRACT0:.+]] = vector.extract %[[LOAD0]][0] : i8 from vector<1xi8>
+ // CHECK:       %[[IND1:.+]] = vector.extract %[[INDEX_VEC]][1] : index from vector<16xindex>
+-// CHECK:       %[[LOAD1:.+]] = vector.load %[[ARG0]][%[[C0]], %[[C0]], %[[IND1]]] : memref<16x1082x1922xi8>, vector<1xi8>
++// CHECK:       %[[DELIN1:.+]]:3 = affine.delinearize_index %[[IND1]] into (16, 1082, 1922) : index, index, index
++// CHECK:       %[[LOAD1:.+]] = vector.load %[[ARG0]][%[[DELIN1]]#0, %[[DELIN1]]#1, %[[DELIN1]]#2] : memref<16x1082x1922xi8>, vector<1xi8>
+ // CHECK:       %[[EXTRACT1:.+]] = vector.extract %[[LOAD1]][0] : i8 from vector<1xi8>
+ // CHECK:       %[[IND2:.+]] = vector.extract %[[INDEX_VEC]][2] : index from vector<16xindex>
+-// CHECK:       %[[LOAD2:.+]] = vector.load %[[ARG0]][%[[C0]], %[[C0]], %[[IND2]]] : memref<16x1082x1922xi8>, vector<1xi8>
++// CHECK:       %[[DELIN2:.+]]:3 = affine.delinearize_index %[[IND2]] into (16, 1082, 1922) : index, index, index
++// CHECK:       %[[LOAD2:.+]] = vector.load %[[ARG0]][%[[DELIN2]]#0, %[[DELIN2]]#1, %[[DELIN2]]#2] : memref<16x1082x1922xi8>, vector<1xi8>
+ // CHECK:       %[[EXTRACT2:.+]] = vector.extract %[[LOAD2]][0] : i8 from vector<1xi8>
+ // CHECK:       %[[IND3:.+]] = vector.extract %[[INDEX_VEC]][3] : index from vector<16xindex>
+-// CHECK:       %[[LOAD3:.+]] = vector.load %[[ARG0]][%[[C0]], %[[C0]], %[[IND3]]] : memref<16x1082x1922xi8>, vector<1xi8>
++// CHECK:       %[[DELIN3:.+]]:3 = affine.delinearize_index %[[IND3]] into (16, 1082, 1922) : index, index, index
++// CHECK:       %[[LOAD3:.+]] = vector.load %[[ARG0]][%[[DELIN3]]#0, %[[DELIN3]]#1, %[[DELIN3]]#2] : memref<16x1082x1922xi8>, vector<1xi8>
+ // CHECK:       %[[EXTRACT3:.+]] = vector.extract %[[LOAD3]][0] : i8 from vector<1xi8>
+ // CHECK:       %[[VEC:.+]] = vector.from_elements %[[EXTRACT0]], %[[EXTRACT1]], %[[EXTRACT2]], %[[EXTRACT3]] : vector<4xi8>
+ 
+ // CHECK:       vector.insert_strided_slice %[[VEC]], %[[INIT]] {offsets = [0], strides = [1]} : vector<4xi8> into vector<16xi8>
+-// CHECK-COUNT-12: vector.load %[[ARG0]][%[[C0]], %[[C0]], %{{.*}}] : memref<16x1082x1922xi8>, vector<1xi8>
++// CHECK-COUNT-12: vector.load %[[ARG0]][%{{.*}}#0, %{{.*}}#1, %{{.*}}#2] : memref<16x1082x1922xi8>, vector<1xi8>

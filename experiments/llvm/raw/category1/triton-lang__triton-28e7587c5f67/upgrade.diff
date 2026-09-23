@@ -1,0 +1,45 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 1bb3165bbb..be0c83e16a 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-49d5bb0ad0cb31410184c462801c5049ad671517
++ebf5d9ef7de29b55fd9e9d504f83689b4013e0de
+diff --git a/test/Conversion/warp_specialize_to_llvm.mlir b/test/Conversion/warp_specialize_to_llvm.mlir
+index b512fab076..7da034bb76 100644
+--- a/test/Conversion/warp_specialize_to_llvm.mlir
++++ b/test/Conversion/warp_specialize_to_llvm.mlir
+@@ -653,7 +653,7 @@ llvm.func @remat_subgraph(%arg0: i32, %arg1: i32) attributes {allocation.offset
+   %1 = llvm.getelementptr %0[%arg0] : (!llvm.ptr<3>, i32) -> !llvm.ptr<3>, i32
+   %2 = llvm.add %arg0, %arg1 : i32
+   %3 = llvm.mul %2, %arg1 : i32
+-  %4 = llvm.udiv %2, %3 : i32
++  %4 = llvm.urem %2, %3 : i32
+   ttg.warp_specialize(%1, %4) attributes {allocation.offset = 0 : i32, warpGroupStartIds = array<i32: 4>}
+   default {
+     ttg.warp_yield
+@@ -663,9 +663,9 @@ llvm.func @remat_subgraph(%arg0: i32, %arg1: i32) attributes {allocation.offset
+     // CHECK-NEXT: "llvm.nvvm.barrier.cta.sync.all"([[C1]])
+     // CHECK-NEXT: [[ADD:%.*]] = llvm.add %arg0, %arg1 : i32
+     // CHECK-NEXT: [[MUL:%.*]] = llvm.mul [[ADD]], %arg1 : i32
+-    // CHECK-NEXT: [[UDIV:%.*]] = llvm.udiv [[ADD]], [[MUL]] : i32
++    // CHECK-NEXT: [[UREM:%.*]] = llvm.urem [[ADD]], [[MUL]] : i32
+     // CHECK-NEXT: [[PTR:%.*]] = llvm.getelementptr [[ADDR]][%arg0]
+-    // CHECK-NEXT: "use"([[PTR]], [[UDIV]])
++    // CHECK-NEXT: "use"([[PTR]], [[UREM]])
+     "use"(%arg2, %arg3) : (!llvm.ptr<3>, i32) -> ()
+     // CHECK-NEXT: "llvm.nvvm.barrier.cta.sync.all"([[C1]])
+     ttg.warp_return
+diff --git a/third_party/amd/python/test/test_scalarize_packed_fops.py b/third_party/amd/python/test/test_scalarize_packed_fops.py
+index e200255875..7ff2a2cdec 100644
+--- a/third_party/amd/python/test/test_scalarize_packed_fops.py
++++ b/third_party/amd/python/test/test_scalarize_packed_fops.py
+@@ -92,7 +92,7 @@ def test_check_scalarized():
+         assert len(bbs) > 1, "couldn't split amdgcn bbs"
+         found_mfma = False
+         found_packed_fop = False
+-        packed_fop = re.compile(r"v_pk_\w+")
++        packed_fop = re.compile(r"v_pk_(add|sub|mul)\w+")
+         for bb in bbs:
+             if "mfma" in bb or "wmma" in bb:
+                 assert not packed_fop.search(bb)

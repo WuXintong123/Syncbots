@@ -1,0 +1,49 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributionPatterns.cpp b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributionPatterns.cpp
+index 3cdb3aad99..8156768156 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributionPatterns.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/GPU/GPUDistributionPatterns.cpp
+@@ -341,7 +341,7 @@ struct DistributeTrivialExtract final
+           extractOp, "Only 0-rank vector extractions supported");
+     }
+ 
+-    VectorValue source = extractOp.getVector();
++    VectorValue source = extractOp.getSource();
+     VectorLayoutInterface sourceLayout = signature[source];
+ 
+     Value distributed = vector::ExtractOp::create(
+diff --git a/compiler/src/iree/compiler/Codegen/Common/HoistUnrolledVectorExtractInsertSlice.cpp b/compiler/src/iree/compiler/Codegen/Common/HoistUnrolledVectorExtractInsertSlice.cpp
+index e24dd5c3ca..237e13899a 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/HoistUnrolledVectorExtractInsertSlice.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/HoistUnrolledVectorExtractInsertSlice.cpp
+@@ -127,11 +127,11 @@ static scf::ForOp hoistVectorExtractInsertSlice(
+   // BBArgs are updated.
+   for (auto extractStridedSliceOp : extractOps) {
+     extractStridedSliceOp->moveBefore(forOp);
+-    if (!forOp.isDefinedOutsideOfLoop(extractStridedSliceOp.getVector())) {
+-      assert(extractStridedSliceOp.getVector() == tensorBBArg &&
++    if (!forOp.isDefinedOutsideOfLoop(extractStridedSliceOp.getSource())) {
++      assert(extractStridedSliceOp.getSource() == tensorBBArg &&
+              "extractSlice source not defined above must be the tracked bbArg");
+       rewriter.startOpModification(extractStridedSliceOp);
+-      extractStridedSliceOp.getVectorMutable().assign(
++      extractStridedSliceOp.getSourceMutable().assign(
+           forOp.getInitArgs()[initArgNumber]);
+       rewriter.finalizeOpModification(extractStridedSliceOp);
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+index 722b7da4e8..4007d892b4 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+@@ -69,10 +69,10 @@ struct ConvertToNVVMPass final
+           switch (space) {
+           case gpu::AddressSpace::Global:
+             return static_cast<unsigned>(
+-                NVVM::NVVMMemorySpace::kGlobalMemorySpace);
++                NVVM::NVVMMemorySpace::Global);
+           case gpu::AddressSpace::Workgroup:
+             return static_cast<unsigned>(
+-                NVVM::NVVMMemorySpace::kSharedMemorySpace);
++                NVVM::NVVMMemorySpace::Shared);
+           case gpu::AddressSpace::Private:
+             return 0;
+           }

@@ -1,0 +1,771 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+index b442a62f..556f8968 100644
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -349,6 +349,7 @@ cc_library(
+     deps = [
+         ":base",
+         ":interpreter_ops_inc_gen",
++        ":reference_configuration",
+         ":reference_numpy",
+         ":reference_ops",
+         ":reference_process",
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 3189f626..417349b7 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-b713aaedb6eedd7d20f666038d945e50eafd4c27
++6d1ace547c9f9ecf7df9ab87e2db74b5bd3f199d
+diff --git a/stablehlo/conversions/linalg/tests/miscellaneous.mlir b/stablehlo/conversions/linalg/tests/miscellaneous.mlir
+index 8a1e922a..d6441d73 100644
+--- a/stablehlo/conversions/linalg/tests/miscellaneous.mlir
++++ b/stablehlo/conversions/linalg/tests/miscellaneous.mlir
+@@ -815,7 +815,6 @@ func.func @pad_tensor(%arg0: tensor<12x4xf32>, %arg1: tensor<f32>) -> tensor<18x
+ // -----
+ 
+ func.func @pad_interior(%arg0: tensor<12x4xui32>, %arg1: tensor<ui32>) -> tensor<29x15xui32> {
+-  %0 = arith.constant dense<0> : tensor<ui32>
+   %1 = "stablehlo.pad"(%arg0, %arg1) {
+     edge_padding_high = array<i64: 2, 3>,
+     edge_padding_low = array<i64: 4, 5>,
+@@ -836,7 +835,6 @@ func.func @pad_interior(%arg0: tensor<12x4xui32>, %arg1: tensor<ui32>) -> tensor
+ // -----
+ 
+ func.func @pad_interior_negative(%arg0: tensor<12x4xui32>, %arg1: tensor<ui32>) -> tensor<25x9xui32> {
+-  %0 = arith.constant dense<0> : tensor<ui32>
+   %1 = "stablehlo.pad"(%arg0, %arg1) {
+     edge_padding_high = array<i64: -2, 3>,
+     edge_padding_low = array<i64: 4, -1>,
+diff --git a/stablehlo/dialect/ChloOps.td b/stablehlo/dialect/ChloOps.td
+index ea0643ce..694a6a4c 100644
+--- a/stablehlo/dialect/ChloOps.td
++++ b/stablehlo/dialect/ChloOps.td
+@@ -917,13 +917,16 @@ def CHLO_TopKOp : CHLO_Op<"top_k",
+     values.shape = indices.shape = input.shape[:-1] + [k]
+     ```
+ 
+-    If two elements are equal, the lower-index element appears first.
++    If `is_stable` is true, the sort is stable: if two elements are equal, the
++    lower-index element appears first. If false, the relative order of equal
++    elements is implementation-defined.
+   }];
+ 
+   let arguments = (ins
+     Arg<HLO_AnyTensor, [{1-D or higher with last dimension at least `k`.}]>:$operand,
+     Arg<I64Attr, [{0-D.  Number of top elements to look for along the last dimension (along each
+-row for matrices).}]>:$k
++row for matrices).}]>:$k,
++    DefaultValuedOptionalAttr<BoolAttr, "true">:$is_stable
+   );
+ 
+   let results = (outs
+@@ -931,7 +934,7 @@ row for matrices).}]>:$k
+     HLO_AnyTensor:$indices);
+ 
+   let assemblyFormat = [{
+-    `(`$operand `,` `k` `=` $k`)` attr-dict `:`
++    `(`$operand `,` `k` `=` $k (`,` `is_stable` `=` $is_stable^)? `)` attr-dict `:`
+     type($operand) `->` `(`type($values)`,` type($indices)`)`
+   }];
+ }
+@@ -1011,4 +1014,3 @@ def CHLO_MulhiOp : CHLO_Op<"mulhi", [Commutative, Pure,
+ }
+ 
+ #endif  // STABLEHLO_DIALECT_CHLO_OPS
+-
+diff --git a/stablehlo/reference/Api.cpp b/stablehlo/reference/Api.cpp
+index 2b37226f..297d562a 100644
+--- a/stablehlo/reference/Api.cpp
++++ b/stablehlo/reference/Api.cpp
+@@ -14,6 +14,7 @@ limitations under the License.
+ ==============================================================================*/
+ #include "stablehlo/reference/Api.h"
+ 
++#include <atomic>
+ #include <cstdint>
+ #include <iterator>
+ #include <queue>
+@@ -81,11 +82,11 @@ FailureOr<func::FuncOp> getMainFunction(ModuleOp module, StringRef mainName) {
+ // fallbacks.
+ class DefaultInterpreterFallback : public InterpreterFallback {
+  public:
+-  DefaultInterpreterFallback(const InterpreterConfiguration &config)
++  DefaultInterpreterFallback(const InterpreterConfiguration& config)
+       : config(config){};
+ 
+-  virtual llvm::Error operator()(Operation &op, Scope &scope,
+-                                 Process *process) final {
++  virtual llvm::Error operator()(Operation& op, Scope& scope,
++                                 Process* process) final {
+     llvm::StringRef funcName = op.getParentOfType<func::FuncOp>().getSymName();
+ 
+     if (auto printOp = dyn_cast<stablehlo::interpreter::PrintOp>(op)) {
+@@ -112,18 +113,18 @@ class DefaultInterpreterFallback : public InterpreterFallback {
+       auto runtimeOperands = scope.find(runParallelOp.getInputs());
+       std::queue<StringAttr> infeed;
+       if (auto infeedAttr = runParallelOp.getInfeed())
+-        for (auto &value : infeedAttr->getValue())
++        for (auto& value : infeedAttr->getValue())
+           infeed.push(cast<FlatSymbolRefAttr>(value).getAttr());
+ 
+       SmallVector<SmallVector<StringAttr>> programs(
+           runParallelOp.getPrograms().size());
+       for (auto [i, replica] : llvm::enumerate(runParallelOp.getPrograms()))
+-        for (auto &program : cast<ArrayAttr>(replica))
++        for (auto& program : cast<ArrayAttr>(replica))
+           programs[i].push_back(cast<FlatSymbolRefAttr>(program).getAttr());
+ 
+       SymbolTable symbolTable{op.getParentOfType<ModuleOp>()};
+       auto results = stablehlo::interpreter::evalRunParallelOp(
+-          runtimeOperands, infeed, programs, symbolTable);
++          runtimeOperands, infeed, programs, symbolTable, this);
+       scope.add(runParallelOp.getResults(), results);
+       return wrapFallbackStatus(llvm::Error::success(), funcName,
+                                 "interpreter.run_parallel");
+@@ -134,11 +135,11 @@ class DefaultInterpreterFallback : public InterpreterFallback {
+ 
+  private:
+   /// Interpreter configuration.
+-  const InterpreterConfiguration &config;
++  const InterpreterConfiguration& config;
+ 
+   /// Probe instrumentation counter for uniquely identifying instrumented tensor
+   /// filenames.
+-  int64_t serializedProbeFileId = 0;
++  std::atomic<int64_t> serializedProbeFileId{0};
+ };
+ 
+ LogicalResult validateEntrySignature(func::FuncOp func,
+@@ -210,7 +211,7 @@ bool isAnyQuantizedTypes(TypeRange types) {
+ bool funcUsesQuantType(func::FuncOp func_op) {
+   bool usesQuantizedType = false;
+ 
+-  func_op.walk([&](Operation *op) {
++  func_op.walk([&](Operation* op) {
+     if (isAnyQuantizedTypes(op->getOperandTypes()) ||
+         isAnyQuantizedTypes(op->getResultTypes())) {
+       usesQuantizedType = true;
+@@ -257,7 +258,7 @@ LogicalResult lowerQuantization(ModuleOp module, func::FuncOp func) {
+ 
+ FailureOr<SmallVector<InterpreterValue>> evalModule(
+     ModuleOp module, ArrayRef<InterpreterValue> inputs,
+-    const InterpreterConfiguration &config) {
++    const InterpreterConfiguration& config) {
+   // Additional error checking at main function boundary.
+   // This is most likely user error, where future errors during interpreting
+   // are more likely invalid IR or interpreter bugs.
+@@ -288,7 +289,7 @@ FailureOr<SmallVector<InterpreterValue>> evalModule(
+ 
+ FailureOr<SmallVector<DenseElementsAttr>> evalModule(
+     ModuleOp module, ArrayRef<DenseElementsAttr> inputs,
+-    const InterpreterConfiguration &config) {
++    const InterpreterConfiguration& config) {
+   SmallVector<InterpreterValue> valueInputs = llvm::map_to_vector(
+       inputs, [](DenseElementsAttr attr) -> InterpreterValue {
+         return InterpreterValue(makeTensor(attr));
+@@ -305,8 +306,8 @@ FailureOr<SmallVector<DenseElementsAttr>> evalModule(
+   return results;
+ }
+ 
+-FailureOr<OwningOpRef<ModuleOp>> parseStablehloModule(const std::string &mlir,
+-                                                      MLIRContext &context) {
++FailureOr<OwningOpRef<ModuleOp>> parseStablehloModule(const std::string& mlir,
++                                                      MLIRContext& context) {
+   llvm::SourceMgr source_mgr;
+   source_mgr.AddNewSourceBuffer(llvm::MemoryBuffer::getMemBuffer(mlir),
+                                 llvm::SMLoc());
+diff --git a/stablehlo/reference/InterpreterOps.cpp b/stablehlo/reference/InterpreterOps.cpp
+index 7653be67..0bc78c16 100644
+--- a/stablehlo/reference/InterpreterOps.cpp
++++ b/stablehlo/reference/InterpreterOps.cpp
+@@ -19,6 +19,7 @@ limitations under the License.
+ #include <cstdint>
+ #include <functional>
+ #include <future>
++#include <mutex>
+ #include <queue>
+ #include <string>
+ 
+@@ -171,7 +172,8 @@ LogicalResult RunParallelOp::verify() {
+ 
+ SmallVector<InterpreterValue> evalRunParallelOp(
+     ArrayRef<InterpreterValue> inputs, std::queue<StringAttr>& infeed,
+-    SmallVector<SmallVector<StringAttr>> programs, SymbolTable& symbolTable) {
++    SmallVector<SmallVector<StringAttr>> programs, SymbolTable& symbolTable,
++    InterpreterFallback* fallback) {
+   llvm::DefaultThreadPool threadPool;
+   SmallVector<std::shared_future<SmallVector<InterpreterValue>>> futures;
+ 
+@@ -188,7 +190,7 @@ SmallVector<InterpreterValue> evalRunParallelOp(
+       auto evalWrapper = [&](Region& region, ArrayRef<InterpreterValue> args,
+                              ProcessId processId) {
+         Process process{processId, &processGrid};
+-        return eval(region, args, /*config=*/nullptr, &process,
++        return eval(region, args, fallback, &process,
+                     /*parent=*/nullptr);
+       };
+ 
+@@ -208,6 +210,9 @@ SmallVector<InterpreterValue> evalRunParallelOp(
+ }
+ 
+ llvm::Error evalPrintOp(PrintOp& op, InterpreterValue operand) {
++  static std::mutex printing_lock;
++  std::lock_guard<std::mutex> lock(printing_lock);
++
+   std::string ssaValueStr;
+   llvm::raw_string_ostream stream(ssaValueStr);
+   stream << op.getOperand();
+diff --git a/stablehlo/reference/InterpreterOps.h b/stablehlo/reference/InterpreterOps.h
+index 71a05c73..52d68f14 100644
+--- a/stablehlo/reference/InterpreterOps.h
++++ b/stablehlo/reference/InterpreterOps.h
+@@ -23,6 +23,7 @@ limitations under the License.
+ #include "mlir/IR/Dialect.h"
+ #include "mlir/IR/MLIRContext.h"
+ #include "mlir/Support/LLVM.h"
++#include "stablehlo/reference/Configuration.h"
+ #include "stablehlo/reference/Value.h"
+ 
+ #define GET_OP_CLASSES
+@@ -34,19 +35,20 @@ namespace interpreter {
+ 
+ class InterpreterDialect : public Dialect {
+  public:
+-  explicit InterpreterDialect(MLIRContext *context);
++  explicit InterpreterDialect(MLIRContext* context);
+   static StringRef getDialectNamespace() { return "interpreter"; }
+ };
+ 
+ SmallVector<InterpreterValue> evalRunParallelOp(
+-    ArrayRef<InterpreterValue> inputs, std::queue<StringAttr> &infeed,
+-    SmallVector<SmallVector<StringAttr>> programs, SymbolTable &symbolTable);
++    ArrayRef<InterpreterValue> inputs, std::queue<StringAttr>& infeed,
++    SmallVector<SmallVector<StringAttr>> programs, SymbolTable& symbolTable,
++    InterpreterFallback* fallback);
+ 
+ // Print the SSA name followed by its type and value like:
+ // >>> %0 = tensor<i1> {
+ // ...    [true]
+ // ... }
+-llvm::Error evalPrintOp(PrintOp &op, InterpreterValue operand);
++llvm::Error evalPrintOp(PrintOp& op, InterpreterValue operand);
+ 
+ llvm::Error evalProbeOp(InterpreterValue input, StringRef probeId,
+                         StringRef probeOutputDir,
+diff --git a/stablehlo/tests/interpret/printing.mlir b/stablehlo/tests/interpret/printing.mlir
+index fe586d2f..7727774e 100644
+--- a/stablehlo/tests/interpret/printing.mlir
++++ b/stablehlo/tests/interpret/printing.mlir
+@@ -123,3 +123,35 @@ func.func @test_complex() -> (tensor<4xcomplex<f32>>, tensor<4xcomplex<f64>>) {
+   %complex_f64 = stablehlo.constant dense<(3.140000e+00, 1.0)> : tensor<4xcomplex<f64>>
+   func.return %complex_f32, %complex_f64 : tensor<4xcomplex<f32>>, tensor<4xcomplex<f64>>
+ }
++
++// -----
++
++// This test checks that printing works correctly when called from multiple
++// threads in parallel using the `interpreter.run_parallel` op.
++//
++// By "correctly", we mean the following:-
++// 1. `interpreter.print` is recognised as a valid op within the
++//    `interpreter.run_parallel` context (no "Unsupported op" errors).
++// 2. The outputs of different threads are not interleaved, i.e., each output of
++//    an `interpreter.print` is completed before the other thread's output is
++//    printed.
++
++func.func @iota_printing_called_inside_run_parallel() -> tensor<2xi32> {
++  %0 = stablehlo.iota dim = 0 : tensor<2xi32>
++  interpreter.print %0 : tensor<2xi32>
++  return %0 : tensor<2xi32>
++}
++
++func.func @main() {
++  // CHECK:      %0 = tensor<2xi32> {
++  // CHECK-NEXT:   [0, 1]
++  // CHECK-NEXT: }
++  // CHECK:      %0 = tensor<2xi32> {
++  // CHECK-NEXT:   [0, 1]
++  // CHECK-NEXT: }
++
++  %results:2 = "interpreter.run_parallel"() {
++    programs = [[@iota_printing_called_inside_run_parallel, @iota_printing_called_inside_run_parallel]]
++  } : () -> (tensor<2xi32>, tensor<2xi32>)
++  func.return
++}
+diff --git a/stablehlo/tests/ops_sparse.mlir b/stablehlo/tests/ops_sparse.mlir
+index babd97a8..8759b75d 100644
+--- a/stablehlo/tests/ops_sparse.mlir
++++ b/stablehlo/tests/ops_sparse.mlir
+@@ -317,15 +317,3 @@ func.func @sparse_zero_preserving_math(%arg0: tensor<64xf64, #SV>) -> tensor<64x
+   %10 = stablehlo.floor %9 : (tensor<64xf64, #SV>) -> tensor<64xf64, #SV>
+   func.return %10 : tensor<64xf64, #SV>
+ }
+-
+-//
+-// Combination of quantization and sparse.
+-//
+-
+-// CHECK-LABEL: func @quantization_and_sparse(
+-//  CHECK-SAME: %[[A:.*]]: tensor<1x!quant.uniform<i8:f32, 1.000000e+00:17>, #{{.*}}>)
+-//       CHECK: return %[[A]] : tensor<1x!quant.uniform<i8:f32, 1.000000e+00:17>, #{{.*}}>
+-func.func @quantization_and_sparse(%arg0: tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV>)
+-                                       -> tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV> {
+-  func.return %arg0 : tensor<1x!quant.uniform<i8:f32, 1.0:17>, #SV>
+-}
+diff --git a/stablehlo/tests/ops_stablehlo_roundtrip.mlir b/stablehlo/tests/ops_stablehlo_roundtrip.mlir
+index 074f8f2a..4fac3368 100644
+--- a/stablehlo/tests/ops_stablehlo_roundtrip.mlir
++++ b/stablehlo/tests/ops_stablehlo_roundtrip.mlir
+@@ -182,7 +182,7 @@ func.func @test_constants() {
+   %cst_3 = arith.constant dense<[1, 2, 3, 4]> : tensor<4xi32>
+   %cst_4 = arith.constant dense<[[1, 2], [3, 4]]> : tensor<2x2xi32>
+   %cst_5 = arith.constant dense<[[3, 2], [1, 4]]> : tensor<2x2xi32>
+-  %cst_6 = arith.constant dense<[[1, 2], [4, 8]]> : tensor<2x2xui32>
++  %cst_6 = stablehlo.constant dense<[[1, 2], [4, 8]]> : tensor<2x2xui32>
+   %cst_18 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf4E2M1FN>
+   %cst_19 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf6E2M3FN>
+   %cst_20 = arith.constant dense<[1.0, 2.0, 3.0, 4.0]> : tensor<4xf6E3M2FN>
+diff --git a/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir b/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
+index b862675f..e405a1ca 100644
+--- a/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
++++ b/stablehlo/tests/transforms/stablehlo_aggressive_simplification.mlir
+@@ -669,6 +669,14 @@ func.func @dynamic_slice_constant_start(%arg0: tensor<4xi32>) -> tensor<2xi32> {
+   func.return %0 : tensor<2xi32>
+ }
+ 
++// CHECK-LABEL: dynamic_slice_constant_start_discardable_attrs
++func.func @dynamic_slice_constant_start_discardable_attrs(%arg0: tensor<4xi32>) -> tensor<2xi32> {
++  // CHECK: stablehlo.slice %arg0 [1:3] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<4xi32>) -> tensor<2xi32>
++  %c = stablehlo.constant dense<1> : tensor<i64>
++  %0 = stablehlo.dynamic_slice %arg0, %c, sizes = [2] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<4xi32>, tensor<i64>) -> tensor<2xi32>
++  func.return %0 : tensor<2xi32>
++}
++
+ // CHECK-LABEL: dynamic_slice_constant_start_dynamic_shape
+ func.func @dynamic_slice_constant_start_dynamic_shape(%arg0: tensor<?x4xi32>, %arg1: tensor<2xi64>) -> tensor<1x4xi32> {
+   // CHECK: stablehlo.dynamic_slice
+@@ -1025,6 +1033,16 @@ func.func @multiply_by_one_merge_attrs_conflict(%arg0: tensor<f32>) -> tensor<f3
+   return %1 : tensor<f32>
+ }
+ 
++// CHECK-LABEL: @multiply_by_one_merge_attrs_conflict_xla_metadata_payload
++func.func @multiply_by_one_merge_attrs_conflict_xla_metadata_payload(%arg0: tensor<f32>) -> tensor<f32> {
++  %cst = stablehlo.constant dense<1.0> : tensor<f32>
++  %0 = stablehlo.add %arg0, %arg0 {mhlo.frontend_attributes = {foo = "1", xla_metadata_payload = "0"}} : tensor<f32>
++  %1 = stablehlo.multiply %0, %cst {mhlo.frontend_attributes = {xla_metadata_payload = "1"}} : tensor<f32>
++  // CHECK: %[[ADD:.*]] = stablehlo.add %arg0, %arg0 {mhlo.frontend_attributes = {foo = "1", xla_metadata_payload = "0"}} : tensor<f32>
++  // CHECK: return %[[ADD]] : tensor<f32>
++  return %1 : tensor<f32>
++}
++
+ // -----
+ 
+ /////////
+@@ -1154,6 +1172,32 @@ func.func @simplify_real_dynamic_slice_to_dynamic_slice(%arg0: tensor<?x4xf32>,
+   // CHECK-NEXT: return [[RESULT]] : tensor<1x4xf32>
+ }
+ 
++// CHECK-LABEL: @simplify_real_dynamic_slice_to_slice_discardable_attrs
++func.func @simplify_real_dynamic_slice_to_slice_discardable_attrs(%arg0: tensor<?x4xf32>) -> tensor<1x4xf32> {
++  %0 = stablehlo.constant dense<[0, 0]> : tensor<2xi32>
++  %1 = stablehlo.constant dense<[1, 4]> : tensor<2xi32>
++  %2 = stablehlo.constant dense<[1, 1]> : tensor<2xi32>
++  %3 = stablehlo.real_dynamic_slice %arg0, %0, %1, %2 {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?x4xf32>, tensor<2xi32>, tensor<2xi32>, tensor<2xi32>) -> tensor<1x4xf32>
++  // CHECK: %[[RESULT:.*]] =  stablehlo.slice %arg0 [0:1, 0:4] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?x4xf32>) -> tensor<1x4xf32>
++  // CHECK: return %[[RESULT]] : tensor<1x4xf32>
++  return %3 : tensor<1x4xf32>
++}
++
++// CHECK-LABEL: @simplify_real_dynamic_slice_to_dynamic_slice_discardable_attrs
++func.func @simplify_real_dynamic_slice_to_dynamic_slice_discardable_attrs(%arg0: tensor<?x4xf32>, %arg1: tensor<2xi32>) -> tensor<1x4xf32> {
++  %0 = stablehlo.constant dense<[1, 4]> : tensor<2xi32>
++  %1 = stablehlo.add %arg1, %0 : tensor<2xi32>
++  %2 = stablehlo.constant dense<[1, 1]> : tensor<2xi32>
++  %3 = stablehlo.real_dynamic_slice %arg0, %arg1, %1, %2 {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?x4xf32>, tensor<2xi32>, tensor<2xi32>, tensor<2xi32>) -> tensor<1x4xf32>
++  return %3 : tensor<1x4xf32>
++  //      CHECK: [[START_INDEX_0_1D:%.*]] = stablehlo.slice %arg1 [0:1] : (tensor<2xi32>) -> tensor<1xi32>
++  // CHECK-NEXT: [[START_INDEX_0_0D:%.*]] = stablehlo.reshape [[START_INDEX_0_1D]] : (tensor<1xi32>) -> tensor<i32>
++  // CHECK-NEXT: [[START_INDEX_1_1D:%.*]] = stablehlo.slice %arg1 [1:2] : (tensor<2xi32>) -> tensor<1xi32>
++  // CHECK-NEXT: [[START_INDEX_1_0D:%.*]] = stablehlo.reshape [[START_INDEX_1_1D]] : (tensor<1xi32>) -> tensor<i32>
++  // CHECK-NEXT: [[RESULT:%.*]] = stablehlo.dynamic_slice %arg0, [[START_INDEX_0_0D]], [[START_INDEX_1_0D]], sizes = [1, 4] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?x4xf32>, tensor<i32>, tensor<i32>) -> tensor<1x4xf32>
++  // CHECK-NEXT: return [[RESULT]] : tensor<1x4xf32>
++}
++
+ // -----
+ 
+ /////////
+diff --git a/stablehlo/tests/transforms/stablehlo_canonicalize_dynamism.mlir b/stablehlo/tests/transforms/stablehlo_canonicalize_dynamism.mlir
+index a932855e..433a1cd5 100644
+--- a/stablehlo/tests/transforms/stablehlo_canonicalize_dynamism.mlir
++++ b/stablehlo/tests/transforms/stablehlo_canonicalize_dynamism.mlir
+@@ -519,6 +519,32 @@ func.func @real_dynamic_slice_to_slice_success_static_result_type(%arg0: tensor<
+ 
+ // -----
+ 
++// CHECK-LABEL: func @real_dynamic_slice_to_slice_discardable_attrs
++func.func @real_dynamic_slice_to_slice_discardable_attrs(%arg0: tensor<4xf32>) -> tensor<1xf32> {
++  //  CHECK-NOT: stablehlo.real_dynamic_slice
++  //      CHECK: stablehlo.slice %arg0 [0:1:2] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<4xf32>) -> tensor<1xf32>
++  %0 = stablehlo.constant dense<0> : tensor<1xi64>
++  %1 = stablehlo.constant dense<1> : tensor<1xi64>
++  %2 = stablehlo.constant dense<2> : tensor<1xi64>
++  %3 = stablehlo.real_dynamic_slice %arg0, %0, %1, %2 {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<4xf32>, tensor<1xi64>, tensor<1xi64>, tensor<1xi64>) -> tensor<1xf32>
++  return %3 : tensor<1xf32>
++}
++
++// -----
++
++// CHECK-LABEL: func @real_dynamic_slice_to_dynamic_slice_discardable_attrs
++func.func @real_dynamic_slice_to_dynamic_slice_discardable_attrs(%arg0: tensor<?xf32>, %arg1: tensor<1xi64>) -> tensor<1xf32> {
++  //  CHECK-NOT: stablehlo.real_dynamic_slice
++  //      CHECK: stablehlo.dynamic_slice %arg0, %{{.*}}, sizes = [1] {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?xf32>, tensor<i64>) -> tensor<1xf32>
++  %0 = stablehlo.constant dense<1> : tensor<1xi64>
++  %1 = stablehlo.add %arg1, %0 : tensor<1xi64>
++  %2 = stablehlo.constant dense<1> : tensor<1xi64>
++  %3 = stablehlo.real_dynamic_slice %arg0, %arg1, %1, %2 {mhlo.frontend_attributes = {MUST_FUSE = "0"}} : (tensor<?xf32>, tensor<1xi64>, tensor<1xi64>, tensor<1xi64>) -> tensor<1xf32>
++  return %3 : tensor<1xf32>
++}
++
++// -----
++
+ // CHECK-LABEL: func @real_dynamic_slice_to_slice_success_dynamic_result_type
+ func.func @real_dynamic_slice_to_slice_success_dynamic_result_type(%arg0: tensor<4xf32>) -> tensor<?xf32> {
+   //  CHECK-NOT: stablehlo.real_dynamic_slice
+diff --git a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+index 65a52ac2..a3706fbd 100644
+--- a/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
++++ b/stablehlo/tests/transforms/stablehlo_convert_to_signless.mlir
+@@ -20,7 +20,8 @@ func.func @stablehlo_uint8_add(%arg0: tensor<3xui8>) -> tensor<3xui8> {
+   // CHECK: %[[CST:.*]] = arith.constant dense<[0, 1, -1]> : tensor<3xi8>
+   // CHECK: %[[ADD:.*]] = stablehlo.add %arg0, %[[CST]] : tensor<3xi8>
+   // CHECK: return %[[ADD]] : tensor<3xi8>
+-  %cst = arith.constant dense<[0, 1, 255]> : tensor<3xui8>
++  %cst_signless = arith.constant dense<[0, 1, 255]> : tensor<3xi8>
++  %cst = builtin.unrealized_conversion_cast %cst_signless : tensor<3xi8> to tensor<3xui8>
+   %0 = stablehlo.add %arg0, %cst : tensor<3xui8>
+   return %0 : tensor<3xui8>
+ }
+diff --git a/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir b/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
+index 97e49e95..cc17dd80 100644
+--- a/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
++++ b/stablehlo/tests/transforms/stablehlo_legalize_quant_to_int.mlir
+@@ -95,20 +95,6 @@ func.func @uniform_quantize_and_dequantize_type_exensions(%arg0: tensor<?x?xf32,
+ 
+ // -----
+ 
+-#SV = #sparse_tensor.encoding<{ map = (d0) -> (d0 : compressed) }>
+-
+-// CHECK: #[[$SV:.*]] = #sparse_tensor.encoding<{ map = (d0) -> (d0 : compressed) }>
+-// CHECK-LABEL: func @uniform_quantize_and_dequantize_sparse_tensor_encoding
+-func.func @uniform_quantize_and_dequantize_sparse_tensor_encoding(%arg0: tensor<?xf32, #SV>) -> () {
+-  // CHECK: %[[QUANTIZED:.*]] = stablehlo.convert %[[VAL0:.*]] : (tensor<?xf32, #[[$SV]]>) -> tensor<?xi8, #[[$SV]]>
+-  %0 = stablehlo.uniform_quantize %arg0 : (tensor<?xf32, #SV>) -> tensor<?x!quant.uniform<i8:f32, 1.000000e+00:3>, #SV>
+-  // CHECK: %[[DEQUANTIZED:.*]] = chlo.broadcast_multiply %[[VAL1:.*]], %[[CONST_SCALE:.*]] : (tensor<?xf32, #[[$SV]]>, tensor<f32>) -> tensor<?xf32, #[[$SV]]>
+-  %1 = stablehlo.uniform_dequantize %0 : (tensor<?x!quant.uniform<i8:f32, 1.000000e+00:3>, #SV>) -> tensor<?xf32, #SV>
+-  return
+-}
+-
+-// -----
+-
+ // CHECK-LABEL: func @quantize_per_channel
+ func.func @quantize_per_channel(%arg0: tensor<26x26x3x2xf32>
+     ) -> tensor<26x26x3x2x!quant.uniform<i32:f32:3, {1.100000e+00:-10, 1.100000e-01:2}>> {
+diff --git a/stablehlo/transforms/ChloLegalizeToStablehlo.cpp b/stablehlo/transforms/ChloLegalizeToStablehlo.cpp
+index b21ecfc1..395ff663 100644
+--- a/stablehlo/transforms/ChloLegalizeToStablehlo.cpp
++++ b/stablehlo/transforms/ChloLegalizeToStablehlo.cpp
+@@ -3260,8 +3260,7 @@ struct ConvertTopKOp final : OpConversionPattern<mlir::chlo::TopKOp> {
+     Type elementType = operandType.getElementType();
+     mlir::stablehlo::SortOp sortOp =
+         createSortOp(&rewriter, op.getLoc(), {op.getOperand(), iotaOp},
+-                     {elementType, i32Type}, lastDimIndex,
+-                     /*isStable=*/true,
++                     {elementType, i32Type}, lastDimIndex, op.getIsStable(),
+                      /*direction=*/mlir::stablehlo::ComparisonDirection::GT);
+ 
+     // Get the sorted input and index tuple element.
+diff --git a/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp b/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
+index 44eddf65..caf4d13d 100644
+--- a/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
++++ b/stablehlo/transforms/StablehloCanonicalizeDynamism.cpp
+@@ -275,8 +275,11 @@ struct CanonicalizeRealDynamicSliceOpToDynamicSliceOpPattern
+       startIndices.push_back(startIndex0D);
+     }
+ 
+-    rewriter.replaceOpWithNewOp<DynamicSliceOp>(
+-        op, op.getType(), op.getOperand(), startIndices, sliceSizes);
++    auto dynamicSliceOp =
++        DynamicSliceOp::create(rewriter, op.getLoc(), op.getType(),
++                               op.getOperand(), startIndices, sliceSizes);
++    dynamicSliceOp->setDiscardableAttrs(op->getDiscardableAttrDictionary());
++    rewriter.replaceOp(op, dynamicSliceOp);
+     return success();
+   }
+ };
+@@ -295,8 +298,11 @@ struct CanonicalizeRealDynamicSliceOpToSliceOpPattern
+       return rewriter.notifyMatchFailure(op, "expected static limit");
+     if (!succeeded(hlo::matchInts(op.getStrides(), strides)))
+       return rewriter.notifyMatchFailure(op, "expected static strides");
+-    rewriter.replaceOpWithNewOp<SliceOp>(op, op.getType(), op.getOperand(),
+-                                         startIndices, limitIndices, strides);
++    auto sliceOp =
++        SliceOp::create(rewriter, op.getLoc(), op.getType(), op.getOperand(),
++                        startIndices, limitIndices, strides);
++    sliceOp->setDiscardableAttrs(op->getDiscardableAttrDictionary());
++    rewriter.replaceOp(op, sliceOp);
+     return success();
+   }
+ };
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp b/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
+index b676a8eb..d2aa2d7f 100644
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplification.cpp
+@@ -69,16 +69,14 @@ static bool isIotaRange(ArrayRef<int64_t> dims) {
+   });
+ }
+ 
+-bool mergeDiscardableAttributes(Value sourceValue, Value destValue) {
+-  Operation* sourceOp = sourceValue.getDefiningOp();
+-  Operation* destOp = destValue.getDefiningOp();
++bool mergeDiscardableAttributes(Operation* sourceOp, Operation* destOp) {
+   if (!sourceOp || !destOp) return false;
+ 
+   auto sourceAttrs = sourceOp->getDiscardableAttrDictionary();
+-  if (!sourceAttrs) return true;
++  if (!sourceAttrs || sourceAttrs.empty()) return true;
+ 
+   auto destAttrs = destOp->getDiscardableAttrDictionary();
+-  if (!destAttrs) {
++  if (!destAttrs || destAttrs.empty()) {
+     destOp->setDiscardableAttrs(sourceAttrs);
+     return true;
+   }
+@@ -87,16 +85,25 @@ bool mergeDiscardableAttributes(Value sourceValue, Value destValue) {
+   for (auto attr : sourceAttrs.getValue()) {
+     if (attr.getName() == "mhlo.frontend_attributes" &&
+         mergedAttrs.get("mhlo.frontend_attributes")) {
+-      // Merge frontend attributes, prioritizing source attributes.
+-      auto destFrontendAttrs =
+-          cast<DictionaryAttr>(mergedAttrs.get("mhlo.frontend_attributes"));
+-      auto sourceFrontendAttrs = cast<DictionaryAttr>(attr.getValue());
+-      NamedAttrList frontendAttrs(destFrontendAttrs);
+-      for (auto sourceAttr : sourceFrontendAttrs) {
+-        frontendAttrs.set(sourceAttr.getName(), sourceAttr.getValue());
++      // Merge frontend attributes, prioritizing source attributes except for
++      // `xla_metadata_payload`, which is set by the surviving op.
++      auto destFrontendAttrs = dyn_cast_or_null<DictionaryAttr>(
++          mergedAttrs.get("mhlo.frontend_attributes"));
++      auto sourceFrontendAttrs = dyn_cast<DictionaryAttr>(attr.getValue());
++      if (destFrontendAttrs && sourceFrontendAttrs) {
++        NamedAttrList frontendAttrs(destFrontendAttrs);
++        for (auto sourceAttr : sourceFrontendAttrs) {
++          if (sourceAttr.getName() == "xla_metadata_payload" &&
++              frontendAttrs.get("xla_metadata_payload")) {
++            continue;  // keep the surviving op's own identity
++          }
++          frontendAttrs.set(sourceAttr.getName(), sourceAttr.getValue());
++        }
++        mergedAttrs.set("mhlo.frontend_attributes",
++                        frontendAttrs.getDictionary(destOp->getContext()));
++      } else {
++        mergedAttrs.set(attr.getName(), attr.getValue());
+       }
+-      mergedAttrs.set("mhlo.frontend_attributes",
+-                      frontendAttrs.getDictionary(destOp->getContext()));
+     } else {
+       // Otherwise prioritize source attributes
+       mergedAttrs.set(attr.getName(), attr.getValue());
+@@ -107,6 +114,11 @@ bool mergeDiscardableAttributes(Value sourceValue, Value destValue) {
+   return true;
+ }
+ 
++bool mergeDiscardableAttributes(Value sourceValue, Value destValue) {
++  return mergeDiscardableAttributes(sourceValue.getDefiningOp(),
++                                    destValue.getDefiningOp());
++}
++
+ template <typename OpType>
+ struct SimplifyOpRewritePattern : OpRewritePattern<OpType> {
+   SimplifyOpRewritePattern(
+@@ -637,8 +649,12 @@ struct DynamicSliceOpToSlice : public SimplifyOpRewritePattern<DynamicSliceOp> {
+     auto sliceStrides = rewriter.getDenseI64ArrayAttr(
+         SmallVector<int64_t, 4>(inputType.getRank(), 1));
+ 
+-    rewriter.replaceOpWithNewOp<SliceOp>(dynamicSlice, input, sliceStartIndices,
+-                                         sliceLimits, sliceStrides);
++    auto sliceOp =
++        SliceOp::create(rewriter, dynamicSlice.getLoc(), input,
++                        sliceStartIndices, sliceLimits, sliceStrides);
++    mergeDiscardableAttributes(dynamicSlice.getOperation(),
++                               sliceOp.getOperation());
++    rewriter.replaceOp(dynamicSlice, sliceOp);
+     return success();
+   }
+ };
+@@ -705,9 +721,12 @@ struct RealDynamicSliceOpToDynamicSlice
+       startIndices.push_back(startIndex0D);
+     }
+ 
+-    rewriter.replaceOpWithNewOp<DynamicSliceOp>(
+-        op, op.getOperand(), startIndices,
++    auto dynamicSliceOp = DynamicSliceOp::create(
++        rewriter, op.getLoc(), op.getOperand(), startIndices,
+         rewriter.getDenseI64ArrayAttr(sliceSizes));
++    mergeDiscardableAttributes(op.getOperation(),
++                               dynamicSliceOp.getOperation());
++    rewriter.replaceOp(op, dynamicSliceOp);
+     return success();
+   }
+ };
+diff --git a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+index 66539ab0..a255799d 100644
+--- a/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
++++ b/stablehlo/transforms/optimization/StablehloAggressiveSimplificationPatterns.td
+@@ -550,16 +550,18 @@ def PadOp_RemoveNoop
+ //       -> slice(X, start, limit, strides)
+ //          [if start, limit, strides are all constants]
+ def RealDynamicSliceOp_ReplaceWithSlice
+-  : Pat<(StableHLO_RealDynamicSliceOp
++  : Pat<(StableHLO_RealDynamicSliceOp:$op
+             $operand,
+             (ConstantLikeMatcher DenseIntElementsAttr:$start_indices),
+             (ConstantLikeMatcher DenseIntElementsAttr:$limit_indices),
+             (ConstantLikeMatcher DenseIntElementsAttr:$strides)),
+-        (StableHLO_SliceOp
++        (StableHLO_SliceOp:$new_op
+             $operand,
+             (ConvertToI64Array $start_indices),
+             (ConvertToI64Array $limit_indices),
+-            (ConvertToI64Array $strides))>;
++            (ConvertToI64Array $strides)),
++        [],
++        [(MergeDiscardableAttributes $op, $new_op)]>;
+ 
+ ////////
+ // RealOp
+@@ -695,4 +697,3 @@ def XorOp_RemoveNoop
+ 
+ 
+ 
+-
+diff --git a/third_party/llvm/lit_test.patch b/third_party/llvm/lit_test.patch
+index ea7e669f..b2942f41 100644
+--- a/third_party/llvm/lit_test.patch
++++ b/third_party/llvm/lit_test.patch
+@@ -1,15 +1,14 @@
+ diff --git a/utils/bazel/llvm-project-overlay/llvm/lit_test.bzl b/utils/bazel/llvm-project-overlay/llvm/lit_test.bzl
+-index 64528f28492f..a573750d9322 100644
+ --- a/utils/bazel/llvm-project-overlay/llvm/lit_test.bzl
+ +++ b/utils/bazel/llvm-project-overlay/llvm/lit_test.bzl
+-@@ -34,7 +34,9 @@ def lit_test(
+-     data = data or []
+-     deps = deps or []
++@@ -204,7 +204,9 @@ def lit_test(
++
++     main = Label("//llvm/utils/lit:lit.py")
+      py_test(
+ -        name = name,
+ +        # Prevents creation of the files with identical names located in different
+ +        # directories on Windows platform.
+ +        name = name.replace("/", "_"),
+-         srcs = [Label("//llvm:lit")],
+-         main = Label("//llvm:utils/lit/lit.py"),
+-         args = args + ["-v"] + ["$(execpath %s)" % src for src in srcs],
+\ No newline at end of file
++         srcs = [main],
++         main = main,
++         args = args + ["-v"] + ["$(rootpath %s)" % src for src in srcs],
+diff --git a/third_party/llvm/llvm.BUILD b/third_party/llvm/llvm.BUILD
+index e69de29b..06f6c08d 100644
+--- a/third_party/llvm/llvm.BUILD
++++ b/third_party/llvm/llvm.BUILD
+@@ -0,0 +1,14 @@
++# Copyright 2026 The TensorFlow Authors. All Rights Reserved.
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++# ==============================================================================
+diff --git a/third_party/llvm/toolchains.patch b/third_party/llvm/toolchains.patch
+index 73468a42..0af49635 100644
+--- a/third_party/llvm/toolchains.patch
++++ b/third_party/llvm/toolchains.patch
+@@ -8,32 +8,32 @@ index 9affa75801b7..2f681c82c298 100644
+  
+ +config_setting(
+ +    name = "macos_arm64",
+-+    values = {
+-+        "apple_platform_type": "macos",
+-+        "cpu": "darwin_arm64",
+-+    },
+++    constraint_values = [
+++        "@platforms//os:macos",
+++        "@platforms//cpu:aarch64",
+++    ],
+ +)
+ +
+ +config_setting(
+ +    name = "macos_x86_64_default",
+-+    values = {
+-+        "apple_platform_type": "macos",
+-+        "cpu": "darwin",
+-+    },
+++    constraint_values = [
+++        "@platforms//os:macos",
+++        "@platforms//cpu:x86_64",
+++    ],
+ +)
+ +
+-+py_library(
+++alias(
+ +    name = "lit_lib",
+++    actual = "//llvm/utils/lit:lit",
+ +    testonly = True,
+-+    srcs = ["utils/lit/lit.py"] + glob(["utils/lit/lit/**/*.py"]),
+ +)
+ +
+ +config_setting(
+ +    name = "macos_x86_64",
+-+    values = {
+-+        "apple_platform_type": "macos",
+-+        "cpu": "darwin_x86_64",
+-+    },
+++    constraint_values = [
+++        "@platforms//os:macos",
+++        "@platforms//cpu:x86_64",
+++    ],
+ +)
+ +
+  config_setting(
+diff --git a/third_party/llvm/workspace.bzl b/third_party/llvm/workspace.bzl
+index c5416f12..8e118acf 100644
+--- a/third_party/llvm/workspace.bzl
++++ b/third_party/llvm/workspace.bzl
+@@ -4,8 +4,8 @@ load("//third_party:repo.bzl", "tf_http_archive")
+ 
+ def repo(name):
+     """Imports LLVM."""
+-    LLVM_COMMIT = "b713aaedb6eedd7d20f666038d945e50eafd4c27"
+-    LLVM_SHA256 = "849628d94c17e4c9a236e0135afb03141258fd32cf902d7e0a2500ba94b1bd47"
++    LLVM_COMMIT = "6d1ace547c9f9ecf7df9ab87e2db74b5bd3f199d"
++    LLVM_SHA256 = "c8e26643bc0736f486f1a8a588622f88cef95ba242f80a63fe9ad7ae65bac200"
+ 
+     tf_http_archive(
+         name = name,
+@@ -20,6 +20,7 @@ def repo(name):
+             "//third_party/llvm:generated.patch",  # Autogenerated, don't remove.
+             "//third_party/llvm:b514740398.patch",
+             "//third_party/llvm:build.patch",
++            "//third_party/llvm:platforms_config.patch",
+             "//third_party/llvm:toolchains.patch",
+             "//third_party/llvm:lit_test.patch",
+             "//third_party/llvm:run_lit.patch",

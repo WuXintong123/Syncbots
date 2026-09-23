@@ -1,0 +1,36 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 6a1df57c..ff4f0d77 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-ac9049df7e62e2ca4dc5d103593b51639b5715e3
++799e9053641a6478d3144866a97737b37b87c260
+diff --git a/stablehlo/tests/ops_stablehlo_quantized.mlir b/stablehlo/tests/ops_stablehlo_quantized.mlir
+index 0d857794..d4de11b2 100644
+--- a/stablehlo/tests/ops_stablehlo_quantized.mlir
++++ b/stablehlo/tests/ops_stablehlo_quantized.mlir
+@@ -1338,16 +1338,20 @@ func.func @quantized_element_type_c8(%arg0: tensor<1x2x!quant.uniform<i8<-128:12
+ 
+ // -----
+ 
+-// expected-error@+1 {{scale out of expressed type range}}
+-func.func @quantized_element_type_c6(%arg0: tensor<1x2x!quant.uniform<i4:f16, 10.550400e+04>>) {
++func.func @quantized_element_type_c6(
++  %arg0: tensor<1x2x!quant.uniform<i4:f16, 10.550400e+04>>)
++// expected-error@-1 {{scale out of expressed type range}}
++{
+    %0 = stablehlo.add %arg0,  %arg0 : tensor<1x2x!quant.uniform<i4:f16, 10.550400e+04>>
+    func.return
+ }
+ 
+ // -----
+ 
+-// expected-error@+1 {{scale out of expressed type range}}
+-func.func @quantized_element_type_c6(%arg0: tensor<1x2x!quant.uniform<i4:f16, 4.960464e-08>>) {
++func.func @quantized_element_type_c6(
++  %arg0: tensor<1x2x!quant.uniform<i4:f16, 4.960464e-08>>)
++// expected-error@-1 {{scale out of expressed type range}}
++{
+    %0 = stablehlo.add %arg0,  %arg0 : tensor<1x2x!quant.uniform<i4:f16, 4.960464e-08>>
+    func.return
+ }

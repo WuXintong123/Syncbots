@@ -1,0 +1,26 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/SpecializeEncodings.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/SpecializeEncodings.cpp
+index 6e85ab99b8..dcea051611 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/SpecializeEncodings.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/SpecializeEncodings.cpp
+@@ -52,7 +52,7 @@ SmallVector<const T *> gatherUsedDialectInterfaces(mlir::ModuleOp moduleOp) {
+ 
+   // NOTE: to ensure deterministic output we sort the result so that imports are
+   // always added in a consistent order.
+-  auto results = llvm::to_vector_of<const T *, 4>(resultSet);
++  auto results = llvm::to_vector_of<const T *>(resultSet);
+   llvm::sort(
+       results, +[](const T *a, const T *b) {
+         return a->getDialect()->getNamespace().compare(
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Transforms/Conversion.cpp b/compiler/src/iree/compiler/Dialect/VM/Transforms/Conversion.cpp
+index 15dcca761a..cbc7f3e1ad 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Transforms/Conversion.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Transforms/Conversion.cpp
+@@ -67,7 +67,7 @@ gatherUsedDialectInterfaces(mlir::ModuleOp moduleOp) {
+ 
+   // NOTE: to ensure deterministic output we sort the result so that imports are
+   // always added in a consistent order.
+-  auto results = llvm::to_vector_of<const T *, 4>(resultSet);
++  auto results = llvm::to_vector_of<const T *>(resultSet);
+   llvm::sort(
+       results, +[](const T *a, const T *b) {
+         return a->getDialect()->getNamespace().compare(

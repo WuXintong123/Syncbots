@@ -1,0 +1,98 @@
+{
+  "instance_id": "openxla__stablehlo-63246aea4a03",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "63246aea4a0310274d1eaebe1ec150a63e935a28",
+  "parent_commit": "56aa7870abf85bd161061edf758f91c812e01d59",
+  "llvm_hash_before": "0078cf79adc2f24a168bc774cba1f39dda5e3752",
+  "llvm_hash_after": "c60f24dca96dad44afc60df3fcb80997737b6306",
+  "tool": "codex",
+  "test_category": "category2",
+  "prompt_profile": "minimal-no-skill-v1",
+  "skill_enabled": false,
+  "disabled_skills": [
+    "skills/upgrade-llvm-dependencies/SKILL.md"
+  ],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "no_knowledge_compile_driver",
+  "knowledge_enabled": false,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "none",
+  "knowledge_mcp_server": "",
+  "knowledge_mcp_tool": "",
+  "knowledge_mcp_calls": 0,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc \"apply_patch <<'PATCH'\n*** Begin Patch\n*** Update File: stablehlo/transforms/conversions/TypeConversion.cpp\n@@\n-  addArgumentMaterialization(materializeCastFromIllegal);\n   addSourceMaterialization(materializeCastToIllegal);\n   addTargetMaterialization(materializeCastFromIllegal);\n }\n*** Update File: stablehlo/conversions/linalg/transforms/TypeConversion.cpp\n@@\n LinalgTypeConverter::LinalgTypeConverter() : RemoveSignTypeConverter() {\n-  addArgumentMaterialization(scalarToTensor);\n   addSourceMaterialization(scalarToTensor);\n   addTargetMaterialization(scalarToTensor);\n }\n*** Update File: stablehlo/dialect/VhloAttrs.td\n@@\n-  let parameters = (ins \\\"mlir::Type\\\":\"'$type, \"APInt\":$value);\n+  let parameters = (ins \"mlir::Type\":$type, APIntParameter<\"\">:$value);\n*** End Patch\nPATCH\ncmake --build build'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 3,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api2-noniree-20260918-103916/openxla__stablehlo/three-way-mcp-v3/category2/openxla__stablehlo-63246aea4a03/validation_events.jsonl",
+    "wrapper_build_attempts": 3
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api2-noniree-20260918-103916/openxla__stablehlo/three-way-mcp-v3/category2/openxla__stablehlo-63246aea4a03/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "build_tools/llvm_version.txt",
+    "stablehlo/conversions/linalg/transforms/TypeConversion.cpp",
+    "stablehlo/dialect/VhloAttrs.td",
+    "stablehlo/transforms/conversions/TypeConversion.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api2-noniree-20260918-103916/openxla__stablehlo/three-way-mcp-v3/category2/openxla__stablehlo-63246aea4a03",
+  "diff_stat": {
+    "total": {
+      "insertions": 2,
+      "deletions": 4,
+      "files_changed": 4
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/linalg/transforms/TypeConversion.cpp": {
+        "insertions": 0,
+        "deletions": 1
+      },
+      "stablehlo/dialect/VhloAttrs.td": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/transforms/conversions/TypeConversion.cpp": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "FAILED: stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o \n/usr/bin/clang++-19 -DGTEST_HAS_RTTI=0 -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/stablehlo/llvm-project/llvm/include -Iexternal/repos/stablehlo/llvm-build/include -Iexternal/repos/stablehlo/llvm-project/mlir/include -Iexternal/repos/stablehlo/llvm-build/tools/mlir/include -Iexternal/repos/stablehlo -Iexternal/repos/stablehlo/build -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Werror=unguarded-availability-new -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wmissing-field-initializers -Wimplicit-fallthrough -Wcovered-switch-default -Wno-noexcept-type -Wnon-virtual-dtor -Wdelete-non-virtual-dtor -Wsuggest-override -Wstring-conversion -Wmisleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=gnu++17   -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o -MF stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o.d -o stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o -c external/repos/stablehlo/stablehlo/dialect/VhloTypes.cpp\nexternal/repos/stablehlo/stablehlo/dialect/VhloTypes.cpp:336:3: error: use of undeclared identifier 'addArgumentMaterialization'; did you mean 'addTargetMaterialization'?\n  336 |   addArgumentMaterialization(materializeIllegalCast);\n      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~\n      |   addTargetMaterialization\n...\n  211 |   void addTargetMaterialization(FnT &&callback) {\n      |        ^\nexternal/repos/stablehlo/stablehlo/dialect/VhloTypes.cpp:336:3: error: cannot refer to member 'addTargetMaterialization' in 'mlir::vhlo::VhloTypeConverter' with '->'\n  336 |   addArgumentMaterialization(materializeIllegalCast);\n      |   ^\nexternal/repos/stablehlo/llvm-project/mlir/include/mlir/Transforms/DialectConversion.h:211:8: note: member 'addTargetMaterialization' declared here\n...\n[27/107] Building CXX object stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o\nFAILED: stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o \n/usr/bin/clang++-19 -DGTEST_HAS_RTTI=0 -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/stablehlo/llvm-project/llvm/include -Iexternal/repos/stablehlo/llvm-build/include -Iexternal/repos/stablehlo/llvm-project/mlir/include -Iexternal/repos/stablehlo/llvm-build/tools/mlir/include -Iexternal/repos/stablehlo -Iexternal/repos/stablehlo/build -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -Werror=unguarded-availability-new -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wmissing-field-initializers -Wimplicit-fallthrough -Wcovered-switch-default -Wno-noexcept-type -Wnon-virtual-dtor -Wdelete-non-virtual-dtor -Wsuggest-override -Wstring-conversion -Wmisleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=gnu++17   -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o -MF stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o.d -o stablehlo/dialect/CMakeFiles/obj.VhloTypes.dir/VhloTypes.cpp.o -c external/repos/stablehlo/stablehlo/dialect/VhloTypes.cpp\nexternal/repos/stablehlo/stablehlo/dialect/VhloTypes.cpp:336:3: error: use of undeclared identifier 'addArgumentMaterialization'; did you mean 'addTargetMaterialization'?\n...\n[73/107] Building CXX object stablehlo/dialect/CMakeFiles/obj.ChloOps.dir/ChloOps.cpp.o\n[74/107] Building CXX object stablehlo/tools/CMakeFiles/stablehlo-lsp-server.dir/StablehloLspServerMain.cpp.o\n[75/107] Building CXX object stablehlo/tools/CMakeFiles/stablehlo-translate.dir/StablehloTranslateMain.cpp.o\n[76/107] Building CXX object stablehlo/tools/CMakeFiles/stablehlo-opt.dir/StablehloOptMain.cpp.o\n[77/107] Building CXX object stablehlo/dialect/CMakeFiles/obj.VhloOps.dir/VhloOps.cpp.o\n[78/107] Building CXX object stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o\nIn file included from external/repos/stablehlo/stablehlo/dialect/StablehloOps.cpp:2969:\nexternal/repos/stablehlo/build/stablehlo/dialect/StablehloOps.cpp.inc:322:30: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]\n  322 | static ::llvm::LogicalResult __mlir_ods_local_type_constraint_StablehloOps19(\n      |                              ^\nexternal/repos/stablehlo/build/stablehlo/dialect/StablehloOps.cpp.inc:437:30: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]\n  437 | static ::llvm::LogicalResult __mlir_ods_local_type_constraint_StablehloOps30(\n      |                              ^\nexternal/repos/stablehlo/build/stablehlo/dialect/StablehloOps.cpp.inc:447:30: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]\n  447 | static ::llvm::LogicalResult __mlir_ods_local_type_constraint_StablehloOps31(\n      |            ",
+  "start_time": "2026-09-18T20:00:26.617679+08:00",
+  "end_time": "2026-09-18T20:22:56.669941+08:00",
+  "duration_sec": 1350.05
+}

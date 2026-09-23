@@ -1,0 +1,70 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 706b66d1..f6889ecf 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-fd9a882ce31cb0a53dba63528c15d76f088854b7
++e739ce2e10e60a2f3363b1ba26c388c7d7aa7bd4
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+index 1da27dbe..858e8498 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
++++ b/stablehlo/conversions/tosa/transforms/StablehloQuantLegalizeToTosaRescale.cpp
+@@ -44,7 +44,8 @@ namespace {
+ Value buildRescale(PatternRewriter &rewriter, Location loc,
+                    ShapedType outputType, Value inputVal, int32_t multiplier,
+                    int32_t shift, int64_t inputZp, int64_t outputZp,
+-                   bool doubleRound, bool scale32, bool perChannel) {
++                   bool doubleRound, bool scale32, bool perChannel,
++                   bool inputUnsigned, bool outputUnsigned) {
+   auto rescale_op = rewriter.create<RescaleOp>(
+       loc, outputType, inputVal,
+       rewriter.getI32IntegerAttr(static_cast<int32_t>(inputZp)),
+@@ -52,7 +53,8 @@ Value buildRescale(PatternRewriter &rewriter, Location loc,
+       rewriter.getDenseI32ArrayAttr({multiplier}),
+       rewriter.getDenseI8ArrayAttr({static_cast<int8_t>(shift)}),
+       rewriter.getBoolAttr(scale32), rewriter.getBoolAttr(doubleRound),
+-      rewriter.getBoolAttr(perChannel));
++      rewriter.getBoolAttr(perChannel), rewriter.getBoolAttr(inputUnsigned),
++      rewriter.getBoolAttr(outputUnsigned));
+ 
+   return rescale_op.getResult();
+ }
+@@ -62,6 +64,7 @@ Value buildRescaleToInt32(PatternRewriter &rewriter, Location loc,
+                           Value inputVal, double inputScale, int64_t inputZp) {
+   auto inputType = cast<ShapedType>(inputVal.getType());
+   auto outputType = inputType.clone(rewriter.getI32Type());
++  auto inputQType = cast<quant::UniformQuantizedType>(inputType.getElementType());
+ 
+   const int32_t scaleWidth = 32;
+   int32_t multiplier, shift;
+@@ -72,7 +75,9 @@ Value buildRescaleToInt32(PatternRewriter &rewriter, Location loc,
+                       /*output_zp=*/0,
+                       /*doubleRound=*/false,
+                       /*scale32=*/true,
+-                      /*perChannel=*/false);
++                      /*perChannel=*/false,
++                      /*inputUnsigned=*/!inputQType.isSigned(),
++                      /*outputUnsigned=*/false);
+ }
+ 
+ // Creates TOSA rescale op with int32 input
+@@ -84,6 +89,8 @@ Value buildRescaleFromInt32(PatternRewriter &rewriter, Location loc,
+   (void)inputType;
+   assert(inputType.getElementType().isInteger(32) &&
+          "expected rescale input element type to be i32");
++  auto outputQType =
++      cast<quant::UniformQuantizedType>(outputType.getElementType());
+ 
+   const int32_t scaleWidth = 32;
+   int32_t multiplier, shift;
+@@ -93,7 +100,9 @@ Value buildRescaleFromInt32(PatternRewriter &rewriter, Location loc,
+                       /*input_zp=*/0, outputZp,
+                       /*doubleRound=*/false,
+                       /*scale32=*/true,
+-                      /*perChannel=*/false);
++                      /*perChannel=*/false,
++                      /*inputUnsigned=*/false,
++                      /*outputUnsigned=*/!outputQType.isSigned());
+ }
+ 
+ using UnaryRescaleScalesFn =

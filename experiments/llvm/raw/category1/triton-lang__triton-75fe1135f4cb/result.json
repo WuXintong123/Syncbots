@@ -1,0 +1,81 @@
+{
+  "instance_id": "triton-lang__triton-75fe1135f4cb",
+  "repo": "triton-lang/triton",
+  "commit_hash": "75fe1135f4cbc7fefff02b6cf497d340fbc7d9cc",
+  "parent_commit": "8297f8ccdb2d6a7fe314408d8299f1e49244cb3e",
+  "llvm_hash_before": "3c709802d31b5bc5ed3af8284b40593ff39b9eec",
+  "llvm_hash_after": "e12cbd8339b89563059c2bb2a312579b652560d0",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"git status --short && printf '\\\\n-- branch --\\\\n' && git branch --show-current && printf '\\\\n-- head --\\\\n' && git rev-parse HEAD && printf '\\\\n-- anchor --\\\\n' && cat cmake/llvm-hash.txt && printf '\\\\n-- operations --\\\\n' && test \"'! -e .git/MERGE_HEAD && test ! -e .git/CHERRY_PICK_HEAD && test ! -e .git/REVERT_HEAD && echo none'",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "cmake/llvm-hash.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/triton-lang__triton/three-way-mcp-v3/category1/triton-lang__triton-75fe1135f4cb",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 1,
+      "files_changed": 1
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "  In file included from external/repos/triton/llvm-project/mlir/include/mlir/Rewrite/FrozenRewritePatternSet.h:12:\n  In file included from external/repos/triton/llvm-project/mlir/include/mlir/IR/PatternMatch.h:12:\n  external/repos/triton/llvm-project/mlir/include/mlir/IR/Builders.h:506:11: error: no matching member function for call to 'build'\n    506 |     OpTy::build(*this, state, std::forward<Args>(args)...);\n        |     ~~~~~~^~~~~\n  external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp:680:41: note: in instantiation of function template specialization 'mlir::OpBuilder::create<mlir::ROCDL::GlobalLoadLDSOp, mlir::Value &, mlir::Value &, mlir::Value &, mlir::Value, mlir::Value &, std::nullptr_t, std::nullptr_t, std::nullptr_t>' requested here\n...\n  In file included from external/repos/triton/llvm-project/mlir/include/mlir/Rewrite/FrozenRewritePatternSet.h:12:\n  In file included from external/repos/triton/llvm-project/mlir/include/mlir/IR/PatternMatch.h:12:\n  external/repos/triton/llvm-project/mlir/include/mlir/IR/Builders.h:506:11: error: no matching member function for call to 'build'\n    506 |     OpTy::build(*this, state, std::forward<Args>(args)...);\n        |     ~~~~~~^~~~~\n  external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp:680:41: note: in instantiation of function template specialization 'mlir::OpBuilder::create<mlir::ROCDL::GlobalLoadLDSOp, mlir::Value &, mlir::Value &, mlir::Value &, mlir::Value, mlir::Value &, std::nullptr_t, std::nullptr_t, std::nullptr_t>' requested here\n...\n  [296/346] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o\n  FAILED: [code=1] third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o\n  /usr/bin/clang++ -DGTEST_HAS_RTTI=0 -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUToLLVM -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o -MF third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o.d -o third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o -c external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp\n  In file included from external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp:1:\n...\n  [9/16] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o\n  FAILED: [code=1] third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o\n  /usr/bin/clang++ -DGTEST_HAS_RTTI=0 -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/lib/TritonAMDGPUToLLVM -Iexternal/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM -Iexternal/repos/triton/include -Iexternal/repos/triton/. -Iexternal/repos/triton/llvm-project/mlir/include -Iexternal/repos/triton/.llvm-project/build/tools/mlir/include -Iexternal/repos/triton/llvm-project/llvm/include -Iexternal/repos/triton/.llvm-project/build/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/include -Iexternal/repos/triton/third_party -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party -Iexternal/repos/triton/python/src -Iexternal/repos/triton/third_party/amd/include -Iexternal/repos/triton/build/cmake.linux-x86_64-cpython-3.11/third_party/amd/include -D__STDC_FORMAT_MACROS  -fPIC -std=gnu++17 -Werror -Wno-covered-switch-default -fvisibility=hidden -O2 -g -std=gnu++17  -fno-exceptions -funwind-tables -fno-rtti -MD -MT third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o -MF third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o.d -o third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o -c external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp\n  In file included from external/repos/triton/third_party/amd/lib/TritonAMDGPUToLLVM/LoadStoreOpToLLVM.cpp:1:\n...\n  subprocess.CalledProcessError: Command '['cmake', '--build', '.', '--config', 'TritonRelBuildWithAsserts', '-j384']' returned non-zero exit status 1.\n  An error occurred when building editable wheel for triton.\n  See debugging tips in: https://setuptools.pypa.io/en/latest/userguide/development_mode.html#debugging-tips\n  error: subprocess-exited-with-error\n  \n  × Building editable for triton (pyproject.toml) did not run successfully.\n  │ exit code: 1\n  ╰─> No available output.\n  \n  note: This error originates from a subprocess, and is lik",
+  "start_time": "2026-09-20T20:00:42.988281+08:00",
+  "end_time": "2026-09-20T20:06:49.063379+08:00",
+  "duration_sec": 366.08
+}

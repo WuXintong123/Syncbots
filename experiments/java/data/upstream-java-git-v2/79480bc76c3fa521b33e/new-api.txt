@@ -1,0 +1,1196 @@
+
+// hamcrest/src/main/java/org/hamcrest/BaseDescription.java
+public abstract class BaseDescription implements Description
+package org.hamcrest;
+@Override
+    public Description appendText(String text)
+@Override
+    public Description appendDescriptionOf(SelfDescribing value)
+@Override
+    public Description appendValue(Object value)
+@SafeVarargs
+    @Override
+    public final <T> Description appendValueList(String start, String separator, String end, T... values)
+@Override
+    public <T> Description appendValueList(String start, String separator, String end, Iterable<T> values)
+@Override
+    public Description appendList(String start, String separator, String end, Iterable<? extends SelfDescribing> values)
+protected void append(String str)
+protected abstract void append(char c);
+
+// hamcrest/src/main/java/org/hamcrest/BaseMatcher.java
+public abstract class BaseMatcher<T> implements Matcher<T>
+package org.hamcrest;
+@Override
+    @Deprecated
+    public final void _dont_implement_Matcher___instead_extend_BaseMatcher_()
+@Override
+    public void describeMismatch(Object item, Description description)
+@Override
+    public String toString()
+protected static boolean isNotNull(Object actual, Description mismatch)
+
+// hamcrest/src/main/java/org/hamcrest/Condition.java
+public abstract class Condition<T>
+package org.hamcrest;
+public static final NotMatched<Object> NOT_MATCHED = new NotMatched<Object>();
+public interface Step<I, O>
+package org.hamcrest;
+Condition<O> apply(I value, Description mismatch);
+public abstract boolean matching(Matcher<T> match, String message);
+public abstract <U> Condition<U> and(Step<? super T, U> mapping);
+public final boolean matching(Matcher<T> match)
+public final <U> Condition<U> then(Step<? super T, U> mapping)
+@SuppressWarnings("unchecked")
+    public static <T> Condition<T> notMatched()
+public static <T> Condition<T> matched(final T theValue, final Description mismatch)
+
+// hamcrest/src/main/java/org/hamcrest/CoreMatchers.java
+@SuppressWarnings("UnusedDeclaration")
+public class CoreMatchers
+package org.hamcrest;
+public static <T> org.hamcrest.Matcher<T> allOf(java.lang.Iterable<org.hamcrest.Matcher<? super T>> matchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T>... matchers)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(java.lang.Iterable<org.hamcrest.Matcher<? super T>> matchers)
+@SafeVarargs
+  public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T>... matchers)
+public static <LHS> org.hamcrest.core.CombinableMatcher.CombinableBothMatcher<LHS> both(org.hamcrest.Matcher<? super LHS> matcher)
+public static <LHS> org.hamcrest.core.CombinableMatcher.CombinableEitherMatcher<LHS> either(org.hamcrest.Matcher<? super LHS> matcher)
+public static <T> org.hamcrest.Matcher<T> describedAs(java.lang.String description, org.hamcrest.Matcher<T> matcher, java.lang.Object... values)
+public static <U> org.hamcrest.Matcher<java.lang.Iterable<? extends U>> everyItem(org.hamcrest.Matcher<U> itemMatcher)
+public static <T> org.hamcrest.Matcher<T> is(org.hamcrest.Matcher<T> matcher)
+public static <T> org.hamcrest.Matcher<T> is(T value)
+public static <T> org.hamcrest.Matcher<T> isA(java.lang.Class<T> type)
+public static org.hamcrest.Matcher<java.lang.Object> anything()
+public static org.hamcrest.Matcher<java.lang.Object> anything(java.lang.String description)
+public static <T> org.hamcrest.Matcher<java.lang.Iterable<? super T>> hasItem(org.hamcrest.Matcher<? super T> itemMatcher)
+public static <T> org.hamcrest.Matcher<java.lang.Iterable<? super T>> hasItem(T item)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<T>> hasItems(org.hamcrest.Matcher<? super T>... itemMatchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<T>> hasItems(T... items)
+public static <T> org.hamcrest.Matcher<T> equalTo(T operand)
+public static org.hamcrest.Matcher<java.lang.Object> equalToObject(java.lang.Object operand)
+public static <T> org.hamcrest.Matcher<T> any(java.lang.Class<T> type)
+public static <T> org.hamcrest.Matcher<T> instanceOf(java.lang.Class<?> type)
+public static <T> org.hamcrest.Matcher<T> not(org.hamcrest.Matcher<T> matcher)
+public static <T> org.hamcrest.Matcher<T> not(T value)
+public static org.hamcrest.Matcher<java.lang.Object> notNullValue()
+public static <T> org.hamcrest.Matcher<T> notNullValue(java.lang.Class<T> type)
+public static org.hamcrest.Matcher<java.lang.Object> nullValue()
+public static <T> org.hamcrest.Matcher<T> nullValue(java.lang.Class<T> type)
+public static <T> org.hamcrest.Matcher<T> sameInstance(T target)
+public static <T> org.hamcrest.Matcher<T> theInstance(T target)
+public static org.hamcrest.Matcher<java.lang.String> containsString(java.lang.String substring)
+public static org.hamcrest.Matcher<java.lang.String> containsStringIgnoringCase(java.lang.String substring)
+public static org.hamcrest.Matcher<java.lang.String> startsWith(java.lang.String prefix)
+public static org.hamcrest.Matcher<java.lang.String> startsWithIgnoringCase(java.lang.String prefix)
+public static org.hamcrest.Matcher<java.lang.String> endsWith(java.lang.String suffix)
+public static org.hamcrest.Matcher<java.lang.String> endsWithIgnoringCase(java.lang.String suffix)
+
+// hamcrest/src/main/java/org/hamcrest/CustomMatcher.java
+public abstract class CustomMatcher<T> extends BaseMatcher<T>
+package org.hamcrest;
+public CustomMatcher(String description)
+@Override
+    public final void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/CustomTypeSafeMatcher.java
+public abstract class CustomTypeSafeMatcher<T> extends TypeSafeMatcher<T>
+package org.hamcrest;
+public CustomTypeSafeMatcher(String description)
+@Override
+    public final void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/Description.java
+public interface Description
+package org.hamcrest;
+static final Description NONE = new NullDescription();
+Description appendText(String text);
+Description appendDescriptionOf(SelfDescribing value);
+Description appendValue(Object value);
+<T> Description appendValueList(String start, String separator, String end,
+                                    T... values);
+<T> Description appendValueList(String start, String separator, String end,
+                                    Iterable<T> values);
+Description appendList(String start, String separator, String end,
+                           Iterable<? extends SelfDescribing> values);
+public static final class NullDescription implements Description
+package org.hamcrest;
+@Override
+      public Description appendDescriptionOf(SelfDescribing value)
+@Override
+      public Description appendList(String start, String separator,
+          String end, Iterable<? extends SelfDescribing> values)
+@Override
+      public Description appendText(String text)
+@Override
+      public Description appendValue(Object value)
+@Override
+      public <T> Description appendValueList(String start, String separator,
+          String end, T... values)
+@Override
+      public <T> Description appendValueList(String start, String separator,
+          String end, Iterable<T> values)
+@Override
+        public String toString()
+
+// hamcrest/src/main/java/org/hamcrest/DiagnosingMatcher.java
+public abstract class DiagnosingMatcher<T> extends BaseMatcher<T>
+package org.hamcrest;
+@Override
+    public final boolean matches(Object item)
+@Override
+    public final void describeMismatch(Object item, Description mismatchDescription)
+protected abstract boolean matches(Object item, Description mismatchDescription);
+
+// hamcrest/src/main/java/org/hamcrest/FeatureMatcher.java
+public abstract class FeatureMatcher<T, U> extends TypeSafeDiagnosingMatcher<T>
+package org.hamcrest;
+public FeatureMatcher(Matcher<? super U> subMatcher, String featureDescription, String featureName)
+protected abstract U featureValueOf(T actual);
+@Override
+  protected boolean matchesSafely(T actual, Description mismatch)
+@Override
+  public final void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/Matcher.java
+public interface Matcher<T> extends SelfDescribing
+package org.hamcrest;
+boolean matches(Object actual);
+void describeMismatch(Object actual, Description mismatchDescription);
+@Deprecated
+    void _dont_implement_Matcher___instead_extend_BaseMatcher_();
+
+// hamcrest/src/main/java/org/hamcrest/MatcherAssert.java
+public class MatcherAssert
+package org.hamcrest;
+public static <T> void assertThat(T actual, Matcher<? super T> matcher)
+public static <T> void assertThat(String reason, T actual, Matcher<? super T> matcher)
+public static void assertThat(String reason, boolean assertion)
+
+// hamcrest/src/main/java/org/hamcrest/Matchers.java
+@SuppressWarnings({"unused", "WeakerAccess"})
+public class Matchers
+package org.hamcrest;
+public static <T> org.hamcrest.Matcher<T> allOf(java.lang.Iterable<org.hamcrest.Matcher<? super T>> matchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T>... matchers)
+public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second)
+public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third)
+public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth)
+public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth, org.hamcrest.Matcher<? super T> fifth)
+public static <T> org.hamcrest.Matcher<T> allOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth, org.hamcrest.Matcher<? super T> fifth, org.hamcrest.Matcher<? super T> sixth)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(java.lang.Iterable<org.hamcrest.Matcher<? super T>> matchers)
+@SafeVarargs
+  public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T>... matchers)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth, org.hamcrest.Matcher<? super T> fifth)
+public static <T> org.hamcrest.core.AnyOf<T> anyOf(org.hamcrest.Matcher<? super T> first, org.hamcrest.Matcher<? super T> second, org.hamcrest.Matcher<? super T> third, org.hamcrest.Matcher<? super T> fourth, org.hamcrest.Matcher<? super T> fifth, org.hamcrest.Matcher<? super T> sixth)
+public static <LHS> org.hamcrest.core.CombinableMatcher.CombinableBothMatcher<LHS> both(org.hamcrest.Matcher<? super LHS> matcher)
+public static <LHS> org.hamcrest.core.CombinableMatcher.CombinableEitherMatcher<LHS> either(org.hamcrest.Matcher<? super LHS> matcher)
+public static <T> org.hamcrest.Matcher<T> describedAs(java.lang.String description, org.hamcrest.Matcher<T> matcher, java.lang.Object... values)
+public static <U> org.hamcrest.Matcher<java.lang.Iterable<? extends U>> everyItem(org.hamcrest.Matcher<U> itemMatcher)
+public static <T> org.hamcrest.Matcher<T> is(org.hamcrest.Matcher<T> matcher)
+public static <T> org.hamcrest.Matcher<T> is(T value)
+public static <T> org.hamcrest.Matcher<T> isA(java.lang.Class<?> type)
+public static org.hamcrest.Matcher<java.lang.Object> anything()
+public static org.hamcrest.Matcher<java.lang.Object> anything(java.lang.String description)
+public static <T> org.hamcrest.Matcher<java.lang.Iterable<? super T>> hasItem(org.hamcrest.Matcher<? super T> itemMatcher)
+public static <T> org.hamcrest.Matcher<java.lang.Iterable<? super T>> hasItem(T item)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<T>> hasItems(org.hamcrest.Matcher<? super T>... itemMatchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<T>> hasItems(T... items)
+public static <T> org.hamcrest.Matcher<T> equalTo(T operand)
+public static org.hamcrest.Matcher<java.lang.Object> equalToObject(java.lang.Object operand)
+public static <T> org.hamcrest.Matcher<T> any(java.lang.Class<T> type)
+public static <T> org.hamcrest.Matcher<T> instanceOf(java.lang.Class<?> type)
+public static <T> org.hamcrest.Matcher<T> not(org.hamcrest.Matcher<T> matcher)
+public static <T> org.hamcrest.Matcher<T> not(T value)
+public static org.hamcrest.Matcher<java.lang.Object> notNullValue()
+public static <T> org.hamcrest.Matcher<T> notNullValue(java.lang.Class<T> type)
+public static org.hamcrest.Matcher<java.lang.Object> nullValue()
+public static <T> org.hamcrest.Matcher<T> nullValue(java.lang.Class<T> type)
+public static <T> org.hamcrest.Matcher<T> sameInstance(T target)
+public static <T> org.hamcrest.Matcher<T> theInstance(T target)
+public static Matcher<java.lang.String> containsString(java.lang.String substring)
+public static Matcher<java.lang.String> containsStringIgnoringCase(java.lang.String substring)
+public static Matcher<java.lang.String> startsWith(java.lang.String prefix)
+public static Matcher<java.lang.String> startsWithIgnoringCase(java.lang.String prefix)
+public static Matcher<java.lang.String> endsWith(java.lang.String suffix)
+public static Matcher<java.lang.String> endsWithIgnoringCase(java.lang.String suffix)
+public static Matcher<String> matchesRegex(Pattern pattern)
+public static Matcher<String> matchesRegex(String regex)
+@SafeVarargs
+  public static <T> org.hamcrest.collection.IsArray<T> array(org.hamcrest.Matcher<? super T>... elementMatchers)
+public static <T> org.hamcrest.Matcher<T[]> hasItemInArray(org.hamcrest.Matcher<? super T> elementMatcher)
+public static <T> org.hamcrest.Matcher<T[]> hasItemInArray(T element)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<E[]> arrayContaining(E... items)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<E[]> arrayContaining(org.hamcrest.Matcher<? super E>... itemMatchers)
+public static <E> org.hamcrest.Matcher<E[]> arrayContaining(java.util.List<org.hamcrest.Matcher<? super E>> itemMatchers)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<E[]> arrayContainingInAnyOrder(org.hamcrest.Matcher<? super E>... itemMatchers)
+public static <E> org.hamcrest.Matcher<E[]> arrayContainingInAnyOrder(java.util.Collection<org.hamcrest.Matcher<? super E>> itemMatchers)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<E[]> arrayContainingInAnyOrder(E... items)
+public static <E> org.hamcrest.Matcher<E[]> arrayWithSize(org.hamcrest.Matcher<? super java.lang.Integer> sizeMatcher)
+public static <E> org.hamcrest.Matcher<E[]> arrayWithSize(int size)
+public static <E> org.hamcrest.Matcher<E[]> emptyArray()
+public static <K, V> org.hamcrest.Matcher<java.util.Map<? extends K,? extends V>> aMapWithSize(org.hamcrest.Matcher<? super java.lang.Integer> sizeMatcher)
+public static <K, V> org.hamcrest.Matcher<java.util.Map<? extends K,? extends V>> aMapWithSize(int size)
+public static <K, V> org.hamcrest.Matcher<java.util.Map<? extends K,? extends V>> anEmptyMap()
+public static <E> org.hamcrest.Matcher<java.util.Collection<? extends E>> hasSize(org.hamcrest.Matcher<? super java.lang.Integer> sizeMatcher)
+public static <E> org.hamcrest.Matcher<java.util.Collection<? extends E>> hasSize(int size)
+public static <E> org.hamcrest.Matcher<java.util.Collection<? extends E>> empty()
+public static <E> org.hamcrest.Matcher<java.util.Collection<E>> emptyCollectionOf(java.lang.Class<E> unusedToForceReturnType)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> emptyIterable()
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<E>> emptyIterableOf(java.lang.Class<E> unusedToForceReturnType)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> contains(E... items)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> contains(org.hamcrest.Matcher<? super E> itemMatcher)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> contains(org.hamcrest.Matcher<? super E>... itemMatchers)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> contains(java.util.List<org.hamcrest.Matcher<? super E>> itemMatchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<? extends T>> containsInAnyOrder(org.hamcrest.Matcher<? super T>... itemMatchers)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<java.lang.Iterable<? extends T>> containsInAnyOrder(T... items)
+public static <T> org.hamcrest.Matcher<java.lang.Iterable<? extends T>> containsInAnyOrder(java.util.Collection<org.hamcrest.Matcher<? super T>> itemMatchers)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> containsInRelativeOrder(E... items)
+@SafeVarargs
+  public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> containsInRelativeOrder(org.hamcrest.Matcher<? super E>... itemMatchers)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<? extends E>> containsInRelativeOrder(java.util.List<org.hamcrest.Matcher<? super E>> itemMatchers)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<E>> iterableWithSize(org.hamcrest.Matcher<? super java.lang.Integer> sizeMatcher)
+public static <E> org.hamcrest.Matcher<java.lang.Iterable<E>> iterableWithSize(int size)
+public static <K, V> org.hamcrest.Matcher<java.util.Map<? extends K,? extends V>> hasEntry(org.hamcrest.Matcher<? super K> keyMatcher, org.hamcrest.Matcher<? super V> valueMatcher)
+public static <K, V> org.hamcrest.Matcher<java.util.Map<? extends K,? extends V>> hasEntry(K key, V value)
+public static <K> org.hamcrest.Matcher<java.util.Map<? extends K,?>> hasKey(org.hamcrest.Matcher<? super K> keyMatcher)
+public static <K> org.hamcrest.Matcher<java.util.Map<? extends K,?>> hasKey(K key)
+public static <V> org.hamcrest.Matcher<java.util.Map<?,? extends V>> hasValue(org.hamcrest.Matcher<? super V> valueMatcher)
+public static <V> org.hamcrest.Matcher<java.util.Map<?,? extends V>> hasValue(V value)
+public static <T> org.hamcrest.Matcher<T> in(java.util.Collection<T> collection)
+public static <T> org.hamcrest.Matcher<T> in(T[] elements)
+@SuppressWarnings("deprecation")
+  public static <T> org.hamcrest.Matcher<T> isIn(java.util.Collection<T> collection)
+@SuppressWarnings("deprecation")
+  public static <T> org.hamcrest.Matcher<T> isIn(T[] elements)
+@SuppressWarnings("deprecation")
+  @SafeVarargs
+  public static <T> org.hamcrest.Matcher<T> isOneOf(T... elements)
+@SafeVarargs
+  public static <T> org.hamcrest.Matcher<T> oneOf(T... elements)
+public static org.hamcrest.Matcher<java.lang.Double> closeTo(double operand, double error)
+public static org.hamcrest.Matcher<java.lang.Double> notANumber()
+public static org.hamcrest.Matcher<java.math.BigDecimal> closeTo(java.math.BigDecimal operand, java.math.BigDecimal error)
+public static <T extends java.lang.Comparable<T>> org.hamcrest.Matcher<T> comparesEqualTo(T value)
+public static <T extends java.lang.Comparable<T>> org.hamcrest.Matcher<T> greaterThan(T value)
+public static <T extends java.lang.Comparable<T>> org.hamcrest.Matcher<T> greaterThanOrEqualTo(T value)
+public static <T extends java.lang.Comparable<T>> org.hamcrest.Matcher<T> lessThan(T value)
+public static <T extends java.lang.Comparable<T>> org.hamcrest.Matcher<T> lessThanOrEqualTo(T value)
+public static Matcher<java.lang.String> equalToIgnoringCase(java.lang.String expectedString)
+public static Matcher<java.lang.String> equalToIgnoringWhiteSpace(java.lang.String expectedString)
+public static Matcher<java.lang.String> equalToCompressingWhiteSpace(java.lang.String expectedString)
+public static Matcher<java.lang.String> emptyOrNullString()
+public static Matcher<java.lang.String> emptyString()
+@SuppressWarnings("deprecation")
+  public static Matcher<java.lang.String> isEmptyOrNullString()
+@SuppressWarnings("deprecation")
+  public static Matcher<java.lang.String> isEmptyString()
+public static Matcher<java.lang.String> blankOrNullString()
+public static Matcher<java.lang.String> blankString()
+public static Matcher<java.lang.String> matchesPattern(java.util.regex.Pattern pattern)
+public static Matcher<java.lang.String> matchesPattern(java.lang.String regex)
+public static Matcher<java.lang.String> stringContainsInOrder(java.lang.Iterable<java.lang.String> substrings)
+public static Matcher<java.lang.String> stringContainsInOrder(java.lang.String... substrings)
+public static Matcher<CharSequence> hasLength(int length)
+public static <T> org.hamcrest.Matcher<T> hasToString(org.hamcrest.Matcher<? super java.lang.String> toStringMatcher)
+public static <T> org.hamcrest.Matcher<T> hasToString(java.lang.String expectedToString)
+public static <T> org.hamcrest.Matcher<java.lang.Class<?>> typeCompatibleWith(java.lang.Class<T> baseType)
+public static org.hamcrest.Matcher<java.util.EventObject> eventFrom(java.lang.Class<? extends java.util.EventObject> eventClass, java.lang.Object source)
+public static org.hamcrest.Matcher<java.util.EventObject> eventFrom(java.lang.Object source)
+public static <T> org.hamcrest.Matcher<T> hasProperty(java.lang.String propertyName)
+public static <T> org.hamcrest.Matcher<T> hasProperty(java.lang.String propertyName, org.hamcrest.Matcher<?> valueMatcher)
+public static <B> Matcher<B> samePropertyValuesAs(B expectedBean, String... ignoredProperties)
+public static org.hamcrest.Matcher<org.w3c.dom.Node> hasXPath(java.lang.String xPath, Matcher<java.lang.String> valueMatcher)
+public static org.hamcrest.Matcher<org.w3c.dom.Node> hasXPath(java.lang.String xPath, javax.xml.namespace.NamespaceContext namespaceContext, Matcher<java.lang.String> valueMatcher)
+public static org.hamcrest.Matcher<org.w3c.dom.Node> hasXPath(java.lang.String xPath)
+public static org.hamcrest.Matcher<org.w3c.dom.Node> hasXPath(java.lang.String xPath, javax.xml.namespace.NamespaceContext namespaceContext)
+
+// hamcrest/src/main/java/org/hamcrest/SelfDescribing.java
+public interface SelfDescribing
+package org.hamcrest;
+void describeTo(Description description);
+
+// hamcrest/src/main/java/org/hamcrest/StringDescription.java
+public class StringDescription extends BaseDescription
+package org.hamcrest;
+public StringDescription()
+public StringDescription(Appendable out)
+public static String toString(SelfDescribing selfDescribing)
+public static String asString(SelfDescribing selfDescribing)
+@Override
+    protected void append(String str)
+@Override
+    protected void append(char c)
+@Override
+    public String toString()
+
+// hamcrest/src/main/java/org/hamcrest/TypeSafeDiagnosingMatcher.java
+public abstract class TypeSafeDiagnosingMatcher<T> extends BaseMatcher<T>
+package org.hamcrest;
+protected abstract boolean matchesSafely(T item, Description mismatchDescription);
+protected TypeSafeDiagnosingMatcher(Class<?> expectedType)
+protected TypeSafeDiagnosingMatcher(ReflectiveTypeFinder typeFinder)
+protected TypeSafeDiagnosingMatcher()
+@Override
+    @SuppressWarnings("unchecked")
+    public final boolean matches(Object item)
+@SuppressWarnings("unchecked")
+    @Override
+    public final void describeMismatch(Object item, Description mismatchDescription)
+
+// hamcrest/src/main/java/org/hamcrest/TypeSafeMatcher.java
+public abstract class TypeSafeMatcher<T> extends BaseMatcher<T>
+package org.hamcrest;
+protected TypeSafeMatcher()
+protected TypeSafeMatcher(Class<?> expectedType)
+protected TypeSafeMatcher(ReflectiveTypeFinder typeFinder)
+protected abstract boolean matchesSafely(T item);
+protected void describeMismatchSafely(T item, Description mismatchDescription)
+@Override
+    @SuppressWarnings({"unchecked"})
+    public final boolean matches(Object item)
+@SuppressWarnings("unchecked")
+    @Override
+    final public void describeMismatch(Object item, Description description)
+
+// hamcrest/src/main/java/org/hamcrest/beans/HasProperty.java
+public class HasProperty<T> extends TypeSafeMatcher<T>
+package org.hamcrest.beans;
+public HasProperty(String propertyName)
+@Override
+    public boolean matchesSafely(T obj)
+@Override
+    public void describeMismatchSafely(T item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> hasProperty(String propertyName)
+
+// hamcrest/src/main/java/org/hamcrest/beans/HasPropertyWithValue.java
+public class HasPropertyWithValue<T> extends TypeSafeDiagnosingMatcher<T>
+package org.hamcrest.beans;
+public HasPropertyWithValue(String propertyName, Matcher<?> valueMatcher)
+public HasPropertyWithValue(String propertyName, Matcher<?> valueMatcher, String messageFormat)
+@Override
+    public boolean matchesSafely(T bean, Description mismatch)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> hasProperty(String propertyName, Matcher<?> valueMatcher)
+public static <T> Matcher<T> hasPropertyAtPath(String path, Matcher<T> valueMatcher)
+
+// hamcrest/src/main/java/org/hamcrest/beans/PropertyUtil.java
+public class PropertyUtil
+package org.hamcrest.beans;
+public static PropertyDescriptor getPropertyDescriptor(String propertyName, Object fromObj) throws IllegalArgumentException
+public static PropertyDescriptor[] propertyDescriptorsFor(Object fromObj, Class<Object> stopClass) throws IllegalArgumentException
+public static final Object[] NO_ARGUMENTS = new Object[0];
+
+// hamcrest/src/main/java/org/hamcrest/beans/SamePropertyValuesAs.java
+public class SamePropertyValuesAs<T> extends DiagnosingMatcher<T>
+package org.hamcrest.beans;
+@SuppressWarnings("WeakerAccess")
+    public SamePropertyValuesAs(T expectedBean, List<String> ignoredProperties)
+@Override
+    protected boolean matches(Object actual, Description mismatch)
+@Override
+    public void describeTo(Description description)
+public static <B> Matcher<B> samePropertyValuesAs(B expectedBean, String... ignoredProperties)
+
+// hamcrest/src/main/java/org/hamcrest/collection/ArrayAsIterableMatcher.java
+public class ArrayAsIterableMatcher<E> extends TypeSafeMatcher<E[]>
+package org.hamcrest.collection;
+protected final TypeSafeDiagnosingMatcher<Iterable<? extends E>> iterableMatcher;
+protected final Collection<Matcher<? super E>> matchers;
+public ArrayAsIterableMatcher(
+        TypeSafeDiagnosingMatcher<Iterable<? extends E>> iterableMatcher,
+        Collection<Matcher<? super E>> matchers,
+        String message)
+@Override
+  public boolean matchesSafely(E[] item)
+@Override
+  public void describeMismatchSafely(E[] item, Description mismatchDescription)
+@Override
+  public void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/collection/ArrayMatching.java
+public class ArrayMatching
+package org.hamcrest.collection;
+public static <T> Matcher<T[]> hasItemInArray(Matcher<? super T> elementMatcher)
+public static <T> Matcher<T[]> hasItemInArray(T element)
+@SafeVarargs
+  public static <E> Matcher<E[]> arrayContainingInAnyOrder(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<E[]> arrayContainingInAnyOrder(Collection<Matcher<? super E>> itemMatchers)
+@SafeVarargs
+  public static <E> Matcher<E[]> arrayContainingInAnyOrder(E... items)
+@SafeVarargs
+  public static <E> Matcher<E[]> arrayContaining(E... items)
+@SafeVarargs
+  public static <E> Matcher<E[]> arrayContaining(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<E[]> arrayContaining(List<Matcher<? super E>> itemMatchers)
+public static <E> List<Matcher<? super E>> asEqualMatchers(E[] items)
+
+// hamcrest/src/main/java/org/hamcrest/collection/HasItemInArray.java
+public class HasItemInArray<T> extends TypeSafeMatcher<T[]>
+package org.hamcrest.collection;
+public HasItemInArray(Matcher<? super T> elementMatcher)
+@Override
+    public boolean matchesSafely(T[] actual)
+@Override
+    public void describeMismatchSafely(T[] actual, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsArray.java
+public class IsArray<T> extends TypeSafeMatcher<T[]>
+package org.hamcrest.collection;
+public IsArray(Matcher<? super T>[] elementMatchers)
+@Override
+    public boolean matchesSafely(T[] array)
+@Override
+    public void describeMismatchSafely(T[] actual, Description mismatchDescription)
+@Override
+    @SuppressWarnings("unchecked")
+    public void describeTo(Description description)
+protected String descriptionStart()
+protected String descriptionSeparator()
+protected String descriptionEnd()
+public static <T> IsArray<T> array(Matcher<? super T>... elementMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsArrayContainingInAnyOrder.java
+@Deprecated
+public class IsArrayContainingInAnyOrder<E> extends TypeSafeMatcher<E[]>
+package org.hamcrest.collection;
+public IsArrayContainingInAnyOrder(Collection<Matcher<? super E>> matchers)
+@Override
+    public boolean matchesSafely(E[] item)
+@Override
+    public void describeMismatchSafely(E[] item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <E> Matcher<E[]> arrayContainingInAnyOrder(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<E[]> arrayContainingInAnyOrder(Collection<Matcher<? super E>> itemMatchers)
+public static <E> Matcher<E[]> arrayContainingInAnyOrder(E... items)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsArrayContainingInOrder.java
+public class IsArrayContainingInOrder<E> extends TypeSafeMatcher<E[]>
+package org.hamcrest.collection;
+public IsArrayContainingInOrder(List<Matcher<? super E>> matchers)
+@Override
+    public boolean matchesSafely(E[] item)
+@Override
+    public void describeMismatchSafely(E[] item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <E> Matcher<E[]> arrayContaining(E... items)
+public static <E> Matcher<E[]> arrayContaining(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<E[]> arrayContaining(List<Matcher<? super E>> itemMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsArrayWithSize.java
+public class IsArrayWithSize<E> extends FeatureMatcher<E[], Integer>
+package org.hamcrest.collection;
+public IsArrayWithSize(Matcher<? super Integer> sizeMatcher)
+@Override
+    protected Integer featureValueOf(E[] actual)
+public static <E> Matcher<E[]> arrayWithSize(Matcher<? super Integer> sizeMatcher)
+public static <E> Matcher<E[]> arrayWithSize(int size)
+public static <E> Matcher<E[]> emptyArray()
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsCollectionWithSize.java
+public class IsCollectionWithSize<E> extends FeatureMatcher<Collection<? extends E>, Integer>
+package org.hamcrest.collection;
+public IsCollectionWithSize(Matcher<? super Integer> sizeMatcher)
+@Override
+    protected Integer featureValueOf(Collection<? extends E> actual)
+public static <E> Matcher<Collection<? extends E>> hasSize(Matcher<? super Integer> sizeMatcher)
+@SuppressWarnings({ "rawtypes", "unchecked" })
+    public static <E> Matcher<Collection<? extends E>> hasSize(int size)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsEmptyCollection.java
+public class IsEmptyCollection<E> extends TypeSafeMatcher<Collection<? extends E>>
+package org.hamcrest.collection;
+@Override
+    public boolean matchesSafely(Collection<? extends E> item)
+@Override
+    public void describeMismatchSafely(Collection<? extends E> item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <E> Matcher<Collection<? extends E>> empty()
+@SuppressWarnings({"unchecked", "UnusedParameters"})
+    public static <E> Matcher<Collection<E>> emptyCollectionOf(Class<E> unusedToForceReturnType)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsEmptyIterable.java
+public class IsEmptyIterable<E> extends TypeSafeMatcher<Iterable<? extends E>>
+package org.hamcrest.collection;
+@Override
+    public boolean matchesSafely(Iterable<? extends E> iterable)
+@Override
+    public void describeMismatchSafely(Iterable<? extends E> iter, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <E> Matcher<Iterable<? extends E>> emptyIterable()
+@SuppressWarnings({"unchecked", "UnusedParameters"})
+    public static <E> Matcher<Iterable<E>> emptyIterableOf(Class<E> unusedToForceReturnType)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsIn.java
+public class IsIn<T> extends BaseMatcher<T>
+package org.hamcrest.collection;
+public IsIn(Collection<T> collection)
+public IsIn(T[] elements)
+@SuppressWarnings("SuspiciousMethodCalls")
+    @Override
+    public boolean matches(Object o)
+@Override
+    public void describeTo(Description buffer)
+@Deprecated
+    public static <T> Matcher<T> isIn(Collection<T> collection)
+public static <T> Matcher<T> in(Collection<T> collection)
+@Deprecated
+    public static <T> Matcher<T> isIn(T[] elements)
+public static <T> Matcher<T> in(T[] elements)
+@SafeVarargs
+    @Deprecated
+    public static <T> Matcher<T> isOneOf(T... elements)
+@SafeVarargs
+    public static <T> Matcher<T> oneOf(T... elements)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsIterableContainingInAnyOrder.java
+public class IsIterableContainingInAnyOrder<T> extends TypeSafeDiagnosingMatcher<Iterable<? extends T>>
+package org.hamcrest.collection;
+public IsIterableContainingInAnyOrder(Collection<Matcher<? super T>> matchers)
+@Override
+    protected boolean matchesSafely(Iterable<? extends T> items, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+@SafeVarargs
+    public static <T> Matcher<Iterable<? extends T>> containsInAnyOrder(Matcher<? super T>... itemMatchers)
+@SafeVarargs
+    public static <T> Matcher<Iterable<? extends T>> containsInAnyOrder(T... items)
+public static <T> Matcher<Iterable<? extends T>> containsInAnyOrder(Collection<Matcher<? super T>> itemMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsIterableContainingInOrder.java
+public class IsIterableContainingInOrder<E> extends TypeSafeDiagnosingMatcher<Iterable<? extends E>>
+package org.hamcrest.collection;
+public IsIterableContainingInOrder(List<Matcher<? super E>> matchers)
+@Override
+    protected boolean matchesSafely(Iterable<? extends E> iterable, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+@SafeVarargs
+    public static <E> Matcher<Iterable<? extends E>> contains(E... items)
+@SuppressWarnings("unchecked")
+    public static <E> Matcher<Iterable<? extends E>> contains(final Matcher<? super E> itemMatcher)
+@SafeVarargs
+    public static <E> Matcher<Iterable<? extends E>> contains(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<Iterable<? extends E>> contains(List<Matcher<? super E>> itemMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsIterableContainingInRelativeOrder.java
+public class IsIterableContainingInRelativeOrder<E> extends TypeSafeDiagnosingMatcher<Iterable<? extends E>>
+package org.hamcrest.collection;
+public IsIterableContainingInRelativeOrder(List<Matcher<? super E>> matchers)
+@Override
+    protected boolean matchesSafely(Iterable<? extends E> iterable, Description mismatchDescription)
+public void describeTo(Description description)
+@SafeVarargs
+    public static <E> Matcher<Iterable<? extends E>> containsInRelativeOrder(E... items)
+@SafeVarargs
+    public static <E> Matcher<Iterable<? extends E>> containsInRelativeOrder(Matcher<? super E>... itemMatchers)
+public static <E> Matcher<Iterable<? extends E>> containsInRelativeOrder(List<Matcher<? super E>> itemMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsIterableWithSize.java
+public class IsIterableWithSize<E> extends FeatureMatcher<Iterable<E>, Integer>
+package org.hamcrest.collection;
+public IsIterableWithSize(Matcher<? super Integer> sizeMatcher)
+@Override
+    protected Integer featureValueOf(Iterable<E> actual)
+public static <E> Matcher<Iterable<E>> iterableWithSize(Matcher<? super Integer> sizeMatcher)
+public static <E> Matcher<Iterable<E>> iterableWithSize(int size)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsMapContaining.java
+public class IsMapContaining<K,V> extends TypeSafeMatcher<Map<? extends K, ? extends V>>
+package org.hamcrest.collection;
+public IsMapContaining(Matcher<? super K> keyMatcher, Matcher<? super V> valueMatcher)
+@Override
+    public boolean matchesSafely(Map<? extends K, ? extends V> map)
+@Override
+    public void describeMismatchSafely(Map<? extends K, ? extends V> map, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <K,V> Matcher<Map<? extends K,? extends V>> hasEntry(Matcher<? super K> keyMatcher, Matcher<? super V> valueMatcher)
+public static <K,V> Matcher<Map<? extends K,? extends V>> hasEntry(K key, V value)
+public static <K> Matcher<Map<? extends K, ?>> hasKey(Matcher<? super K> keyMatcher)
+public static <K> Matcher<Map<? extends K, ?>> hasKey(K key)
+public static <V> Matcher<Map<?, ? extends V>> hasValue(Matcher<? super V> valueMatcher)
+public static <V> Matcher<Map<?, ? extends V>> hasValue(V value)
+
+// hamcrest/src/main/java/org/hamcrest/collection/IsMapWithSize.java
+public final class IsMapWithSize<K, V> extends FeatureMatcher<Map<? extends K, ? extends V>, Integer>
+package org.hamcrest.collection;
+@SuppressWarnings("WeakerAccess")
+    public IsMapWithSize(Matcher<? super Integer> sizeMatcher)
+@Override
+    protected Integer featureValueOf(Map<? extends K, ? extends V> actual)
+public static <K, V> Matcher<Map<? extends K, ? extends V>> aMapWithSize(Matcher<? super Integer> sizeMatcher)
+public static <K, V> Matcher<Map<? extends K, ? extends V>> aMapWithSize(int size)
+public static <K, V> Matcher<Map<? extends K, ? extends V>> anEmptyMap()
+
+// hamcrest/src/main/java/org/hamcrest/comparator/ComparatorMatcherBuilder.java
+public final class ComparatorMatcherBuilder<T>
+package org.hamcrest.comparator;
+public static <T extends Comparable<T>> ComparatorMatcherBuilder<T> usingNaturalOrdering()
+public static <T> ComparatorMatcherBuilder<T> comparedBy(Comparator<T> comparator)
+public Matcher<T> comparesEqualTo(T value)
+public Matcher<T> greaterThan(T value)
+public Matcher<T> greaterThanOrEqualTo(T value)
+public Matcher<T> lessThan(T value)
+public Matcher<T> lessThanOrEqualTo(T value)
+
+// hamcrest/src/main/java/org/hamcrest/core/AllOf.java
+public class AllOf<T> extends DiagnosingMatcher<T>
+package org.hamcrest.core;
+@SafeVarargs
+    public AllOf(Matcher<? super T> ... matchers)
+public AllOf(Iterable<Matcher<? super T>> matchers)
+@Override
+    public boolean matches(Object o, Description mismatch)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> allOf(Iterable<Matcher<? super T>> matchers)
+@SafeVarargs
+    public static <T> Matcher<T> allOf(Matcher<? super T>... matchers)
+
+// hamcrest/src/main/java/org/hamcrest/core/AnyOf.java
+public class AnyOf<T> extends ShortcutCombination<T>
+package org.hamcrest.core;
+@SafeVarargs
+    public AnyOf(Matcher<? super T> ... matchers)
+public AnyOf(Iterable<Matcher<? super T>> matchers)
+@Override
+    public boolean matches(Object o)
+@Override
+    public void describeTo(Description description)
+public static <T> AnyOf<T> anyOf(Iterable<Matcher<? super T>> matchers)
+@SafeVarargs
+    public static <T> AnyOf<T> anyOf(Matcher<? super T>... matchers)
+
+// hamcrest/src/main/java/org/hamcrest/core/CombinableMatcher.java
+public class CombinableMatcher<T> extends TypeSafeDiagnosingMatcher<T>
+package org.hamcrest.core;
+public CombinableMatcher(Matcher<? super T> matcher)
+@Override
+  protected boolean matchesSafely(T item, Description mismatch)
+@Override
+  public void describeTo(Description description)
+public CombinableMatcher<T> and(Matcher<? super T> other)
+public CombinableMatcher<T> or(Matcher<? super T> other)
+public static <LHS> CombinableBothMatcher<LHS> both(Matcher<? super LHS> matcher)
+public static final class CombinableBothMatcher<X>
+package org.hamcrest.core;
+public CombinableBothMatcher(Matcher<? super X> matcher)
+public CombinableMatcher<X> and(Matcher<? super X> other)
+public static <LHS> CombinableEitherMatcher<LHS> either(Matcher<? super LHS> matcher)
+public static final class CombinableEitherMatcher<X>
+package org.hamcrest.core;
+public CombinableEitherMatcher(Matcher<? super X> matcher)
+public CombinableMatcher<X> or(Matcher<? super X> other)
+
+// hamcrest/src/main/java/org/hamcrest/core/DescribedAs.java
+public class DescribedAs<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public DescribedAs(String descriptionTemplate, Matcher<T> matcher, Object[] values)
+@Override
+    public boolean matches(Object o)
+@Override
+    public void describeTo(Description description)
+@Override
+    public void describeMismatch(Object item, Description description)
+public static <T> Matcher<T> describedAs(String description, Matcher<T> matcher, Object... values)
+
+// hamcrest/src/main/java/org/hamcrest/core/Every.java
+public class Every<T> extends TypeSafeDiagnosingMatcher<Iterable<? extends T>>
+package org.hamcrest.core;
+public Every(Matcher<? super T> matcher)
+@Override
+    public boolean matchesSafely(Iterable<? extends T> collection, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <U> Matcher<Iterable<? extends U>> everyItem(final Matcher<U> itemMatcher)
+
+// hamcrest/src/main/java/org/hamcrest/core/Is.java
+public class Is<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public Is(Matcher<T> matcher)
+@Override
+    public boolean matches(Object arg)
+@Override
+    public void describeTo(Description description)
+@Override
+    public void describeMismatch(Object item, Description mismatchDescription)
+public static <T> Matcher<T> is(Matcher<T> matcher)
+public static <T> Matcher<T> is(T value)
+public static <T> Matcher<T> isA(Class<?> type)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsAnything.java
+public class IsAnything<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public IsAnything()
+public IsAnything(String message)
+@Override
+    public boolean matches(Object o)
+@Override
+    public void describeTo(Description description)
+public static Matcher<Object> anything()
+public static Matcher<Object> anything(String description)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsCollectionContaining.java
+@Deprecated
+public class IsCollectionContaining<T> extends TypeSafeDiagnosingMatcher<Iterable<? super T>>
+package org.hamcrest.core;
+public IsCollectionContaining(Matcher<? super T> elementMatcher)
+@Override
+    protected boolean matchesSafely(Iterable<? super T> collection, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<Iterable<? super T>> hasItem(Matcher<? super T> itemMatcher)
+public static <T> Matcher<Iterable<? super T>> hasItem(T item)
+@SafeVarargs
+    public static <T> Matcher<Iterable<T>> hasItems(Matcher<? super T>... itemMatchers)
+@SafeVarargs
+    public static <T> Matcher<Iterable<T>> hasItems(T... items)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsEqual.java
+public class IsEqual<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public IsEqual(T equalArg)
+@Override
+    public boolean matches(Object actualValue)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> equalTo(T operand)
+public static Matcher<Object> equalToObject(Object operand)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsInstanceOf.java
+public class IsInstanceOf extends DiagnosingMatcher<Object>
+package org.hamcrest.core;
+public IsInstanceOf(Class<?> expectedClass)
+@Override
+    protected boolean matches(Object item, Description mismatch)
+@Override
+    public void describeTo(Description description)
+@SuppressWarnings("unchecked")
+    public static <T> Matcher<T> instanceOf(Class<?> type)
+@SuppressWarnings("unchecked")
+    public static <T> Matcher<T> any(Class<T> type)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsIterableContaining.java
+public class IsIterableContaining<T> extends TypeSafeDiagnosingMatcher<Iterable<? super T>>
+package org.hamcrest.core;
+public IsIterableContaining(Matcher<? super T> elementMatcher)
+@Override
+    protected boolean matchesSafely(Iterable<? super T> collection, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<Iterable<? super T>> hasItem(Matcher<? super T> itemMatcher)
+public static <T> Matcher<Iterable<? super T>> hasItem(T item)
+@SafeVarargs
+    public static <T> Matcher<Iterable<T>> hasItems(Matcher<? super T>... itemMatchers)
+@SafeVarargs
+    public static <T> Matcher<Iterable<T>> hasItems(T... items)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsNot.java
+public class IsNot<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public IsNot(Matcher<T> matcher)
+@Override
+    public boolean matches(Object arg)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> not(Matcher<T> matcher)
+public static <T> Matcher<T> not(T value)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsNull.java
+public class IsNull<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+@Override
+    public boolean matches(Object o)
+@Override
+    public void describeTo(Description description)
+public static Matcher<Object> nullValue()
+public static Matcher<Object> notNullValue()
+public static <T> Matcher<T> nullValue(Class<T> type)
+public static <T> Matcher<T> notNullValue(Class<T> type)
+
+// hamcrest/src/main/java/org/hamcrest/core/IsSame.java
+public class IsSame<T> extends BaseMatcher<T>
+package org.hamcrest.core;
+public IsSame(T object)
+@Override
+    public boolean matches(Object arg)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<T> sameInstance(T target)
+public static <T> Matcher<T> theInstance(T target)
+
+// hamcrest/src/main/java/org/hamcrest/core/StringContains.java
+public class StringContains extends SubstringMatcher
+package org.hamcrest.core;
+public StringContains(String substring)
+public StringContains(boolean ignoringCase, String substring)
+@Override
+    protected boolean evalSubstringOf(String s)
+public static Matcher<String> containsString(String substring)
+public static Matcher<String> containsStringIgnoringCase(String substring)
+
+// hamcrest/src/main/java/org/hamcrest/core/StringEndsWith.java
+public class StringEndsWith extends SubstringMatcher
+package org.hamcrest.core;
+public StringEndsWith(String substring)
+public StringEndsWith(boolean ignoringCase, String substring)
+@Override
+    protected boolean evalSubstringOf(String s)
+public static Matcher<String> endsWith(String suffix)
+public static Matcher<String> endsWithIgnoringCase(String suffix)
+
+// hamcrest/src/main/java/org/hamcrest/core/StringRegularExpression.java
+public class StringRegularExpression extends TypeSafeDiagnosingMatcher<String>
+package org.hamcrest.core;
+protected StringRegularExpression(Pattern pattern)
+@Override
+  public void describeTo(Description description)
+@Override
+  protected boolean matchesSafely(String actual, Description mismatchDescription)
+public static Matcher<String> matchesRegex(Pattern pattern)
+public static Matcher<String> matchesRegex(String regex)
+
+// hamcrest/src/main/java/org/hamcrest/core/StringStartsWith.java
+public class StringStartsWith extends SubstringMatcher
+package org.hamcrest.core;
+public StringStartsWith(String substring)
+public StringStartsWith(boolean ignoringCase, String substring)
+@Override
+    protected boolean evalSubstringOf(String s)
+public static Matcher<String> startsWith(String prefix)
+public static Matcher<String> startsWithIgnoringCase(String prefix)
+
+// hamcrest/src/main/java/org/hamcrest/core/SubstringMatcher.java
+public abstract class SubstringMatcher extends TypeSafeMatcher<String>
+package org.hamcrest.core;
+protected final String substring;
+protected SubstringMatcher(String relationship, boolean ignoringCase, String substring)
+@Override
+    public boolean matchesSafely(String item)
+@Override
+    public void describeMismatchSafely(String item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+protected String converted(String arg)
+protected abstract boolean evalSubstringOf(String string);
+
+// hamcrest/src/main/java/org/hamcrest/internal/ArrayIterator.java
+public class ArrayIterator implements Iterator<Object>
+package org.hamcrest.internal;
+public ArrayIterator(Object array)
+@Override
+    public boolean hasNext()
+@Override
+    public Object next()
+@Override
+    public void remove()
+
+// hamcrest/src/main/java/org/hamcrest/internal/NullSafety.java
+public class NullSafety
+package org.hamcrest.internal;
+@SuppressWarnings("unchecked")
+    public static <E> List<Matcher<? super E>> nullSafe(Matcher<? super E>[] itemMatchers)
+
+// hamcrest/src/main/java/org/hamcrest/internal/ReflectiveTypeFinder.java
+public class ReflectiveTypeFinder
+package org.hamcrest.internal;
+public ReflectiveTypeFinder(String methodName, int expectedNumberOfParameters, int typedParameter)
+public Class<?> findExpectedType(Class<?> fromClass)
+
+// hamcrest/src/main/java/org/hamcrest/internal/SelfDescribingValue.java
+public class SelfDescribingValue<T> implements SelfDescribing
+package org.hamcrest.internal;
+public SelfDescribingValue(T value)
+@Override
+    public void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/internal/SelfDescribingValueIterator.java
+public class SelfDescribingValueIterator<T> implements Iterator<SelfDescribing>
+package org.hamcrest.internal;
+public SelfDescribingValueIterator(Iterator<T> values)
+@Override
+    public boolean hasNext()
+@Override
+    public SelfDescribing next()
+@Override
+    public void remove()
+
+// hamcrest/src/main/java/org/hamcrest/io/FileMatchers.java
+public final class FileMatchers
+package org.hamcrest.io;
+public static Matcher<File> anExistingDirectory()
+public static Matcher<File> anExistingFileOrDirectory()
+public static Matcher<File> anExistingFile()
+public static Matcher<File> aReadableFile()
+public static Matcher<File> aWritableFile()
+public static Matcher<File> aFileWithSize(long size)
+public static Matcher<File> aFileWithSize(final Matcher<Long> expected)
+public static Matcher<File> aFileNamed(final Matcher<String> expected)
+public static Matcher<File> aFileWithCanonicalPath(final Matcher<String> expected)
+public static Matcher<File> aFileWithAbsolutePath(final Matcher<String> expected)
+public static interface FileStatus
+package org.hamcrest.io;
+boolean check(File actual);
+public static final FileStatus CAN_WRITE = new FileStatus() {
+        @Override public boolean check(File actual) { return actual.canWrite(); }
+    };
+public static final FileStatus CAN_READ = new FileStatus() {
+        @Override public boolean check(File actual) { return actual.canRead(); }
+    };
+public static final FileStatus IS_FILE = new FileStatus() {
+        @Override public boolean check(File actual) { return actual.isFile(); }
+    };
+public static final FileStatus IS_DIRECTORY = new FileStatus() {
+        @Override public boolean check(File actual) { return actual.isDirectory(); }
+    };
+public static final FileStatus EXISTS = new FileStatus() {
+        @Override public boolean check(File actual) { return actual.exists(); }
+    };
+
+// hamcrest/src/main/java/org/hamcrest/number/BigDecimalCloseTo.java
+public class BigDecimalCloseTo extends TypeSafeMatcher<BigDecimal>
+package org.hamcrest.number;
+public BigDecimalCloseTo(BigDecimal value, BigDecimal error)
+@Override
+  public boolean matchesSafely(BigDecimal item)
+@Override
+  public void describeMismatchSafely(BigDecimal item, Description mismatchDescription)
+@Override
+  public void describeTo(Description description)
+public static Matcher<BigDecimal> closeTo(BigDecimal operand, BigDecimal error)
+
+// hamcrest/src/main/java/org/hamcrest/number/IsCloseTo.java
+public class IsCloseTo extends TypeSafeMatcher<Double>
+package org.hamcrest.number;
+public IsCloseTo(double value, double error)
+@Override
+    public boolean matchesSafely(Double item)
+@Override
+    public void describeMismatchSafely(Double item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static Matcher<Double> closeTo(double operand, double error)
+
+// hamcrest/src/main/java/org/hamcrest/number/IsNaN.java
+public final class IsNaN extends TypeSafeMatcher<Double>
+package org.hamcrest.number;
+@Override
+    public boolean matchesSafely(Double item)
+@Override
+    public void describeMismatchSafely(Double item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static Matcher<Double> notANumber()
+
+// hamcrest/src/main/java/org/hamcrest/number/OrderingComparison.java
+public class OrderingComparison
+package org.hamcrest.number;
+public static <T extends Comparable<T>> Matcher<T> comparesEqualTo(T value)
+public static <T extends Comparable<T>> Matcher<T> greaterThan(T value)
+public static <T extends Comparable<T>> Matcher<T> greaterThanOrEqualTo(T value)
+public static <T extends Comparable<T>> Matcher<T> lessThan(T value)
+public static <T extends Comparable<T>> Matcher<T> lessThanOrEqualTo(T value)
+
+// hamcrest/src/main/java/org/hamcrest/object/HasEqualValues.java
+public class HasEqualValues<T> extends TypeSafeDiagnosingMatcher<T>
+package org.hamcrest.object;
+public HasEqualValues(T expectedObject)
+@Override
+    protected boolean matchesSafely(T item, Description mismatch)
+@Override
+    public void describeTo(Description description)
+
+// hamcrest/src/main/java/org/hamcrest/object/HasToString.java
+public class HasToString<T> extends FeatureMatcher<T, String>
+package org.hamcrest.object;
+public HasToString(Matcher<? super String> toStringMatcher)
+@Override
+    protected String featureValueOf(T actual)
+public static <T> Matcher<T> hasToString(Matcher<? super String> toStringMatcher)
+public static <T> Matcher<T> hasToString(String expectedToString)
+
+// hamcrest/src/main/java/org/hamcrest/object/IsCompatibleType.java
+public class IsCompatibleType<T> extends TypeSafeMatcher<Class<?>>
+package org.hamcrest.object;
+public IsCompatibleType(Class<T> type)
+@Override
+    public boolean matchesSafely(Class<?> cls)
+@Override
+    public void describeMismatchSafely(Class<?> cls, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static <T> Matcher<Class<?>> typeCompatibleWith(Class<T> baseType)
+
+// hamcrest/src/main/java/org/hamcrest/object/IsEventFrom.java
+public class IsEventFrom extends TypeSafeDiagnosingMatcher<EventObject>
+package org.hamcrest.object;
+public IsEventFrom(Class<?> eventClass, Object source)
+@Override
+    public boolean matchesSafely(EventObject item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static Matcher<EventObject> eventFrom(Class<? extends EventObject> eventClass, Object source)
+public static Matcher<EventObject> eventFrom(Object source)
+
+// hamcrest/src/main/java/org/hamcrest/text/CharSequenceLength.java
+public class CharSequenceLength extends FeatureMatcher<CharSequence, Integer>
+package org.hamcrest.text;
+@SuppressWarnings("WeakerAccess")
+    public CharSequenceLength(Matcher<? super Integer> lengthMatcher)
+@Override
+    protected Integer featureValueOf(CharSequence actual)
+public static Matcher<CharSequence> hasLength(int length)
+@SuppressWarnings("WeakerAccess")
+     public static Matcher<CharSequence> hasLength(Matcher<? super Integer> lengthMatcher)
+
+// hamcrest/src/main/java/org/hamcrest/text/IsBlankString.java
+public final class IsBlankString extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+@Override
+    public boolean matchesSafely(String item)
+@Override
+    public void describeTo(Description description)
+public static Matcher<String> blankString()
+public static Matcher<String> blankOrNullString()
+
+// hamcrest/src/main/java/org/hamcrest/text/IsEmptyString.java
+public final class IsEmptyString extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+@Override
+    public boolean matchesSafely(String item)
+@Override
+    public void describeTo(Description description)
+@Deprecated
+    public static Matcher<String> isEmptyString()
+public static Matcher<String> emptyString()
+@Deprecated
+    public static Matcher<String> isEmptyOrNullString()
+public static Matcher<String> emptyOrNullString()
+
+// hamcrest/src/main/java/org/hamcrest/text/IsEqualCompressingWhiteSpace.java
+public class IsEqualCompressingWhiteSpace extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+public IsEqualCompressingWhiteSpace(String string)
+@Override
+    public boolean matchesSafely(String item)
+@Override
+    public void describeMismatchSafely(String item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public String stripSpaces(String toBeStripped)
+public static Matcher<String> equalToIgnoringWhiteSpace(String expectedString)
+public static Matcher<String> equalToCompressingWhiteSpace(String expectedString)
+
+// hamcrest/src/main/java/org/hamcrest/text/IsEqualIgnoringCase.java
+public class IsEqualIgnoringCase extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+public IsEqualIgnoringCase(String string)
+@Override
+    public boolean matchesSafely(String item)
+@Override
+    public void describeMismatchSafely(String item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static Matcher<String> equalToIgnoringCase(String expectedString)
+
+// hamcrest/src/main/java/org/hamcrest/text/MatchesPattern.java
+public class MatchesPattern extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+public MatchesPattern(Pattern pattern)
+@Override
+    protected boolean matchesSafely(String item)
+@Override
+    public void describeTo(Description description)
+public static Matcher<String> matchesPattern(Pattern pattern)
+public static Matcher<String> matchesPattern(String regex)
+
+// hamcrest/src/main/java/org/hamcrest/text/StringContainsInOrder.java
+public class StringContainsInOrder extends TypeSafeMatcher<String>
+package org.hamcrest.text;
+public StringContainsInOrder(Iterable<String> substrings)
+@Override
+    public boolean matchesSafely(String s)
+@Override
+    public void describeMismatchSafely(String item, Description mismatchDescription)
+@Override
+    public void describeTo(Description description)
+public static Matcher<String> stringContainsInOrder(Iterable<String> substrings)
+public static Matcher<String> stringContainsInOrder(String... substrings)
+
+// hamcrest/src/main/java/org/hamcrest/xml/HasXPath.java
+public class HasXPath extends TypeSafeDiagnosingMatcher<Node>
+package org.hamcrest.xml;
+public static final NamespaceContext NO_NAMESPACE_CONTEXT = null;
+public HasXPath(String xPathExpression, Matcher<String> valueMatcher)
+public HasXPath(String xPathExpression, NamespaceContext namespaceContext, Matcher<String> valueMatcher)
+@Override
+    public boolean matchesSafely(Node item, Description mismatch)
+@Override
+    public void describeTo(Description description)
+public static Matcher<Node> hasXPath(String xPath, Matcher<String> valueMatcher)
+public static Matcher<Node> hasXPath(String xPath, NamespaceContext namespaceContext, Matcher<String> valueMatcher)
+public static Matcher<Node> hasXPath(String xPath)
+public static Matcher<Node> hasXPath(String xPath, NamespaceContext namespaceContext)
+
+// hamcrest-integration/src/main/java/org/hamcrest/EasyMock2Matchers.java
+public class EasyMock2Matchers
+package org.hamcrest;
+public static String equalTo(String string)
+
+// hamcrest-integration/src/main/java/org/hamcrest/JMock1Matchers.java
+public class JMock1Matchers
+package org.hamcrest;
+public static Constraint equalTo(String string)
+
+// hamcrest-integration/src/main/java/org/hamcrest/JavaLangMatcherAssert.java
+public class JavaLangMatcherAssert
+package org.hamcrest;
+public static <T> boolean that(T argument, Matcher<? super T> matcher)
+
+// hamcrest-integration/src/main/java/org/hamcrest/integration/EasyMock2Adapter.java
+public class EasyMock2Adapter implements IArgumentMatcher
+package org.hamcrest.integration;
+public static IArgumentMatcher adapt(Matcher<?> matcher)
+public EasyMock2Adapter(Matcher<?> matcher)
+@Override
+    public boolean matches(Object argument)
+@Override
+    public void appendTo(StringBuffer buffer)
+
+// hamcrest-integration/src/main/java/org/hamcrest/integration/JMock1Adapter.java
+public class JMock1Adapter implements Constraint
+package org.hamcrest.integration;
+public static Constraint adapt(Matcher<?> matcher)
+public JMock1Adapter(Matcher<?> matcher)
+@Override
+    public boolean eval(Object o)
+@Override
+    public StringBuffer describeTo(StringBuffer buffer)

@@ -1,0 +1,20 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index be0c83e16a..6bdc3d72df 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-ebf5d9ef7de29b55fd9e9d504f83689b4013e0de
++a992f29451b9e140424f35ac5e20177db4afbdc0
+diff --git a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+index 7e8aeb24b7..81857eb31a 100644
+--- a/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
++++ b/lib/Conversion/TritonToTritonGPU/RelayoutTritonGPU.cpp
+@@ -41,7 +41,7 @@ struct TMEMLoadOpPattern : public OpConversionPattern<ttng::TMEMLoadOp> {
+     rewriter.setInsertionPointAfter(op);
+     auto cvt = ConvertLayoutOp::create(rewriter, op.getLoc(), resultType,
+                                        op.getResult());
+-    rewriter.replaceAllUsesExcept(op.getResult(), cvt, cvt);
++    rewriter.replaceAllUsesWith(op.getResult(), cvt);
+     return success();
+   }
+ };

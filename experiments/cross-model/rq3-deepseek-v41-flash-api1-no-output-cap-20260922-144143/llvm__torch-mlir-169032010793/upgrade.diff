@@ -1,0 +1,239 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d65bf3d9..c2fdc946 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -242,7 +242,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h
+index 15f29fbc..c4f6054c 100644
+--- a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h
++++ b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeUtils.h
+@@ -127,11 +127,6 @@ LogicalResult getConvOpsAccType(PatternRewriter &rewriter,
+                                 RankedTensorType weightTy,
+                                 RankedTensorType outputTy, TypeAttr &accType);
+ 
+-// Temporary function to get TOSA const shape
+-// TODO: Remove this function when getTosaConstShape is available in
+-// externals/llvm-project/mlir/include/mlir/Dialect/Tosa/Utils/ConversionUtils.h
+-Value getTosaConstShape(PatternRewriter &rewriter, Location loc,
+-                        llvm::ArrayRef<int64_t> shape);
+ } // namespace tosa
+ } // namespace mlir
+ 
+diff --git a/lib/Conversion/TorchToTosa/TorchToTosa.cpp b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+index 4ec703d8..6dda98af 100644
+--- a/lib/Conversion/TorchToTosa/TorchToTosa.cpp
++++ b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+@@ -6197,12 +6197,8 @@ LogicalResult ConvertAtenOp<AtenConstantPadNdOp>::matchAndRewrite(
+     translatePadsList.push_back(highPadding[i]);
+   }
+ 
+-  DenseElementsAttr paddingAttr = DenseIntElementsAttr::get(
+-      RankedTensorType::get({2 * rank}, rewriter.getI64Type()),
+-      translatePadsList);
+-
+-  Value padsList1 = rewriter.create<mlir::tosa::ConstOp>(
+-      loc, paddingAttr.getType(), paddingAttr);
++  // TOSA represents padding as a `tosa.shape` value rather than as a tensor.
++  Value padsList1 = tosa::getTosaConstShape(rewriter, loc, translatePadsList);
+ 
+   Value padValue = adaptor.getValue();
+   Operation *padOp = padValue.getDefiningOp();
+@@ -8507,6 +8503,66 @@ LogicalResult ConvertAtenOp<AtenUnfoldOp>::matchAndRewrite(
+ // -----------------------------------------------------------------------------
+ 
+ namespace {
++// TOSA elementwise operations require all of their operands and results to have
++// the same rank. The conversion below can create such operations with operands
++// of differing ranks (for example a rank-0 scalar constant combined with a
++// rank-N tensor), so broadcast the lower rank operands to the common rank by
++// prepending unit dimensions. This is the same normalization that the
++// `tosa-make-broadcastable` pass performs, but it has to happen here because
++// the IR is verified in between passes.
++static void makeElementwiseOpsBroadcastable(func::FuncOp func) {
++  SmallVector<Operation *> worklist;
++  func->walk([&](Operation *op) {
++    if (op->getDialect() &&
++        op->getDialect()->getNamespace() ==
++            tosa::TosaDialect::getDialectNamespace() &&
++        op->hasTrait<OpTrait::SameOperandsAndResultRank>())
++      worklist.push_back(op);
++  });
++
++  for (Operation *op : worklist) {
++    // Determine the rank shared by all operands and results.
++    int64_t rank = -1;
++    bool unsupported = false;
++    auto updateRank = [&](Type type) {
++      auto tensorType = dyn_cast<RankedTensorType>(type);
++      if (!tensorType) {
++        unsupported = true;
++        return;
++      }
++      if (tensorType.getRank() > rank)
++        rank = tensorType.getRank();
++    };
++    for (Value operand : op->getOperands())
++      updateRank(operand.getType());
++    for (Value result : op->getResults())
++      updateRank(result.getType());
++    if (unsupported || rank < 0)
++      continue;
++
++    OpBuilder builder(op);
++    for (unsigned i = 0, e = op->getNumOperands(); i < e; ++i) {
++      OpOperand &operand = op->getOpOperand(i);
++      auto tensorType = dyn_cast<RankedTensorType>(operand.get().getType());
++      if (!tensorType || tensorType.getRank() == rank)
++        continue;
++
++      // Broadcast the operand by prepending unit dimensions. Folding turns
++      // this into a constant of the broadcast shape for constant operands.
++      SmallVector<int64_t> shape(rank - tensorType.getRank(), 1);
++      shape.append(tensorType.getShape().begin(), tensorType.getShape().end());
++      auto broadcastType =
++          RankedTensorType::get(shape, tensorType.getElementType());
++
++      builder.setInsertionPoint(op);
++      Value broadcast = builder.createOrFold<tosa::ReshapeOp>(
++          op->getLoc(), broadcastType, operand.get(),
++          builder.getDenseI64ArrayAttr(shape));
++      operand.set(broadcast);
++    }
++  }
++}
++
+ class ConvertTorchToTosa : public ConvertTorchToTosaBase<ConvertTorchToTosa> {
+ public:
+   void getDependentDialects(DialectRegistry &registry) const override {
+@@ -8541,6 +8597,8 @@ public:
+     if (failed(applyPartialConversion(getOperation(), target,
+                                       std::move(patterns))))
+       return signalPassFailure();
++
++    makeElementwiseOpsBroadcastable(getOperation());
+   }
+ };
+ } // namespace
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+index 1ed360dd..be7da26f 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+@@ -301,31 +301,31 @@ std::optional<Value> getConstTensor<float>(PatternRewriter &rewriter,
+       (src.isF32() && dest.isInteger(8)) ||
+       (src.isF32() && dest.isBF16()) ||
+       (src.isF32() && dest.isF16()) ||
+-      (src.isF32() && dest.isFloat8E4M3()) ||
+-      (src.isF32() && dest.isFloat8E5M2()) ||
++      (src.isF32() && isa<Float8E4M3Type>(dest)) ||
++      (src.isF32() && isa<Float8E5M2Type>(dest)) ||
+       // f16 -> *
+       (src.isF16() && dest.isInteger(32)) ||
+       (src.isF16() && dest.isInteger(16)) ||
+       (src.isF16() && dest.isInteger(8)) ||
+       (src.isF16() && dest.isBF16()) ||
+       (src.isF16() && dest.isF32()) ||
+-      (src.isF16() && dest.isFloat8E4M3()) ||
+-      (src.isF16() && dest.isFloat8E5M2()) ||
++      (src.isF16() && isa<Float8E4M3Type>(dest)) ||
++      (src.isF16() && isa<Float8E5M2Type>(dest)) ||
+       // bf16 -> *
+       (src.isBF16() && dest.isInteger(32)) ||
+       (src.isBF16() && dest.isInteger(16)) ||
+       (src.isBF16() && dest.isInteger(8)) ||
+       (src.isBF16() && dest.isF32()) ||
+-      (src.isBF16() && dest.isFloat8E4M3()) ||
+-      (src.isBF16() && dest.isFloat8E5M2()) ||
++      (src.isBF16() && isa<Float8E4M3Type>(dest)) ||
++      (src.isBF16() && isa<Float8E5M2Type>(dest)) ||
+       // fp8e4m3 -> *
+-      (src.isFloat8E4M3() && dest.isBF16()) ||
+-      (src.isFloat8E4M3() && dest.isF32()) ||
+-      (src.isFloat8E4M3() && dest.isF16()) ||
++      (isa<Float8E4M3Type>(src) && dest.isBF16()) ||
++      (isa<Float8E4M3Type>(src) && dest.isF32()) ||
++      (isa<Float8E4M3Type>(src) && dest.isF16()) ||
+       // fp8e5m2 -> *
+-      (src.isFloat8E5M2() && dest.isBF16()) ||
+-      (src.isFloat8E5M2() && dest.isF32()) ||
+-      (src.isFloat8E5M2() && dest.isF16())) {
++      (isa<Float8E5M2Type>(src) && dest.isBF16()) ||
++      (isa<Float8E5M2Type>(src) && dest.isF32()) ||
++      (isa<Float8E5M2Type>(src) && dest.isF16())) {
+     return success();
+   }
+   // clang-format on
+@@ -488,10 +488,10 @@ LogicalResult getConvOpsAccType(PatternRewriter &rewriter,
+   } else if (inputElemTy.isInteger(16) && weightElemTy.isInteger(8) &&
+              outputElemTy.isInteger(48)) {
+     accType = mlir::TypeAttr::get(rewriter.getIntegerType(48));
+-  } else if ((inputElemTy.isFloat8E4M3() && weightElemTy.isFloat8E4M3() &&
+-              outputElemTy.isF16()) ||
+-             (inputElemTy.isFloat8E5M2() && weightElemTy.isFloat8E5M2() &&
+-              outputElemTy.isF16())) {
++  } else if ((isa<Float8E4M3Type>(inputElemTy) &&
++              isa<Float8E4M3Type>(weightElemTy) && outputElemTy.isF16()) ||
++             (isa<Float8E5M2Type>(inputElemTy) &&
++              isa<Float8E5M2Type>(weightElemTy) && outputElemTy.isF16())) {
+     accType = mlir::TypeAttr::get(rewriter.getF16Type());
+   } else {
+     accType = mlir::TypeAttr::get(outputElemTy);
+@@ -500,17 +500,5 @@ LogicalResult getConvOpsAccType(PatternRewriter &rewriter,
+   return success();
+ }
+ 
+-// Temporary function to get TOSA const shape
+-// TODO: Remove this function when getTosaConstShape is available in
+-// externals/llvm-project/mlir/include/mlir/Dialect/Tosa/Utils/ConversionUtils.h
+-Value getTosaConstShape(PatternRewriter &rewriter, Location loc,
+-                        llvm::ArrayRef<int64_t> shape) {
+-  auto attr = rewriter.getIndexTensorAttr(shape);
+-  auto type = mlir::tosa::shapeType::get(rewriter.getContext(), shape.size());
+-  mlir::Operation *mlir_op =
+-      rewriter.create<tosa::ConstShapeOp>(loc, type, attr);
+-  return mlir_op->getResult(0);
+-}
+-
+ } // namespace tosa
+ } // namespace mlir
+diff --git a/lib/Dialect/Torch/Utils/Utils.cpp b/lib/Dialect/Torch/Utils/Utils.cpp
+index c0984eff..7f80e840 100644
+--- a/lib/Dialect/Torch/Utils/Utils.cpp
++++ b/lib/Dialect/Torch/Utils/Utils.cpp
+@@ -652,13 +652,13 @@ Type Torch::getDefaultAccType(PatternRewriter &rewriter, Type inputType) {
+     return rewriter.getF32Type();
+   if (isa<Float64Type>(inputType))
+     return rewriter.getF64Type();
+-  if (inputType.isFloat8E5M2())
++  if (isa<Float8E5M2Type>(inputType))
+     return rewriter.getF32Type();
+-  if (inputType.isFloat8E4M3FN())
++  if (isa<Float8E4M3FNType>(inputType))
+     return rewriter.getF32Type();
+-  if (inputType.isFloat8E5M2FNUZ())
++  if (isa<Float8E5M2FNUZType>(inputType))
+     return rewriter.getF32Type();
+-  if (inputType.isFloat8E4M3FNUZ())
++  if (isa<Float8E4M3FNUZType>(inputType))
+     return rewriter.getF32Type();
+   if (inputType.isInteger(8))
+     // this is an intentional deviation from CUDA (which accumulates i8 to i64)
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

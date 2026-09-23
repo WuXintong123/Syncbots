@@ -1,0 +1,34 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Util/IR/UtilAttrs.cpp b/compiler/src/iree/compiler/Dialect/Util/IR/UtilAttrs.cpp
+index 097fc4ad33..1cb7c85c1a 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/IR/UtilAttrs.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/IR/UtilAttrs.cpp
+@@ -357,24 +357,13 @@ static LogicalResult serializeGenericFloatElements(DenseFPElementsAttr attr,
+   return success();
+ }
+ 
+-// Expands 8-values per byte raw data from DenseIntElementsAttr to 0/1 byte
+-// values in the output.
++// Serializes i1 values as 0/1 byte values in the output.
+ static LogicalResult serializeBitIntegerValuesAsBytes(DenseIntElementsAttr attr,
+                                                       llvm::raw_ostream &os) {
+-  auto rawData = attr.getRawData();
+-  char bytes[8];
+-  for (size_t i = 0; i < rawData.size(); ++i) {
+-    int32_t bits = rawData[i];
+-    bytes[i * 8 + 0] = bits & 0x1;
+-    bytes[i * 8 + 1] = (bits & 0x2) >> 1;
+-    bytes[i * 8 + 2] = (bits & 0x4) >> 2;
+-    bytes[i * 8 + 3] = (bits & 0x8) >> 3;
+-    bytes[i * 8 + 4] = (bits & 0x10) >> 4;
+-    bytes[i * 8 + 5] = (bits & 0x20) >> 5;
+-    bytes[i * 8 + 6] = (bits & 0x40) >> 6;
+-    bytes[i * 8 + 7] = (bits & 0x80) >> 7;
+-  }
+-  os.write(bytes, sizeof(bytes));
++  for (const APInt &value : attr.getValues<APInt>()) {
++    uint8_t byte = value.getZExtValue();
++    os.write(reinterpret_cast<const char *>(&byte), sizeof(byte));
++  }
+   return success();
+ }
+ 

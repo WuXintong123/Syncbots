@@ -1,0 +1,90 @@
+diff --git a/compiler/lit.cfg.py b/compiler/lit.cfg.py
+index e6d8b7c45e..81bc5175f5 100644
+--- a/compiler/lit.cfg.py
++++ b/compiler/lit.cfg.py
+@@ -17,7 +17,9 @@ import lit.formats
+ 
+ config.name = "IREE"
+ config.suffixes = [".mlir", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ 
+ # Forward all IREE environment variables, as well as some passthroughs.
+ # Note: env vars are case-insensitive on Windows, so check matches carefully.
+diff --git a/integrations/tensorflow/lit.cfg.py b/integrations/tensorflow/lit.cfg.py
+index 1ced0b6b71..cecc15564e 100644
+--- a/integrations/tensorflow/lit.cfg.py
++++ b/integrations/tensorflow/lit.cfg.py
+@@ -17,7 +17,9 @@ import lit.formats
+ 
+ config.name = "IREE TensorFlow Integrations"
+ config.suffixes = [".mlir", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ 
+ # Use the most preferred temp directory.
+ config.test_exec_root = (
+diff --git a/runtime/lit.cfg.py b/runtime/lit.cfg.py
+index cc344cbed8..2e3a4e0d77 100644
+--- a/runtime/lit.cfg.py
++++ b/runtime/lit.cfg.py
+@@ -17,7 +17,9 @@ import lit.formats
+ 
+ config.name = "IREE"
+ config.suffixes = [".mlir", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ # Forward all IREE environment variables
+ passthrough_env_vars = ["VK_ICD_FILENAMES"]
+ config.environment.update(
+diff --git a/samples/lit.cfg.py b/samples/lit.cfg.py
+index cc344cbed8..2e3a4e0d77 100644
+--- a/samples/lit.cfg.py
++++ b/samples/lit.cfg.py
+@@ -17,7 +17,9 @@ import lit.formats
+ 
+ config.name = "IREE"
+ config.suffixes = [".mlir", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ # Forward all IREE environment variables
+ passthrough_env_vars = ["VK_ICD_FILENAMES"]
+ config.environment.update(
+diff --git a/tests/lit.cfg.py b/tests/lit.cfg.py
+index e6d8b7c45e..81bc5175f5 100644
+--- a/tests/lit.cfg.py
++++ b/tests/lit.cfg.py
+@@ -17,7 +17,9 @@ import lit.formats
+ 
+ config.name = "IREE"
+ config.suffixes = [".mlir", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ 
+ # Forward all IREE environment variables, as well as some passthroughs.
+ # Note: env vars are case-insensitive on Windows, so check matches carefully.
+diff --git a/tools/lit.cfg.py b/tools/lit.cfg.py
+index e60eda5e73..f20b0481ff 100644
+--- a/tools/lit.cfg.py
++++ b/tools/lit.cfg.py
+@@ -18,7 +18,9 @@ import lit.formats
+ 
+ config.name = "IREE"
+ config.suffixes = [".mlir", ".td", ".txt"]
+-config.test_format = lit.formats.ShTest(execute_external=True)
++config.test_format = lit.formats.ShTest(
++    execute_external=True, force_execute_external=True
++)
+ # Forward all IREE environment variables
+ passthrough_env_vars = ["VK_ICD_FILENAMES"]
+ config.environment.update(

@@ -1,0 +1,108 @@
+{
+  "instance_id": "triton-lang__triton-76e2689732e2",
+  "repo": "triton-lang/triton",
+  "commit_hash": "76e2689732e23734028dc4659e388dfd803cb908",
+  "parent_commit": "47c0e809bb213e98847aedf35c4a57470c2edadd",
+  "llvm_hash_before": "2eb709b95d8f521aa15401e159fac0729d56a677",
+  "llvm_hash_after": "ac5dc54d509169d387fcfd495d71853d81c46484",
+  "tool": "codex",
+  "test_category": "category2",
+  "prompt_profile": "minimal-no-skill-v1",
+  "skill_enabled": false,
+  "disabled_skills": [
+    "skills/upgrade-llvm-dependencies/SKILL.md"
+  ],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "no_knowledge_compile_driver",
+  "knowledge_enabled": false,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "none",
+  "knowledge_mcp_server": "",
+  "knowledge_mcp_tool": "",
+  "knowledge_mcp_calls": 0,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "wall_clock_timeout",
+  "validation_budget": {
+    "reason": "wall_clock_timeout",
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 3,
+    "build_attempts": 0,
+    "test_attempts": 3,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 3,
+  "build_attempts": 0,
+  "max_validations": 4,
+  "validation_attempts": 3,
+  "test_attempts": 3,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "cmake/llvm-hash.txt",
+    "lib/Analysis/AxisInfo.cpp",
+    "lib/Target/LLVMIR/LLVMDIUtils.cpp",
+    "test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir",
+    "third_party/amd/lib/Analysis/RangeAnalysis.cpp",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp",
+    "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category2-minimal-no-skill-api2-noniree-20260918-103916/triton-lang__triton/three-way-mcp-v3/category2/triton-lang__triton-76e2689732e2",
+  "diff_stat": {
+    "total": {
+      "insertions": 57,
+      "deletions": 48,
+      "files_changed": 7
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Analysis/AxisInfo.cpp": {
+        "insertions": 3,
+        "deletions": 7
+      },
+      "lib/Target/LLVMIR/LLVMDIUtils.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "third_party/amd/lib/Analysis/RangeAnalysis.cpp": {
+        "insertions": 21,
+        "deletions": 8
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp": {
+        "insertions": 14,
+        "deletions": 16
+      },
+      "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp": {
+        "insertions": 15,
+        "deletions": 14
+      }
+    }
+  },
+  "error_message": "ninja -C external/repos/triton/build/cmake.linux-x86_64-cpython-3.11 check-triton-lit-tests\nninja: Entering directory `external/repos/triton/build/cmake.linux-x86_64-cpython-3.11'\n[0/1] Running the triton regression tests\n-- Testing: 228 tests, 192 workers --\nTesting:  0.. 10.. 20.. 30.. 40\nFAIL: TRITON :: TritonGPU/amd/amd-range-analysis.mlir (199 of 228)\n******************** TEST 'TRITON :: TritonGPU/amd/amd-range-analysis.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stderr):\n--\nRUN: at line 1: external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected | FileCheck external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir\n+ external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected\n+ FileCheck external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:270:8: error: expected remark \"result 1: unsigned : [0, 15345] signed : [0, 15345]\" was not produced\n    // expected-remark@+3 {{result 1: unsigned : [0, 15345] signed : [0, 15345]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:297:8: error: expected remark \"unsigned : [0, 16368] signed : [0, 16368]\" was not produced\n    // expected-remark@+2 {{unsigned : [0, 16368] signed : [0, 16368]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n--\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (1):\n  TRITON :: TritonGPU/amd/amd-range-analysis.mlir\n\n\nTesting Time: 3.30s\n\nTotal Discovered Tests: 228\n  Unsupported:   2 (0.88%)\n  Passed     : 225 (98.68%)\n  Failed     :   1 (0.44%)\nFAILED: [code=1] test/CMakeFiles/check-triton-lit-tests external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests \ncd external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test && ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/python ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/lit -Dfilecheck=external/repos/triton/.llvm-project/build/./lib/../bin/FileCheck -sv external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test\nninja: build stopped: subcommand failed.\n\nmake: *** [Makefile:26: test-lit] Error 1\n",
+  "start_time": "2026-09-19T22:15:26.802462+08:00",
+  "end_time": "2026-09-19T23:47:52.874391+08:00",
+  "duration_sec": 5546.07
+}

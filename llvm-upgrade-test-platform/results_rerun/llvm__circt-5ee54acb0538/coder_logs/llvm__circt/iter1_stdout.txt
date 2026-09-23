@@ -1,7 +1,0 @@
-## Summary
-
-Fixed the `VerbatimExprOp` ambiguous builder error by removing the second custom builder in `include/circt/Dialect/SV/SVExpressions.td`.
-
-**Root cause:** The new LLVM tablegen generates `create` static methods alongside `build` methods. `VerbatimExprOp` had a custom builder taking `(Type, StringAttr, CArg<ValueRange, "{}">)` which became ambiguous with the auto-generated builder taking `(Type, StringAttr, ValueRange, ArrayAttr = nullptr)` — both match when called with `(Type, StringAttr, ValueRange)`.
-
-**Fix:** Removed the custom `StringAttr` builder. The auto-generated builder with `symbols = nullptr` handles the same case (the `DefaultValuedAttr` on `symbols` ensures the default `{}` value is applied). The `Twine` custom builder is kept since its type doesn't overlap with any auto-generated builder.

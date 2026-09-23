@@ -1,0 +1,135 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ExpandF16OpToF32Pass.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ExpandF16OpToF32Pass.cpp
+index 3fa5512ec7..f6784394bb 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ExpandF16OpToF32Pass.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ExpandF16OpToF32Pass.cpp
+@@ -8,6 +8,7 @@
+ #include "mlir/Dialect/Arith/IR/Arith.h"
+ #include "mlir/Dialect/Linalg/IR/Linalg.h"
+ #include "mlir/Dialect/Math/IR/Math.h"
++#include "mlir/IR/BuiltinTypes.h"
+ #include "mlir/Pass/Pass.h"
+ #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
+ 
+@@ -36,17 +37,25 @@ public:
+     }
+ 
+     Location loc = op.getLoc();
+-    Type f32Type = rewriter.getF32Type();
++    auto expandType = [&](Type type) -> Type {
++      Type f32Type = rewriter.getF32Type();
++      if (auto shapedType = dyn_cast<ShapedType>(type)) {
++        return shapedType.clone(f32Type);
++      }
++      return f32Type;
++    };
++    Type resultF32Type = expandType(resultType);
+     SmallVector<Value> operands;
+     for (auto operand : op.getOperands()) {
+       if (!isElemF16Type(operand.getType())) {
+         operands.push_back(operand);
+         continue;
+       }
+-      Value ext = arith::ExtFOp::create(rewriter, loc, f32Type, operand);
++      Value ext = arith::ExtFOp::create(rewriter, loc,
++                                        expandType(operand.getType()), operand);
+       operands.push_back(ext);
+     }
+-    Value newOp = Op::create(rewriter, loc, f32Type, operands);
++    Value newOp = Op::create(rewriter, loc, resultF32Type, operands);
+ 
+     rewriter.replaceOpWithNewOp<arith::TruncFOp>(op, resultType, newOp);
+     return success();
+@@ -62,7 +71,8 @@ struct ExpandF16OpToF32Pass
+   void runOnOperation() override {
+     MLIRContext *context = &getContext();
+     RewritePatternSet patterns(&getContext());
+-    patterns.insert<ExpandF16OpToF32Pattern<arith::MaximumFOp>>(context);
++    patterns.insert<ExpandF16OpToF32Pattern<arith::MaximumFOp>,
++                    ExpandF16OpToF32Pattern<math::FmaOp>>(context);
+     if (failed(applyPatternsGreedily(getOperation(), std::move(patterns)))) {
+       return signalPassFailure();
+     }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.cpp
+index 408526df5e..0b709c6fb0 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.cpp
+@@ -630,6 +630,7 @@ static void addLowerToLLVMPasses(OpPassManager &modulePassManager,
+       .addPass(createEmulateNarrowTypePass)
+       .addPass(createCanonicalizerPass)
+       .addPass(createCSEPass)
++      .addPass(createExpandF16OpToF32Pass)
+       .addPredicatedPass(clInstrumentMemoryAccesses,
+                          createInstrumentMemoryAccessesPass);
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.td b/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.td
+index 90ff11ea8b..3dbf9f3eed 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.td
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/Passes.td
+@@ -34,9 +34,8 @@ def ExpandF16OpToF32Pass :
+   let summary =
+       "Preform f16 opertaions by expanding them to f32.";
+   let description = [{
+-    Pass to handel F16 bit operations, but converting f16 operands to F32.
+-    Currently this pass is handeling fmaxf conversion from f16 to f32,
+-    and then returing a f16 output back after preforming the operation.
++    Pass to handle f16 operations by converting f16 operands to f32,
++    performing the operation in f32, and truncating the result back to f16.
+     Can handle more operations if required in future.
+   }];
+ }
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/expand_f16_op_to_f32.mlir b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/expand_f16_op_to_f32.mlir
+index 2979b4e296..fc98642a1a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/test/expand_f16_op_to_f32.mlir
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/test/expand_f16_op_to_f32.mlir
+@@ -23,3 +23,19 @@ func.func @maximumf(%arg0: tensor<4xf16>, %arg1: tensor<4xf16>, %arg2: tensor<4x
+ // CHECK:           %[[TRUNC:.+]] = arith.truncf %[[MAX]] : f32 to f16
+ // CHECK:           linalg.yield %[[TRUNC]] : f16
+ // CHECK:         return %[[GEN]] : tensor<4xf16>
++
++// -----
++
++func.func @vector_fma(%arg0: vector<4xf16>, %arg1: vector<4xf16>, %arg2: vector<4xf16>) -> vector<4xf16> {
++  %0 = math.fma %arg0, %arg1, %arg2 : vector<4xf16>
++  return %0 : vector<4xf16>
++}
++
++// CHECK-LABEL: func.func @vector_fma
++// CHECK-SAME:    %[[LHS:.+]]: vector<4xf16>, %[[RHS:.+]]: vector<4xf16>, %[[ACC:.+]]: vector<4xf16>
++// CHECK:         %[[LHS_EXT:.+]] = arith.extf %[[LHS]] : vector<4xf16> to vector<4xf32>
++// CHECK:         %[[RHS_EXT:.+]] = arith.extf %[[RHS]] : vector<4xf16> to vector<4xf32>
++// CHECK:         %[[ACC_EXT:.+]] = arith.extf %[[ACC]] : vector<4xf16> to vector<4xf32>
++// CHECK:         %[[FMA:.+]] = math.fma %[[LHS_EXT]], %[[RHS_EXT]], %[[ACC_EXT]] : vector<4xf32>
++// CHECK:         %[[TRUNC:.+]] = arith.truncf %[[FMA]] : vector<4xf32> to vector<4xf16>
++// CHECK:         return %[[TRUNC]] : vector<4xf16>
+diff --git a/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp b/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
+index 50e8d44bca..764e8afcaf 100644
+--- a/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
++++ b/compiler/src/iree/compiler/DispatchCreation/FoldUnitExtentDims.cpp
+@@ -70,6 +70,19 @@ struct DropUnitDimsFromCollapseOfExpand
+       return failure();
+     }
+ 
++    ArrayRef<int64_t> srcShape = expandOp.getSrcType().getShape();
++    if (collapseOp.getType().getRank() == 0 &&
++        llvm::all_of(srcShape, [](int64_t dim) { return dim == 1; })) {
++      Value result = expandOp.getSrc();
++      if (!srcShape.empty()) {
++        result = tensor::CollapseShapeOp::create(
++            rewriter, collapseOp.getLoc(), collapseOp.getType(), result,
++            ArrayRef<ReassociationIndices>{});
++      }
++      rewriter.replaceOp(collapseOp, result);
++      return success();
++    }
++
+     const SmallVector<ReassociationIndices, 4> collapseReassoc =
+         collapseOp.getReassociationIndices();
+     ArrayRef<int64_t> interShape = expandOp.getType().getShape();
+@@ -168,7 +181,6 @@ struct DropUnitDimsFromCollapseOfExpand
+     // Construct new reassociations for the `expand_shape` op that does
+     // not include the dropped dimensions.
+     SmallVector<ReassociationIndices, 4> newExpandReassoc;
+-    ArrayRef<int64_t> srcShape = expandOp.getSrcType().getShape();
+     int64_t expandedDim = 0;
+     for (auto dim : llvm::seq<int64_t>(0, srcShape.size())) {
+       bool changed = pushBackReassociation(newExpandReassoc, expandedDim,

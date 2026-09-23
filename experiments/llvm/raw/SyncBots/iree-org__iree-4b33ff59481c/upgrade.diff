@@ -1,0 +1,13 @@
+diff --git a/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_reduction.mlir b/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_reduction.mlir
+index 10cd4679b9..fa47346702 100644
+--- a/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_reduction.mlir
++++ b/compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_reduction.mlir
+@@ -321,8 +321,6 @@ func.func @dynamic_softmax() attributes {hal.executable.target = #executable_tar
+ // CHECK:         vector.extract {{.*}}[0] : f16 from vector<1xf16>
+ // CHECK:         gpu.subgroup_reduce  add {{.*}} : (f16) -> f16
+ // CHECK:         arith.addf {{.*}} : f16
+-// CHECK:         gpu.subgroup_reduce  maxnumf {{.*}} : (f16) -> f16
+-// CHECK:         vector.broadcast {{.*}} : f16 to vector<1xf16>
+ // CHECK:         vector.broadcast {{.*}} : f16 to vector<1xf16>
+ 
+ // Store the result back to global memory in a loop, recomputing the

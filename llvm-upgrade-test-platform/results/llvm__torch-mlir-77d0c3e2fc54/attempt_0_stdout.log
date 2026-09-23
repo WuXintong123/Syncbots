@@ -1,9 +1,0 @@
-Applied the downstream code changes needed for the `7bfdaa51f155` LLVM integration, based on the matching upstream integration commit.
-
-Changed [Utils.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Conversion/Utils/Utils.cpp), [BackendTypeConversionPasses.cpp](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/BackendTypeConversionPasses.cpp), [CMakeLists.txt](/home/wuxintong/SyncBots/torch-mlir/lib/Dialect/TorchConversion/Transforms/CMakeLists.txt), and [spectral.mlir](/home/wuxintong/SyncBots/torch-mlir/test/Conversion/TorchToLinalg/spectral.mlir). The main fixes are:
-- complex zero/one tensor initialization now builds proper `complex.create` values before `linalg.fill`
-- backend type conversion now uses `cf::populateCFStructuralTypeConversionsAndLegality(...)` and the updated func legality check
-- the transform library now links `MLIRControlFlowTransforms`
-- spectral test expectations now match the new complex initialization
-
-I did not run any build or test commands. I also did not update any submodule pointers beyond the LLVM submodule change that was already present.

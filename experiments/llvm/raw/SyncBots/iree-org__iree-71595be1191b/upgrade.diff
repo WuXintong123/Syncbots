@@ -1,0 +1,93 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/CPU/CPUPrepareUkernels.cpp b/compiler/src/iree/compiler/Codegen/Common/CPU/CPUPrepareUkernels.cpp
+index 3c3865e26b..8405e23fce 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/CPU/CPUPrepareUkernels.cpp
++++ b/compiler/src/iree/compiler/Codegen/Common/CPU/CPUPrepareUkernels.cpp
+@@ -58,7 +58,7 @@ static void tileNonPackedDimsFor3DPackOps(RewriterBase &rewriter,
+     }
+ 
+     // Skip the tiling if the size is already 1.
+-    RankedTensorType srcType = packOp.getSourceType();
++    ShapedType srcType = packOp.getSourceType();
+     for (auto [idx, val] : llvm::enumerate(tileSizes)) {
+       if (val && srcType.getDimSize(idx) == 1) {
+         return;
+@@ -95,7 +95,7 @@ static void tileNonPackedDimsFor5DPUnpackOps(RewriterBase &rewriter,
+     }
+ 
+     // Skip the tiling if the size is already 1.
+-    RankedTensorType destType = unpackOp.getDestType();
++    ShapedType destType = unpackOp.getDestType();
+     for (auto [idx, val] : llvm::enumerate(tileSizes)) {
+       if (val && destType.getDimSize(idx) == 1) {
+         return;
+@@ -304,13 +304,15 @@ struct Convert3DPackto2DPackPattern : public OpRewritePattern<linalg::PackOp> {
+     }
+ 
+     Location loc = packOp.getLoc();
+-    auto reducedSrcType =
+-        RankedTensorType::Builder(packOp.getSourceType()).dropDim(srcPos);
++    auto reducedSrcType = RankedTensorType::Builder(
++                              cast<RankedTensorType>(packOp.getSourceType()))
++                              .dropDim(srcPos);
+     auto reducedSrc = tensor::createCanonicalRankReducingExtractSliceOp(
+         rewriter, loc, packOp.getSource(), reducedSrcType);
+ 
+-    auto reducedDestType =
+-        RankedTensorType::Builder(packOp.getDestType()).dropDim(destPos);
++    auto reducedDestType = RankedTensorType::Builder(
++                               cast<RankedTensorType>(packOp.getDestType()))
++                               .dropDim(destPos);
+     auto reducedDest = tensor::createCanonicalRankReducingExtractSliceOp(
+         rewriter, loc, packOp.getDest(), reducedDestType);
+ 
+@@ -385,13 +387,15 @@ struct Convert5DUnPackto4DUnPackPattern
+     }
+ 
+     Location loc = unpackOp.getLoc();
+-    auto reducedSrcType =
+-        RankedTensorType::Builder(unpackOp.getSourceType()).dropDim(srcPos);
++    auto reducedSrcType = RankedTensorType::Builder(
++                              cast<RankedTensorType>(unpackOp.getSourceType()))
++                              .dropDim(srcPos);
+     auto reducedSrc = tensor::createCanonicalRankReducingExtractSliceOp(
+         rewriter, loc, unpackOp.getSource(), reducedSrcType);
+ 
+-    auto reducedDestType =
+-        RankedTensorType::Builder(unpackOp.getDestType()).dropDim(destPos);
++    auto reducedDestType = RankedTensorType::Builder(
++                               cast<RankedTensorType>(unpackOp.getDestType()))
++                               .dropDim(destPos);
+     auto reducedDest = tensor::createCanonicalRankReducingExtractSliceOp(
+         rewriter, loc, unpackOp.getDest(), reducedDestType);
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/ExternalInterfaces/Utils.h b/compiler/src/iree/compiler/Codegen/ExternalInterfaces/Utils.h
+index b4256d2248..7ef6712195 100644
+--- a/compiler/src/iree/compiler/Codegen/ExternalInterfaces/Utils.h
++++ b/compiler/src/iree/compiler/Codegen/ExternalInterfaces/Utils.h
+@@ -194,10 +194,9 @@ public:
+               }
+             }
+           }
+-          auto packedType =
+-              cast<RankedTensorType>(linalg::PackOp::inferPackedType(
+-                  type, innerTileSizesVector, encodingInfo.innerDimsPos,
+-                  encodingInfo.outerDimsPerm));
++          auto packedType = linalg::PackOp::inferPackedTensorType(
++              type, innerTileSizesVector, encodingInfo.innerDimsPos,
++              encodingInfo.outerDimsPerm);
+ 
+           // There is no swizzle, we are already done. Typically the case on
+           // CPU.
+diff --git a/compiler/src/iree/compiler/Preprocessing/Common/ConvertConvToChannelsLast.cpp b/compiler/src/iree/compiler/Preprocessing/Common/ConvertConvToChannelsLast.cpp
+index de71cfd01c..953054236a 100644
+--- a/compiler/src/iree/compiler/Preprocessing/Common/ConvertConvToChannelsLast.cpp
++++ b/compiler/src/iree/compiler/Preprocessing/Common/ConvertConvToChannelsLast.cpp
+@@ -216,7 +216,7 @@ createTransposeAsTensorPack(
+   SmallVector<AffineExpr> mapResults(inputMap.getResults());
+   AffineMap transposedMap;
+ 
+-  Value packedOperand = packedInput;
++  Value packedOperand = packedInput.getResult();
+   // Collapse the unit dims created by linalg.pack if the pack is just a
+   // transpose.
+   if (tilingFactor <= 0) {

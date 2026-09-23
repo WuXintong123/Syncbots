@@ -1,0 +1,18 @@
+diff --git a/compiler/plugins/input/TOSA/InputConversion/Passes.cpp b/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
+index 74a1ec6966..d97abcf66b 100644
+--- a/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
++++ b/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
+@@ -52,9 +52,11 @@ void buildTOSAInputConversionPassPipeline(OpPassManager &passManager) {
+ 
+   TosaToLinalgNamedOptions tosaToLinalgNamedOptions;
+   tosaToLinalgNamedOptions.preferConv2DKernelLayoutHWCF = true;
++  tosa::TosaAttachTargetOptions tosaAttachTargetOptions;
++  tosaAttachTargetOptions.profiles = {"pro_int", "pro_fp"};
++  tosaAttachTargetOptions.extensions = {"dynamic"};
++  passManager.addPass(tosa::createTosaAttachTarget(tosaAttachTargetOptions));
+   tosa::TosaValidationOptions tosaValidationOptions;
+-  tosaValidationOptions.profile = {"pro_int", "pro_fp"};
+-  tosaValidationOptions.extension = {"dynamic"};
+   tosa::addTosaToLinalgPasses(passManager, TosaToLinalgOptions(),
+                               tosaToLinalgNamedOptions, tosaValidationOptions);
+   passManager.addNestedPass<func::FuncOp>(

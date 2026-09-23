@@ -1,0 +1,208 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c0f94046..3f6a571c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+index 5ecd74d3..d439e46e 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeUtils.cpp
+@@ -15,6 +15,18 @@
+ namespace mlir {
+ namespace tosa {
+ 
++static Value buildRescaleZeroPoint(PatternRewriter &rewriter, Operation *op,
++                                   Type elementType, int64_t zeroPoint) {
++  if (auto quantizedType = dyn_cast<quant::QuantizedType>(elementType))
++    elementType = quantizedType.getStorageType();
++
++  auto zeroPointType = RankedTensorType::get({1}, elementType);
++  auto zeroPointAttr = DenseElementsAttr::get(
++      zeroPointType, rewriter.getIntegerAttr(elementType, zeroPoint));
++  return rewriter.create<tosa::ConstOp>(op->getLoc(), zeroPointType,
++                                        zeroPointAttr);
++}
++
+ Value buildRescaleMultiplier(bool scale32, PatternRewriter &rewriter,
+                              Operation *op, ArrayRef<int32_t> multipliers) {
+   if (scale32) {
+@@ -51,14 +63,17 @@ Value buildRescale(PatternRewriter &rewriter, Operation *op,
+ 
+   bool input_unsigned = input_val.getType().isUnsignedInteger();
+   bool output_unsigned = output_type.isUnsignedInteger();
++  Value input_zp_val = buildRescaleZeroPoint(
++      rewriter, op, cast<ShapedType>(input_val.getType()).getElementType(),
++      input_zp);
++  Value output_zp_val = buildRescaleZeroPoint(
++      rewriter, op, output_type.getElementType(), output_zp);
+ 
+   auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+       rewriter, op->getLoc(), output_type, input_val, multiplier_val, shift_val,
+-      rewriter.getI32IntegerAttr(static_cast<int32_t>(input_zp)),
+-      rewriter.getI32IntegerAttr(static_cast<int32_t>(output_zp)),
+-      rewriter.getBoolAttr(scale32), rewriter.getBoolAttr(double_round),
+-      rewriter.getBoolAttr(false), rewriter.getBoolAttr(input_unsigned),
+-      rewriter.getBoolAttr(output_unsigned));
++      input_zp_val, output_zp_val, scale32,
++      double_round ? "DOUBLE_ROUND" : "SINGLE_ROUND", false, input_unsigned,
++      output_unsigned);
+ 
+   return rescale_op.getResult();
+ }
+@@ -114,14 +129,15 @@ Value buildRescaleOpConvOutput(PatternRewriter &rewriter, Operation *op,
+     auto shift_val = tosa::getConstTensor<int8_t>(
+                          rewriter, op, {static_cast<int8_t>(shift)}, {1})
+                          .value();
++    Value input_zp_val = buildRescaleZeroPoint(
++        rewriter, op, cast<ShapedType>(conv_val.getType()).getElementType(), 0);
++    Value output_zp_val = buildRescaleZeroPoint(
++        rewriter, op, output_type.getElementType(), output_zp);
+ 
+     auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+         rewriter, op->getLoc(), output_type, conv_val, multiplier_val,
+-        shift_val, rewriter.getI32IntegerAttr(0),
+-        rewriter.getI32IntegerAttr(output_zp), rewriter.getBoolAttr(scale32),
+-        rewriter.getBoolAttr(true), rewriter.getBoolAttr(false),
+-        rewriter.getBoolAttr(input_unsigned),
+-        rewriter.getBoolAttr(output_unsigned));
++        shift_val, input_zp_val, output_zp_val, scale32, "DOUBLE_ROUND", false,
++        input_unsigned, output_unsigned);
+ 
+     return rescale_op.getResult();
+ 
+@@ -158,14 +174,15 @@ Value buildRescaleOpConvOutput(PatternRewriter &rewriter, Operation *op,
+         tosa::getConstTensor<int8_t>(rewriter, op, shift_arr,
+                                      {static_cast<int64_t>(shift_arr.size())})
+             .value();
++    Value input_zp_val = buildRescaleZeroPoint(
++        rewriter, op, cast<ShapedType>(conv_val.getType()).getElementType(), 0);
++    Value output_zp_val = buildRescaleZeroPoint(
++        rewriter, op, output_type.getElementType(), output_zp);
+ 
+     auto rescale_op = CreateOpAndInfer<tosa::RescaleOp>(
+         rewriter, op->getLoc(), output_type, conv_val, multiplier_val,
+-        shift_val, rewriter.getI32IntegerAttr(0),
+-        rewriter.getI32IntegerAttr(output_zp), rewriter.getBoolAttr(scale32),
+-        rewriter.getBoolAttr(true), rewriter.getBoolAttr(true),
+-        rewriter.getBoolAttr(input_unsigned),
+-        rewriter.getBoolAttr(output_unsigned));
++        shift_val, input_zp_val, output_zp_val, scale32, "DOUBLE_ROUND", true,
++        input_unsigned, output_unsigned);
+ 
+     return rescale_op.getResult();
+ 
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )
+diff --git a/test/Conversion/TorchToTosa/basic.mlir b/test/Conversion/TorchToTosa/basic.mlir
+index 29be3408..055ec52e 100644
+--- a/test/Conversion/TorchToTosa/basic.mlir
++++ b/test/Conversion/TorchToTosa/basic.mlir
+@@ -96,7 +96,9 @@ func.func @torch.aten.exp$basic(%arg0: !torch.vtensor<[?,?],f32>) -> !torch.vten
+ // CHECK-LABEL:   func.func @torch.aten.neg$basic(
+ // CHECK-SAME:                                %[[ARG:.*]]: !torch.vtensor<[?,?],f32>) -> !torch.vtensor<[?,?],f32> {
+ // CHECK:           %[[ARG_BUILTIN:.*]] = torch_c.to_builtin_tensor %[[ARG]] : !torch.vtensor<[?,?],f32> -> tensor<?x?xf32>
+-// CHECK:           %[[RESULT_BUILTIN:.*]] = tosa.negate %[[ARG_BUILTIN]] : (tensor<?x?xf32>) -> tensor<?x?xf32>
++// CHECK:           %[[INPUT_ZP:.*]] = "tosa.const"() <{values = dense<0.000000e+00> : tensor<1xf32>}> : () -> tensor<1xf32>
++// CHECK:           %[[OUTPUT_ZP:.*]] = "tosa.const"() <{values = dense<0.000000e+00> : tensor<1xf32>}> : () -> tensor<1xf32>
++// CHECK:           %[[RESULT_BUILTIN:.*]] = tosa.negate %[[ARG_BUILTIN]], %[[INPUT_ZP]], %[[OUTPUT_ZP]] : (tensor<?x?xf32>, tensor<1xf32>, tensor<1xf32>) -> tensor<?x?xf32>
+ // CHECK:           %[[RESULT:.*]] = torch_c.from_builtin_tensor %[[RESULT_BUILTIN]] : tensor<?x?xf32> -> !torch.vtensor<[?,?],f32>
+ // CHECK:           return %[[RESULT]] : !torch.vtensor<[?,?],f32>
+ func.func @torch.aten.neg$basic(%arg0: !torch.vtensor<[?,?],f32>) -> !torch.vtensor<[?,?],f32> {
+@@ -1563,12 +1565,14 @@ func.func @torch.aten.tril$basic(%arg0: !torch.vtensor<[2,4], si32>) -> !torch.v
+ // CHECK:           %[[VAL_5:.*]] = tosa.const_shape  {values = dense<[3, 2]> : tensor<2xindex>} : () -> !tosa.shape<2>
+ // CHECK:           %[[VAL_6:.*]] = tosa.reduce_min %[[VAL_2]] {axis = 2 : i32} : (tensor<3x2x3xf32>) -> tensor<3x2x1xf32>
+ // CHECK:           %[[VAL_7:.*]] = torch_c.from_builtin_tensor %[[VAL_6]] : tensor<3x2x1xf32> -> !torch.vtensor<[3,2,1],f32>
+-// CHECK:           %[[VAL_8:.*]] = tosa.negate %[[VAL_2]] : (tensor<3x2x3xf32>) -> tensor<3x2x3xf32>
+-// CHECK:           %[[VAL_9:.*]] = tosa.argmax %[[VAL_8]] {axis = 2 : i32} : (tensor<3x2x3xf32>) -> tensor<3x2xi64>
+-// CHECK:           %[[VAL_10:.*]] = tosa.const_shape  {values = dense<[3, 2, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
+-// CHECK:           %[[VAL_11:.*]] = tosa.reshape %[[VAL_9]], %[[VAL_10]] : (tensor<3x2xi64>, !tosa.shape<3>) -> tensor<3x2x1xi64>
+-// CHECK:           %[[VAL_12:.*]] = torch_c.to_builtin_tensor %[[VAL_7]] : !torch.vtensor<[3,2,1],f32> -> tensor<3x2x1xf32>
+-// CHECK:           return %[[VAL_12]] : tensor<3x2x1xf32>
++// CHECK:           %[[VAL_8:.*]] = "tosa.const"() <{values = dense<0.000000e+00> : tensor<1xf32>}> : () -> tensor<1xf32>
++// CHECK:           %[[VAL_9:.*]] = "tosa.const"() <{values = dense<0.000000e+00> : tensor<1xf32>}> : () -> tensor<1xf32>
++// CHECK:           %[[VAL_10:.*]] = tosa.negate %[[VAL_2]], %[[VAL_8]], %[[VAL_9]] : (tensor<3x2x3xf32>, tensor<1xf32>, tensor<1xf32>) -> tensor<3x2x3xf32>
++// CHECK:           %[[VAL_11:.*]] = tosa.argmax %[[VAL_10]] {axis = 2 : i32} : (tensor<3x2x3xf32>) -> tensor<3x2xi64>
++// CHECK:           %[[VAL_12:.*]] = tosa.const_shape  {values = dense<[3, 2, 1]> : tensor<3xindex>} : () -> !tosa.shape<3>
++// CHECK:           %[[VAL_13:.*]] = tosa.reshape %[[VAL_11]], %[[VAL_12]] : (tensor<3x2xi64>, !tosa.shape<3>) -> tensor<3x2x1xi64>
++// CHECK:           %[[VAL_14:.*]] = torch_c.to_builtin_tensor %[[VAL_7]] : !torch.vtensor<[3,2,1],f32> -> tensor<3x2x1xf32>
++// CHECK:           return %[[VAL_14]] : tensor<3x2x1xf32>
+ // CHECK:         }
+ func.func @torch.aten.min.dim$basic(%arg0: tensor<3x2x3xf32>) -> tensor<3x2x1xf32> {
+   %0 = torch_c.from_builtin_tensor %arg0 : tensor<3x2x3xf32> -> !torch.vtensor<[3,2,3],f32>
+@@ -1698,7 +1702,7 @@ func.func @torch.aten.div.Tensor_mode$float_trunc(%arg0: !torch.vtensor<[?, ?],f
+ // CHECK:           %[[VAL_4:.*]] = torch.constant.str "trunc"
+ // CHECK:           %[[VAL_5:.*]] = tosa.cast %[[VAL_3]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_6:.*]] = tosa.cast %[[VAL_2]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+-// CHECK:           %[[VAL_7:.*]] = tosa.int_div %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
++// CHECK:           %[[VAL_7:.*]] = tosa.intdiv %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_8:.*]] = tosa.cast %[[VAL_7]] : (tensor<?x?xi32>) -> tensor<?x?xi64>
+ // CHECK:           %[[VAL_9:.*]] = torch_c.from_builtin_tensor %[[VAL_8]] : tensor<?x?xi64> -> !torch.vtensor<[?,?],si64>
+ // CHECK:           return %[[VAL_9]] : !torch.vtensor<[?,?],si64>
+@@ -1740,7 +1744,7 @@ func.func @torch.aten.div.Tensor_mode$float_floor(%arg0: !torch.vtensor<[?, ?],f
+ // CHECK:           %[[VAL_4:.*]] = torch.constant.str "floor"
+ // CHECK:           %[[VAL_5:.*]] = tosa.cast %[[VAL_3]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_6:.*]] = tosa.cast %[[VAL_2]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+-// CHECK:           %[[VAL_7:.*]] = tosa.int_div %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
++// CHECK:           %[[VAL_7:.*]] = tosa.intdiv %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_8:.*]] = "tosa.const"() <{values = dense<0> : tensor<i32>}> : () -> tensor<i32>
+ // CHECK:           %[[VAL_9:.*]] = "tosa.const"() <{values = dense<1> : tensor<i32>}> : () -> tensor<i32>
+ // CHECK:           %[[VAL_10:.*]] = tosa.const_shape  {values = dense<1> : tensor<2xindex>} : () -> !tosa.shape<2>
+@@ -1797,7 +1801,7 @@ func.func @torch.aten.div.Tensor_mode$float_basic(%arg0: !torch.vtensor<[?, ?],f
+ // CHECK:           %[[VAL_4:.*]] = torch.constant.str ""
+ // CHECK:           %[[VAL_5:.*]] = tosa.cast %[[VAL_3]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_6:.*]] = tosa.cast %[[VAL_2]] : (tensor<?x?xi64>) -> tensor<?x?xi32>
+-// CHECK:           %[[VAL_7:.*]] = tosa.int_div %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
++// CHECK:           %[[VAL_7:.*]] = tosa.intdiv %[[VAL_5]], %[[VAL_6]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
+ // CHECK:           %[[VAL_8:.*]] = tosa.cast %[[VAL_7]] : (tensor<?x?xi32>) -> tensor<?x?xi64>
+ // CHECK:           %[[VAL_9:.*]] = torch_c.from_builtin_tensor %[[VAL_8]] : tensor<?x?xi64> -> !torch.vtensor<[?,?],si64>
+ // CHECK:           return %[[VAL_9]] : !torch.vtensor<[?,?],si64>
+diff --git a/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir b/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir
+index 84b6ae01..0e4dcc29 100644
+--- a/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir
++++ b/test/Conversion/TorchToTosa/torch-backend-to-tosa-backend-pipeline.mlir
+@@ -111,7 +111,7 @@ func.func @torch.aten.div.Tensor$mixed_type_fp(%arg0: !torch.vtensor<[?, ?],f32>
+ // CHECK-SAME: %[[VAL_0:.*]]: tensor<?x?xi16>,
+ // CHECK-SAME: %[[VAL_1:.*]]: tensor<?x?xi32>
+ // CHECK: %[[VAL_2:.*]] = tosa.cast %[[VAL_0]] : (tensor<?x?xi16>) -> tensor<?x?xi32>
+-// CHECK: %[[VAL_3:.*]] = tosa.int_div %[[VAL_2]], %[[VAL_1]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
++// CHECK: %[[VAL_3:.*]] = tosa.intdiv %[[VAL_2]], %[[VAL_1]] : (tensor<?x?xi32>, tensor<?x?xi32>) -> tensor<?x?xi32>
+ func.func @torch.aten.div.Tensor$mixed_type_int(%arg0: !torch.vtensor<[?, ?],si16>, %arg1: !torch.vtensor<[?, ?],si32>) -> !torch.vtensor<[?, ?],si32> {
+   %0 = torch.aten.div.Tensor %arg0, %arg1 : !torch.vtensor<[?, ?],si16>, !torch.vtensor<[?, ?],si32> -> !torch.vtensor<[?, ?],si32>
+   return %0 : !torch.vtensor<[?, ?],si32>
+diff --git a/test/Dialect/Torch/invalid.mlir b/test/Dialect/Torch/invalid.mlir
+index 8f38c66a..8597222e 100644
+--- a/test/Dialect/Torch/invalid.mlir
++++ b/test/Dialect/Torch/invalid.mlir
+@@ -184,12 +184,13 @@ func.func @torch.overwrite.tensor.contents(%arg0: !torch.vtensor<[1],f32>, %arg1
+ 
+ // There must be only one module initialize.
+ 
++// expected-error@+1 {{there must be only one global slot initializer}}
+ torch.global_slot.module_initializer {
+   torch.initialize.global_slots [
+   ]
+ }
+ 
+-// expected-error @+1 {{there must be only one global slot initializer}}
++// expected-error@+1 {{there must be only one global slot initializer}}
+ torch.global_slot.module_initializer {
+   torch.initialize.global_slots [
+   ]

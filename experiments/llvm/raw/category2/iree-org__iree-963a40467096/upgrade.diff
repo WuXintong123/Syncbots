@@ -1,0 +1,274 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
+index 57de579f41..9bf9d62c3f 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
+@@ -656,7 +656,7 @@ void LoopOp::build(mlir::OpBuilder &b, mlir::OperationState &result,
+ }
+ 
+ ValueRange LoopOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? getOperation()->getResults() : ValueRange();
++  return successor.isOperation() ? getOperation()->getResults() : ValueRange();
+ }
+ 
+ void LoopOp::getSuccessorRegions(RegionBranchPoint point,
+@@ -668,7 +668,7 @@ void LoopOp::getSuccessorRegions(RegionBranchPoint point,
+   }
+ 
+   // Otherwise, the region branches back to the parent operation.
+-  regions.push_back(RegionSuccessor::parent());
++  regions.push_back(RegionSuccessor(getOperation()));
+ }
+ 
+ SmallVector<int64_t> LoopOp::getInitTiedResultIndices() {
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+index 566c1baae6..91aec1e4f9 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+@@ -1023,7 +1023,7 @@ void DeviceMemoizeOp::build(OpBuilder &builder, OperationState &state,
+ }
+ 
+ ValueRange DeviceMemoizeOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? getOperation()->getResults() : ValueRange();
++  return successor.isOperation() ? getOperation()->getResults() : ValueRange();
+ }
+ 
+ void DeviceMemoizeOp::getSuccessorRegions(
+@@ -1032,7 +1032,7 @@ void DeviceMemoizeOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+index 4848f582db..7eab9b7296 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+@@ -3524,7 +3524,7 @@ AsyncExecuteOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+ }
+ 
+ ValueRange AsyncExecuteOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? ValueRange(getResults())
++  return successor.isOperation() ? ValueRange(getResults())
+                               : ValueRange(getBodyRegion().getArguments());
+ }
+ 
+@@ -3534,7 +3534,7 @@ void AsyncExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+@@ -3686,7 +3686,7 @@ AsyncConcurrentOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+ }
+ 
+ ValueRange AsyncConcurrentOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? ValueRange(getResults())
++  return successor.isOperation() ? ValueRange(getResults())
+                               : ValueRange(getBodyRegion().getArguments());
+ }
+ 
+@@ -3696,7 +3696,7 @@ void AsyncConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+@@ -4740,7 +4740,7 @@ CmdExecuteOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+ }
+ 
+ ValueRange CmdExecuteOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? ValueRange()
++  return successor.isOperation() ? ValueRange()
+                               : ValueRange(getBodyRegion().getArguments());
+ }
+ 
+@@ -4750,7 +4750,7 @@ void CmdExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+@@ -4817,7 +4817,7 @@ LogicalResult CmdSerialOp::verify() {
+ }
+ 
+ ValueRange CmdSerialOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? getOperation()->getResults() : ValueRange();
++  return successor.isOperation() ? getOperation()->getResults() : ValueRange();
+ }
+ 
+ void CmdSerialOp::getSuccessorRegions(
+@@ -4826,7 +4826,7 @@ void CmdSerialOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+@@ -4847,7 +4847,7 @@ LogicalResult CmdConcurrentOp::verify() {
+ }
+ 
+ ValueRange CmdConcurrentOp::getSuccessorInputs(RegionSuccessor successor) {
+-  return successor.isParent() ? getOperation()->getResults() : ValueRange();
++  return successor.isOperation() ? getOperation()->getResults() : ValueRange();
+ }
+ 
+ void CmdConcurrentOp::getSuccessorRegions(
+@@ -4856,7 +4856,7 @@ void CmdConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor::parent());
++    regions.push_back(RegionSuccessor(getOperation()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody()));
+   }
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp
+index e9160f015c..7148dd7f1e 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideAsyncCopies.cpp
+@@ -86,7 +86,7 @@ static bool canReachRegion(RegionBranchOpInterface op, Region *from,
+     SmallVector<RegionSuccessor, 2> successors;
+     op.getSuccessorRegions(*current, successors);
+     for (auto &successor : successors) {
+-      if (successor.isParent()) {
++      if (successor.isOperation()) {
+         continue;
+       }
+       Region *target = successor.getSuccessor();
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp
+index 0478e4e7f3..a867ffeaa9 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ElideTimepoints.cpp
+@@ -1489,7 +1489,7 @@ tryEliminateAwaitBeforeRegionBranchYield(IREE::Stream::TimepointAwaitOp awaitOp,
+           for (auto successor : successors) {
+             // Only handle yields to parent (region -> parent op results).
+             // Yields to other regions would require different analysis.
+-            if (!successor.isParent()) {
++            if (!successor.isOperation()) {
+               continue;
+             }
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+index a4af37a9ae..b206f275e7 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+@@ -1176,7 +1176,7 @@ static IREE::Stream::AffinityAttr findLocalValueAffinity(Value value) {
+       auto terminatorOp =
+           cast<RegionBranchTerminatorOpInterface>(block.getTerminator());
+       value = terminatorOp.getSuccessorOperands(
+-          RegionSuccessor::parent())[resultIndex];
++          RegionSuccessor(regionOp.getOperation()))[resultIndex];
+     } else if (auto tiedOp =
+                    dyn_cast<IREE::Util::TiedOpInterface>(definingOp)) {
+       // If the producer is tied then try to get the operand.
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+index 5b348cc213..4b3f985d95 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+@@ -623,7 +623,7 @@ TraversalResult Explorer::walkReturnOperands(Operation *parentOp,
+   return walkReturnOps(parentOp, [&](Operation *returnOp) {
+     if (auto terminatorOp =
+             dyn_cast<RegionBranchTerminatorOpInterface>(returnOp)) {
+-      return fn(terminatorOp.getSuccessorOperands(RegionSuccessor::parent()));
++      return fn(terminatorOp.getSuccessorOperands(RegionSuccessor(parentOp)));
+     } else {
+       return fn(returnOp->getOperands());
+     }
+@@ -664,7 +664,7 @@ TraversalResult Explorer::walkIncomingBranchOperands(
+       for (auto &entrySuccessor : entrySuccessors) {
+         // Skip parent-exit successors — they represent the region being
+         // skipped entirely, so no values flow into the entry block.
+-        if (entrySuccessor.isParent()) {
++        if (entrySuccessor.isOperation()) {
+           continue;
+         }
+         if (fn(regionOp->getBlock(),
+@@ -1014,7 +1014,7 @@ TraversalResult Explorer::walkTransitiveUses(Value value, UseWalkFn fn,
+       // the body entirely). The parent-exit path maps operands to op results,
+       // but the body path already covers this connection statically
+       // (init_arg → block_arg → yield → result).
+-      if (entrySuccessor.isParent()) {
++      if (entrySuccessor.isOperation()) {
+         continue;
+       }
+       auto successorInputs = regionOp.getSuccessorInputs(entrySuccessor);
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+index ddaf97da92..9b598b7769 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+@@ -86,7 +86,7 @@ SmallVector<Position> getReturnedValuePositions(Region &region) {
+     SmallVector<RegionSuccessor> successors;
+     regionOp.getSuccessorRegions(region, successors);
+     for (auto &successor : successors) {
+-      if (successor.isParent()) {
++      if (successor.isOperation()) {
+         return llvm::to_vector(
+             getPositions(regionOp.getSuccessorInputs(successor)));
+       }
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+index a4bc38fa0a..7a634c3218 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Conversion/VMToEmitC/EmitCBuilders.cpp
+@@ -99,33 +99,34 @@ void asRValues(OpBuilder builder, Location location,
+ TypedValue<emitc::PointerType>
+ addressOf(OpBuilder builder, Location location,
+           TypedValue<emitc::LValueType> operand) {
+-  auto ctx = builder.getContext();
+-
+-  auto result = emitc::ApplyOp::create(
++  auto result = emitc::AddressOfOp::create(
+                     builder,
+                     /*location=*/location,
+                     /*result=*/
+                     emitc::PointerType::get(operand.getType().getValueType()),
+-                    /*applicableOperator=*/StringAttr::get(ctx, "&"),
+-                    /*operand=*/operand)
++                    /*reference=*/operand)
+                     .getResult();
+ 
+   return cast<TypedValue<emitc::PointerType>>(result);
+ }
+ 
+ Value contentsOf(OpBuilder builder, Location location, Value operand) {
+-  auto ctx = builder.getContext();
+-
+   Type type = operand.getType();
+   assert(isa<emitc::PointerType>(type));
+ 
+-  return emitc::ApplyOp::create(
+-             builder,
+-             /*location=*/location,
+-             /*result=*/cast<emitc::PointerType>(type).getPointee(),
+-             /*applicableOperator=*/StringAttr::get(ctx, "*"),
+-             /*operand=*/operand)
+-      .getResult();
++  auto pointerType = cast<emitc::PointerType>(type);
++  auto expression = emitc::ExpressionOp::create(
++      builder, location, pointerType.getPointee(), operand);
++  Block &body = expression.createBody();
++  OpBuilder::InsertionGuard guard(builder);
++  builder.setInsertionPointToEnd(&body);
++  auto dereference = emitc::DereferenceOp::create(
++      builder, location, emitc::LValueType::get(pointerType.getPointee()),
++      body.getArgument(0));
++  auto load = emitc::LoadOp::create(builder, location, pointerType.getPointee(),
++                                    dereference.getResult());
++  emitc::YieldOp::create(builder, location, load.getResult());
++  return expression.getResult();
+ }
+ 
+ Value sizeOf(OpBuilder builder, Location loc, Value value) {

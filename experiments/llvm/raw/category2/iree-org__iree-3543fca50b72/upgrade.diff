@@ -1,0 +1,108 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir b/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
+index e704eb0f19..fcae99195b 100644
+--- a/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
++++ b/compiler/src/iree/compiler/Codegen/Common/test/generic_vectorization.mlir
+@@ -103,13 +103,13 @@ func.func @single_static_pack_infer_vector_size(%arg0: tensor<101x201xi8>, %arg1
+ // CHECK-MASK:             %[[READ_SZ0:.+]] = affine.min #[[$MAP3]]
+ // CHECK-MASK:             %[[READ_SZ1:.+]] = affine.min #[[$MAP5]]
+ // CHECK-MASK:             %[[SLICE:.+]] = tensor.extract_slice %[[SRC]][{{.+}}] [%[[READ_SZ0]], %[[READ_SZ1]]]
++// CHECK-MASK:             %[[DEST:.+]] = tensor.extract_slice %{{.+}}[{{.+}}] [%[[WRITE_SZ0]], %[[WRITE_SZ1]], 16, 2]
+ // CHECK-MASK:             %[[READ_MASK:.+]] = vector.create_mask %[[READ_SZ0]], %[[READ_SZ1]] : vector<8x32xi1>
+ // CHECK-MASK:             %[[READ:.+]] = vector.transfer_read %[[SLICE]][%{{.+}}], %[[C0_I8]], %[[READ_MASK]]
+ // CHECK-MASK:             %[[CAST:.+]] = vector.shape_cast %[[READ]] : vector<8x32xi8> to vector<4x2x2x16xi8>
+ // CHECK-MASK:             %[[TRANSP:.+]] = vector.transpose %[[CAST]], [2, 0, 3, 1]
+-// CHECK-MASK:             %[[EMPTY:.+]] = tensor.empty(%[[WRITE_SZ0]], %[[WRITE_SZ1]]) : tensor<?x?x16x2xi8>
+ // CHECK-MASK:             %[[WRITE_MASK:.+]] = vector.create_mask %[[WRITE_SZ0]], %[[WRITE_SZ1]], {{.+}} : vector<2x4x16x2xi1>
+-// CHECK-MASK:             vector.transfer_write %[[TRANSP]], %[[EMPTY]][{{.+}}, %[[WRITE_MASK]]
++// CHECK-MASK:             vector.transfer_write %[[TRANSP]], %[[DEST]][{{.+}}, %[[WRITE_MASK]]
+ 
+ 
+ // -----
+@@ -171,13 +171,13 @@ func.func @single_dynamic_pack_infer_vector_size(%arg0: tensor<?x?xi8>, %arg1: t
+ // CHECK-MASK:             %[[READ_SZ0:.+]] = affine.min #[[$MAP3]]
+ // CHECK-MASK:             %[[READ_SZ1:.+]] = affine.min #[[$MAP5]]
+ // CHECK-MASK:             %[[SLICE:.+]] = tensor.extract_slice %[[SRC]][{{.+}}] [%[[READ_SZ0]], %[[READ_SZ1]]]
++// CHECK-MASK:             %[[DEST:.+]] = tensor.extract_slice %{{.+}}[{{.+}}] [%[[WRITE_SZ0]], %[[WRITE_SZ1]], 16, 2]
+ // CHECK-MASK:             %[[READ_MASK:.+]] = vector.create_mask %[[READ_SZ0]], %[[READ_SZ1]] : vector<8x32xi1>
+ // CHECK-MASK:             %[[READ:.+]] = vector.transfer_read %[[SLICE]][%{{.+}}], %[[C0_I8]], %[[READ_MASK]]
+ // CHECK-MASK:             %[[CAST:.+]] = vector.shape_cast %[[READ]] : vector<8x32xi8> to vector<4x2x2x16xi8>
+ // CHECK-MASK:             %[[TRANSP:.+]] = vector.transpose %[[CAST]], [2, 0, 3, 1]
+-// CHECK-MASK:             %[[EMPTY:.+]] = tensor.empty(%[[WRITE_SZ0]], %[[WRITE_SZ1]]) : tensor<?x?x16x2xi8>
+ // CHECK-MASK:             %[[WRITE_MASK:.+]] = vector.create_mask %[[WRITE_SZ0]], %[[WRITE_SZ1]], {{.+}} : vector<2x4x16x2xi1>
+-// CHECK-MASK:             vector.transfer_write %[[TRANSP]], %[[EMPTY]][{{.+}}, %[[WRITE_MASK]]
++// CHECK-MASK:             vector.transfer_write %[[TRANSP]], %[[DEST]][{{.+}}, %[[WRITE_MASK]]
+ 
+ // -----
+ 
+@@ -261,15 +261,15 @@ func.func @generic_pack_infer_vector_size(%arg0: tensor<?x32x128xf32>) -> tensor
+ // CHECK-MASK:           %[[TRUNC:.+]] = arith.truncf %[[GENERIC_READ]]
+ // CHECK-MASK:           %[[TRANSP:.+]] = vector.transpose %[[TRUNC]], [1, 2, 0]
+ // CHECK-MASK:           %[[GENERIC_WRITE:.+]] = vector.transfer_write %[[TRANSP]], %[[ITER_SLICE]]{{.+}}, %[[WRITE_MASK]]
++// CHECK-MASK:           %[[PACK_DEST:.+]] = tensor.extract_slice %{{.+}}[{{.+}}] [2, %[[DEST_SZ1]], %[[DEST_SZ2]], 16, 2]
+ // CHECK-MASK:           %[[D1:.+]] = tensor.dim %[[GENERIC_WRITE]], %[[C1]]
+ // CHECK-MASK:           %[[D2:.+]] = tensor.dim %[[GENERIC_WRITE]], %[[C2]]
+ // CHECK-MASK:           %[[PACK_READ_MASK:.+]] = vector.create_mask %[[C2]], %[[D1]], %[[D2]] : vector<2x12x64xi1>
+ // CHECK-MASK:           %[[PACK_SRC:.+]] = vector.transfer_read %[[GENERIC_WRITE]]{{.+}}, %[[PACK_READ_MASK]]
+ // CHECK-MASK:           %[[SHAPE_CAST:.+]] = vector.shape_cast %[[PACK_SRC]] : vector<2x12x64xbf16> to vector<2x6x2x4x16xbf16>
+ // CHECK-MASK:           %[[PACK_TRANSP:.+]] = vector.transpose %[[SHAPE_CAST]], [0, 3, 1, 4, 2]
+-// CHECK-MASK:           %[[EMPTY:.+]] = tensor.empty(%[[DEST_SZ1]], %[[DEST_SZ2]]) : tensor<2x?x?x16x2xbf16>
+ // CHECK-MASK:           %[[PACK_WRITE_MASK:.+]] = vector.create_mask %[[C2]], %[[DEST_SZ1]], %[[DEST_SZ2]], %[[C16]], %[[C2]] : vector<2x4x6x16x2xi1>
+-// CHECK-MASK:           vector.transfer_write %[[PACK_TRANSP]], %[[EMPTY]]{{.+}}, %[[PACK_WRITE_MASK]]
++// CHECK-MASK:           vector.transfer_write %[[PACK_TRANSP]], %[[PACK_DEST]]{{.+}}, %[[PACK_WRITE_MASK]]
+ 
+ // -----
+ 
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+index 0d0d0764a5..e1e0c4c84a 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMCPU/ConvertToLLVM.cpp
+@@ -1014,8 +1014,8 @@ void ConvertToLLVMPass::runOnOperation() {
+         patterns, /*force32BitVectorIndices=*/false);
+     vector::populateVectorMaskOpLoweringPatterns(patterns);
+     vector::populateVectorShapeCastLoweringPatterns(patterns);
+-    vector::populateVectorFromElementsLoweringPatterns(patterns);
+-    vector::populateVectorToElementsLoweringPatterns(patterns);
++    vector::populateVectorFromElementsUnrollPatterns(patterns);
++    vector::populateVectorToElementsUnrollPatterns(patterns);
+     // TODO: doubtful that the "default" does what one want here, it is likely
+     // better to use shuffle.
+     vector::populateVectorTransposeLoweringPatterns(
+@@ -1091,8 +1091,8 @@ void ConvertToLLVMPass::runOnOperation() {
+   vector::populateVectorStepLoweringPatterns(patterns);
+   populateVectorToLLVMConversionPatterns(typeConverter, patterns,
+                                          reassociateFpReductions);
+-  vector::populateVectorFromElementsLoweringPatterns(patterns);
+-  vector::populateVectorToElementsLoweringPatterns(patterns);
++  vector::populateVectorFromElementsUnrollPatterns(patterns);
++  vector::populateVectorToElementsUnrollPatterns(patterns);
+   ub::populateUBToLLVMConversionPatterns(typeConverter, patterns);
+   vector::populateVectorTransferLoweringPatterns(patterns,
+                                                  /*maxTransferRank=*/1);
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+index 8751a217f9..a1eb1cc244 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToNVVM.cpp
+@@ -103,7 +103,7 @@ struct ConvertToNVVMPass final
+           patterns, options.vectorContractLowering);
+       vector::populateVectorGatherLoweringPatterns(patterns);
+       vector::populateVectorMaskOpLoweringPatterns(patterns);
+-      vector::populateVectorFromElementsLoweringPatterns(patterns);
++      vector::populateVectorFromElementsUnrollPatterns(patterns);
+       // We currently always use 64 bit indices, thus ensure the bit width of
+       // the mask compare is consistent.
+       vector::populateVectorMaskMaterializationPatterns(
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+index ee1aee5ed0..2d49774155 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/ConvertToROCDL.cpp
+@@ -264,8 +264,8 @@ struct ConvertToROCDLPass final
+       vector::populateVectorContractLoweringPatterns(
+           patterns, options.vectorContractLowering);
+ 
+-      vector::populateVectorFromElementsLoweringPatterns(patterns);
+-      vector::populateVectorToElementsLoweringPatterns(patterns);
++      vector::populateVectorFromElementsUnrollPatterns(patterns);
++      vector::populateVectorToElementsUnrollPatterns(patterns);
+       vector::populateVectorGatherLoweringPatterns(patterns);
+       vector::populateVectorMaskOpLoweringPatterns(patterns);
+       // We currently always use 64 bit indices, thus ensure the bit width of

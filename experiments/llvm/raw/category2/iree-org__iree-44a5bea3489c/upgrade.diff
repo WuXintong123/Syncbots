@@ -1,0 +1,301 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
+index a03c52f667..35bde6f68b 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
++++ b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.cpp
+@@ -664,7 +664,11 @@ void LoopOp::getSuccessorRegions(RegionBranchPoint point,
+   }
+ 
+   // Otherwise, the region branches back to the parent operation.
+-  regions.push_back(RegionSuccessor(getOperation(), getResults()));
++  regions.push_back(RegionSuccessor::parent());
++}
++
++ValueRange LoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
+ }
+ 
+ SmallVector<int64_t> LoopOp::getInitTiedResultIndices() {
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.td b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.td
+index 38abfb594a..74d103532c 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.td
++++ b/compiler/src/iree/compiler/Codegen/Dialect/PCF/IR/PCFOps.td
+@@ -259,7 +259,9 @@ def LoopOp : PCF_Op<"loop", [
+        AutomaticAllocationScope,
+        RecursiveMemoryEffects,
+        DeclareOpInterfaceMethods<OpAsmOpInterface, ["getAsmBlockArgumentNames"]>,
+-       DeclareOpInterfaceMethods<RegionBranchOpInterface>,
++       DeclareOpInterfaceMethods<RegionBranchOpInterface, [
++         "getSuccessorInputs",
++       ]>,
+        SingleBlockImplicitTerminator<"mlir::iree_compiler::IREE::PCF::ReturnOp">
+      ]> {
+   let summary = [{
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+index 445ba69e28..463d3a1fad 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+@@ -1019,12 +1019,17 @@ void DeviceMemoizeOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor({}));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
++ValueRange DeviceMemoizeOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange()
++                              : ValueRange(getBody().getArguments());
++}
++
+ //===----------------------------------------------------------------------===//
+ // hal.allocator.select
+ //===----------------------------------------------------------------------===//
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
+index 88039925d0..753dfb5ac3 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.td
+@@ -571,7 +571,9 @@ def HAL_DispatchExternOp : HAL_PureOp<"dispatch.extern", [
+ 
+ def HAL_DeviceMemoizeOp : HAL_Op<"device.memoize", [
+   RecursiveMemoryEffects,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>,
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, [
++    "getSuccessorInputs",
++  ]>,
+   SingleBlockImplicitTerminator<"IREE::HAL::ReturnOp">,
+ ]> {
+   let summary = [{Memoizes resources for a particular device and queue affinity.}];
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+index d28ce500af..183a955e13 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+@@ -3419,12 +3419,17 @@ void AsyncExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
++ValueRange AsyncExecuteOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getBody().getArguments());
++}
++
+ // Gets the async access ranges for the generic stream execution op capturing
+ // resources.
+ template <typename Op>
+@@ -3576,12 +3581,17 @@ void AsyncConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
++ValueRange AsyncConcurrentOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults())
++                              : ValueRange(getBody().getArguments());
++}
++
+ void AsyncConcurrentOp::getAsyncAccessRanges(
+     SmallVectorImpl<AsyncAccessRange> &ranges) {
+   getExecutionAsyncAccessRanges(*this, ranges);
+@@ -4625,13 +4635,17 @@ void CmdExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(
+-        RegionSuccessor(getOperation(), Operation::result_range(nullptr, 0)));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
++ValueRange CmdExecuteOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange()
++                              : ValueRange(getBody().getArguments());
++}
++
+ Operation::operand_range CmdExecuteOp::getClosureOperands() {
+   return getResourceOperands();
+ }
+@@ -4698,10 +4712,9 @@ void CmdSerialOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(
+-        RegionSuccessor(getOperation(), Operation::result_range(nullptr, 0)));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), {}));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
+@@ -4725,10 +4738,9 @@ void CmdConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(
+-        RegionSuccessor(getOperation(), Operation::result_range(nullptr, 0)));
++    regions.push_back(RegionSuccessor::parent());
+   } else {
+-    regions.push_back(RegionSuccessor(&getBody(), {}));
++    regions.push_back(RegionSuccessor(&getBody()));
+   }
+ }
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
+index 8a84694789..a0989bb9e7 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.td
+@@ -2797,6 +2797,7 @@ def Stream_AsyncExecuteOp : Stream_Op<"async.execute", [
+   RecursiveMemoryEffects,
+   DeclareOpInterfaceMethods<RegionBranchOpInterface, [
+     "getEntrySuccessorOperands",
++    "getSuccessorInputs",
+   ]>,
+   SingleBlockImplicitTerminator<"IREE::Stream::YieldOp">,
+   Stream_AffinityOp,
+@@ -2892,6 +2893,7 @@ def Stream_AsyncConcurrentOp : Stream_Op<"async.concurrent", [
+   RecursiveMemoryEffects,
+   DeclareOpInterfaceMethods<RegionBranchOpInterface, [
+     "getEntrySuccessorOperands",
++    "getSuccessorInputs",
+   ]>,
+   SingleBlockImplicitTerminator<"IREE::Stream::YieldOp">,
+   Stream_AffinityOp,
+@@ -3863,6 +3865,7 @@ def Stream_CmdExecuteOp : Stream_Op<"cmd.execute", [
+   RecursiveMemoryEffects,
+   DeclareOpInterfaceMethods<RegionBranchOpInterface, [
+     "getEntrySuccessorOperands",
++    "getSuccessorInputs",
+   ]>,
+   SingleBlockImplicitTerminator<"IREE::Stream::YieldOp">,
+   Stream_AffinityOp,
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+index 294a454456..5dd7b0e75d 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+@@ -1175,7 +1175,7 @@ static IREE::Stream::AffinityAttr findLocalValueAffinity(Value value) {
+       auto terminatorOp =
+           cast<RegionBranchTerminatorOpInterface>(block.getTerminator());
+       value = terminatorOp.getSuccessorOperands(
+-          RegionSuccessor(definingOp, definingOp->getResults()))[resultIndex];
++          RegionSuccessor::parent())[resultIndex];
+     } else if (auto tiedOp =
+                    dyn_cast<IREE::Util::TiedOpInterface>(definingOp)) {
+       // If the producer is tied then try to get the operand.
+@@ -1540,7 +1540,7 @@ static Value findTiedYieldResult(Value seedValue) {
+       cast<RegionBranchOpInterface>(seedValue.getParentRegion()->getParentOp());
+   SmallVector<RegionSuccessor> regions;
+   regionOp.getSuccessorRegions(regionOp->getRegion(0), regions);
+-  auto results = regions.front().getSuccessorInputs();
++  auto results = regionOp.getSuccessorInputs(regions.front());
+   SmallVector<Value> worklist;
+   worklist.push_back(seedValue);
+   while (!worklist.empty()) {
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+index eb7621c10b..1eef21efb2 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+@@ -624,7 +624,7 @@ TraversalResult Explorer::walkReturnOperands(Operation *parentOp,
+     if (auto terminatorOp =
+             dyn_cast<RegionBranchTerminatorOpInterface>(returnOp)) {
+       return fn(terminatorOp.getSuccessorOperands(
+-          RegionSuccessor(parentOp, parentOp->getResults())));
++          RegionSuccessor::parent()));
+     } else {
+       return fn(returnOp->getOperands());
+     }
+@@ -1008,7 +1008,7 @@ TraversalResult Explorer::walkTransitiveUses(Value value, UseWalkFn fn,
+     SmallVector<RegionSuccessor, 2> entrySuccessors;
+     regionOp.getSuccessorRegions(RegionBranchPoint::parent(), entrySuccessors);
+     for (auto &entrySuccessor : entrySuccessors) {
+-      auto successorInputs = entrySuccessor.getSuccessorInputs();
++      auto successorInputs = regionOp.getSuccessorInputs(entrySuccessor);
+       if (operandIdx >= successorInputs.size()) {
+         // Implicit capture; argument has the same SSA value on the inside of
+         // the region. Uses show up as normal so we ignore here.
+@@ -1030,9 +1030,8 @@ TraversalResult Explorer::walkTransitiveUses(Value value, UseWalkFn fn,
+   // Move within/out-of a region.
+   auto traverseRegionBranchOp = [&](RegionBranchTerminatorOpInterface branchOp,
+                                     unsigned operandIdx) {
+-    Operation *parentOp = branchOp.getOperation()->getParentOp();
+     auto successorOperands = branchOp.getSuccessorOperands(
+-        RegionSuccessor(parentOp, parentOp->getResults()));
++        RegionSuccessor::parent());
+     unsigned beginIdx = successorOperands.getBeginOperandIndex();
+     if (operandIdx < beginIdx ||
+         operandIdx >= beginIdx + successorOperands.size()) {
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
+index 96ca759093..ebc84e7e91 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.cpp
+@@ -71,6 +71,7 @@ LogicalResult IntegerDivisibilityAnalysis::visitOperation(
+ 
+ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+     Operation *op, const RegionSuccessor &successor,
++    ValueRange successorInputs,
+     ArrayRef<IntegerDivisibilityLattice *> argLattices, unsigned firstIndex) {
+   // Get the constant divisibility, or query the lattice for Values.
+   auto getDivFromOfr = [&](std::optional<OpFoldResult> ofr, Block *block,
+@@ -99,7 +100,7 @@ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+     std::optional<SmallVector<OpFoldResult>> steps = loop.getLoopSteps();
+     if (!ivs || !lbs || !steps) {
+       return SparseForwardDataFlowAnalysis::visitNonControlFlowArguments(
+-          op, successor, argLattices, firstIndex);
++          op, successor, successorInputs, argLattices, firstIndex);
+     }
+     for (auto [iv, lb, step] : llvm::zip_equal(*ivs, *lbs, *steps)) {
+       IntegerDivisibilityLattice *ivEntry = getLatticeElement(iv);
+@@ -122,7 +123,7 @@ void IntegerDivisibilityAnalysis::visitNonControlFlowArguments(
+   }
+ 
+   return SparseForwardDataFlowAnalysis::visitNonControlFlowArguments(
+-      op, successor, argLattices, firstIndex);
++      op, successor, successorInputs, argLattices, firstIndex);
+ }
+ 
+ } // namespace mlir::iree_compiler::IREE::Util
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
+index 72d3292596..0717d4dae7 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/IntegerDivisibilityAnalysis.h
+@@ -42,6 +42,7 @@ public:
+   /// on known loop bounds and steps.
+   void visitNonControlFlowArguments(
+       Operation *op, const RegionSuccessor &successor,
++      ValueRange successorInputs,
+       ArrayRef<IntegerDivisibilityLattice *> argLattices,
+       unsigned firstIndex) override;
+ };
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+index d322763af3..3d26589dd4 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Position.cpp
+@@ -96,7 +96,8 @@ SmallVector<Position> getReturnedValuePositions(Region &region) {
+     regionOp.getSuccessorRegions(region, successors);
+     for (auto &successor : successors) {
+       if (successor.isParent()) {
+-        return llvm::to_vector(getPositions(successor.getSuccessorInputs()));
++        return llvm::to_vector(
++            getPositions(regionOp.getSuccessorInputs(successor)));
+       }
+     }
+     assert(false && "should have found a parent successor");

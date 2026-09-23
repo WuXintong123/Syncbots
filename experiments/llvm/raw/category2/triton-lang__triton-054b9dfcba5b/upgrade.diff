@@ -1,0 +1,206 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ac153df137..fd27fe0e0d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -241,6 +241,7 @@ if(TRITON_BUILD_PYTHON_MODULE)
+ 
+     # LLVM
+     LLVMPasses
++    LLVMPlugins
+     LLVMNVPTXCodeGen
+     # LLVMNVPTXAsmPrinter
+     LLVMAMDGPUCodeGen
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index c0c854eab5..8b1460806f 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-0729a74e66aeeb7a9839d80bfd64fc49b2e69f52
++2eb709b95d8f521aa15401e159fac0729d56a677
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+index 5f666b43a2..9c6ab23b39 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUOps.td
+@@ -541,7 +541,7 @@ def TTG_GlobalScratchAllocOp : TTG_Op<"global_scratch_alloc"> {
+ 
+ def TTG_WarpSpecializeOp : TTG_Op<"warp_specialize", [
+   RecursiveMemoryEffects, RecursivelySpeculatable, AsyncRegions,
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>
+ ]> {
+   let summary = "asynchronously execute code on multiple warpgroups";
+   let description = [{
+@@ -617,7 +617,8 @@ def TTG_WarpSpecializePartitionsOp
+               RecursivelySpeculatable, Terminator,
+               HasParent<"WarpSpecializeOp">,
+               DeclareOpInterfaceMethods<
+-                  RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++                  RegionBranchOpInterface,
++                  ["getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "container op for `ttg.warp_specialize`";
+   let description = [{
+     Because MLIR requires entire operations be isolated from above, this op
+diff --git a/lib/Analysis/AxisInfo.cpp b/lib/Analysis/AxisInfo.cpp
+index 5a64233ef7..0a1e633827 100644
+--- a/lib/Analysis/AxisInfo.cpp
++++ b/lib/Analysis/AxisInfo.cpp
+@@ -146,6 +146,7 @@ private:
+ 
+   void visitNonControlFlowArguments(
+       Operation *op, const RegionSuccessor &successor,
++      ValueRange successorInputs,
+       ArrayRef<dataflow::Lattice<AxisInfo> *> argLattices,
+       unsigned firstIndex) override {
+     if (auto forOp = dyn_cast<scf::ForOp>(op)) {
+@@ -153,7 +154,7 @@ private:
+     } else {
+       setAllToEntryStates(argLattices.take_front(firstIndex));
+       setAllToEntryStates(argLattices.drop_front(
+-          firstIndex + successor.getSuccessorInputs().size()));
++          firstIndex + successorInputs.size()));
+     }
+   }
+ 
+diff --git a/lib/Dialect/TritonGPU/IR/Ops.cpp b/lib/Dialect/TritonGPU/IR/Ops.cpp
+index 651e2ec846..9a50ba4535 100644
+--- a/lib/Dialect/TritonGPU/IR/Ops.cpp
++++ b/lib/Dialect/TritonGPU/IR/Ops.cpp
+@@ -1054,7 +1054,13 @@ void WarpSpecializeOp::getSuccessorRegions(
+   // And the default region branches transparently back to the parent.
+   if (src.getTerminatorPredecessorOrNull()->getParentRegion() ==
+       &getDefaultRegion())
+-    successors.push_back(RegionSuccessor(getOperation(), getResults()));
++    successors.push_back(RegionSuccessor::parent());
++}
++
++ValueRange WarpSpecializeOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent()
++             ? ValueRange(getResults())
++             : ValueRange(successor.getSuccessor()->getArguments());
+ }
+ 
+ void WarpSpecializePartitionsOp::getSuccessorRegions(
+@@ -1063,7 +1069,12 @@ void WarpSpecializePartitionsOp::getSuccessorRegions(
+   // of the partition regions.
+   if (src.isParent())
+     for (Region &region : getPartitionRegions())
+-      successors.emplace_back(&region, region.getArguments());
++      successors.emplace_back(&region);
++}
++
++ValueRange
++WarpSpecializePartitionsOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.getSuccessor()->getArguments();
+ }
+ 
+ OperandRange
+diff --git a/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/OptimizePartitionWarps.cpp b/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/OptimizePartitionWarps.cpp
+index a1cc0f1dd4..174cd18ff4 100644
+--- a/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/OptimizePartitionWarps.cpp
++++ b/lib/Dialect/TritonGPU/Transforms/WarpSpecialization/OptimizePartitionWarps.cpp
+@@ -306,7 +306,7 @@ void OptimizePartitionWarps::runOnOperation() {
+     // The module must be directly nested under the current op for `runPipeline`
+     // to work.
+     getOperation().push_back(container);
+-    auto remove = llvm::make_scope_exit([&] { container->remove(); });
++    llvm::scope_exit remove([&] { container->remove(); });
+     return runPipeline(pm, container);
+   };
+ 
+diff --git a/python/src/llvm.cc b/python/src/llvm.cc
+index 52fa764b6c..06ba935159 100644
+--- a/python/src/llvm.cc
++++ b/python/src/llvm.cc
+@@ -19,7 +19,7 @@
+ #include "llvm/Pass.h"
+ #include "llvm/Passes/OptimizationLevel.h"
+ #include "llvm/Passes/PassBuilder.h"
+-#include "llvm/Passes/PassPlugin.h"
++#include "llvm/Plugins/PassPlugin.h"
+ #include "llvm/Passes/StandardInstrumentations.h"
+ #include "llvm/Support/CodeGen.h"
+ #include "llvm/Support/Signals.h"
+diff --git a/test/lib/Instrumentation/GPUHello.cpp b/test/lib/Instrumentation/GPUHello.cpp
+index 7880e4010f..852b476fcd 100644
+--- a/test/lib/Instrumentation/GPUHello.cpp
++++ b/test/lib/Instrumentation/GPUHello.cpp
+@@ -3,7 +3,7 @@
+ #include "llvm/IR/PassManager.h"
+ #include "llvm/Pass.h"
+ #include "llvm/Passes/PassBuilder.h"
+-#include "llvm/Passes/PassPlugin.h"
++#include "llvm/Plugins/PassPlugin.h"
+ #include "llvm/Support/raw_ostream.h"
+ #include <iostream>
+ #include <vector>
+diff --git a/third_party/amd/lib/Analysis/RangeAnalysis.cpp b/third_party/amd/lib/Analysis/RangeAnalysis.cpp
+index b1057774cb..1f7575d790 100644
+--- a/third_party/amd/lib/Analysis/RangeAnalysis.cpp
++++ b/third_party/amd/lib/Analysis/RangeAnalysis.cpp
+@@ -716,28 +716,27 @@ void TritonIntegerRangeAnalysis::visitRegionSuccessors(
+           firstIndex = cast<OpResult>(inputs.front()).getResultNumber();
+         }
+         visitNonControlFlowArguments(
+-            branch,
+-            RegionSuccessor(
+-                branch, branch->getResults().slice(firstIndex, inputs.size())),
+-            lattices, firstIndex);
++            branch, RegionSuccessor::parent(),
++            branch->getResults().slice(firstIndex, inputs.size()), lattices,
++            firstIndex);
+       } else {
+         if (!inputs.empty()) {
+           firstIndex = cast<BlockArgument>(inputs.front()).getArgNumber();
+         }
+         Region *region = point->getBlock()->getParent();
+         visitNonControlFlowArguments(
+-            branch,
+-            RegionSuccessor(region, region->getArguments().slice(
+-                                        firstIndex, inputs.size())),
+-            lattices, firstIndex);
++            branch, RegionSuccessor(region),
++            region->getArguments().slice(firstIndex, inputs.size()), lattices,
++            firstIndex);
+       }
+     }
+ 
+     for (auto [oper, argLat] :
+          llvm::zip(*operands, ArrayRef(lattices).drop_front(firstIndex))) {
+       std::pair loopArgLat = {loop, argLat};
+-      // If we've "run the loop" #tripcount times, stop propagating.
+-      if (loop && loopVisits[loopArgLat] >= loopTripCounts[loop])
++      // If we've "run the loop" #tripcount times, stop propagating backedges.
++      if (loop && op != branch &&
++          loopVisits[loopArgLat] >= loopTripCounts[loop])
+         continue;
+ 
+       ChangeResult changed;
+diff --git a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.cpp b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.cpp
+index 0586eabc55..cc9fed0c6d 100644
+--- a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.cpp
++++ b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.cpp
+@@ -193,6 +193,9 @@ void TaskIdBackwardPropagation::visitCallOperand(OpOperand &operand) {
+       "Should not have any call operands in the IR after inlining.");
+ }
+ 
++void TaskIdBackwardPropagation::visitNonControlFlowArguments(
++    RegionSuccessor &, ArrayRef<BlockArgument>) {}
++
+ void TaskIdBackwardPropagation::setToExitState(TaskIdLattice *lattice) {}
+ 
+ } // namespace mlir::triton::gpu
+diff --git a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h
+index eaae9b3714..7847002b90 100644
+--- a/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h
++++ b/third_party/nvidia/hopper/lib/Transforms/WarpSpecialization/TaskIdPropagation.h
+@@ -87,6 +87,10 @@ public:
+ 
+   void visitCallOperand(OpOperand &operand) override;
+ 
++  void visitNonControlFlowArguments(
++      RegionSuccessor &successor,
++      ArrayRef<BlockArgument> arguments) override;
++
+   void setToExitState(TaskIdLattice *lattice) override;
+ 
+   void propagateToYield(scf::YieldOp yieldOp, SmallVector<TaskId> &lattices);

@@ -1,3 +1,0 @@
-The fix is simple: changed the outer lambda capture from `[]` (no captures) to `[&]` (capture all by reference) on line 300. This allows the inner lambda on line 303 to access `op` for `op.emitError()`.
-
-The `regionBuilder` signature already has the 4th `function_ref<InFlightDiagnostic()>` parameter being passed correctly on line 303 — this was already updated in the previous attempt. The only issue was the missing capture on the outer lambda.

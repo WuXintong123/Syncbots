@@ -1,0 +1,161 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5413da9d..ab15a1f8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   message(STATUS "Using LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING in: ${LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING}")
+   set(LLVM_ENABLE_DEBUGLOC_COVERAGE_TRACKING "DISABLED")
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+diff --git a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+index 31bc7179..7c6accd4 100644
+--- a/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
++++ b/include/torch-mlir/Dialect/Torch/IR/TorchOps.td
+@@ -507,7 +507,8 @@ def Torch_PrimCallMethodOp : Torch_Op<"prim.CallMethod", []> {
+ }
+ 
+ def Torch_PrimLoopOp : Torch_Op<"prim.Loop", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getEntrySuccessorOperands"]>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, [
++    "getEntrySuccessorOperands", "getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::Loop op";
+   let description = [{
+     This op (together with prim.Loop.condition) define a looping construct
+@@ -559,7 +560,7 @@ def Torch_PrimLoopConditionOp : Torch_Op<"prim.Loop.condition", [
+ }
+ 
+ def Torch_PrimIfOp : Torch_Op<"prim.If", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "TorchScript prim::If op";
+   let description = [{
+     This op (together with prim.If.yield) define a conditional control flow
+@@ -1183,7 +1184,7 @@ def Torch_RuntimeAssertOp: Torch_Op<"runtime.assert", [
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_ShapeCalculateOp : Torch_Op<"shape.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Shape calculation encapsulation op";
+   let description = [{
+     The `torch.shape.calculate` op captures a shape calculation
+@@ -1263,7 +1264,7 @@ def Torch_ShapeCalculateYieldShapesOp : Torch_Op<"shape.calculate.yield.shapes",
+ //===----------------------------------------------------------------------===//
+ 
+ def Torch_DtypeCalculateOp : Torch_Op<"dtype.calculate", [
+-  DeclareOpInterfaceMethods<RegionBranchOpInterface>]> {
++  DeclareOpInterfaceMethods<RegionBranchOpInterface, ["getSuccessorInputs"]>]> {
+   let summary = "Dtype calculation encapsulation op";
+   let description = [{
+     The `torch.dtype.calculate` op captures a dtype calculation
+diff --git a/lib/Dialect/Torch/IR/TorchOps.cpp b/lib/Dialect/Torch/IR/TorchOps.cpp
+index 815ab1bd..37933bdc 100644
+--- a/lib/Dialect/Torch/IR/TorchOps.cpp
++++ b/lib/Dialect/Torch/IR/TorchOps.cpp
+@@ -419,16 +419,23 @@ OperandRange PrimLoopOp::getEntrySuccessorOperands(RegionSuccessor successor) {
+   return getIterArgsInit();
+ }
+ 
++ValueRange PrimLoopOp::getSuccessorInputs(RegionSuccessor successor) {
++  if (successor.isParent())
++    return getResults();
++  assert(successor.getSuccessor() == &getRegion());
++  return getRegion().getArguments().slice(1);
++}
++
+ void PrimLoopOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   Region &region = getRegion();
+   if (!point.getTerminatorPredecessorOrNull()) {
+-    regions.emplace_back(&region, region.getArguments().slice(1));
++    regions.emplace_back(&region);
+     return;
+   }
+   assert(point.getTerminatorPredecessorOrNull()->getParentRegion() == &region);
+-  regions.emplace_back(&region, region.getArguments().slice(1));
+-  regions.emplace_back(getOperation(), getResults());
++  regions.emplace_back(&region);
++  regions.emplace_back(RegionSuccessor::parent());
+ }
+ 
+ bool PrimLoopOp::isForLike() {
+@@ -494,7 +501,7 @@ void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+                                    SmallVectorImpl<RegionSuccessor> &regions) {
+   // The `then` and the `else` region branch back to the parent operation.
+   if (point.getTerminatorPredecessorOrNull()) {
+-    regions.push_back(RegionSuccessor(getOperation(), getResults()));
++    regions.push_back(RegionSuccessor::parent());
+     return;
+   }
+ 
+@@ -512,6 +519,10 @@ void PrimIfOp::getSuccessorRegions(RegionBranchPoint point,
+   return;
+ }
+ 
++ValueRange PrimIfOp::getSuccessorInputs(RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(getResults()) : ValueRange();
++}
++
+ /// Replaces the given op with the contents of the given single-block region,
+ /// using the operands of the block terminator to replace operation results.
+ static void replaceOpWithRegion(PatternRewriter &rewriter, Operation *op,
+@@ -5376,7 +5387,7 @@ getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+   Region *region = point.getTerminatorPredecessorOrNull()->getParentRegion();
+   if (region == &op.getBody()) {
+     // Body returns control to the outer op, passing through results.
+-    regions.emplace_back(op.getOperation(), op.getResults());
++    regions.emplace_back(RegionSuccessor::parent());
+     return;
+   }
+   assert(region == &op.getCalculation());
+@@ -5384,11 +5395,22 @@ getSuccessorRegionsForCalculateOp(CalculateOp op, RegionBranchPoint point,
+   regions.emplace_back(&op.getBody());
+ }
+ 
++template <typename CalculateOp>
++static ValueRange getSuccessorInputsForCalculateOp(CalculateOp op,
++                                                   RegionSuccessor successor) {
++  return successor.isParent() ? ValueRange(op.getResults()) : ValueRange();
++}
++
+ void ShapeCalculateOp::getSuccessorRegions(
+     RegionBranchPoint point, SmallVectorImpl<RegionSuccessor> &regions) {
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange
++ShapeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // DtypeCalculateOp
+ //===----------------------------------------------------------------------===//
+@@ -5398,6 +5420,11 @@ void DtypeCalculateOp::getSuccessorRegions(
+   getSuccessorRegionsForCalculateOp(*this, point, regions);
+ }
+ 
++ValueRange
++DtypeCalculateOp::getSuccessorInputs(RegionSuccessor successor) {
++  return getSuccessorInputsForCalculateOp(*this, successor);
++}
++
+ //===----------------------------------------------------------------------===//
+ // ShapeCalculateYieldShapesOp
+ //===----------------------------------------------------------------------===//
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

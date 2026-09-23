@@ -1,0 +1,307 @@
+diff --git a/include/circt/Dialect/FIRRTL/FIRRTLAnnotations.h b/include/circt/Dialect/FIRRTL/FIRRTLAnnotations.h
+index 84a3ebdd6..76f85b99b 100644
+--- a/include/circt/Dialect/FIRRTL/FIRRTLAnnotations.h
++++ b/include/circt/Dialect/FIRRTL/FIRRTLAnnotations.h
+@@ -488,7 +488,7 @@ struct DenseMapInfo<circt::firrtl::Annotation> {
+   static Annotation getTombstoneKey() {
+     return Annotation(
+         mlir::DictionaryAttr(static_cast<mlir::Attribute::ImplType *>(
+-            llvm::DenseMapInfo<void *>::getTombstoneKey())));
++            llvm::DenseMapInfo<void *>::getEmptyKey())));
+   }
+   static unsigned getHashValue(Annotation val) {
+     return mlir::hash_value(val.getAttr());
+@@ -507,8 +507,8 @@ struct DenseMapInfo<circt::firrtl::AnnoTarget> {
+     return AnnoTarget(AnnoTargetImpl(o, i));
+   }
+   static AnnoTarget getTombstoneKey() {
+-    auto *o = DenseMapInfo<mlir::Operation *>::getTombstoneKey();
+-    auto i = DenseMapInfo<unsigned>::getTombstoneKey();
++    auto *o = DenseMapInfo<mlir::Operation *>::getEmptyKey();
++    auto i = DenseMapInfo<unsigned>::getEmptyKey();
+     return AnnoTarget(AnnoTargetImpl(o, i));
+   }
+   static unsigned getHashValue(AnnoTarget val) {
+diff --git a/include/circt/Dialect/FIRRTL/FIRRTLOps.h b/include/circt/Dialect/FIRRTL/FIRRTLOps.h
+index 7ce884161..8276fb764 100644
+--- a/include/circt/Dialect/FIRRTL/FIRRTLOps.h
++++ b/include/circt/Dialect/FIRRTL/FIRRTLOps.h
+@@ -239,7 +239,7 @@ struct DenseMapInfo<circt::firrtl::FModuleOp> {
+   }
+   static inline FModuleOp getTombstoneKey() {
+     return FModuleOp::getFromOpaquePointer(
+-        DenseMapInfo<Operation *>::getTombstoneKey());
++        DenseMapInfo<Operation *>::getEmptyKey());
+   }
+   static unsigned getHashValue(const FModuleOp &val) {
+     return DenseMapInfo<Operation *>::getHashValue(val);
+diff --git a/include/circt/Dialect/FIRRTL/FIRRTLTypes.h b/include/circt/Dialect/FIRRTL/FIRRTLTypes.h
+index c57911751..9a77e67c1 100644
+--- a/include/circt/Dialect/FIRRTL/FIRRTLTypes.h
++++ b/include/circt/Dialect/FIRRTL/FIRRTLTypes.h
+@@ -417,7 +417,7 @@ struct DenseMapInfo<circt::firrtl::FIRRTLType> {
+     return FIRRTLType(static_cast<mlir::Type::ImplType *>(pointer));
+   }
+   static FIRRTLType getTombstoneKey() {
+-    auto pointer = llvm::DenseMapInfo<void *>::getTombstoneKey();
++    auto pointer = llvm::DenseMapInfo<void *>::getEmptyKey();
+     return FIRRTLType(static_cast<mlir::Type::ImplType *>(pointer));
+   }
+   static unsigned getHashValue(FIRRTLType val) { return mlir::hash_value(val); }
+diff --git a/include/circt/Dialect/Synth/Analysis/LongestPathAnalysis.h b/include/circt/Dialect/Synth/Analysis/LongestPathAnalysis.h
+index d3eecb0f3..7f9babb8c 100644
+--- a/include/circt/Dialect/Synth/Analysis/LongestPathAnalysis.h
++++ b/include/circt/Dialect/Synth/Analysis/LongestPathAnalysis.h
+@@ -383,7 +383,7 @@ struct DenseMapInfo<circt::synth::Object> {
+   }
+ 
+   static Object getTombstoneKey() {
+-    auto [path, value, bitPos] = Info::getTombstoneKey();
++    auto [path, value, bitPos] = Info::getEmptyKey();
+     return Object(path, value, bitPos);
+   }
+   static llvm::hash_code getHashValue(Object object) {
+diff --git a/include/circt/Scheduling/DependenceIterator.h b/include/circt/Scheduling/DependenceIterator.h
+index 6486418bc..5d81a66ca 100644
+--- a/include/circt/Scheduling/DependenceIterator.h
++++ b/include/circt/Scheduling/DependenceIterator.h
+@@ -132,7 +132,7 @@ struct DenseMapInfo<Dependence> {
+     return Dependence(DenseMapInfo<mlir::Operation *>::getEmptyKey(), nullptr);
+   }
+   static inline Dependence getTombstoneKey() {
+-    return Dependence(DenseMapInfo<mlir::Operation *>::getTombstoneKey(),
++    return Dependence(DenseMapInfo<mlir::Operation *>::getEmptyKey(),
+                       nullptr);
+   }
+   static unsigned getHashValue(const Dependence &val) {
+diff --git a/include/circt/Scheduling/Problems.h b/include/circt/Scheduling/Problems.h
+index bacdb4abb..704bcb4ae 100644
+--- a/include/circt/Scheduling/Problems.h
++++ b/include/circt/Scheduling/Problems.h
+@@ -583,7 +583,7 @@ struct DenseMapInfo<circt::scheduling::Problem::OperatorType> {
+ 
+   static inline circt::scheduling::Problem::OperatorType getTombstoneKey() {
+     return circt::scheduling::Problem::OperatorType{
+-        DenseMapInfo<mlir::StringAttr>::getTombstoneKey()};
++        DenseMapInfo<mlir::StringAttr>::getEmptyKey()};
+   }
+ 
+   static unsigned
+@@ -606,7 +606,7 @@ struct DenseMapInfo<circt::scheduling::Problem::ResourceType> {
+ 
+   static inline circt::scheduling::Problem::ResourceType getTombstoneKey() {
+     return circt::scheduling::Problem::ResourceType(
+-        DenseMapInfo<mlir::StringAttr>::getTombstoneKey());
++        DenseMapInfo<mlir::StringAttr>::getEmptyKey());
+   }
+ 
+   static unsigned
+diff --git a/include/circt/Support/FVInt.h b/include/circt/Support/FVInt.h
+index da486e379..24e62ebec 100644
+--- a/include/circt/Support/FVInt.h
++++ b/include/circt/Support/FVInt.h
+@@ -729,7 +729,7 @@ struct DenseMapInfo<circt::FVInt, void> {
+   }
+ 
+   static inline circt::FVInt getTombstoneKey() {
+-    return circt::FVInt(DenseMapInfo<APInt>::getTombstoneKey());
++    return circt::FVInt(DenseMapInfo<APInt>::getEmptyKey());
+   }
+ 
+   static unsigned getHashValue(const circt::FVInt &Key);
+diff --git a/include/circt/Support/FieldRef.h b/include/circt/Support/FieldRef.h
+index d97598ae5..dbecb40af 100644
+--- a/include/circt/Support/FieldRef.h
++++ b/include/circt/Support/FieldRef.h
+@@ -106,7 +106,7 @@ struct DenseMapInfo<circt::FieldRef> {
+     return circt::FieldRef(DenseMapInfo<mlir::Value>::getEmptyKey(), 0);
+   }
+   static inline circt::FieldRef getTombstoneKey() {
+-    return circt::FieldRef(DenseMapInfo<mlir::Value>::getTombstoneKey(), 0);
++    return circt::FieldRef(DenseMapInfo<mlir::Value>::getEmptyKey(), 0);
+   }
+   static unsigned getHashValue(const circt::FieldRef &val) {
+     return circt::hash_value(val);
+diff --git a/include/circt/Support/InstanceGraph.h b/include/circt/Support/InstanceGraph.h
+index a26cf5ddc..b2fc69d65 100644
+--- a/include/circt/Support/InstanceGraph.h
++++ b/include/circt/Support/InstanceGraph.h
+@@ -591,7 +591,7 @@ struct llvm::DenseMapInfo<circt::igraph::InstancePath> {
+   }
+ 
+   static circt::igraph::InstancePath getTombstoneKey() {
+-    return circt::igraph::InstancePath(ArrayRefInfo::getTombstoneKey());
++    return circt::igraph::InstancePath(ArrayRefInfo::getEmptyKey());
+   }
+ 
+   static llvm::hash_code getHashValue(circt::igraph::InstancePath path) {
+diff --git a/lib/Conversion/SeqToSV/FirMemLowering.h b/lib/Conversion/SeqToSV/FirMemLowering.h
+index edb9a8061..0f2047c5e 100644
+--- a/lib/Conversion/SeqToSV/FirMemLowering.h
++++ b/lib/Conversion/SeqToSV/FirMemLowering.h
+@@ -124,7 +124,7 @@ struct DenseMapInfo<circt::FirMemConfig> {
+   }
+   static inline circt::FirMemConfig getTombstoneKey() {
+     circt::FirMemConfig cfg;
+-    cfg.depth = DenseMapInfo<size_t>::getTombstoneKey();
++    cfg.depth = DenseMapInfo<size_t>::getEmptyKey();
+     return cfg;
+   }
+   static unsigned getHashValue(const circt::FirMemConfig &cfg) {
+diff --git a/lib/Dialect/Arc/Transforms/FindInitialVectors.cpp b/lib/Dialect/Arc/Transforms/FindInitialVectors.cpp
+index 7f3fd2785..39343fab1 100644
+--- a/lib/Dialect/Arc/Transforms/FindInitialVectors.cpp
++++ b/lib/Dialect/Arc/Transforms/FindInitialVectors.cpp
+@@ -159,7 +159,7 @@ struct DenseMapInfo<Key> {
+ 
+   static inline Key getTombstoneKey() {
+     static StringRef tombStoneKeyOpName =
+-        DenseMapInfo<StringRef>::getTombstoneKey();
++        DenseMapInfo<StringRef>::getEmptyKey();
+     return Key(1, tombStoneKeyOpName, SmallVector<Type>(), SmallVector<Type>(),
+                DictionaryAttr());
+   }
+diff --git a/lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp b/lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp
+index 7abc8e2a1..3d0d7efda 100644
+--- a/lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp
++++ b/lib/Dialect/Calyx/Transforms/AffineParallelUnroll.cpp
+@@ -57,7 +57,7 @@ struct DenseMapInfo<AffineAccessExpr> {
+   }
+ 
+   static AffineAccessExpr getTombstoneKey() {
+-    return {DenseMapInfo<Value>::getTombstoneKey(), {}, {}};
++    return {DenseMapInfo<Value>::getEmptyKey(), {}, {}};
+   }
+ 
+   static unsigned getHashValue(const AffineAccessExpr &expr) {
+diff --git a/lib/Dialect/FIRRTL/Transforms/Dedup.cpp b/lib/Dialect/FIRRTL/Transforms/Dedup.cpp
+index 9da07e082..c5d25ec4e 100644
+--- a/lib/Dialect/FIRRTL/Transforms/Dedup.cpp
++++ b/lib/Dialect/FIRRTL/Transforms/Dedup.cpp
+@@ -433,7 +433,7 @@ struct llvm::DenseMapInfo<ModuleInfoRef> {
+   }
+ 
+   static inline ModuleInfoRef getTombstoneKey() {
+-    return DenseMapInfo<ModuleInfo *>::getTombstoneKey();
++    return DenseMapInfo<ModuleInfo *>::getEmptyKey();
+   }
+ 
+   static unsigned getHashValue(const ModuleInfoRef &ref) {
+diff --git a/lib/Dialect/FIRRTL/Transforms/InferResets.cpp b/lib/Dialect/FIRRTL/Transforms/InferResets.cpp
+index e053b0a7c..51c1db5eb 100644
+--- a/lib/Dialect/FIRRTL/Transforms/InferResets.cpp
++++ b/lib/Dialect/FIRRTL/Transforms/InferResets.cpp
+@@ -320,7 +320,7 @@ struct DenseMapInfo<ResetSignal> {
+     return ResetSignal{DenseMapInfo<FieldRef>::getEmptyKey(), {}};
+   }
+   static inline ResetSignal getTombstoneKey() {
+-    return ResetSignal{DenseMapInfo<FieldRef>::getTombstoneKey(), {}};
++    return ResetSignal{DenseMapInfo<FieldRef>::getEmptyKey(), {}};
+   }
+   static unsigned getHashValue(const ResetSignal &x) {
+     return circt::hash_value(x.field);
+diff --git a/lib/Dialect/FIRRTL/Transforms/InferWidths.cpp b/lib/Dialect/FIRRTL/Transforms/InferWidths.cpp
+index 6e55d95ee..7a50e1946 100644
+--- a/lib/Dialect/FIRRTL/Transforms/InferWidths.cpp
++++ b/lib/Dialect/FIRRTL/Transforms/InferWidths.cpp
+@@ -337,7 +337,7 @@ struct InternedSlotInfo : DenseMapInfo<T *> {
+     return static_cast<T *>(pointer);
+   }
+   static T *getTombstoneKey() {
+-    auto *pointer = llvm::DenseMapInfo<void *>::getTombstoneKey();
++    auto *pointer = llvm::DenseMapInfo<void *>::getEmptyKey();
+     return static_cast<T *>(pointer);
+   }
+   static unsigned getHashValue(const T *val) { return mlir::hash_value(*val); }
+diff --git a/lib/Dialect/LLHD/Transforms/DeseqUtils.h b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+index 79418493e..c59b1de75 100644
+--- a/lib/Dialect/LLHD/Transforms/DeseqUtils.h
++++ b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+@@ -318,7 +318,7 @@ struct DenseMapInfo<circt::llhd::deseq::FixedValue> {
+     return FixedValue{DenseMapInfo<Value>::getEmptyKey(), false, false};
+   }
+   static inline FixedValue getTombstoneKey() {
+-    return FixedValue{DenseMapInfo<Value>::getTombstoneKey(), false, false};
++    return FixedValue{DenseMapInfo<Value>::getEmptyKey(), false, false};
+   }
+   static unsigned getHashValue(const FixedValue &key) {
+     return hash_value(key);
+@@ -337,7 +337,7 @@ struct DenseMapInfo<circt::llhd::deseq::FixedValues> {
+     return {DenseMapInfo<FixedValue>::getEmptyKey()};
+   }
+   static inline FixedValues getTombstoneKey() {
+-    return {DenseMapInfo<FixedValue>::getTombstoneKey()};
++    return {DenseMapInfo<FixedValue>::getEmptyKey()};
+   }
+   static unsigned getHashValue(const FixedValues &key) {
+     return hash_value(key);
+@@ -355,7 +355,7 @@ struct DenseMapInfo<circt::llhd::deseq::ValueField> {
+     return VF(DenseMapInfo<mlir::Value>::getEmptyKey(), ~0ULL);
+   }
+   static inline VF getTombstoneKey() {
+-    return VF(DenseMapInfo<mlir::Value>::getTombstoneKey(), ~0ULL - 1);
++    return VF(DenseMapInfo<mlir::Value>::getEmptyKey(), ~0ULL - 1);
+   }
+   static unsigned getHashValue(const VF &key) {
+     return DenseMapInfo<mlir::Value>::getHashValue(key.value) ^
+diff --git a/lib/Dialect/LLHD/Transforms/Mem2Reg.cpp b/lib/Dialect/LLHD/Transforms/Mem2Reg.cpp
+index eb7d998b5..e7b8d2fe8 100644
+--- a/lib/Dialect/LLHD/Transforms/Mem2Reg.cpp
++++ b/lib/Dialect/LLHD/Transforms/Mem2Reg.cpp
+@@ -186,7 +186,7 @@ struct llvm::DenseMapInfo<DriveCondition> {
+     return DenseMapInfo<DriveCondition::ConditionAndMode>::getEmptyKey();
+   }
+   static DriveCondition getTombstoneKey() {
+-    return DenseMapInfo<DriveCondition::ConditionAndMode>::getTombstoneKey();
++    return DenseMapInfo<DriveCondition::ConditionAndMode>::getEmptyKey();
+   }
+   static unsigned getHashValue(DriveCondition d) {
+     return DenseMapInfo<DriveCondition::ConditionAndMode>::getHashValue(
+diff --git a/lib/Dialect/RTG/Transforms/ElaborationPass.cpp b/lib/Dialect/RTG/Transforms/ElaborationPass.cpp
+index 6258e21bc..f39ad23fe 100644
+--- a/lib/Dialect/RTG/Transforms/ElaborationPass.cpp
++++ b/lib/Dialect/RTG/Transforms/ElaborationPass.cpp
+@@ -176,7 +176,7 @@ struct StorageKeyInfo {
+   }
+   static inline HashedStorage<StorageTy> getTombstoneKey() {
+     return HashedStorage<StorageTy>(
+-        0, DenseMapInfo<StorageTy *>::getTombstoneKey());
++        0, DenseMapInfo<StorageTy *>::getEmptyKey());
+   }
+ 
+   static inline unsigned getHashValue(const HashedStorage<StorageTy> &key) {
+@@ -192,7 +192,7 @@ struct StorageKeyInfo {
+   }
+   static inline bool isEqual(const StorageTy &lhs,
+                              const HashedStorage<StorageTy> &rhs) {
+-    if (isEqual(rhs, getEmptyKey()) || isEqual(rhs, getTombstoneKey()))
++    if (isEqual(rhs, getEmptyKey()))
+       return false;
+ 
+     return lhs.isEqual(rhs.storage);
+diff --git a/lib/Dialect/Synth/Transforms/LowerVariadic.cpp b/lib/Dialect/Synth/Transforms/LowerVariadic.cpp
+index dc1c56b18..5661d23fd 100644
+--- a/lib/Dialect/Synth/Transforms/LowerVariadic.cpp
++++ b/lib/Dialect/Synth/Transforms/LowerVariadic.cpp
+@@ -116,7 +116,7 @@ struct DenseMapInfo<OperandKey> {
+ 
+   static OperandKey getTombstoneKey() {
+     // Return a vector containing the mlir::Value tombstone key
+-    return {{DenseMapInfo<mlir::Value>::getTombstoneKey(), false}};
++    return {{DenseMapInfo<mlir::Value>::getEmptyKey(), false}};
+   }
+ 
+   static unsigned getHashValue(const OperandKey &val) {
+diff --git a/lib/Dialect/Synth/Transforms/StructuralHash.cpp b/lib/Dialect/Synth/Transforms/StructuralHash.cpp
+index c8f074e27..77c497262 100644
+--- a/lib/Dialect/Synth/Transforms/StructuralHash.cpp
++++ b/lib/Dialect/Synth/Transforms/StructuralHash.cpp
+@@ -67,7 +67,7 @@ struct llvm::DenseMapInfo<StructuralHashKey> {
+ 
+   static StructuralHashKey getTombstoneKey() {
+     return StructuralHashKey(
+-        llvm::DenseMapInfo<OperationName>::getTombstoneKey(), {});
++        llvm::DenseMapInfo<OperationName>::getEmptyKey(), {});
+   }
+ 
+   static unsigned getHashValue(const StructuralHashKey &key) {

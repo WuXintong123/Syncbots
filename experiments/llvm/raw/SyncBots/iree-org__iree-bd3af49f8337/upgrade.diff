@@ -1,0 +1,176 @@
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+index dd40f4c1bb..7883b9f3ad 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALOps.cpp
+@@ -977,7 +977,7 @@ void DeviceMemoizeOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor({}));
++    regions.push_back(RegionSuccessor(getOperation(), getResults()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
+   }
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+index 6cb7438cbc..a9716ee772 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamOps.cpp
+@@ -3085,8 +3085,8 @@ std::pair<unsigned, unsigned> AsyncExecuteOp::getTiedResultsIndexAndLength() {
+ }
+ 
+ OperandRange
+-AsyncExecuteOp::getEntrySuccessorOperands(RegionBranchPoint point) {
+-  assert(point.getRegionOrNull() == &getBody() && "invalid region index");
++AsyncExecuteOp::getEntrySuccessorOperands(RegionSuccessor successor) {
++  assert(successor.getSuccessor() == &getBody() && "invalid region index");
+   return getResourceOperands();
+ }
+ 
+@@ -3096,7 +3096,10 @@ void AsyncExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor(getResults()));
++    regions.push_back(
++        RegionSuccessor(getOperation(),
++                        getOperation()->getResults().take_front(
++                            getOperation()->getNumResults() - 1)));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
+   }
+@@ -3240,8 +3243,8 @@ LogicalResult AsyncConcurrentOp::verify() {
+ }
+ 
+ OperandRange
+-AsyncConcurrentOp::getEntrySuccessorOperands(RegionBranchPoint point) {
+-  assert(point == &getBody() && "invalid region index");
++AsyncConcurrentOp::getEntrySuccessorOperands(RegionSuccessor successor) {
++  assert(successor.getSuccessor() == &getBody() && "invalid region index");
+   return getResourceOperands();
+ }
+ 
+@@ -3251,7 +3254,8 @@ void AsyncConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor(getResults()));
++    regions.push_back(RegionSuccessor(getOperation(),
++                                      getOperation()->getResults()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
+   }
+@@ -4049,8 +4053,9 @@ LogicalResult CmdExecuteOp::verify() {
+   return success();
+ }
+ 
+-OperandRange CmdExecuteOp::getEntrySuccessorOperands(RegionBranchPoint point) {
+-  assert(point == &getBody() && "invalid region index");
++OperandRange CmdExecuteOp::getEntrySuccessorOperands(
++    RegionSuccessor successor) {
++  assert(successor.getSuccessor() == &getBody() && "invalid region index");
+   return getResourceOperands();
+ }
+ 
+@@ -4060,7 +4065,10 @@ void CmdExecuteOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor({}));
++    regions.push_back(
++        RegionSuccessor(getOperation(),
++                        getOperation()->getResults().take_front(
++                            getOperation()->getNumResults() - 1)));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), getBody().getArguments()));
+   }
+@@ -4130,7 +4138,8 @@ void CmdSerialOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor({}));
++    regions.push_back(
++        RegionSuccessor(getOperation(), getOperation()->getResults()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), {}));
+   }
+@@ -4155,7 +4164,8 @@ void CmdConcurrentOp::getSuccessorRegions(
+   // return the correct RegionSuccessor purely based on the index being None or
+   // 0.
+   if (!point.isParent()) {
+-    regions.push_back(RegionSuccessor({}));
++    regions.push_back(
++        RegionSuccessor(getOperation(), getOperation()->getResults()));
+   } else {
+     regions.push_back(RegionSuccessor(&getBody(), {}));
+   }
+@@ -4426,7 +4436,7 @@ LogicalResult DispatchWorkgroupSizeOp::verify() {
+ //===----------------------------------------------------------------------===//
+ 
+ MutableOperandRange
+-YieldOp::getMutableSuccessorOperands(RegionBranchPoint point) {
++YieldOp::getMutableSuccessorOperands(RegionSuccessor successor) {
+   return getResourceOperandsMutable();
+ }
+ 
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+index 0b02ac94bb..0e6c390d5f 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
++++ b/compiler/src/iree/compiler/Dialect/Stream/Transforms/ScheduleAllocation.cpp
+@@ -1160,8 +1160,8 @@ static IREE::Stream::AffinityAttr findLocalValueAffinity(Value value) {
+       auto &block = regionOp.getOperation()->getRegion(0).front();
+       auto terminatorOp =
+           cast<RegionBranchTerminatorOpInterface>(block.getTerminator());
+-      value = terminatorOp.getSuccessorOperands(
+-          RegionBranchPoint::parent())[resultIndex];
++      value = terminatorOp.getSuccessorOperands(RegionSuccessor(
++          regionOp.getOperation(), regionOp->getResults()))[resultIndex];
+     } else if (auto tiedOp =
+                    dyn_cast<IREE::Util::TiedOpInterface>(definingOp)) {
+       // If the producer is tied then try to get the operand.
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+index 862fa5ca9b..5ce98d1697 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
++++ b/compiler/src/iree/compiler/Dialect/Util/Analysis/Explorer.cpp
+@@ -599,7 +599,8 @@ TraversalResult Explorer::walkReturnOperands(Operation *parentOp,
+   return walkReturnOps(parentOp, [&](Operation *returnOp) {
+     if (auto terminatorOp =
+             dyn_cast<RegionBranchTerminatorOpInterface>(returnOp)) {
+-      return fn(terminatorOp.getSuccessorOperands(RegionBranchPoint::parent()));
++      return fn(terminatorOp.getSuccessorOperands(
++          RegionSuccessor(parentOp, parentOp->getResults())));
+     } else {
+       return fn(returnOp->getOperands());
+     }
+@@ -639,8 +640,7 @@ TraversalResult Explorer::walkIncomingBranchOperands(
+                                    entrySuccessors);
+       for (auto &entrySuccessor : entrySuccessors) {
+         if (fn(regionOp->getBlock(),
+-               regionOp.getEntrySuccessorOperands(
+-                   entrySuccessor.getSuccessor()),
++               regionOp.getEntrySuccessorOperands(entrySuccessor),
+                0)
+                 .wasInterrupted()) {
+           break;
+@@ -992,8 +992,9 @@ TraversalResult Explorer::walkTransitiveUses(Value value, UseWalkFn fn,
+   // Move within/out-of a region.
+   auto traverseRegionBranchOp = [&](RegionBranchTerminatorOpInterface branchOp,
+                                     unsigned operandIdx) {
+-    auto successorOperands =
+-        branchOp.getSuccessorOperands(RegionBranchPoint::parent());
++    Operation *parentOp = branchOp->getParentOp();
++    RegionSuccessor parentSuccessor(parentOp, parentOp->getResults());
++    auto successorOperands = branchOp.getSuccessorOperands(parentSuccessor);
+     unsigned beginIdx = successorOperands.getBeginOperandIndex();
+     if (operandIdx < beginIdx ||
+         operandIdx >= beginIdx + successorOperands.size()) {
+@@ -1003,8 +1004,8 @@ TraversalResult Explorer::walkTransitiveUses(Value value, UseWalkFn fn,
+                  << operandIdx << "\n");
+       return TraversalResult::COMPLETE;
+     }
+-    auto result = branchOp.getSuccessorOperands(
+-        RegionBranchPoint::parent())[operandIdx - beginIdx];
++    auto result = branchOp.getSuccessorOperands(parentSuccessor)[operandIdx -
++                                                                 beginIdx];
+     LLVM_DEBUG({
+       llvm::dbgs() << "   + queuing region result ";
+       result.printAsOperand(llvm::dbgs(), asmState);

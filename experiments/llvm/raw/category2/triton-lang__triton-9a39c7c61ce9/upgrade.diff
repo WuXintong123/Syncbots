@@ -1,0 +1,313 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 46ef2941aa..978cdc8d81 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-979132a02d146ec79e2f046e31877516d7f32d20
++27d654c4c4e6eb7c19e46af20500200e793da7c7
+diff --git a/examples/plugins/DialectPlugins/DialectPlugin/include/DialectPlugin/CMakeLists.txt b/examples/plugins/DialectPlugins/DialectPlugin/include/DialectPlugin/CMakeLists.txt
+index 9359417979..2e95d310a4 100644
+--- a/examples/plugins/DialectPlugins/DialectPlugin/include/DialectPlugin/CMakeLists.txt
++++ b/examples/plugins/DialectPlugins/DialectPlugin/include/DialectPlugin/CMakeLists.txt
+@@ -11,12 +11,12 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(DialectPluginOps DialectPluginOps DialectPlugin/ -gen-op-doc)
++add_mlir_doc(DialectPluginOps DialectPluginOps DialectPlugin/ -gen-op-doc -dialect=plugin)
+ 
+ set(LLVM_TARGET_DEFINITIONS DialectPluginDialect.td)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=plugin)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=plugin)
+-add_mlir_doc(DialectPluginDialect DialectPluginDialect DialectPlugin/ -gen-dialect-doc)
++add_mlir_doc(DialectPluginDialect DialectPluginDialect DialectPlugin/ -gen-dialect-doc -dialect=plugin)
+ 
+ set(LLVM_TARGET_DEFINITIONS DialectPluginTypes.td)
+ mlir_tablegen(Types.h.inc -gen-typedef-decls)
+diff --git a/include/triton/Dialect/Gluon/IR/CMakeLists.txt b/include/triton/Dialect/Gluon/IR/CMakeLists.txt
+index 8e42fc0904..e38cdfcc77 100644
+--- a/include/triton/Dialect/Gluon/IR/CMakeLists.txt
++++ b/include/triton/Dialect/Gluon/IR/CMakeLists.txt
+@@ -3,12 +3,12 @@ set(MLIR_BINARY_DIR ${CMAKE_BINARY_DIR})
+ set(LLVM_TARGET_DEFINITIONS GluonOps.td)
+ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+-add_mlir_doc(GluonOps GluonOps dialects/ -gen-op-doc)
++add_mlir_doc(GluonOps GluonOps dialects/ -gen-op-doc -dialect=gluon)
+ 
+ set(LLVM_TARGET_DEFINITIONS GluonDialect.td)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=gluon)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=gluon)
+-add_mlir_doc(GluonDialect GluonDialect dialects/ -gen-dialect-doc)
++add_mlir_doc(GluonDialect GluonDialect dialects/ -gen-dialect-doc -dialect=gluon)
+ 
+ set(LLVM_TARGET_DEFINITIONS GluonAttrDefs.td)
+ mlir_tablegen(GluonAttrDefs.h.inc -gen-attrdef-decls)
+diff --git a/include/triton/Dialect/Gluon/IR/GluonDialect.td b/include/triton/Dialect/Gluon/IR/GluonDialect.td
+index 37e55f12ed..ce33863baa 100644
+--- a/include/triton/Dialect/Gluon/IR/GluonDialect.td
++++ b/include/triton/Dialect/Gluon/IR/GluonDialect.td
+@@ -16,7 +16,6 @@ def Gluon_Dialect : Dialect {
+     "mlir::gpu::GPUDialect",
+   ];
+   let useDefaultAttributePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/include/triton/Dialect/Triton/IR/CMakeLists.txt b/include/triton/Dialect/Triton/IR/CMakeLists.txt
+index 5ed50b3a23..b26cb24342 100644
+--- a/include/triton/Dialect/Triton/IR/CMakeLists.txt
++++ b/include/triton/Dialect/Triton/IR/CMakeLists.txt
+@@ -5,12 +5,12 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(TritonOps TritonOps dialects/ -gen-op-doc)
++add_mlir_doc(TritonOps TritonOps dialects/ -gen-op-doc -dialect=tt)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonDialect.td)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs)
+-add_mlir_doc(TritonDialect TritonDialect dialects/ -gen-dialect-doc)
++add_mlir_doc(TritonDialect TritonDialect dialects/ -gen-dialect-doc -dialect=tt)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonTypes.td)
+ mlir_tablegen(Types.h.inc -gen-typedef-decls)
+diff --git a/include/triton/Dialect/Triton/IR/TritonDialect.td b/include/triton/Dialect/Triton/IR/TritonDialect.td
+index d0e25946b5..702bf2df1d 100644
+--- a/include/triton/Dialect/Triton/IR/TritonDialect.td
++++ b/include/triton/Dialect/Triton/IR/TritonDialect.td
+@@ -51,7 +51,6 @@ def Triton_Dialect : Dialect {
+ 
+   let hasConstantMaterializer = 1;
+   let useDefaultTypePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ include "triton/Dialect/Triton/IR/TritonTypes.td"
+diff --git a/include/triton/Dialect/TritonGPU/IR/CMakeLists.txt b/include/triton/Dialect/TritonGPU/IR/CMakeLists.txt
+index d59918f804..7b2f6318e7 100644
+--- a/include/triton/Dialect/TritonGPU/IR/CMakeLists.txt
++++ b/include/triton/Dialect/TritonGPU/IR/CMakeLists.txt
+@@ -7,8 +7,8 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(Types.h.inc -gen-typedef-decls -typedefs-dialect=ttg)
+ mlir_tablegen(Types.cpp.inc -gen-typedef-defs -typedefs-dialect=ttg)
+-add_mlir_doc(TritonGPUDialect TritonGPUDialect dialects/ -gen-dialect-doc)
+-add_mlir_doc(TritonGPUOps TritonGPUOps dialects/ -gen-op-doc)
++add_mlir_doc(TritonGPUDialect TritonGPUDialect dialects/ -gen-dialect-doc -dialect=ttg)
++add_mlir_doc(TritonGPUOps TritonGPUOps dialects/ -gen-op-doc -dialect=ttg)
+ add_public_tablegen_target(TritonGPUTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonGPUAttrInterfaces.td)
+diff --git a/include/triton/Dialect/TritonGPU/IR/TritonGPUDialect.td b/include/triton/Dialect/TritonGPU/IR/TritonGPUDialect.td
+index 3169dc451f..7863c089a1 100644
+--- a/include/triton/Dialect/TritonGPU/IR/TritonGPUDialect.td
++++ b/include/triton/Dialect/TritonGPU/IR/TritonGPUDialect.td
+@@ -35,7 +35,6 @@ def TritonGPU_Dialect : Dialect {
+ 
+   let useDefaultTypePrinterParser = 1;
+   let useDefaultAttributePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/include/triton/Dialect/TritonInstrument/IR/CMakeLists.txt b/include/triton/Dialect/TritonInstrument/IR/CMakeLists.txt
+index 2af09f9046..ffd4ec1dcd 100644
+--- a/include/triton/Dialect/TritonInstrument/IR/CMakeLists.txt
++++ b/include/triton/Dialect/TritonInstrument/IR/CMakeLists.txt
+@@ -3,13 +3,13 @@ set(MLIR_BINARY_DIR ${CMAKE_BINARY_DIR})
+ set(LLVM_TARGET_DEFINITIONS TritonInstrumentDialect.td)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=tti)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=tti)
+-add_mlir_doc(TritonInstrumentDialect TritonInstrumentDialect dialects/ -gen-dialect-doc)
++add_mlir_doc(TritonInstrumentDialect TritonInstrumentDialect dialects/ -gen-dialect-doc -dialect=tti)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonInstrumentOps.td)
+ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(TritonInstrumentOps TritonInstrumentOps dialects/ -gen-op-doc)
++add_mlir_doc(TritonInstrumentOps TritonInstrumentOps dialects/ -gen-op-doc -dialect=tti)
+ 
+ add_public_tablegen_target(TritonInstrumentTableGen)
+diff --git a/include/triton/Dialect/TritonNvidiaGPU/IR/CMakeLists.txt b/include/triton/Dialect/TritonNvidiaGPU/IR/CMakeLists.txt
+index b93aad2ba0..9f87ae2419 100644
+--- a/include/triton/Dialect/TritonNvidiaGPU/IR/CMakeLists.txt
++++ b/include/triton/Dialect/TritonNvidiaGPU/IR/CMakeLists.txt
+@@ -5,8 +5,8 @@ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=ttng)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=ttng)
+ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+-add_mlir_doc(TritonNvidiaGPUDialect TritonNvidiaGPUDialect dialects/ -gen-dialect-doc)
+-add_mlir_doc(TritonNvidiaGPUOps TritonNvidiaGPUOps dialects/ -gen-op-doc)
++add_mlir_doc(TritonNvidiaGPUDialect TritonNvidiaGPUDialect dialects/ -gen-dialect-doc -dialect=ttng)
++add_mlir_doc(TritonNvidiaGPUOps TritonNvidiaGPUOps dialects/ -gen-op-doc -dialect=ttng)
+ add_public_tablegen_target(TritonNvidiaGPUTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonNvidiaGPUTypes.td)
+diff --git a/include/triton/Dialect/TritonNvidiaGPU/IR/TritonNvidiaGPUDialect.td b/include/triton/Dialect/TritonNvidiaGPU/IR/TritonNvidiaGPUDialect.td
+index a185e18071..25d1a0ffb1 100644
+--- a/include/triton/Dialect/TritonNvidiaGPU/IR/TritonNvidiaGPUDialect.td
++++ b/include/triton/Dialect/TritonNvidiaGPU/IR/TritonNvidiaGPUDialect.td
+@@ -43,7 +43,6 @@ def TritonNvidiaGPU_Dialect : Dialect {
+ 
+   let useDefaultAttributePrinterParser = 1;
+   let useDefaultTypePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/third_party/amd/include/Dialect/TritonAMDGPU/IR/CMakeLists.txt b/third_party/amd/include/Dialect/TritonAMDGPU/IR/CMakeLists.txt
+index c363ce288b..9871e40fab 100644
+--- a/third_party/amd/include/Dialect/TritonAMDGPU/IR/CMakeLists.txt
++++ b/third_party/amd/include/Dialect/TritonAMDGPU/IR/CMakeLists.txt
+@@ -6,8 +6,8 @@ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=amdg)
+ mlir_tablegen(OpsConversions.inc -gen-llvmir-conversions)
+ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+-add_mlir_doc(TritonAMDGPUDialect TritonAMDGPUDialect dialects/ -gen-dialect-doc)
+-add_mlir_doc(TritonAMDGPUOps TritonAMDGPUOps dialects/ -gen-op-doc)
++add_mlir_doc(TritonAMDGPUDialect TritonAMDGPUDialect dialects/ -gen-dialect-doc -dialect=amdg)
++add_mlir_doc(TritonAMDGPUOps TritonAMDGPUOps dialects/ -gen-op-doc -dialect=amdg)
+ add_public_tablegen_target(TritonAMDGPUTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS TritonAMDGPUAttrDefs.td)
+diff --git a/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUDialect.td b/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUDialect.td
+index 65d8be745d..a8ebb676b9 100644
+--- a/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUDialect.td
++++ b/third_party/amd/include/Dialect/TritonAMDGPU/IR/TritonAMDGPUDialect.td
+@@ -37,7 +37,6 @@ def TritonAMDGPU_Dialect : Dialect {
+   let dependentDialects = ["triton::TritonDialect"];
+ 
+   let useDefaultAttributePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/third_party/nvidia/include/Dialect/NVGPU/IR/CMakeLists.txt b/third_party/nvidia/include/Dialect/NVGPU/IR/CMakeLists.txt
+index 21551d2b63..123c2e0290 100644
+--- a/third_party/nvidia/include/Dialect/NVGPU/IR/CMakeLists.txt
++++ b/third_party/nvidia/include/Dialect/NVGPU/IR/CMakeLists.txt
+@@ -8,8 +8,8 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(NVGPUDialect NVGPUDialect dialects/ -gen-dialect-doc)
+-add_mlir_doc(NVGPUOps NVGPUOps dialects/ -gen-op-doc)
++add_mlir_doc(NVGPUDialect NVGPUDialect dialects/ -gen-dialect-doc -dialect=nvg)
++add_mlir_doc(NVGPUOps NVGPUOps dialects/ -gen-op-doc -dialect=nvg)
+ add_public_tablegen_target(NVGPUTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS NVGPUAttrDefs.td)
+diff --git a/third_party/nvidia/include/Dialect/NVWS/IR/CMakeLists.txt b/third_party/nvidia/include/Dialect/NVWS/IR/CMakeLists.txt
+index dd7d06b7ba..5f7f8eb297 100644
+--- a/third_party/nvidia/include/Dialect/NVWS/IR/CMakeLists.txt
++++ b/third_party/nvidia/include/Dialect/NVWS/IR/CMakeLists.txt
+@@ -7,8 +7,8 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(Types.h.inc -gen-typedef-decls -typedefs-dialect=nvws)
+ mlir_tablegen(Types.cpp.inc -gen-typedef-defs -typedefs-dialect=nvws)
+-add_mlir_doc(NVWSDialect NVWSDialect dialects/ -gen-dialect-doc)
+-add_mlir_doc(NVWSOps NVWSOps dialects/ -gen-op-doc)
++add_mlir_doc(NVWSDialect NVWSDialect dialects/ -gen-dialect-doc -dialect=nvws)
++add_mlir_doc(NVWSOps NVWSOps dialects/ -gen-op-doc -dialect=nvws)
+ add_public_tablegen_target(NVWSTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS NVWSAttrDefs.td)
+diff --git a/third_party/nvidia/include/Dialect/NVWS/IR/NVWSDialect.td b/third_party/nvidia/include/Dialect/NVWS/IR/NVWSDialect.td
+index 18724a0590..92cd3718b0 100644
+--- a/third_party/nvidia/include/Dialect/NVWS/IR/NVWSDialect.td
++++ b/third_party/nvidia/include/Dialect/NVWS/IR/NVWSDialect.td
+@@ -39,7 +39,6 @@ def NVWS_Dialect : Dialect {
+ 
+   let useDefaultTypePrinterParser = 1;
+   let useDefaultAttributePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/third_party/proton/Dialect/include/Dialect/Proton/IR/CMakeLists.txt b/third_party/proton/Dialect/include/Dialect/Proton/IR/CMakeLists.txt
+index 9cb56c8d7b..64e3041c97 100644
+--- a/third_party/proton/Dialect/include/Dialect/Proton/IR/CMakeLists.txt
++++ b/third_party/proton/Dialect/include/Dialect/Proton/IR/CMakeLists.txt
+@@ -5,8 +5,8 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=proton)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=proton)
+-add_mlir_doc(ProtonOps ProtonOps dialects/ -gen-op-doc)
+-add_mlir_doc(ProtonDialect ProtonDialect dialects/ -gen-dialect-doc)
++add_mlir_doc(ProtonOps ProtonOps dialects/ -gen-op-doc -dialect=proton)
++add_mlir_doc(ProtonDialect ProtonDialect dialects/ -gen-dialect-doc -dialect=proton)
+ add_public_tablegen_target(ProtonTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS ProtonAttrDefs.td)
+@@ -14,5 +14,5 @@ mlir_tablegen(AttrDefs.h.inc -gen-attrdef-decls)
+ mlir_tablegen(AttrDefs.cpp.inc -gen-attrdef-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(ProtonAttrDefs ProtonAttrDefs dialects/ -gen-attrdef-doc)
++add_mlir_doc(ProtonAttrDefs ProtonAttrDefs dialects/ -gen-attrdef-doc -dialect=proton)
+ add_public_tablegen_target(ProtonAttrDefsIncGen)
+diff --git a/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonAttrDefs.td b/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonAttrDefs.td
+index 7c55136dfe..659dce9b72 100644
+--- a/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonAttrDefs.td
++++ b/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonAttrDefs.td
+@@ -2,6 +2,7 @@
+ #define PROTON_ATTR_DEFS
+ 
+ include "mlir/IR/EnumAttr.td"
++include "proton/Dialect/include/Dialect/Proton/IR/ProtonDialect.td"
+ 
+ def MetricTypeAttr : I32EnumAttr<
+   "MetricType", "The type of metric to be profiled",
+diff --git a/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonDialect.td b/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonDialect.td
+index 8d35a5ec10..e476cad96a 100644
+--- a/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonDialect.td
++++ b/third_party/proton/Dialect/include/Dialect/Proton/IR/ProtonDialect.td
+@@ -14,7 +14,6 @@ def Proton_Dialect : Dialect {
+ 
+   let dependentDialects = [];
+ 
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif
+diff --git a/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/CMakeLists.txt b/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/CMakeLists.txt
+index 05222e610d..2d1aa0e340 100644
+--- a/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/CMakeLists.txt
++++ b/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/CMakeLists.txt
+@@ -5,8 +5,8 @@ mlir_tablegen(Ops.h.inc -gen-op-decls)
+ mlir_tablegen(Ops.cpp.inc -gen-op-defs)
+ mlir_tablegen(Dialect.h.inc -gen-dialect-decls -dialect=proton_gpu)
+ mlir_tablegen(Dialect.cpp.inc -gen-dialect-defs -dialect=proton_gpu)
+-add_mlir_doc(ProtonGPUOps ProtonGPUOps dialects/ -gen-op-doc)
+-add_mlir_doc(ProtonGPUDialect ProtonGPUDialect dialects/ -gen-dialect-doc)
++add_mlir_doc(ProtonGPUOps ProtonGPUOps dialects/ -gen-op-doc -dialect=proton_gpu)
++add_mlir_doc(ProtonGPUDialect ProtonGPUDialect dialects/ -gen-dialect-doc -dialect=proton_gpu)
+ add_public_tablegen_target(ProtonGPUTableGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS ProtonGPUAttrDefs.td)
+@@ -14,7 +14,7 @@ mlir_tablegen(AttrDefs.h.inc -gen-attrdef-decls)
+ mlir_tablegen(AttrDefs.cpp.inc -gen-attrdef-defs)
+ mlir_tablegen(OpsEnums.h.inc -gen-enum-decls)
+ mlir_tablegen(OpsEnums.cpp.inc -gen-enum-defs)
+-add_mlir_doc(ProtonGPUAttrDefs ProtonGPUAttrDefs dialects/ -gen-attrdef-doc)
++add_mlir_doc(ProtonGPUAttrDefs ProtonGPUAttrDefs dialects/ -gen-attrdef-doc -dialect=proton_gpu)
+ add_public_tablegen_target(ProtonGPUAttrDefsIncGen)
+ 
+ set(LLVM_TARGET_DEFINITIONS ProtonGPUTypes.td)
+diff --git a/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/ProtonGPUDialect.td b/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/ProtonGPUDialect.td
+index 9fe146f5e7..c63baa3856 100644
+--- a/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/ProtonGPUDialect.td
++++ b/third_party/proton/Dialect/include/Dialect/ProtonGPU/IR/ProtonGPUDialect.td
+@@ -22,7 +22,6 @@ def ProtonGPU_Dialect : Dialect {
+ 
+   let useDefaultTypePrinterParser = 1;
+   let useDefaultAttributePrinterParser = 1;
+-  let usePropertiesForAttributes = 1;
+ }
+ 
+ #endif  // PROTONGPU_DIALECT

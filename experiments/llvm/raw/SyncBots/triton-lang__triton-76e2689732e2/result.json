@@ -1,0 +1,108 @@
+{
+  "instance_id": "triton-lang__triton-76e2689732e2",
+  "repo": "triton-lang/triton",
+  "commit_hash": "76e2689732e23734028dc4659e388dfd803cb908",
+  "parent_commit": "47c0e809bb213e98847aedf35c4a57470c2edadd",
+  "llvm_hash_before": "2eb709b95d8f521aa15401e159fac0729d56a677",
+  "llvm_hash_after": "ac5dc54d509169d387fcfd495d71853d81c46484",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 9,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "validation_budget_exhausted",
+  "validation_budget": {
+    "reason": "validation_budget_exhausted",
+    "validation_budget_stop_reason": "validation_budget_exhausted",
+    "validation_budget_kind": "test",
+    "validation_budget_command": "/bin/bash -lc 'make test-lit test-cpp'",
+    "validation_budget_attempt": 5,
+    "validation_budget_limit": 4,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 0,
+    "test_attempts": 4,
+    "test_exemptions": 1,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 3,
+  "build_attempts": 0,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 4,
+  "test_exemptions": 1,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "cmake/llvm-hash.txt",
+    "lib/Analysis/AxisInfo.cpp",
+    "lib/Target/LLVMIR/LLVMDIUtils.cpp",
+    "test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir",
+    "third_party/amd/lib/Analysis/RangeAnalysis.cpp",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp",
+    "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/triton-lang__triton/three-way-mcp-v3/category3/triton-lang__triton-76e2689732e2",
+  "diff_stat": {
+    "total": {
+      "insertions": 50,
+      "deletions": 51,
+      "files_changed": 7
+    },
+    "files": {
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Analysis/AxisInfo.cpp": {
+        "insertions": 5,
+        "deletions": 7
+      },
+      "lib/Target/LLVMIR/LLVMDIUtils.cpp": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "test/Conversion/amd/mbarrier_ops_to_llvm_gfx1250.mlir": {
+        "insertions": 2,
+        "deletions": 1
+      },
+      "third_party/amd/lib/Analysis/RangeAnalysis.cpp": {
+        "insertions": 11,
+        "deletions": 10
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/DotOpToLLVM/MFMA.cpp": {
+        "insertions": 14,
+        "deletions": 17
+      },
+      "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp": {
+        "insertions": 15,
+        "deletions": 14
+      }
+    }
+  },
+  "error_message": "+ external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir -split-input-file -allow-unregistered-dialect -test-tritonamdgpu-range-analysis -verify-diagnostics=only-expected\n+ FileCheck external/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:168:8: error: expected remark \"result 1: unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n    // expected-remark@+3 {{result 1: unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:189:8: error: expected remark \"unsigned : [0, 131967] signed : [0, 131967]\" was not produced\n...\n    // expected-remark@+3 {{result 1: unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:189:8: error: expected remark \"unsigned : [0, 131967] signed : [0, 131967]\" was not produced\n    // expected-remark@+2 {{unsigned : [0, 131967] signed : [0, 131967]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:219:8: error: expected remark \"result 1: unsigned : [0, 129921] signed : [0, 129921]\" was not produced\n...\n    // expected-remark@+2 {{unsigned : [0, 131967] signed : [0, 131967]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:219:8: error: expected remark \"result 1: unsigned : [0, 129921] signed : [0, 129921]\" was not produced\n    // expected-remark@+3 {{result 1: unsigned : [0, 129921] signed : [0, 129921]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:240:8: error: expected remark \"unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n...\n    // expected-remark@+3 {{result 1: unsigned : [0, 129921] signed : [0, 129921]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:240:8: error: expected remark \"unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n    // expected-remark@+2 {{unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:270:8: error: expected remark \"result 1: unsigned : [0, 15345] signed : [0, 15345]\" was not produced\n...\n    // expected-remark@+2 {{unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:270:8: error: expected remark \"result 1: unsigned : [0, 15345] signed : [0, 15345]\" was not produced\n    // expected-remark@+3 {{result 1: unsigned : [0, 15345] signed : [0, 15345]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:274:10: error: expected remark \"result 1: unsigned : [0, 260865] signed : [0, 260865]\" was not produced\n...\n    // expected-remark@+3 {{result 1: unsigned : [0, 15345] signed : [0, 15345]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:274:10: error: expected remark \"result 1: unsigned : [0, 260865] signed : [0, 260865]\" was not produced\n      // expected-remark@+3 {{result 1: unsigned : [0, 260865] signed : [0, 260865]}}\n         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:297:8: error: expected remark \"unsigned : [0, 16368] signed : [0, 16368]\" was not produced\n...\n      // expected-remark@+3 {{result 1: unsigned : [0, 260865] signed : [0, 260865]}}\n         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:297:8: error: expected remark \"unsigned : [0, 16368] signed : [0, 16368]\" was not produced\n    // expected-remark@+2 {{unsigned : [0, 16368] signed : [0, 16368]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:636:8: error: expected remark \"result 1: unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n...\n    // expected-remark@+2 {{unsigned : [0, 16368] signed : [0, 16368]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:636:8: error: expected remark \"result 1: unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n    // expected-remark@+3 {{result 1: unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:661:8: error: expected remark \"unsigned : [0, 131967] signed : [0, 131967]\" was not produced\n...\n    // expected-remark@+3 {{result 1: unsigned : [0, 130944] signed : [0, 130944]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:661:8: error: expected remark \"unsigned : [0, 131967] signed : [0, 131967]\" was not produced\n    // expected-remark@+2 {{unsigned : [0, 131967] signed : [0, 131967]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/TritonGPU/amd/amd-range-analysis.mlir:754:8: error: expected remark \"result 1: unsigned : [0, 130944] signed : [0, 130944]\" was not produced\n...\n    // expected-remark@+2 {{unsigned : [0, 131967] signed : [0, 131967]}}\n       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/triton/test/Trit",
+  "start_time": "2026-09-17T06:10:02.603604+08:00",
+  "end_time": "2026-09-17T06:48:32.131560+08:00",
+  "duration_sec": 2309.53
+}

@@ -1,0 +1,114 @@
+diff --git a/cmake/llvm-hash.txt b/cmake/llvm-hash.txt
+index 594fab8f36..4f839b752c 100644
+--- a/cmake/llvm-hash.txt
++++ b/cmake/llvm-hash.txt
+@@ -1 +1 @@
+-092b6e73e651469527662443b592f98f442ece72
++3c709802d31b5bc5ed3af8284b40593ff39b9eec
+diff --git a/lib/Conversion/TritonGPUToLLVM/ConvertLayoutOpToLLVM.cpp b/lib/Conversion/TritonGPUToLLVM/ConvertLayoutOpToLLVM.cpp
+index 5f0368401a..8a390f3a8f 100644
+--- a/lib/Conversion/TritonGPUToLLVM/ConvertLayoutOpToLLVM.cpp
++++ b/lib/Conversion/TritonGPUToLLVM/ConvertLayoutOpToLLVM.cpp
+@@ -295,7 +295,7 @@ struct ConvertLayoutOpUsingLinearLayoutsConversion
+             offset);
+       }
+       auto vecAddr = b.gep(sharedPtrTy, elemTy, smemBase, offset);
+-      vecAddr.setInbounds(true);
++      vecAddr.setNoWrapFlags(LLVM::GEPNoWrapFlags::inbounds);
+       return vecAddr;
+     };
+ 
+diff --git a/lib/Conversion/TritonGPUToLLVM/Utility.cpp b/lib/Conversion/TritonGPUToLLVM/Utility.cpp
+index e09a081059..2f9bee7c3b 100644
+--- a/lib/Conversion/TritonGPUToLLVM/Utility.cpp
++++ b/lib/Conversion/TritonGPUToLLVM/Utility.cpp
+@@ -399,7 +399,7 @@ Value getSmemVecAddr(const LinearLayout &regLayout,
+   }
+   auto ptrTy = smemBase.getType();
+   auto vecAddr = b.gep(ptrTy, elemLlvmTy, smemBase, smemOffset);
+-  vecAddr.setInbounds(true);
++  vecAddr.setNoWrapFlags(LLVM::GEPNoWrapFlags::inbounds);
+   return vecAddr;
+ }
+ 
+diff --git a/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp b/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
+index 02014f7328..9b0f39d446 100644
+--- a/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
++++ b/third_party/amd/lib/TritonAMDGPUToLLVM/TritonGPUToLLVM.cpp
+@@ -6,6 +6,7 @@
+ #include "TritonAMDGPUToLLVM/MembarUtility.h"
+ #include "mlir/Conversion/ArithToLLVM/ArithToLLVM.h"
+ #include "mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h"
++#include "mlir/Dialect/AMDGPU/Utils/Chipset.h"
+ #include "mlir/Conversion/GPUToNVVM/GPUToNVVMPass.h"
+ #include "mlir/Conversion/GPUToROCDL/GPUToROCDLPass.h"
+ #include "mlir/Conversion/MathToLLVM/MathToLLVM.h"
+@@ -86,6 +87,11 @@ struct ConvertTritonAMDGPUToLLVM
+       mod.emitError("unsupported target: '") << this->arch.getValue() << "'";
+       return signalPassFailure();
+     }
++    auto chipset = mlir::amdgpu::Chipset::parse(this->arch.getValue());
++    if (failed(chipset)) {
++      mod.emitError("unsupported target: '") << this->arch.getValue() << "'";
++      return signalPassFailure();
++    }
+ 
+     mlir::LowerToLLVMOptions option(context);
+     option.overrideIndexBitwidth(32);
+@@ -211,7 +217,7 @@ struct ConvertTritonAMDGPUToLLVM
+ 
+     // Native lowering patterns
+     mlir::populateGpuToROCDLConversionPatterns(typeConverter, patterns,
+-                                               mlir::gpu::amd::HIP);
++                                               mlir::gpu::amd::HIP, *chipset);
+ 
+     mlir::cf::populateControlFlowToLLVMConversionPatterns(typeConverter,
+                                                           patterns);
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+index 0844cc941e..51d77ca942 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/CanonicalizePointers.cpp
+@@ -13,7 +13,7 @@
+ #include "mlir/IR/TypeUtilities.h"
+ #include "mlir/IR/Value.h"
+ #include "mlir/Pass/Pass.h"
+-#include "mlir/Transforms/OneToNTypeConversion.h"
++#include "mlir/Transforms/DialectConversion.h"
+ #include "triton/Analysis/Utility.h"
+ #include "triton/Dialect/Triton/IR/Dialect.h"
+ #include "triton/Dialect/Triton/IR/Types.h"
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/MemoryOpToLLVM.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/MemoryOpToLLVM.cpp
+index 577db1c0b5..e5f8e7a41d 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/MemoryOpToLLVM.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/MemoryOpToLLVM.cpp
+@@ -242,7 +242,7 @@ LogicalResult lowerDistributedToSharedStmatrix(
+     auto regIdx = reps.apply({{kReg, i}, {kLane, 0}, {kWarp, 0}})[0].second;
+     Value offset = b.xor_(regBase, b.i32_val(regIdx));
+     auto vecAddr = b.gep(smemPtrTy, llvmElemTy, smemBase, offset);
+-    vecAddr.setInbounds(true);
++    vecAddr.setNoWrapFlags(LLVM::GEPNoWrapFlags::inbounds);
+     SmallVector<Value> inValsVec;
+     for (int j = 0; j < step; j++)
+       inValsVec.push_back(srcVals[i + j]);
+diff --git a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
+index a4673738dc..e3b5ef77b7 100644
+--- a/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
++++ b/third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/TargetInfo.cpp
+@@ -230,7 +230,7 @@ void TargetInfo::storeDShared(RewriterBase &rewriter, Location loc, Value ptr,
+     SmallVector<Value> vals = unpackLLVector(loc, val, rewriter);
+     for (int i = 0; i < vec / maxVec; i++) {
+       auto newPtr = b.gep(ptr.getType(), elemTy, ptr, b.i32_val(i * maxVec),
+-                          /*inbounds=*/true);
++                          LLVM::GEPNoWrapFlags::inbounds);
+       storeDShared(
+           rewriter, loc, newPtr, ctaId,
+           packLLVector(loc, ArrayRef(vals).slice(i * maxVec, maxVec), rewriter),
+@@ -343,7 +343,7 @@ Value TargetInfo::loadDShared(RewriterBase &rewriter, Location loc, Value ptr,
+     SmallVector<Value> vals;
+     for (int i = 0; i < vec / maxVec; i++) {
+       auto newPtr = b.gep(ptr.getType(), elemTy, ptr, b.i32_val(i * maxVec),
+-                          /*inbounds=*/true);
++                          LLVM::GEPNoWrapFlags::inbounds);
+       auto newVal = loadDShared(rewriter, loc, newPtr, ctaId,
+                                 vec_ty(elemTy, maxVec), pred);
+       for (Value v : unpackLLVector(loc, newVal, rewriter)) {

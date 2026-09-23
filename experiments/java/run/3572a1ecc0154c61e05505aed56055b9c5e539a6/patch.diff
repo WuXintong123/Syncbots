@@ -1,0 +1,69 @@
+diff --git a/singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java b/singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java
+index 13204b3..0b144d3 100644
+--- a/singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java
++++ b/singer/src/main/java/com/pinterest/singer/reader/ThriftReader.java
+@@ -20,7 +20,7 @@ import com.google.common.base.Strings;
+ import org.apache.thrift.TBase;
+ import org.apache.thrift.TException;
+ import org.apache.thrift.protocol.TProtocol;
+-import org.apache.thrift.transport.TFramedTransport;
++import org.apache.thrift.transport.layered.TFramedTransport;
+ import org.apache.thrift.transport.TIOStreamTransport;
+ import org.apache.thrift.transport.TTransport;
+ 
+diff --git a/singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java b/singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java
+index 0ebf494..06eb890 100644
+--- a/singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java
++++ b/singer/src/main/java/com/pinterest/singer/utils/SimpleThriftLogger.java
+@@ -21,7 +21,7 @@ import org.apache.commons.io.FileUtils;
+ import org.apache.thrift.TBase;
+ import org.apache.thrift.protocol.TBinaryProtocol;
+ import org.apache.thrift.protocol.TProtocol;
+-import org.apache.thrift.transport.TFramedTransport;
++import org.apache.thrift.transport.layered.TFramedTransport;
+ import org.apache.thrift.transport.TIOStreamTransport;
+ import org.apache.thrift.transport.TTransport;
+ import org.apache.thrift.transport.TTransportException;
+diff --git a/singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java b/singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java
+index 184fed1..721b070 100644
+--- a/singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java
++++ b/singer/src/test/java/com/pinterest/singer/reader/mapped/TestMappedTBinaryProtocol.java
+@@ -25,7 +25,7 @@ import org.apache.thrift.TException;
+ import org.apache.thrift.protocol.TBinaryProtocol;
+ import org.apache.thrift.protocol.TProtocol;
+ import org.apache.thrift.transport.TByteBuffer;
+-import org.apache.thrift.transport.TFramedTransport;
++import org.apache.thrift.transport.layered.TFramedTransport;
+ import org.apache.thrift.transport.TIOStreamTransport;
+ import org.junit.BeforeClass;
+ import org.junit.Test;
+diff --git a/thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java b/thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java
+index 4fc31f6..7daa1c9 100644
+--- a/thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java
++++ b/thrift-logger/src/main/java/com/pinterest/singer/client/logback/AppenderUtils.java
+@@ -27,9 +27,10 @@ import ch.qos.logback.core.util.FileSize;
+ import org.apache.thrift.TException;
+ import org.apache.thrift.protocol.TBinaryProtocol;
+ import org.apache.thrift.protocol.TProtocol;
+-import org.apache.thrift.transport.TFastFramedTransport;
++import org.apache.thrift.transport.layered.TFramedTransport;
+ import org.apache.thrift.transport.TIOStreamTransport;
+ import org.apache.thrift.transport.TTransport;
++import org.apache.thrift.transport.TTransportException;
+ 
+ import java.io.File;
+ import java.io.IOException;
+@@ -60,8 +61,11 @@ public class AppenderUtils {
+       // Use the TFlushingFastFramedTransport to be compatible with singer_thrift
+       // log.
+       final int bufferCapacity = 10;
+-      framedTransport = new TFastFramedTransport(new TIOStreamTransport(os),
+-          bufferCapacity);
++      try {
++          framedTransport = new TFramedTransport(new TIOStreamTransport(os));
++      } catch (TTransportException e) {
++          throw new RuntimeException(e);
++      }
+       protocol = new TBinaryProtocol(framedTransport);
+     }
+ 

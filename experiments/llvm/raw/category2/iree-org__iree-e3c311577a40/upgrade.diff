@@ -1,0 +1,25 @@
+diff --git a/compiler/plugins/input/TOSA/InputConversion/Passes.cpp b/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
+index 74a1ec6966..0c1bc89bcf 100644
+--- a/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
++++ b/compiler/plugins/input/TOSA/InputConversion/Passes.cpp
+@@ -32,6 +32,11 @@ void registerTOSAConversionPassPipeline() {
+ 
+ // Prepare TOSA for use as an input to the Flow dialect.
+ void buildTOSAInputConversionPassPipeline(OpPassManager &passManager) {
++  tosa::TosaAttachTargetOptions tosaAttachTargetOptions;
++  tosaAttachTargetOptions.profiles = {"pro_int", "pro_fp"};
++  tosaAttachTargetOptions.extensions = {"dynamic"};
++  passManager.addPass(tosa::createTosaAttachTarget(tosaAttachTargetOptions));
++
+   passManager.addPass(mlir::createTosaToMLProgram());
+   // Currently we don't handle SCF ops well and have to convert them all to CFG.
+   // In the future it would be nice if we could have all of flow be both scf
+@@ -53,8 +58,6 @@ void buildTOSAInputConversionPassPipeline(OpPassManager &passManager) {
+   TosaToLinalgNamedOptions tosaToLinalgNamedOptions;
+   tosaToLinalgNamedOptions.preferConv2DKernelLayoutHWCF = true;
+   tosa::TosaValidationOptions tosaValidationOptions;
+-  tosaValidationOptions.profile = {"pro_int", "pro_fp"};
+-  tosaValidationOptions.extension = {"dynamic"};
+   tosa::addTosaToLinalgPasses(passManager, TosaToLinalgOptions(),
+                               tosaToLinalgNamedOptions, tosaValidationOptions);
+   passManager.addNestedPass<func::FuncOp>(

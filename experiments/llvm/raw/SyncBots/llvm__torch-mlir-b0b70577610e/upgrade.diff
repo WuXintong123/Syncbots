@@ -1,0 +1,1017 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c0f94046..3f6a571c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,7 @@ endif()
+ # Only configure StableHLO if it isn't provided from a top-level project
+ if (TORCH_MLIR_ENABLE_STABLEHLO AND NOT TORCH_MLIR_USE_EXTERNAL_STABLEHLO)
+   set(STABLEHLO_BUILD_EMBEDDED ON)
+-  set(STABLEHLO_ENABLE_BINDINGS_PYTHON ON)
++  set(STABLEHLO_ENABLE_BINDINGS_PYTHON OFF)
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/externals/stablehlo
+     ${CMAKE_CURRENT_BINARY_DIR}/stablehlo
+     EXCLUDE_FROM_ALL)
+diff --git a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
+index 398926e8..deba83cb 100644
+--- a/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
++++ b/include/torch-mlir/Conversion/TorchToTosa/TosaLegalizeCommon.h
+@@ -26,7 +26,7 @@ createOneDimTfIndices(PatternRewriter &rewriter, Operation *op,
+ 
+ mlir::tosa::MulOp createMulOpAndCast(PatternRewriter &rewriter, Operation *op,
+                                      TensorType outType, Value lhs, Value rhs,
+-                                     int32_t shift);
++                                     Value shift);
+ 
+ // Create TOSA elementwise binary op with type conversion if necessary.
+ template <typename TosaOpT>
+diff --git a/lib/Conversion/TorchToTosa/TorchToTosa.cpp b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+index dbe13300..1ee0756c 100644
+--- a/lib/Conversion/TorchToTosa/TorchToTosa.cpp
++++ b/lib/Conversion/TorchToTosa/TorchToTosa.cpp
+@@ -368,7 +368,7 @@ public:
+           op, "Failed to equalize ranks among operands and result");
+ 
+     auto mulAlphaOp = tosa::createMulOpAndCast(
+-        rewriter, op, rhsTensorType, rhsTensor, alphaTensor, /*shift=*/0);
++        rewriter, op, rhsTensorType, rhsTensor, alphaTensor, /*shift=*/Value());
+ 
+     if (outElemTy.isInteger(64)) {
+       // Tosa doesn't support 64-bit elementwise addition and subtraction.
+@@ -559,7 +559,7 @@ public:
+               op.getType()));
+ 
+       auto mulOp = tosa::createMulOpAndCast(rewriter, op, outType, lhs,
+-                                            rhsTensor, /*shift=*/0);
++                                            rhsTensor, /*shift=*/Value());
+       rewriter.replaceOp(op, mulOp.getResult());
+       return success();
+     }
+@@ -619,7 +619,7 @@ std::optional<Value> truncFloatDivWithDivResult(PatternRewriter &rewriter,
+ 
+   Value result =
+       tosa::createMulOpAndCast(rewriter, op, outType, flooredAbsDivResult,
+-                               selectOp, /*shift=*/0)
++                               selectOp, /*shift=*/Value())
+           .getResult();
+ 
+   return result;
+@@ -635,7 +635,7 @@ Value truncFloatDiv(PatternRewriter &rewriter, Operation *op,
+       rewriter.create<tosa::ReciprocalOp>(op->getLoc(), rhs.getType(), rhs);
+ 
+   auto divResult = tosa::createMulOpAndCast(rewriter, op, outType, lhs, rhsRcp,
+-                                            /*shift=*/0);
++                                            /*shift=*/Value());
+ 
+   return truncFloatDivWithDivResult(rewriter, op, outType, divResult).value();
+ }
+@@ -673,13 +673,13 @@ std::optional<Value> floorIntDiv(PatternRewriter &rewriter, Operation *op,
+       RankedTensorType::get(outType.getShape(), rewriter.getIntegerType(1));
+ 
+   auto lhsMulRhs = rewriter.create<tosa::MulOp>(op->getLoc(), i32Type, lhs, rhs,
+-                                                /*shift=*/0);
++                                                /*shift=*/Value());
+ 
+   auto lhsRhsDifferentSign =
+       rewriter.create<tosa::GreaterOp>(op->getLoc(), boolType, zero, lhsMulRhs);
+ 
+   auto truncMulRhs = rewriter.create<tosa::MulOp>(op->getLoc(), i32Type,
+-                                                  intDivOp, rhs, /*shift=*/0);
++                                                  intDivOp, rhs, /*shift=*/Value());
+ 
+   auto truncMulRhsEqualLhs =
+       rewriter.create<tosa::EqualOp>(op->getLoc(), boolType, truncMulRhs, lhs);
+@@ -760,7 +760,7 @@ public:
+           op->getLoc(), rhsTensor.getType(), rhsTensor);
+ 
+       auto divResult = tosa::createMulOpAndCast(rewriter, op, outType, lhs,
+-                                                rhsRcp, /*shift=*/0);
++                                                rhsRcp, /*shift=*/Value());
+ 
+       // Round result based on rounding mode
+       if (roundMode.compare("floor") == 0) {
+@@ -920,7 +920,7 @@ LogicalResult ConvertAtenOp<AtenLeakyReluOp>::matchAndRewrite(
+       self, zero);
+   auto mulTensor = rewriter.create<tosa::MulOp>(
+       op->getLoc(), getTypeConverter()->convertType(op.getType()), self,
+-      alphaTensor, /*shift=*/0);
++      alphaTensor, /*shift=*/Value());
+ 
+   rewriter.replaceOpWithNewOp<tosa::SelectOp>(
+       op, getTypeConverter()->convertType(op.getType()), cond, self, mulTensor);
+@@ -1284,7 +1284,7 @@ public:
+         op->getLoc(),
+         OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+             newOutputTy),
+-        self, rewriter.getDenseI64ArrayAttr(newOutputShape));
++        self, tosa::getTosaConstShape(rewriter, op->getLoc(), newOutputShape));
+     rewriter.replaceOpWithNewOp<tensor::CastOp>(
+         op,
+         OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+@@ -1522,7 +1522,7 @@ public:
+                   op->getLoc(),
+                   OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+                       lhsBroadcastedTy),
+-                  lhs, rewriter.getDenseI64ArrayAttr(lhsBroadcastedShape));
++                  lhs, tosa::getTosaConstShape(rewriter, op->getLoc(), lhsBroadcastedShape));
+ 
+     auto rankBroadcastedRhs =
+         rhsRank == maxInputRank
+@@ -1531,7 +1531,7 @@ public:
+                   op->getLoc(),
+                   OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+                       rhsBroadcastedTy),
+-                  rhs, rewriter.getDenseI64ArrayAttr(rhsBroadcastedShape));
++                  rhs, tosa::getTosaConstShape(rewriter, op->getLoc(), rhsBroadcastedShape));
+ 
+     // TOSA matmul is performed on two 3D inputs and generates a 3D output.
+     // Lower ranked tensors are dim-1 reshaped up to 3D
+@@ -1559,7 +1559,7 @@ public:
+           op->getLoc(),
+           OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+               newType),
+-          tensor, rewriter.getDenseI64ArrayAttr(newShape));
++          tensor, tosa::getTosaConstShape(rewriter, op->getLoc(), newShape));
+     };
+ 
+     // Where broadcasting is required in one or more batch dims, the following
+@@ -1749,7 +1749,7 @@ public:
+           op->getLoc(),
+           OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+               newLhsType),
+-          lhsReshapeInput, rewriter.getDenseI64ArrayAttr(newLhsShape));
++          lhsReshapeInput, tosa::getTosaConstShape(rewriter, op->getLoc(), newLhsShape));
+ 
+       SmallVector<int64_t> transposedRhsShape;
+       SmallVector<int32_t> transposedRhsDims;
+@@ -1821,7 +1821,7 @@ public:
+           op->getLoc(),
+           OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+               newRhsType),
+-          transposedRhsValue, rewriter.getDenseI64ArrayAttr(newRhsShape));
++          transposedRhsValue, tosa::getTosaConstShape(rewriter, op->getLoc(), newRhsShape));
+     }
+ 
+     auto matmulLhsShape = makeShapeTorchCompatible(
+@@ -1960,7 +1960,7 @@ public:
+           op->getLoc(),
+           OpConversionPattern<AtenOpT>::getTypeConverter()->convertType(
+               reshapedOpType),
+-          mmOpResult, rewriter.getDenseI64ArrayAttr(reshapedOpShape));
++          mmOpResult, tosa::getTosaConstShape(rewriter, op->getLoc(), reshapedOpShape));
+ 
+       if (opNeedsTranspose) {
+ 
+@@ -2238,7 +2238,7 @@ LogicalResult ConvertAtenOp<AtenRsubScalarOp>::matchAndRewrite(
+         op, "Failed to equalize ranks among operands and result");
+ 
+   auto multTensor = rewriter.create<tosa::MulOp>(op->getLoc(), resultTy, self,
+-                                                 alphaTensor, /*shift=*/0);
++                                                 alphaTensor, /*shift=*/Value());
+ 
+   rewriter.replaceOpWithNewOp<tosa::SubOp>(op, resultTy, otherTensor,
+                                            multTensor);
+@@ -2421,7 +2421,7 @@ LogicalResult ConvertAtenOp<AtenConvolutionOp>::matchAndRewrite(
+                 op->getLoc(),
+                 getTypeConverter()->convertType(transformedWeightType),
+                 transposedWeight,
+-                rewriter.getDenseI64ArrayAttr(transformedWeightShape))
++                tosa::getTosaConstShape(rewriter, op->getLoc(), transformedWeightShape))
+             .getResult();
+   } else {
+     llvm_unreachable("Unhandled convolution type");
+@@ -2539,7 +2539,7 @@ LogicalResult ConvertAtenOp<AtenReshapeOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, getTypeConverter()->convertType(newType), self,
+-      rewriter.getDenseI64ArrayAttr(newShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), newShape));
+ 
+   return success();
+ }
+@@ -2650,7 +2650,7 @@ LogicalResult ConvertAtenOp<AtenBatchNormOp>::matchAndRewrite(
+ 
+     result = rewriter.create<tosa::ReshapeOp>(
+         op->getLoc(), newType, toBcast,
+-        rewriter.getDenseI64ArrayAttr(newShape));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), newShape));
+ 
+     return success();
+   };
+@@ -2784,7 +2784,7 @@ LogicalResult ConvertAtenOp<AtenNativeLayerNormOp>::matchAndRewrite(
+     }
+ 
+     return rewriter.create<tosa::ReshapeOp>(
+-        op.getLoc(), outType, sumDiv, rewriter.getDenseI64ArrayAttr(outShape));
++        op.getLoc(), outType, sumDiv, tosa::getTosaConstShape(rewriter, op->getLoc(), outShape));
+   };
+ 
+   // TOSA has integer Div so, compute reciprocal of element count to be used in
+@@ -2819,7 +2819,7 @@ LogicalResult ConvertAtenOp<AtenNativeLayerNormOp>::matchAndRewrite(
+   Value sum =
+       computeSumAndReshape(input, inputType, bcastOutType, bcastOutShape);
+   Value meanVal = rewriter.create<tosa::MulOp>(op.getLoc(), bcastOutType, sum,
+-                                               elemCntRcp, /*shift=*/0);
++                                               elemCntRcp, /*shift=*/Value());
+ 
+   // Compute variance.
+   Value squareSumSub =
+@@ -2830,7 +2830,7 @@ LogicalResult ConvertAtenOp<AtenNativeLayerNormOp>::matchAndRewrite(
+   Value squareSumReduced =
+       computeSumAndReshape(squareSum, inputType, bcastOutType, bcastOutShape);
+   Value varianceVal = rewriter.create<tosa::MulOp>(
+-      op.getLoc(), bcastOutType, squareSumReduced, elemCntRcp, /*shift=*/0);
++      op.getLoc(), bcastOutType, squareSumReduced, elemCntRcp, /*shift=*/Value());
+ 
+   // Reshape weight and bias.
+   SmallVector<int64_t> weightAndBiasBcastShape;
+@@ -2845,11 +2845,11 @@ LogicalResult ConvertAtenOp<AtenNativeLayerNormOp>::matchAndRewrite(
+ 
+   Value weightVal = rewriter.create<tosa::ReshapeOp>(
+       op.getLoc(), weightAndMeanBcastType, weight,
+-      rewriter.getDenseI64ArrayAttr(weightAndBiasBcastShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), weightAndBiasBcastShape));
+ 
+   Value biasVal = rewriter.create<tosa::ReshapeOp>(
+       op.getLoc(), weightAndMeanBcastType, bias,
+-      rewriter.getDenseI64ArrayAttr(weightAndBiasBcastShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), weightAndBiasBcastShape));
+ 
+   double eps;
+   if (!matchPattern(op.getEps(), m_TorchConstantFloat(&eps)))
+@@ -2955,7 +2955,7 @@ LogicalResult ConvertAtenOp<AtenFlattenUsingIntsOp>::matchAndRewrite(
+                                        selfType.getElementType());
+   auto reshapeOp =
+       rewriter.create<tosa::ReshapeOp>(op.getLoc(), newType, adaptor.getSelf(),
+-                                       rewriter.getDenseI64ArrayAttr(newShape));
++                                       tosa::getTosaConstShape(rewriter, op->getLoc(), newShape));
+ 
+   rewriter.replaceOpWithNewOp<tensor::CastOp>(
+       op, getTypeConverter()->convertType(op.getType()), reshapeOp);
+@@ -3012,7 +3012,7 @@ LogicalResult ConvertAtenOp<AtenUnflattenIntOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, getTypeConverter()->convertType(newType), adaptor.getSelf(),
+-      rewriter.getDenseI64ArrayAttr(newShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), newShape));
+ 
+   return success();
+ }
+@@ -3091,7 +3091,7 @@ LogicalResult ConvertAtenOp<AtenLog2Op>::matchAndRewrite(
+ 
+   auto logOp = rewriter.create<tosa::LogOp>(op.getLoc(), outType, self);
+   rewriter.replaceOpWithNewOp<tosa::MulOp>(op, outType, logOp, rcpOp,
+-                                           /*shift=*/0);
++                                           /*shift=*/Value());
+ 
+   return success();
+ }
+@@ -3188,7 +3188,7 @@ LogicalResult ConvertAtenOp<AtenUnsqueezeOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, getTypeConverter()->convertType(op.getType()), adaptor.getSelf(),
+-      rewriter.getDenseI64ArrayAttr(outShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), outShape));
+ 
+   return success();
+ }
+@@ -3291,7 +3291,7 @@ LogicalResult ConvertAtenOp<AtenViewOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, getTypeConverter()->convertType(op.getType()), adaptor.getSelf(),
+-      rewriter.getDenseI64ArrayAttr(outShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), outShape));
+ 
+   return success();
+ }
+@@ -3328,26 +3328,26 @@ approximateErfOp(ConversionPatternRewriter &rewriter, Operation *op, Value x,
+       mlir::tosa::EqualizeRanks(rewriter, op->getLoc(), x, a4).failed())
+     return std::nullopt;
+ 
+-  auto a1X = rewriter.create<tosa::MulOp>(loc, outType, a1, absX, /*shift=*/0);
++  auto a1X = rewriter.create<tosa::MulOp>(loc, outType, a1, absX, /*shift=*/Value());
+   auto sum = rewriter.create<tosa::AddOp>(loc, outType, a1X, one);
+ 
+-  auto x2 = rewriter.create<tosa::MulOp>(loc, outType, absX, absX, /*shift=*/0);
+-  auto a2X = rewriter.create<tosa::MulOp>(loc, outType, a2, x2, /*shift=*/0);
++  auto x2 = rewriter.create<tosa::MulOp>(loc, outType, absX, absX, /*shift=*/Value());
++  auto a2X = rewriter.create<tosa::MulOp>(loc, outType, a2, x2, /*shift=*/Value());
+   sum = rewriter.create<tosa::AddOp>(loc, outType, sum, a2X);
+ 
+-  auto x3 = rewriter.create<tosa::MulOp>(loc, outType, x2, absX, /*shift=*/0);
+-  auto a3X = rewriter.create<tosa::MulOp>(loc, outType, a3, x3, /*shift=*/0);
++  auto x3 = rewriter.create<tosa::MulOp>(loc, outType, x2, absX, /*shift=*/Value());
++  auto a3X = rewriter.create<tosa::MulOp>(loc, outType, a3, x3, /*shift=*/Value());
+   sum = rewriter.create<tosa::AddOp>(loc, outType, sum, a3X);
+ 
+-  auto x4 = rewriter.create<tosa::MulOp>(loc, outType, x3, absX, /*shift=*/0);
+-  auto a4X = rewriter.create<tosa::MulOp>(loc, outType, a4, x4, /*shift=*/0);
++  auto x4 = rewriter.create<tosa::MulOp>(loc, outType, x3, absX, /*shift=*/Value());
++  auto a4X = rewriter.create<tosa::MulOp>(loc, outType, a4, x4, /*shift=*/Value());
+   sum = rewriter.create<tosa::AddOp>(loc, outType, sum, a4X);
+ 
+   auto rcprl = rewriter.create<tosa::ReciprocalOp>(loc, outType, sum);
+   auto rcprl2 =
+-      rewriter.create<tosa::MulOp>(loc, outType, rcprl, rcprl, /*shift=*/0);
++      rewriter.create<tosa::MulOp>(loc, outType, rcprl, rcprl, /*shift=*/Value());
+   auto rcprl4 =
+-      rewriter.create<tosa::MulOp>(loc, outType, rcprl2, rcprl2, /*shift=*/0);
++      rewriter.create<tosa::MulOp>(loc, outType, rcprl2, rcprl2, /*shift=*/Value());
+   auto erf = rewriter.create<tosa::SubOp>(loc, outType, one, rcprl4);
+ 
+   // Deal with negative x.
+@@ -3385,12 +3385,12 @@ buildUnitNormalCdf(ConversionPatternRewriter &rewriter, Operation *op, Value x,
+   Value xMinusMean = rewriter.create<tosa::SubOp>(loc, outType, x, mean);
+ 
+   Value erfArg = rewriter.create<tosa::MulOp>(loc, outType, xMinusMean, rsqrt2,
+-                                              /*shift=*/0);
++                                              /*shift=*/Value());
+   Value erf = approximateErfOp(rewriter, op, erfArg, dtype).value();
+   Value erfPlus1 = rewriter.create<tosa::AddOp>(loc, outType, one, erf);
+ 
+   Value normalCdf = rewriter.create<tosa::MulOp>(loc, outType, oneHalf,
+-                                                 erfPlus1, /*shift=*/0);
++                                                 erfPlus1, /*shift=*/Value());
+   return normalCdf;
+ }
+ 
+@@ -3431,7 +3431,7 @@ LogicalResult ConvertAtenOp<AtenGeluOp>::matchAndRewrite(
+         cast<RankedTensorType>(cdf.getType()).cloneWith({}, selfElemTy), cdf);
+ 
+     rewriter.replaceOpWithNewOp<tosa::MulOp>(op, resultType, self, cdf,
+-                                             /*shift=*/0);
++                                             /*shift=*/Value());
+   } else if (approximate.compare("tanh") == 0) {
+     // "tanh" approximate
+     // GELU(x) = 0.5 * x * (1 + Tanh(sqrt(2/pi) * (x + 0.044715 * x^3))
+@@ -3476,7 +3476,7 @@ LogicalResult ConvertAtenOp<AtenGeluOp>::matchAndRewrite(
+ 
+     // 0.5 * x
+     auto halfInput = rewriter.create<tosa::MulOp>(op->getLoc(), resultType,
+-                                                  half, self, /*shift=*/0);
++                                                  half, self, /*shift=*/Value());
+ 
+     // sqrt(2/pi)
+     auto sqrtTwoOverPi =
+@@ -3489,7 +3489,7 @@ LogicalResult ConvertAtenOp<AtenGeluOp>::matchAndRewrite(
+     // 0.044715 * x^3
+     auto inputPowThreeMul =
+         rewriter.create<tosa::MulOp>(op->getLoc(), resultType, magicNumber,
+-                                     inputPowThree.getResult(), /*shift=*/0);
++                                     inputPowThree.getResult(), /*shift=*/Value());
+ 
+     // x + 0.044715 * x^3
+     auto inputPowThreeMulAdd = rewriter.create<tosa::AddOp>(
+@@ -3498,7 +3498,7 @@ LogicalResult ConvertAtenOp<AtenGeluOp>::matchAndRewrite(
+     // sqrt(2/pi) * (x + 0.044715 * x^3)
+     auto sqrtTwoOverPiMul = rewriter.create<tosa::MulOp>(
+         op->getLoc(), resultType, sqrtTwoOverPi.getResult(),
+-        inputPowThreeMulAdd.getResult(), /*shift=*/0);
++        inputPowThreeMulAdd.getResult(), /*shift=*/Value());
+ 
+     // tanh(sqrt(2/pi) * (x + 0.044715 * x^3))
+     auto tanh = rewriter.create<tosa::TanhOp>(op->getLoc(), resultType,
+@@ -3510,7 +3510,7 @@ LogicalResult ConvertAtenOp<AtenGeluOp>::matchAndRewrite(
+ 
+     rewriter.replaceOpWithNewOp<tosa::MulOp>(
+         op, resultType, halfInput.getResult(), tanhAdd.getResult(),
+-        /*shift=*/0);
++        /*shift=*/Value());
+   } else {
+     return rewriter.notifyMatchFailure(op,
+                                        "Unsupported approximation algorithm");
+@@ -3564,22 +3564,22 @@ LogicalResult ConvertAtenOp<AtenGeluBackwardOp>::matchAndRewrite(
+         op, "Failed to equalize ranks among operands and result");
+ 
+   Value inputSquared =
+-      rewriter.create<tosa::MulOp>(loc, selfType, self, self, /*shift=*/0);
++      rewriter.create<tosa::MulOp>(loc, selfType, self, self, /*shift=*/Value());
+   Value negHalfInputSquared = rewriter.create<tosa::MulOp>(
+-      loc, selfType, inputSquared, negOneHalf, /*shift=*/0);
++      loc, selfType, inputSquared, negOneHalf, /*shift=*/Value());
+   Value dinput =
+       rewriter.create<tosa::ExpOp>(loc, selfType, negHalfInputSquared);
+   Value cdf = buildUnitNormalCdf(rewriter, op, self, selfElemTy).value();
+   Value dinputInput =
+-      rewriter.create<tosa::MulOp>(loc, selfType, dinput, self, /*shift=*/0);
++      rewriter.create<tosa::MulOp>(loc, selfType, dinput, self, /*shift=*/Value());
+   Value dinputInputAlpha = rewriter.create<tosa::MulOp>(
+-      loc, selfType, dinputInput, kAlphaHalf, /*shift=*/0);
++      loc, selfType, dinputInput, kAlphaHalf, /*shift=*/Value());
+   Value cdfExt =
+       rewriter.create<tosa::AddOp>(loc, selfType, dinputInputAlpha, cdf);
+   rewriter.replaceOpWithNewOp<tosa::MulOp>(
+       op, getTypeConverter()->convertType(op.getType()),
+       adaptor.getGradOutput(), cdfExt,
+-      /*shift=*/0);
++      /*shift=*/Value());
+ 
+   return success();
+ }
+@@ -3732,7 +3732,7 @@ LogicalResult ConvertAtenOp<AtenEmbeddingOp>::matchAndRewrite(
+       op->getLoc(),
+       RankedTensorType::get(makeShapeLLVMCompatible(newWeightShape),
+                             weightType.getElementType()),
+-      weight, rewriter.getDenseI64ArrayAttr(newWeightShape));
++      weight, tosa::getTosaConstShape(rewriter, op->getLoc(), newWeightShape));
+ 
+   int64_t numIndices = 1;
+   if (indicesType.hasStaticShape()) {
+@@ -3747,7 +3747,7 @@ LogicalResult ConvertAtenOp<AtenEmbeddingOp>::matchAndRewrite(
+       op->getLoc(),
+       RankedTensorType::get(makeShapeLLVMCompatible(newIndicesShape),
+                             indicesType.getElementType()),
+-      indices, rewriter.getDenseI64ArrayAttr(newIndicesShape));
++      indices, tosa::getTosaConstShape(rewriter, op->getLoc(), newIndicesShape));
+ 
+   auto castIndices = rewriter.create<tosa::CastOp>(
+       op->getLoc(),
+@@ -3764,7 +3764,7 @@ LogicalResult ConvertAtenOp<AtenEmbeddingOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, outType, gatherOp,
+-      rewriter.getDenseI64ArrayAttr(
++      tosa::getTosaConstShape(rewriter, op->getLoc(),
+           makeShapeTorchCompatible(outType.getShape())));
+ 
+   return success();
+@@ -3863,7 +3863,8 @@ public:
+     }
+ 
+     auto dimAttr = rewriter.getIntegerAttr(rewriter.getI32Type(), dim);
+-    auto prunedShapeAttr = rewriter.getDenseI64ArrayAttr(prunedShape);
++    auto prunedShapeValue =
++        tosa::getTosaConstShape(rewriter, op->getLoc(), prunedShape);
+ 
+     Value reduceOp;
+     if constexpr (std::is_same<TosaOpT, tosa::ReduceMinOp>() ||
+@@ -3908,7 +3909,7 @@ public:
+     if (argMaxOp.getType() != indicesType) {
+       argMaxOp = rewriter.create<tosa::ReshapeOp>(
+           op->getLoc(), indicesType, argMaxOp,
+-          rewriter.getDenseI64ArrayAttr(reducedShape));
++          tosa::getTosaConstShape(rewriter, op->getLoc(), reducedShape));
+     }
+ 
+     if (!keepDim) {
+@@ -3916,7 +3917,7 @@ public:
+           op->getLoc(),
+           RankedTensorType::get(makeShapeLLVMCompatible(prunedShape),
+                                 selfElemType),
+-          reduceOp, prunedShapeAttr);
++          reduceOp, prunedShapeValue);
+     }
+ 
+     rewriter.replaceOp(op, {reduceOp, argMaxOp});
+@@ -3990,8 +3991,8 @@ LogicalResult ConvertAtenOp<AtenSliceTensorOp>::matchAndRewrite(
+ 
+   rewriter.replaceOpWithNewOp<tosa::SliceOp>(
+       op, getTypeConverter()->convertType(op.getType()), adaptor.getSelf(),
+-      rewriter.getDenseI64ArrayAttr(startSlice),
+-      rewriter.getDenseI64ArrayAttr(sizeSlice));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), startSlice),
++      tosa::getTosaConstShape(rewriter, op->getLoc(), sizeSlice));
+ 
+   return success();
+ }
+@@ -4076,7 +4077,7 @@ LogicalResult ConvertAtenOp<AtenBroadcastToOp>::matchAndRewrite(
+           op->getLoc(),
+           RankedTensorType::get(makeShapeTorchCompatible(targetInputShape),
+                                 selfElemTy),
+-          self, rewriter.getDenseI64ArrayAttr(targetInputShape));
++          self, tosa::getTosaConstShape(rewriter, op->getLoc(), targetInputShape));
+ 
+     SmallVector<int64_t> tileOpShape;
+     for (int64_t i = 0; i < outputRank; i++) {
+@@ -4213,7 +4214,7 @@ LogicalResult ConvertAtenOp<AtenIndexSelectOp>::matchAndRewrite(
+     index = rewriter.create<tosa::ReshapeOp>(
+         op->getLoc(),
+         RankedTensorType::get(indexShape, indexType.getElementType()), index,
+-        rewriter.getDenseI64ArrayAttr(indexShape));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), indexShape));
+   }
+ 
+   // Dynamic shape check
+@@ -4267,7 +4268,7 @@ LogicalResult ConvertAtenOp<AtenIndexSelectOp>::matchAndRewrite(
+ 
+   auto reshapedIndices = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), indicesInputRankType, index,
+-      rewriter.getDenseI64ArrayAttr(indicesInputRankShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), indicesInputRankShape));
+ 
+   SmallVector<int64_t> tileShape(indicesInputRankShape);
+   SmallVector<int64_t> expandedIndicesShape(indicesInputRankShape);
+@@ -4378,7 +4379,7 @@ LogicalResult ConvertAtenOp<AtenIndexPutHackedTwinOp>::matchAndRewrite(
+     auto indicesTfOneDim = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+         rewriter, op->getLoc(),
+         RankedTensorType::get(indiceShapeOneDim, rewriter.getIntegerType(32)),
+-        index, rewriter.getDenseI64ArrayAttr(indiceShapeOneDim));
++        index, tosa::getTosaConstShape(rewriter, op->getLoc(), indiceShapeOneDim));
+ 
+     // create concat tensor for indicesTf
+     // ([[0],[0],[0]], [[1],[2],[3]])
+@@ -4524,7 +4525,7 @@ LogicalResult ConvertAtenOp<AtenIndexTensorHackedTwinOp>::matchAndRewrite(
+       auto indicesTfOneDim = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+           rewriter, op->getLoc(),
+           RankedTensorType::get(indiceShapeOneDim, rewriter.getIntegerType(32)),
+-          index, rewriter.getDenseI64ArrayAttr(indiceShapeOneDim));
++          index, tosa::getTosaConstShape(rewriter, op->getLoc(), indiceShapeOneDim));
+ 
+       // create concat tensor for indicesTf
+       indicesTfConcatTensors.push_back(indicesTfOneDim.getResult());
+@@ -4596,7 +4597,7 @@ LogicalResult ConvertAtenOp<AtenIndexTensorHackedTwinOp>::matchAndRewrite(
+           // Update the tensor array with the max rank-extended form
+           indicesTfConcatTensors[i] = rewriter.create<tosa::ReshapeOp>(
+               op->getLoc(), reshapeOutputTy, unreshapedIdxTensor,
+-              rewriter.getDenseI64ArrayAttr(broadcastedShapeTf));
++              tosa::getTosaConstShape(rewriter, op->getLoc(), broadcastedShapeTf));
+         }
+ 
+         // Construct the max rank broadcasted form of all index tensors with
+@@ -4695,7 +4696,7 @@ LogicalResult ConvertAtenOp<AtenIndexTensorHackedTwinOp>::matchAndRewrite(
+     indicesTf = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+         rewriter, op->getLoc(),
+         RankedTensorType::get(indicesShape, rewriter.getIntegerType(32)), index,
+-        rewriter.getDenseI64ArrayAttr(indicesShape));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), indicesShape));
+   }
+ 
+   if (!indicesTf) {
+@@ -5038,7 +5039,7 @@ LogicalResult ConvertAtenOp<AtenIscloseOp>::matchAndRewrite(
+ 
+   auto lhsAbsOp = rewriter.create<tosa::AbsOp>(op->getLoc(), otherType, other);
+   auto mulOp = rewriter.create<tosa::MulOp>(op->getLoc(), otherType,
+-                                            rtolConstOp, lhsAbsOp, /*shift=*/0);
++                                            rtolConstOp, lhsAbsOp, /*shift=*/Value());
+   auto addOp =
+       rewriter.create<tosa::AddOp>(op->getLoc(), otherType, atolConstOp, mulOp);
+ 
+@@ -5581,7 +5582,7 @@ public:
+         auto otherTensorReciprocal = rewriter.create<tosa::ReciprocalOp>(
+             op.getLoc(), otherTensor.getType(), otherTensor);
+         divTensor = rewriter.create<tosa::MulOp>(
+-            op.getLoc(), outType, self, otherTensorReciprocal, /*shift=*/0);
++            op.getLoc(), outType, self, otherTensorReciprocal, /*shift=*/Value());
+         divTensor =
+             rewriter.create<tosa::FloorOp>(op.getLoc(), outType, divTensor);
+       } else {
+@@ -5608,7 +5609,7 @@ public:
+ 
+     auto mulTensor = rewriter.create<tosa::MulOp>(op.getLoc(), outType,
+                                                   otherTensor, divTensor,
+-                                                  /*shift=*/0);
++                                                  /*shift=*/Value());
+     rewriter.replaceOpWithNewOp<tosa::SubOp>(op, outType, self, mulTensor);
+ 
+     return success();
+@@ -5757,7 +5758,7 @@ public:
+           RankedTensorType::get(makeShapeTorchCompatible(resultShape),
+                                 resultElemTy),
+           transposedOutput,
+-          rewriter.getDenseI64ArrayAttr(makeShapeTorchCompatible(resultShape)));
++          tosa::getTosaConstShape(rewriter, op->getLoc(), makeShapeTorchCompatible(resultShape)));
+     }
+ 
+     rewriter.replaceOpWithNewOp<tensor::CastOp>(op, resultTy, result);
+@@ -6047,7 +6048,7 @@ public:
+         op->getLoc(),
+         RankedTensorType::get(makeShapeTorchCompatible(rank4Shape),
+                               selfTy.getElementType()),
+-        self, rewriter.getDenseI64ArrayAttr(rank4Shape));
++        self, tosa::getTosaConstShape(rewriter, op->getLoc(), rank4Shape));
+ 
+     SmallVector<int64_t> dilationArray;
+     if (!matchPattern(op.getDilation(),
+@@ -6145,7 +6146,7 @@ public:
+         op->getLoc(),
+         RankedTensorType::get(makeShapeTorchCompatible(rank4Shape),
+                               selfTy.getElementType()),
+-        self, rewriter.getDenseI64ArrayAttr(rank4Shape));
++        self, tosa::getTosaConstShape(rewriter, op->getLoc(), rank4Shape));
+ 
+     SmallVector<int64_t, 2> dilationArray{1, 1};
+     if (failed(getOutputTypeAndPoolingParameters<AtenAvgPool1dOp,
+@@ -6268,7 +6269,7 @@ public:
+ 
+       auto fillValueMatchedInputRankTensor = rewriter.create<tosa::ReshapeOp>(
+           op->getLoc(), fillValueMatchedInputRankType, fillValue,
+-          rewriter.getDenseI64ArrayAttr(fillValueMatchedInputRankShape));
++          tosa::getTosaConstShape(rewriter, op->getLoc(), fillValueMatchedInputRankShape));
+ 
+       auto tileOpMultiples =
+           tosa::getTosaConstShape(rewriter, op->getLoc(), outType.getShape());
+@@ -6813,7 +6814,7 @@ LogicalResult ConvertAtenOp<AtenTrilOp>::matchAndRewrite(
+         op, "Failed to equalize ranks among operands and result");
+ 
+   rewriter.replaceOpWithNewOp<tosa::MulOp>(op, resultType, self, trilMask,
+-                                           /*shift=*/0);
++                                           /*shift=*/Value());
+ 
+   return success();
+ }
+@@ -6909,14 +6910,14 @@ LogicalResult ConvertAtenOp<AtenRoundOp>::matchAndRewrite(
+   auto ceilInput = rewriter.create<tosa::CeilOp>(op->getLoc(), resultTy, self);
+ 
+   auto floorInputDivByTwo = rewriter.create<tosa::MulOp>(
+-      op->getLoc(), resultTy, floorInput.getResult(), oneHalf, /*shift=*/0);
++      op->getLoc(), resultTy, floorInput.getResult(), oneHalf, /*shift=*/Value());
+ 
+   auto floorDivResult = rewriter.create<tosa::FloorOp>(
+       op->getLoc(), resultTy, floorInputDivByTwo.getResult());
+ 
+   // (floor(input) // 2) * 2
+   auto evenComparison = rewriter.create<tosa::MulOp>(
+-      op->getLoc(), resultTy, floorDivResult.getResult(), two, /*shift=*/0);
++      op->getLoc(), resultTy, floorDivResult.getResult(), two, /*shift=*/Value());
+ 
+   // floor(input) // 2) * 2 == input <=> floor(input) % 2 == 0
+   auto floorInputEven = rewriter.create<tosa::EqualOp>(
+@@ -7100,7 +7101,7 @@ LogicalResult ConvertAtenOp<AtenDiagonalOp>::matchAndRewrite(
+ 
+   Value diagonalTensor = rewriter.create<tosa::MulOp>(
+       op->getLoc(), transposedInputType, selfTransposed, diagonalMask,
+-      /*shift=*/0);
++      /*shift=*/Value());
+ 
+   auto resultShape = makeShapeTorchCompatible(resultType.getShape());
+   auto targetReduceDim = resultShape[resultType.getRank() - 1];
+@@ -7121,8 +7122,8 @@ LogicalResult ConvertAtenOp<AtenDiagonalOp>::matchAndRewrite(
+       startSlice[targetDim1] = std::abs(offset);
+     diagonalTensor = rewriter.create<tosa::SliceOp>(
+         op->getLoc(), transposedInputType, diagonalTensor,
+-        rewriter.getDenseI64ArrayAttr(startSlice),
+-        rewriter.getDenseI64ArrayAttr(sizeSlice));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), startSlice),
++        tosa::getTosaConstShape(rewriter, op->getLoc(), sizeSlice));
+   }
+ 
+   // Apply Reduce Sum to get the result
+@@ -7228,7 +7229,7 @@ LogicalResult ConvertAtenOp<AtenDiagEmbedOp>::matchAndRewrite(
+   auto scatterSrc = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(),
+       RankedTensorType::get(makeShapeTorchCompatible(indexShape), selfElemTy),
+-      self, rewriter.getDenseI64ArrayAttr(indexShape));
++      self, tosa::getTosaConstShape(rewriter, op->getLoc(), indexShape));
+ 
+   // Create a const zero tensor to scatter the input onto
+   SmallVector<int64_t> zeroShape;
+@@ -7510,7 +7511,7 @@ LogicalResult ConvertAtenOp<AtenAsStridedOp>::matchAndRewrite(
+ 
+   auto self1D = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), RankedTensorType::get({selfNumElems}, selfElemTy), self,
+-      rewriter.getDenseI64ArrayAttr({selfNumElems}));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), {selfNumElems}));
+ 
+   // Calculate the target elements indices
+   SmallVector<int32_t> targetIndicesVec;
+@@ -7559,7 +7560,7 @@ LogicalResult ConvertAtenOp<AtenAsStridedOp>::matchAndRewrite(
+ 
+   auto result = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), resultType, gatherOp.value(),
+-      rewriter.getDenseI64ArrayAttr(outputSize));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), outputSize));
+ 
+   rewriter.replaceOp(op, {result.getResult()});
+ 
+@@ -7604,7 +7605,7 @@ LogicalResult ConvertAtenOp<PrimsCollapseOp>::matchAndRewrite(
+   // here, which is more simple and quicker.
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, resultType, self,
+-      rewriter.getDenseI64ArrayAttr(makeShapeTorchCompatible(resultShape)));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), makeShapeTorchCompatible(resultShape)));
+ 
+   return success();
+ }
+@@ -7647,8 +7648,9 @@ Value reflectionPadAlongAxis(Value input, ArrayRef<int64_t> unpaddedShape,
+     auto leftPadType = RankedTensorType::get(leftPadShape, inputElemTy);
+ 
+     auto leftPadSlice = rewriter.create<tosa::SliceOp>(
+-        loc, leftPadType, input, rewriter.getDenseI64ArrayAttr(leftStartSlice),
+-        rewriter.getDenseI64ArrayAttr(leftSizeSlice));
++        loc, leftPadType, input,
++        tosa::getTosaConstShape(rewriter, loc, leftStartSlice),
++        tosa::getTosaConstShape(rewriter, loc, leftSizeSlice));
+ 
+     auto leftPad = rewriter.create<tosa::ReverseOp>(
+         loc, leftPadType, leftPadSlice.getResult(), static_cast<int32_t>(axis));
+@@ -7680,8 +7682,8 @@ Value reflectionPadAlongAxis(Value input, ArrayRef<int64_t> unpaddedShape,
+ 
+     auto rightPadSlice = rewriter.create<tosa::SliceOp>(
+         loc, rightPadType, input,
+-        rewriter.getDenseI64ArrayAttr(rightStartSlice),
+-        rewriter.getDenseI64ArrayAttr(rightSizeSlice));
++        tosa::getTosaConstShape(rewriter, loc, rightStartSlice),
++        tosa::getTosaConstShape(rewriter, loc, rightSizeSlice));
+ 
+     auto rightPad = rewriter.create<tosa::ReverseOp>(
+         loc, rightPadType, rightPadSlice.getResult(),
+@@ -7927,8 +7929,8 @@ LogicalResult ConvertAtenOp<AtenReplicationPad2dOp>::matchAndRewrite(
+ 
+     auto leftPadSlice = rewriter.create<tosa::SliceOp>(
+         op->getLoc(), leftPadSliceType, self,
+-        rewriter.getDenseI64ArrayAttr(leftStartSlice),
+-        rewriter.getDenseI64ArrayAttr(leftSizeSlice));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), leftStartSlice),
++        tosa::getTosaConstShape(rewriter, op->getLoc(), leftSizeSlice));
+ 
+     for (int64_t i = 0; i < paddingLeft; i++)
+       sideTensors.push_back(leftPadSlice.getResult());
+@@ -7952,8 +7954,8 @@ LogicalResult ConvertAtenOp<AtenReplicationPad2dOp>::matchAndRewrite(
+ 
+     auto rightPadSlice = rewriter.create<tosa::SliceOp>(
+         op->getLoc(), rightPadSliceType, self,
+-        rewriter.getDenseI64ArrayAttr(rightStartSlice),
+-        rewriter.getDenseI64ArrayAttr(rightSizeSlice));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), rightStartSlice),
++        tosa::getTosaConstShape(rewriter, op->getLoc(), rightSizeSlice));
+ 
+     for (int64_t i = 0; i < paddingRight; i++)
+       sideTensors.push_back(rightPadSlice.getResult());
+@@ -7987,8 +7989,8 @@ LogicalResult ConvertAtenOp<AtenReplicationPad2dOp>::matchAndRewrite(
+ 
+     auto topPadSlice = rewriter.create<tosa::SliceOp>(
+         op->getLoc(), topPadSliceType, selfSidePadded,
+-        rewriter.getDenseI64ArrayAttr(topStartSlice),
+-        rewriter.getDenseI64ArrayAttr(topSizeSlice));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), topStartSlice),
++        tosa::getTosaConstShape(rewriter, op->getLoc(), topSizeSlice));
+ 
+     for (int64_t i = 0; i < paddingTop; i++)
+       resultTensors.push_back(topPadSlice.getResult());
+@@ -8015,8 +8017,8 @@ LogicalResult ConvertAtenOp<AtenReplicationPad2dOp>::matchAndRewrite(
+ 
+     auto bottomPadSlice = rewriter.create<tosa::SliceOp>(
+         op->getLoc(), bottomPadSliceType, selfSidePadded,
+-        rewriter.getDenseI64ArrayAttr(bottomStartSlice),
+-        rewriter.getDenseI64ArrayAttr(bottomSizeSlice));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), bottomStartSlice),
++        tosa::getTosaConstShape(rewriter, op->getLoc(), bottomSizeSlice));
+ 
+     for (int64_t i = 0; i < paddingBottom; i++)
+       resultTensors.push_back(bottomPadSlice.getResult());
+@@ -8066,7 +8068,7 @@ LogicalResult ConvertAtenOp<PrimsSplitDimOp>::matchAndRewrite(
+   // approach here, which is more simple and quicker.
+   rewriter.replaceOpWithNewOp<tosa::ReshapeOp>(
+       op, resultType, self,
+-      rewriter.getDenseI64ArrayAttr(makeShapeTorchCompatible(resultShape)));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), makeShapeTorchCompatible(resultShape)));
+ 
+   return success();
+ }
+@@ -8109,7 +8111,7 @@ LogicalResult ConvertAtenOp<AtenOuterOp>::matchAndRewrite(
+       op->getLoc(),
+       RankedTensorType::get(resultShapeIndex1Replaced,
+                             resultType.getElementType()),
+-      self, rewriter.getDenseI64ArrayAttr(resultShapeIndex1Replaced));
++      self, tosa::getTosaConstShape(rewriter, op->getLoc(), resultShapeIndex1Replaced));
+ 
+   auto selfTileOpMultiples = tosa::getTosaConstShape(rewriter, op->getLoc(),
+                                                      resultShapeIndex0Replaced);
+@@ -8122,7 +8124,7 @@ LogicalResult ConvertAtenOp<AtenOuterOp>::matchAndRewrite(
+       op->getLoc(),
+       RankedTensorType::get(resultShapeIndex0Replaced,
+                             resultType.getElementType()),
+-      vec2, rewriter.getDenseI64ArrayAttr(resultShapeIndex0Replaced));
++      vec2, tosa::getTosaConstShape(rewriter, op->getLoc(), resultShapeIndex0Replaced));
+ 
+   auto vec2TileOpMultiples = tosa::getTosaConstShape(rewriter, op->getLoc(),
+                                                      resultShapeIndex1Replaced);
+@@ -8132,7 +8134,7 @@ LogicalResult ConvertAtenOp<AtenOuterOp>::matchAndRewrite(
+ 
+   auto result =
+       tosa::createMulOpAndCast(rewriter, op, resultType, selfTiled.getResult(),
+-                               vec2Tiled.getResult(), /*shift=*/0);
++                               vec2Tiled.getResult(), /*shift=*/Value());
+ 
+   rewriter.replaceOp(op, result);
+   return success();
+@@ -8273,7 +8275,7 @@ public:
+ 
+     auto reshapedSelf = rewriter.create<tosa::ReshapeOp>(
+         op->getLoc(), RankedTensorType::get(reshapedSelfShape, selfElemTy),
+-        self, rewriter.getDenseI64ArrayAttr(reshapedSelfShape));
++        self, tosa::getTosaConstShape(rewriter, op->getLoc(), reshapedSelfShape));
+ 
+     // Calculate PyTorch-styled gather indices
+     SmallVector<int32_t> targetIndicesVec;
+@@ -8315,7 +8317,7 @@ public:
+ 
+     auto result = rewriter.create<tosa::ReshapeOp>(
+         op->getLoc(), resultType, gatherOp.value(),
+-        rewriter.getDenseI64ArrayAttr(resultShape));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), resultShape));
+ 
+     rewriter.replaceOp(op, {result.getResult()});
+ 
+@@ -8391,7 +8393,7 @@ LogicalResult ConvertAtenOp<AtenLogitOp>::matchAndRewrite(
+ 
+   auto mulOp = rewriter.create<tosa::MulOp>(op->getLoc(), resultType, zi,
+                                             oneMinusZiReciprocal.getResult(),
+-                                            /*shift=*/0);
++                                            /*shift=*/Value());
+ 
+   auto result =
+       rewriter.create<tosa::LogOp>(op->getLoc(), resultType, mulOp.getResult());
+@@ -8491,7 +8493,7 @@ LogicalResult ConvertAtenOp<AtenLog10Op>::matchAndRewrite(
+ 
+   auto result = rewriter.create<tosa::MulOp>(
+       op->getLoc(), resultType, logOfSelf.getResult(), reciprocalOp.getResult(),
+-      /*shift=*/0);
++      /*shift=*/Value());
+ 
+   rewriter.replaceOp(op, {result.getResult()});
+ 
+@@ -8576,7 +8578,7 @@ LogicalResult ConvertAtenOp<AtenTanOp>::matchAndRewrite(
+ 
+   auto result = rewriter.create<tosa::MulOp>(
+       op->getLoc(), resultType, sinOp.getResult(), reciprocalOp.getResult(),
+-      /*shift=*/0);
++      /*shift=*/Value());
+ 
+   rewriter.replaceOp(op, {result.getResult()});
+ 
+@@ -8649,7 +8651,7 @@ LogicalResult ConvertAtenOp<AtenUnfoldOp>::matchAndRewrite(
+ 
+     auto result = rewriter.create<tosa::ReshapeOp>(
+         op->getLoc(), RankedTensorType::get({1}, selfElemTy), self,
+-        rewriter.getDenseI64ArrayAttr({1}));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), {1}));
+ 
+     rewriter.replaceOp(op, {result.getResult()});
+     return success();
+@@ -8751,7 +8753,7 @@ LogicalResult ConvertAtenOp<AtenUnfoldOp>::matchAndRewrite(
+ 
+   auto reshapeOp = rewriter.create<tosa::ReshapeOp>(
+       op->getLoc(), RankedTensorType::get(intermediaryShape, resultElemTy),
+-      gatherNdOp.value(), rewriter.getDenseI64ArrayAttr(intermediaryShape));
++      gatherNdOp.value(), tosa::getTosaConstShape(rewriter, op->getLoc(), intermediaryShape));
+ 
+   // Permute dims to the correct result order
+   SmallVector<int32_t> permutedDims;
+diff --git a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+index ffbc75ec..78c0d51a 100644
+--- a/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
++++ b/lib/Conversion/TorchToTosa/TosaLegalizeCommon.cpp
+@@ -116,7 +116,7 @@ createOneDimTfIndices(PatternRewriter &rewriter, Operation *op,
+ 
+ tosa::MulOp createMulOpAndCast(PatternRewriter &rewriter, Operation *op,
+                                TensorType outType, Value lhs, Value rhs,
+-                               int32_t shift) {
++                               Value shift) {
+   lhs = promoteType(rewriter, lhs, outType);
+   rhs = promoteType(rewriter, rhs, outType);
+   return tosa::CreateOpAndInfer<tosa::MulOp>(rewriter, op->getLoc(), outType,
+@@ -186,7 +186,7 @@ std::optional<Value> convertTorchIndexToTfIndices(PatternRewriter &rewriter,
+   auto indicesChosenAxis = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(indicesOneDimShape, indexType.getElementType()),
+-      indexValue, rewriter.getDenseI64ArrayAttr(indicesOneDimShape));
++      indexValue, tosa::getTosaConstShape(rewriter, op->getLoc(), indicesOneDimShape));
+ 
+   SmallVector<Value> concatInputs;
+   for (auto dim = 0; dim < paramsRank; dim++) {
+@@ -347,14 +347,14 @@ std::optional<Value> convertGatherNdOp(PatternRewriter &rewriter, Operation *op,
+   auto tosaValuesReshapeOp = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(tosaValuesShape, paramsType.getElementType()),
+-      paramsValue, rewriter.getDenseI64ArrayAttr(tosaValuesShape));
++      paramsValue, tosa::getTosaConstShape(rewriter, op->getLoc(), tosaValuesShape));
+ 
+   // %3 = "tosa.reshape"(%1) {new_shape = [8, 3]} : (tensor<1x4x2x3xi32>) ->
+   // tensor<8x3xi32> Flatten the input indices tensor to an [W, ND] matrix.
+   Value indicesMatrixReshapeOp = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(indicesMatrixShape, indicesType.getElementType()),
+-      indicesValue, rewriter.getDenseI64ArrayAttr(indicesMatrixShape));
++      indicesValue, tosa::getTosaConstShape(rewriter, op->getLoc(), indicesMatrixShape));
+ 
+   SmallVector<int32_t> flattenedCoeffVec; //  [12,3,1]
+   // flattenedCoeffVec = [4,3,1]
+@@ -389,7 +389,7 @@ std::optional<Value> convertGatherNdOp(PatternRewriter &rewriter, Operation *op,
+   auto flattenedIndicesMulOp = tosa::CreateOpAndInfer<tosa::MulOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(indicesMatrixShape, indicesType.getElementType()),
+-      indicesMatrixReshapeOp, flattenedCoeffValue.value(), 0);
++      indicesMatrixReshapeOp, flattenedCoeffValue.value(), Value());
+ 
+   // Sum up the products of the coefficients and coordinates
+   // %6 = "tosa.reduce_sum"(%5) {axis = 1 : i64} : (tensor<8x3xi32>) ->
+@@ -407,7 +407,7 @@ std::optional<Value> convertGatherNdOp(PatternRewriter &rewriter, Operation *op,
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(tosaIndicesShape, indicesType.getElementType()),
+       flattenedIndicesReduceOp.getResult(),
+-      rewriter.getDenseI64ArrayAttr(tosaIndicesShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), tosaIndicesShape));
+ 
+   // Now the gather op itself
+   // %9 = "tosa.gather"(%2, %7) : (tensor<1x12x1xf32>, tensor<1x8xi32>) ->
+@@ -424,7 +424,7 @@ std::optional<Value> convertGatherNdOp(PatternRewriter &rewriter, Operation *op,
+   // %10 : tensor<1x4x2xf32> -> !torch.vtensor<[1,4,2],f32>
+   return tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+              rewriter, op->getLoc(), resultType, tosaGatherOp.getResult(),
+-             rewriter.getDenseI64ArrayAttr(resultType.getShape()))
++             tosa::getTosaConstShape(rewriter, op->getLoc(), resultType.getShape()))
+       .getResult();
+ }
+ 
+@@ -568,7 +568,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+     auto tosaFillValuesOneReshapeOp = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+         rewriter, op->getLoc(),
+         GetTypeFromTensorShape(oneShape, fillValuesType.getElementType()),
+-        fillValues, rewriter.getDenseI64ArrayAttr(oneShape));
++        fillValues, tosa::getTosaConstShape(rewriter, op->getLoc(), oneShape));
+ 
+     // [0] -> [0,0,0]
+     SmallVector<int64_t, 1> tileShape({W}); // {3}
+@@ -586,7 +586,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+         GetTypeFromTensorShape(newTosaFillValuesShape,
+                                fillValuesType.getElementType()),
+         tosaFillValuesTileOp.getResult(),
+-        rewriter.getDenseI64ArrayAttr(newTosaFillValuesShape));
++        tosa::getTosaConstShape(rewriter, op->getLoc(), newTosaFillValuesShape));
+     fillValues = newTosaFillValuesReshapeOp.getResult();
+     fillValuesType = dyn_cast<RankedTensorType>(fillValues.getType());
+   }
+@@ -606,7 +606,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(tosaFillValuesShape,
+                              fillValuesType.getElementType()),
+-      fillValues, rewriter.getDenseI64ArrayAttr(tosaFillValuesShape));
++      fillValues, tosa::getTosaConstShape(rewriter, op->getLoc(), tosaFillValuesShape));
+ 
+   // Reshape/Flatten input to 3d tensor
+   // [[1, 2, 3, 4]] -> [[[1], [2], [3], [4]]]
+@@ -615,7 +615,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+   auto tosaValuesReshapeOp = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(tosaInputValuesShape, paramsType.getElementType()),
+-      paramsValue, rewriter.getDenseI64ArrayAttr(tosaInputValuesShape));
++      paramsValue, tosa::getTosaConstShape(rewriter, op->getLoc(), tosaInputValuesShape));
+ 
+   // Reshape/Flatten the input indices tensor to a 2d  [W, ND] matrix.
+   // [[0, 1], [0, 2],  [0, 3]] -> [[0, 1], [0, 2],  [0, 3]]
+@@ -624,7 +624,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+   Value indicesMatrixReshapeOp = tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(indicesMatrixShape, indicesType.getElementType()),
+-      indicesValue, rewriter.getDenseI64ArrayAttr(indicesMatrixShape));
++      indicesValue, tosa::getTosaConstShape(rewriter, op->getLoc(), indicesMatrixShape));
+ 
+   SmallVector<int32_t> flattenedCoeffVec; //  [4,1]
+   // flattenedCoeffVec = [4,1]
+@@ -660,7 +660,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+   auto flattenedIndicesMulOp = tosa::CreateOpAndInfer<tosa::MulOp>(
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(indicesMatrixShape, indicesType.getElementType()),
+-      indicesMatrixReshapeOp, flattenedCoeffValue.value(), 0);
++      indicesMatrixReshapeOp, flattenedCoeffValue.value(), Value());
+ 
+   // Sum up the products of the coefficients and coordinates
+   // [[4*0 + 1*1], [4*0 + 1*2], [4*0 + 1*3]] = [[1],[2],[3]]
+@@ -680,7 +680,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+       rewriter, op->getLoc(),
+       GetTypeFromTensorShape(tosaIndicesShape, indicesType.getElementType()),
+       flattenedIndicesReduceOp.getResult(),
+-      rewriter.getDenseI64ArrayAttr(tosaIndicesShape));
++      tosa::getTosaConstShape(rewriter, op->getLoc(), tosaIndicesShape));
+ 
+   // Now the Scatter op itself
+   // %16 = "tosa.scatter"(%9, %15, %10) : (tensor<1x4x1xi64>, tensor<1x3xi32>,
+@@ -700,7 +700,7 @@ std::optional<Value> convertScatterNdOp(PatternRewriter &rewriter,
+   // (tensor<1x4x1xi64>) -> tensor<1x4xi64>
+   return tosa::CreateOpAndInfer<tosa::ReshapeOp>(
+              rewriter, op->getLoc(), resultType, tosaScatterOp.getResult(),
+-             rewriter.getDenseI64ArrayAttr(resultType.getShape()))
++             tosa::getTosaConstShape(rewriter, op->getLoc(), resultType.getShape()))
+       .getResult();
+ }
+ 
+@@ -771,7 +771,7 @@ std::optional<Value> convertReduceOpCommon(
+     if (!keep_dims) {
+       auto reshape_op = CreateOpAndInfer<tosa::ReshapeOp>(
+           rewriter, op->getLoc(), output_type, val,
+-          rewriter.getDenseI64ArrayAttr(output_shape));
++          tosa::getTosaConstShape(rewriter, op->getLoc(), output_shape));
+       val = reshape_op.getResult();
+     }
+   }
+@@ -1000,7 +1000,7 @@ convertReduceMeanOp(PatternRewriter &rewriter, Operation *op,
+       return std::nullopt;
+ 
+     return CreateOpAndInfer<tosa::MulOp>(rewriter, op->getLoc(), output_type,
+-                                         val.value(), div_const, 0)
++                                         val.value(), div_const, Value())
+         .getResult();
+   }
+ 
+diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
+index dbfa86aa..09fe89f0 100644
+--- a/test/CMakeLists.txt
++++ b/test/CMakeLists.txt
+@@ -13,7 +13,6 @@ configure_lit_site_cfg(
+ 
+ set(TORCH_MLIR_TEST_DEPENDS
+         FileCheck count not
+-        TorchMLIRPythonModules
+         torch-mlir-opt
+         torch-mlir-capi-torch-test
+         )

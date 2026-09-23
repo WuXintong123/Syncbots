@@ -1,0 +1,35 @@
+diff --git a/build_tools/llvm_version.txt b/build_tools/llvm_version.txt
+index 1ccf4789..775886a1 100644
+--- a/build_tools/llvm_version.txt
++++ b/build_tools/llvm_version.txt
+@@ -1 +1 @@
+-aa65f93b71dee8cacb22be1957673c8be6a3ec24
++5c24847e7dba01dde230e18b39a3074022279c89
+diff --git a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
+index 22ee6121..f6b2e3ef 100644
+--- a/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
++++ b/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll
+@@ -15,6 +15,14 @@
+ #include "mlir/Dialect/Tosa/IR/TosaOps.td"
+ #include "stablehlo/dialect/StablehloOps.td"
+ 
++Rewrite zeroConst() -> Op [{
++  auto type = rewriter.getI8Type();
++  auto attr = mlir::DenseElementsAttr::get(
++      llvm::cast<mlir::ShapedType>(type), rewriter.getZeroAttr(type));
++  return rewriter.create<mlir::tosa::ConstOp>(
++      rewriter.getUnknownLoc(), type, attr);
++}];
++
+ // Helper functions.
+ Rewrite onesLike(op: Op, type: Type) -> Op [{
+   auto elementType = llvm::cast<mlir::TensorType>(type).getElementType();
+@@ -137,7 +145,7 @@ Pattern =>
+ Pattern =>
+   replace op<stablehlo.multiply>(input0 : Value<_: Tosa_Tensor>,
+                             input1 : Value<_: Tosa_Tensor>)
+-     with op<tosa.mul>(input0, input1) {shift = attr<"0 : i8">};
++     with op<tosa.mul>(input0, input1, zeroConst());
+ Pattern =>
+   replace op<stablehlo.or>(input0 : Value<_: Tosa_Tensor>,
+                       input1 : Value<_: Tosa_Tensor>)

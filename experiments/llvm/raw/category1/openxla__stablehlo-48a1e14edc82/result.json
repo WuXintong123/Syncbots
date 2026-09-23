@@ -1,0 +1,85 @@
+{
+  "instance_id": "openxla__stablehlo-48a1e14edc82",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "48a1e14edc8219577fcad53de1924876f855f431",
+  "parent_commit": "7c50d4efeaea30bff6aa5e46c7f71170f5aa06af",
+  "llvm_hash_before": "e2402615a5a76d46a433dfcc1de10b38a1263c9d",
+  "llvm_hash_after": "aa65f93b71dee8cacb22be1957673c8be6a3ec24",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "",
+  "validation_budget": {
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "build_tools/llvm_version.txt",
+    "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll",
+    "stablehlo/reference/Types.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/openxla__stablehlo/three-way-mcp-v3/category1/openxla__stablehlo-48a1e14edc82",
+  "diff_stat": {
+    "total": {
+      "insertions": 18,
+      "deletions": 9,
+      "files_changed": 3
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll": {
+        "insertions": 11,
+        "deletions": 1
+      },
+      "stablehlo/reference/Types.cpp": {
+        "insertions": 6,
+        "deletions": 7
+      }
+    }
+  },
+  "error_message": "[1/168] Building Passes.h.inc...\n[2/168] Building Passes.h.inc...\n[3/168] Building TestUtils.h.inc...\n[4/168] Building Passes.h.inc...\n[5/168] Building BaseAttrInterfaces.cpp.inc...\n[6/168] Building BaseAttrInterfaces.h.inc...\n[7/168] Building InterpreterOps.cpp.inc...\n[8/168] Building InterpreterOps.h.inc...\n[9/168] Building CheckOps.cpp.inc...\n[10/168] Building CheckOps.h.inc...\n[11/168] Building InterpreterPasses.h.inc...\n[12/168] Building ChloAttrs.cpp.inc...\n[13/168] Building ChloAttrs.h.inc...\n[14/168] Building ChloEnums.cpp.inc...\n[15/168] Building ChloEnums.h.inc...\n[16/168] Building ChloDecompositionPatterns.h.inc...\n[17/168] Building StablehloLegalizeToTosa.pdll.h.inc...\nFAILED: stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll.h.inc external/repos/stablehlo/build/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll.h.inc \ncd external/repos/stablehlo/build && external/repos/stablehlo/llvm-build/bin/mlir-pdll -x=cpp -I external/repos/stablehlo/stablehlo/conversions/tosa/transforms -Iexternal/repos/stablehlo/llvm-project/llvm/include -Iexternal/repos/stablehlo/llvm-build/include -Iexternal/repos/stablehlo/llvm-project/mlir/include -Iexternal/repos/stablehlo/llvm-build/tools/mlir/include -Iexternal/repos/stablehlo -Iexternal/repos/stablehlo/build external/repos/stablehlo/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll --write-if-changed -o stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll.h.inc -d stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll.h.inc.d\nexternal/repos/stablehlo/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll:150:11: error: invalid number of operand groups for `tosa.mul`; expected 2, but got 3\n     with op<tosa.mul>(input0, input1, zeroConst());\n          ^\nIncluded from external/repos/stablehlo/stablehlo/conversions/tosa/transforms/StablehloLegalizeToTosa.pdll:15:\nexternal/repos/stablehlo/llvm-project/mlir/include/mlir/Dialect/Tosa/IR/TosaOps.td:799:5: note: see the definition of `tosa.mul` here\ndef Tosa_MulOp : Tosa_ElementwiseOp<\"mul\", [\n    ^\n[18/168] Building ChloOps.h.inc...\n[19/168] Building ChloOps.cpp.inc...\n[20/168] Building StablehloAggressiveSimplificationPatterns.h.inc...\n[21/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceErrors.dir/Errors.cpp.o\n[22/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceTypes.dir/Types.cpp.o\n[23/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceAxes.dir/Axes.cpp.o\n[24/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceIndex.dir/Index.cpp.o\n[25/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceProcess.dir/Process.cpp.o\n[26/168] Building CXX object stablehlo/dialect/CMakeFiles/obj.StablehloBroadcastUtils.dir/BroadcastUtils.cpp.o\n[27/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceElement.dir/Element.cpp.o\n[28/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceProcessGrid.dir/ProcessGrid.cpp.o\n[29/168] Building CXX object stablehlo/reference/CMakeFiles/obj.StablehloReferenceTensor.dir/Tensor.cpp.o\n[30/168] Building CXX object stablehlo/dialect/CMakeFiles/obj.StablehloBase.dir/Base.cpp.o\nninja: build stopped: subcommand failed.\n\n",
+  "start_time": "2026-09-20T11:02:56.069552+08:00",
+  "end_time": "2026-09-20T11:18:19.181721+08:00",
+  "duration_sec": 923.11
+}

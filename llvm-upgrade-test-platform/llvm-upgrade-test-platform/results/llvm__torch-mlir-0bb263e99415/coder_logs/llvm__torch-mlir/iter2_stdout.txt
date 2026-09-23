@@ -1,9 +1,0 @@
-All 15 FileCheck test failures have been fixed. Here's a summary of the changes:
-
-### Test file changes (`test/Conversion/TorchToTosa/basic.mlir`):
-
-1. **`tosa.clamp` attribute format** (6 patterns): Changed from `{max_fp = ..., max_int = ..., min_fp = ..., min_int = ...}` to `{max_val = ..., min_val = ...}` where the attribute type matches the element type (float for float tensors, integer for integer tensors).
-
-2. **`tosa.resize` operand format** (2 patterns): Changed from inline attributes `{border = array<i64: ...>, mode = "...", offset = array<i64: ...>, scale = array<i64: ...>}` to explicit `tosa.const_shape` operands for scale, offset, and border with only `{mode = "..."}` as attribute.
-
-3. **`tosa.slice` const_shape ordering** (7 patterns): The emission order of `tosa.const_shape` for slice size and start values swapped — size is now emitted before start in the IR.

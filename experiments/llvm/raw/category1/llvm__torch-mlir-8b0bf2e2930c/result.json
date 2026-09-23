@@ -1,0 +1,84 @@
+{
+  "instance_id": "llvm__torch-mlir-8b0bf2e2930c",
+  "repo": "llvm/torch-mlir",
+  "commit_hash": "8b0bf2e2930cc4ef0c9e1212b31c2c4fad2d9141",
+  "parent_commit": "6b58c89914c737c40c4066249b8a0de37309f6bd",
+  "llvm_hash_before": "f0b3b6d15b2c0ee2cff2dd31dc075adb5d9a4ff7",
+  "llvm_hash_after": "6c64c8a6f3f77c30745c751d4163ff6bf2fc323b",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 2,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "",
+  "validation_budget": {
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 0,
+  "final_build_runs": 1,
+  "final_test_runs": 0,
+  "build_ok": false,
+  "test_ok": null,
+  "changed_files": [
+    "externals/llvm-project",
+    "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/llvm__torch-mlir/three-way-mcp-v3/category1/llvm__torch-mlir-8b0bf2e2930c",
+  "diff_stat": {
+    "total": {
+      "insertions": 44,
+      "deletions": 45,
+      "files_changed": 3
+    },
+    "files": {
+      "CMakeLists.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Dialect/TorchConversion/Transforms/BackendTypeConversion.cpp": {
+        "insertions": 43,
+        "deletions": 43
+      },
+      "test/CMakeLists.txt": {
+        "insertions": 0,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "  104 |   addArgumentMaterialization(materializeCastFromIllegal);\n      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Transforms/DialectConversion.h:401:24: error: could not convert ‘((std::optional<mlir::Value> (*)(mlir::OpBuilder&, mlir::Type, mlir::ValueRange, mlir::Location))callback)((* & builder), derivedType, inputs, loc)’ from ‘std::optional<mlir::Value>’ to ‘mlir::Value’\n  401 |         return callback(builder, derivedType, inputs, loc);\n      |                ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                        |\n...\n  106 |   addTargetMaterialization(materializeCastFromIllegal);\n      |   ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~\nexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include/mlir/Transforms/DialectConversion.h:437:26: error: could not convert ‘((std::optional<mlir::Value> (*)(mlir::OpBuilder&, mlir::Type, mlir::ValueRange, mlir::Location))callback)((* & builder), resultType, inputs, loc)’ from ‘std::optional<mlir::Value>’ to ‘mlir::Value’\n  437 |           return callback(builder, resultType, inputs, loc);\n      |                  ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n      |                          |\n...\n[4523/5015] Building CXX object tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/TypeConversion.cpp.o\nFAILED: tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/TypeConversion.cpp.o \n/usr/bin/c++ -DGTEST_HAS_RTTI=0 -DTORCH_MLIR_ENABLE_REFBACKEND -DTORCH_MLIR_ENABLE_STABLEHLO -D_DEBUG -D_GLIBCXX_ASSERTIONS -D_GNU_SOURCE -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -Iexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms -Iexternal/repos/torch-mlir/build/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/include -Iexternal/repos/torch-mlir/externals/llvm-project/llvm/../mlir/include -Iexternal/repos/torch-mlir/build/tools/mlir/include -Iexternal/repos/torch-mlir/include -Iexternal/repos/torch-mlir/build/tools/torch-mlir/include -Iexternal/repos/torch-mlir/externals/stablehlo -Iexternal/repos/torch-mlir/build/tools/torch-mlir/stablehlo -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -fPIC -fno-semantic-interposition -fvisibility-inlines-hidden -Werror=date-time -fno-lifetime-dse -Wall -Wextra -Wno-unused-parameter -Wwrite-strings -Wcast-qual -Wno-missing-field-initializers -pedantic -Wno-long-long -Wimplicit-fallthrough -Wno-maybe-uninitialized -Wno-nonnull -Wno-class-memaccess -Wno-redundant-move -Wno-pessimizing-move -Wno-noexcept-type -Wdelete-non-virtual-dtor -Wsuggest-override -Wno-comment -Wno-misleading-indentation -Wctad-maybe-unsupported -fdiagnostics-color -ffunction-sections -fdata-sections -O3 -DNDEBUG -std=c++17   -D_GNU_SOURCE -D_DEBUG -D_GLIBCXX_ASSERTIONS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fno-exceptions -funwind-tables -fno-rtti -UNDEBUG -MD -MT tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/TypeConversion.cpp.o -MF tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/TypeConversion.cpp.o.d -o tools/torch-mlir/stablehlo/stablehlo/conversions/linalg/transforms/CMakeFiles/obj.StablehloLinalgTransforms.dir/TypeConversion.cpp.o -c external/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/TypeConversion.cpp\nIn file included from external/repos/torch-mlir/externals/stablehlo/stablehlo/conversions/linalg/transforms/TypeConversion.h:22,\n...\n      |                ^~~~~~~\n[4693/5015] Building CXX object tools/mlir/lib/Dialect/Linalg/IR/CMakeFiles/obj.MLIRLinalgDialect.dir/LinalgDialect.cpp.o\n[4694/5015] Building CXX object tools/mlir/lib/Dialect/Linalg/Transforms/CMakeFiles/obj.MLIRLinalgTransforms.dir/TilingInterfaceImpl.cpp.o\n[4695/5015] Building CXX object tools/torch-mlir/lib/Dialect/Torch/Transforms/CMakeFiles/obj.TorchMLIRTorchPasses.dir/DecomposeComplexOps.cpp.o\n[4696/5015] Building CXX object tools/mlir/lib/Dialect/SPIRV/IR/CMakeFiles/obj.MLIRSPIRVDialect.dir/SPIRVDialect.cpp.o\n[4697/5015] Building CXX object tools/torch-mlir/stablehlo/stablehlo/dialect/CMakeFiles/obj.VhloOps.dir/VhloOps.cpp.o\n[4698/5015] Building CXX object tools/torch-mlir/lib/Dialect/Torch/IR/CMakeFiles/obj.TorchMLIRTorchDialect.dir/TorchOpsODSGenerated.cpp.o\n[4699/5015] Building CXX object tools/torch-mlir/stablehlo/stablehlo/dialect/CMakeFiles/obj.StablehloOps.dir/StablehloOps.cpp.o\n[4700/5015] Building CXX object tools/mlir/lib/Dialect/LLVMIR/CMakeFiles/obj.MLIRLLVMDialect.dir/IR/LLVMDialect.cpp.o\nexternal/repos/torch-mlir/externals/llvm-project/mlir/lib/Dialect/LLVMIR/IR/LLVMDialect.cpp: In member function ‘llvm::LogicalResult mlir::LLVM::ConstantOp::verify()’:\nexternal/repos/torch-mlir/externals/llvm-project/mlir/lib/Dialect/LLVMIR/IR/LLVMDialect.cpp:2948:31: warning: possibly dangling reference to a temporary [-Wdangling-reference]\n 2948 |     const llvm::fltSemantics &sem = floatAttr.getValue().getSemantics();\n      |                   ",
+  "start_time": "2026-09-20T14:08:40.823391+08:00",
+  "end_time": "2026-09-20T14:19:36.143826+08:00",
+  "duration_sec": 655.32
+}

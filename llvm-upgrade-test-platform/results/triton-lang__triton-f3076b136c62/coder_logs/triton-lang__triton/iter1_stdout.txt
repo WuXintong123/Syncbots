@@ -1,5 +1,0 @@
-## Summary
-
-The build error was caused by missing auto-generated `.h.inc` files for the AMD (and NVIDIA) backends. The root cause: `bin/RegisterTritonDialects.h` unconditionally includes AMD and NVIDIA dialect headers, but the CMake build only adds these backends when they're listed in `TRITON_CODEGEN_BACKENDS`, which was empty.
-
-**Fix applied:** Modified `CMakeLists.txt` (lines 315-329) to always add `third_party/amd` and `third_party/nvidia` subdirectories when building in non-Python-module mode, even if they aren't listed in `TRITON_CODEGEN_BACKENDS`. This ensures the tablegen targets that generate the required `.h.inc` files are always created when the `bin/` executables need them.

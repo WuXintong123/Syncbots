@@ -1,0 +1,84 @@
+{
+  "instance_id": "iree-org__iree-83c012975dd0",
+  "repo": "iree-org/iree",
+  "commit_hash": "83c012975dd0b9868ffb99776f8343c0ebbac3b6",
+  "parent_commit": "1c3cc68ef4b064ad8955353b6be408da72ba3a95",
+  "llvm_hash_before": "bc80d1ac0cff6823ca8d2de222623c0fd7ed8edf",
+  "llvm_hash_after": "a9ba0fa91b215f9bcdac9ec24fdac31d14afd5e7",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 3,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build 2>&1 | tee /tmp/iree-llvm-upgrade-build-3.log\ncmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps-final.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-83c012975dd0/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-83c012975dd0/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp",
+    "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-83c012975dd0",
+  "diff_stat": {
+    "total": {
+      "insertions": 26,
+      "deletions": 7,
+      "files_changed": 2
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/ROCDLAnnotateKernelForTranslation.cpp": {
+        "insertions": 23,
+        "deletions": 4
+      },
+      "compiler/src/iree/compiler/Codegen/LLVMGPU/test/ROCDL/annotate_kernel_for_translation.mlir": {
+        "insertions": 3,
+        "deletions": 3
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-18T00:13:04.330965+08:00",
+  "end_time": "2026-09-18T00:47:09.797485+08:00",
+  "duration_sec": 2045.47
+}

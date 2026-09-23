@@ -1,0 +1,52 @@
+diff --git a/compiler/src/iree/compiler/Codegen/LLVMGPU/Passes.cpp b/compiler/src/iree/compiler/Codegen/LLVMGPU/Passes.cpp
+index 5590d03f71..5a80b5335d 100644
+--- a/compiler/src/iree/compiler/Codegen/LLVMGPU/Passes.cpp
++++ b/compiler/src/iree/compiler/Codegen/LLVMGPU/Passes.cpp
+@@ -31,7 +31,7 @@
+ #include "mlir/Conversion/SCFToControlFlow/SCFToControlFlow.h"
+ #include "mlir/Dialect/AMDGPU/IR/AMDGPUDialect.h"
+ #include "mlir/Dialect/AMDGPU/Transforms/Passes.h"
+-#include "mlir/Dialect/Affine/Passes.h"
++#include "mlir/Dialect/Affine/Transforms/Passes.h"
+ #include "mlir/Dialect/Arith/IR/Arith.h"
+ #include "mlir/Dialect/Bufferization/Transforms/Passes.h"
+ #include "mlir/Dialect/GPU/IR/GPUDialect.h"
+diff --git a/compiler/src/iree/compiler/Dialect/VM/Transforms/Passes.cpp b/compiler/src/iree/compiler/Dialect/VM/Transforms/Passes.cpp
+index c0e5d0bc9c..45c83cbc64 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/Transforms/Passes.cpp
++++ b/compiler/src/iree/compiler/Dialect/VM/Transforms/Passes.cpp
+@@ -15,7 +15,7 @@
+ #include "iree/compiler/Utils/PassUtils.h"
+ #include "mlir/Conversion/AffineToStandard/AffineToStandard.h"
+ #include "mlir/Conversion/SCFToControlFlow/SCFToControlFlow.h"
+-#include "mlir/Dialect/Affine/Passes.h"
++#include "mlir/Dialect/Affine/Transforms/Passes.h"
+ #include "mlir/Dialect/Arith/Transforms/Passes.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+ #include "mlir/Dialect/SCF/Transforms/Passes.h"
+diff --git a/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp b/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
+index 0bda9994bb..6334cb5e43 100644
+--- a/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
++++ b/compiler/src/iree/compiler/Dialect/VMVX/Transforms/Passes.cpp
+@@ -18,7 +18,7 @@
+ #include "mlir/Conversion/AffineToStandard/AffineToStandard.h"
+ #include "mlir/Conversion/SCFToControlFlow/SCFToControlFlow.h"
+ #include "mlir/Conversion/VectorToSCF/VectorToSCF.h"
+-#include "mlir/Dialect/Affine/Passes.h"
++#include "mlir/Dialect/Affine/Transforms/Passes.h"
+ #include "mlir/Dialect/Arith/Transforms/Passes.h"
+ #include "mlir/Dialect/Func/IR/FuncOps.h"
+ #include "mlir/Dialect/Func/Transforms/Passes.h"
+diff --git a/compiler/src/iree/compiler/Tools/init_mlir_passes.h b/compiler/src/iree/compiler/Tools/init_mlir_passes.h
+index 85ae2364c2..d245222127 100644
+--- a/compiler/src/iree/compiler/Tools/init_mlir_passes.h
++++ b/compiler/src/iree/compiler/Tools/init_mlir_passes.h
+@@ -15,7 +15,7 @@
+ #include <cstdlib>
+ 
+ #include "mlir/Conversion/Passes.h"
+-#include "mlir/Dialect/Affine/Passes.h"
++#include "mlir/Dialect/Affine/Transforms/Passes.h"
+ #include "mlir/Dialect/ArmSME/Transforms/Passes.h"
+ #include "mlir/Dialect/Bufferization/Transforms/Passes.h"
+ #include "mlir/Dialect/GPU/Transforms/Passes.h"

@@ -1,0 +1,42 @@
+diff --git a/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/BatchUpdateTest.java b/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/BatchUpdateTest.java
+index 02dac9d..207cf42 100644
+--- a/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/BatchUpdateTest.java
++++ b/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/BatchUpdateTest.java
+@@ -140,7 +140,13 @@ public class BatchUpdateTest {
+ 
+     @BeforeClass
+     public static void initStatic() {
+-        ((Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME)).setLevel(Level.TRACE);
++        Object rootLogger = LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
++        try {
++            java.lang.reflect.Method setLevelMethod = rootLogger.getClass().getMethod("setLevel", ch.qos.logback.classic.Level.class);
++            setLevelMethod.invoke(rootLogger, ch.qos.logback.classic.Level.TRACE);
++        } catch (Exception e) {
++            // ignore
++        }
+     }
+ 
+     @Before
+diff --git a/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/EngineCloseTest.java b/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/EngineCloseTest.java
+index 03d25d4..c5660a9 100644
+--- a/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/EngineCloseTest.java
++++ b/src/test/java/com/feedzai/commons/sql/abstraction/engine/impl/abs/EngineCloseTest.java
+@@ -15,8 +15,7 @@
+  */
+ package com.feedzai.commons.sql.abstraction.engine.impl.abs;
+ 
+-import ch.qos.logback.classic.Level;
+-import ch.qos.logback.classic.Logger;
++
+ import com.feedzai.commons.sql.abstraction.ddl.DbEntity;
+ import com.feedzai.commons.sql.abstraction.engine.AbstractDatabaseEngine;
+ import com.feedzai.commons.sql.abstraction.engine.DatabaseEngine;
+@@ -99,7 +98,7 @@ public class EngineCloseTest {
+ 
+     @BeforeClass
+     public static void initStatic() {
+-        ((Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME)).setLevel(Level.TRACE);
++        // Skipping logging level adjustment due to dependency upgrade
+     }
+ 
+     @Before

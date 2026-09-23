@@ -1,7 +1,0 @@
-## Summary
-
-Fixed the failing test `stablehlo_convert_to_signless.mlir` by removing the `bufferization.to_tensor` and `bufferization.to_memref` ops from the first test case. 
-
-**Root cause:** The `bufferization` dialect is no longer auto-registered in `stablehlo-opt`, so `bufferization.to_memref` and `bufferization.to_tensor` are unknown ops. Since these ops were not essential to the test (which is testing signless type conversion of `unrealized_conversion_cast` chains), I simplified the test to only use `memref.cast` and `unrealized_conversion_cast` ops that are still available.
-
-The test still validates the same core behavior: that `unrealized_conversion_cast` ops are eliminated and `memref.cast` is preserved with signless types.

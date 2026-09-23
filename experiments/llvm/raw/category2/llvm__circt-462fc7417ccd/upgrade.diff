@@ -1,0 +1,153 @@
+diff --git a/lib/Dialect/LLHD/Transforms/DeseqUtils.h b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+index fc680baa5..95d5cab46 100644
+--- a/lib/Dialect/LLHD/Transforms/DeseqUtils.h
++++ b/lib/Dialect/LLHD/Transforms/DeseqUtils.h
+@@ -312,11 +312,7 @@ namespace llvm {
+ // Allow `FixedValue` to be used as hash map key.
+ template <>
+ struct DenseMapInfo<circt::llhd::deseq::FixedValue> {
+-  using Value = mlir::Value;
+   using FixedValue = circt::llhd::deseq::FixedValue;
+-  static inline FixedValue getEmptyKey() {
+-    return FixedValue{DenseMapInfo<Value>::getEmptyKey(), false, false};
+-  }
+   static unsigned getHashValue(const FixedValue &key) {
+     return hash_value(key);
+   }
+@@ -328,11 +324,7 @@ struct DenseMapInfo<circt::llhd::deseq::FixedValue> {
+ // Allow `FixedValues` to be used as hash map key.
+ template <>
+ struct DenseMapInfo<circt::llhd::deseq::FixedValues> {
+-  using FixedValue = circt::llhd::deseq::FixedValue;
+   using FixedValues = circt::llhd::deseq::FixedValues;
+-  static inline FixedValues getEmptyKey() {
+-    return {DenseMapInfo<FixedValue>::getEmptyKey()};
+-  }
+   static unsigned getHashValue(const FixedValues &key) {
+     return hash_value(key);
+   }
+@@ -345,9 +337,6 @@ struct DenseMapInfo<circt::llhd::deseq::FixedValues> {
+ template <>
+ struct DenseMapInfo<circt::llhd::deseq::ValueField> {
+   using VF = circt::llhd::deseq::ValueField;
+-  static inline VF getEmptyKey() {
+-    return VF(DenseMapInfo<mlir::Value>::getEmptyKey(), ~0ULL);
+-  }
+   static unsigned getHashValue(const VF &key) {
+     return DenseMapInfo<mlir::Value>::getHashValue(key.value) ^
+            DenseMapInfo<uint64_t>::getHashValue(key.fieldID) ^
+diff --git a/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp b/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
+index eafbb3192..a0abe2b45 100644
+--- a/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
++++ b/lib/Target/ExportSystemC/Patterns/EmitCEmissionPatterns.cpp
+@@ -34,25 +34,38 @@ struct IncludeEmitter : OpEmissionPattern<IncludeOp> {
+   }
+ };
+ 
+-/// Emit emitc.apply operations.
+-struct ApplyOpEmitter : OpEmissionPattern<ApplyOp> {
++/// Emit emitc.address_of operations.
++struct AddressOfOpEmitter : OpEmissionPattern<AddressOfOp> {
+   using OpEmissionPattern::OpEmissionPattern;
+ 
+   MatchResult matchInlinable(Value value) override {
+-    if (value.getDefiningOp<ApplyOp>()) {
+-      // We would need to check the 'applicableOperator' to select the
+-      // precedence to return. However, since the dereference and address_of
+-      // operators have the same precedence, we can omit that (for better
+-      // performance).
++    if (value.getDefiningOp<AddressOfOp>())
++      return Precedence::ADDRESS_OF;
++    return {};
++  }
++
++  void emitInlined(Value value, EmissionPrinter &p) override {
++    auto addressOfOp = value.getDefiningOp<AddressOfOp>();
++    p << "&";
++    p.getInlinable(addressOfOp.getReference())
++        .emitWithParensOnLowerPrecedence(Precedence::ADDRESS_OF);
++  }
++};
++
++/// Emit emitc.dereference operations.
++struct DereferenceOpEmitter : OpEmissionPattern<DereferenceOp> {
++  using OpEmissionPattern::OpEmissionPattern;
++
++  MatchResult matchInlinable(Value value) override {
++    if (value.getDefiningOp<DereferenceOp>())
+       return Precedence::ADDRESS_OF;
+-    }
+     return {};
+   }
+ 
+   void emitInlined(Value value, EmissionPrinter &p) override {
+-    auto applyOp = value.getDefiningOp<ApplyOp>();
+-    p << applyOp.getApplicableOperator();
+-    p.getInlinable(applyOp.getOperand())
++    auto dereferenceOp = value.getDefiningOp<DereferenceOp>();
++    p << "*";
++    p.getInlinable(dereferenceOp.getPointer())
+         .emitWithParensOnLowerPrecedence(Precedence::ADDRESS_OF);
+   }
+ };
+@@ -237,8 +250,9 @@ struct OpaqueAttrEmitter : AttrEmissionPattern<OpaqueAttr> {
+ 
+ void circt::ExportSystemC::populateEmitCOpEmitters(
+     OpEmissionPatternSet &patterns, MLIRContext *context) {
+-  patterns.add<IncludeEmitter, ApplyOpEmitter, CallOpEmitter, CastOpEmitter,
+-               ConstantEmitter, VariableEmitter>(context);
++  patterns.add<IncludeEmitter, AddressOfOpEmitter, DereferenceOpEmitter,
++               CallOpEmitter, CastOpEmitter, ConstantEmitter, VariableEmitter>(
++      context);
+ }
+ 
+ void circt::ExportSystemC::populateEmitCTypeEmitters(
+diff --git a/test/Target/ExportSystemC/basic.mlir b/test/Target/ExportSystemC/basic.mlir
+index 37e6b2963..d3e550968 100644
+--- a/test/Target/ExportSystemC/basic.mlir
++++ b/test/Target/ExportSystemC/basic.mlir
+@@ -148,22 +148,22 @@ systemc.module @emitcEmission () {
+     %0 = "emitc.constant"() {value = #emitc.opaque<"5"> : !emitc.opaque<"int">} : () -> !emitc.opaque<"int">
+     %five = systemc.cpp.variable %0 : !emitc.opaque<"int">
+ 
+-    // Test: emitc.apply "&" without having to emit parentheses
++    // Test: emitc.address_of without having to emit parentheses
+     // CHECK-NEXT: int f = 5;
+     // CHECK-NEXT: int* fiveptr = &f;
+     %f = "emitc.variable"() {value=#emitc.opaque<"5">, name="f"} : () -> !emitc.lvalue<!emitc.opaque<"int">>  
+-    %1 = emitc.apply "&"(%f) : (!emitc.lvalue<!emitc.opaque<"int">>) -> !emitc.ptr<!emitc.opaque<"int">>
++    %1 = emitc.address_of %f : !emitc.lvalue<!emitc.opaque<"int">>
+     %fiveptr = systemc.cpp.variable %1: !emitc.ptr<!emitc.opaque<"int">>
+ 
+-    // Test: emitc.apply "&" with parentheses to conform to the precedence rules
++    // Test: emitc.address_of with parentheses to conform to the precedence rules
+     // TODO: add this test-case once we have support for an inlinable operation that has lower precedence
+ 
+-    // Test: emitc.apply "*" without having to emit parentheses
++    // Test: emitc.dereference without having to emit parentheses
+     // CHECK-NEXT: int fivederef = *fiveptr;
+-    %2 = emitc.apply "*"(%fiveptr) : (!emitc.ptr<!emitc.opaque<"int">>) -> !emitc.opaque<"int">
+-    %fivederef = systemc.cpp.variable %2: !emitc.opaque<"int">
++    %2 = emitc.dereference %fiveptr : !emitc.ptr<!emitc.opaque<"int">>
++    %fivederef = systemc.cpp.variable %2: !emitc.lvalue<!emitc.opaque<"int">>
+ 
+-    // Test: emitc.apply "*" with parentheses to conform to the precedence rules
++    // Test: emitc.dereference with parentheses to conform to the precedence rules
+     // TODO: add this test-case once we have support for an inlinable operation that has lower precedence
+ 
+     // Test: emit.call without a result is emitted as a statement, having operands and attribute arguments
+diff --git a/test/lit.cfg.py b/test/lit.cfg.py
+index b621dfe4d..e10f095bb 100644
+--- a/test/lit.cfg.py
++++ b/test/lit.cfg.py
+@@ -19,7 +19,9 @@ from lit.llvm.subst import FindTool
+ # name: The name of this test suite.
+ config.name = 'CIRCT'
+ 
+-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
++config.test_format = lit.formats.ShTest(
++    execute_external=not llvm_config.use_lit_shell,
++    force_execute_external=not llvm_config.use_lit_shell)
+ 
+ # suffixes: A list of file extensions to treat as test files.
+ config.suffixes = [

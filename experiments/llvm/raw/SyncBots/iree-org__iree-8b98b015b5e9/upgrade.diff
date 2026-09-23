@@ -1,0 +1,17 @@
+diff --git a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/DecomposeMapScatter.cpp b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/DecomposeMapScatter.cpp
+index 2c1b4acfe8..c5d1f1177f 100644
+--- a/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/DecomposeMapScatter.cpp
++++ b/compiler/src/iree/compiler/Dialect/LinalgExt/Transforms/DecomposeMapScatter.cpp
+@@ -355,9 +355,9 @@ static LogicalResult decomposeToScatter(MapScatterOp mapScatterOp,
+ 
+   SmallVector<Value> offsets = {
+       arith::ConstantIndexOp::create(rewriter, loc, 0)};
+-  rewriter.replaceOpWithNewOp<vector::ScatterOp>(mapScatterOp, flatOutputBuffer,
+-                                                 offsets, indexVector,
+-                                                 maskVector, inputVector);
++  rewriter.replaceOpWithNewOp<vector::ScatterOp>(
++      mapScatterOp, Type{}, flatOutputBuffer, offsets, indexVector, maskVector,
++      inputVector);
+   return success();
+ }
+ 

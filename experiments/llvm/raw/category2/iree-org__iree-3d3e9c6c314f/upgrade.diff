@@ -1,0 +1,456 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenInterfaces.td b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenInterfaces.td
+index 91e36641a7..cde9651609 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenInterfaces.td
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenInterfaces.td
+@@ -224,7 +224,7 @@ def IREECodegen_InnerTileDescAttrInterface :
+ }
+ 
+ def IREECodegen_AnyInnerTileDescAttr : Attr<Or<[
+-  CPred<"isa<IREE::Codegen::InnerTileDescAttrInterface>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Codegen::InnerTileDescAttrInterface>($_self)">,
+ ]>, "buffer-like constant attribute values"> {
+   let storageType = [{ IREE::Codegen::InnerTileDescAttrInterface }];
+   let returnType = [{ IREE::Codegen::InnerTileDescAttrInterface }];
+@@ -544,7 +544,7 @@ def IREECodegen_SwizzleAttrInterface :
+ }
+ 
+ def IREECodegen_AnySwizzleAttr : Attr<Or<[
+-  CPred<"isa<IREE::Codegen::SwizzleAttrInterface>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Codegen::SwizzleAttrInterface>($_self)">,
+ ]>, "swizzling descriptor attributes"> {
+   let storageType = [{ IREE::Codegen::SwizzleAttrInterface }];
+   let returnType = [{ IREE::Codegen::SwizzleAttrInterface }];
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
+index 681e4ec125..1844f9747c 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
++++ b/compiler/src/iree/compiler/Codegen/Dialect/Codegen/IR/IREECodegenOps.td
+@@ -21,7 +21,7 @@ include "mlir/Interfaces/VectorInterfaces.td"
+ include "mlir/Interfaces/ViewLikeInterface.td"
+ include "mlir/Interfaces/InferTypeOpInterface.td"
+ 
+-def TensorTypeAttr : TypeAttrBase<"TensorType", "Tensor type attribute">;
++def TensorTypeAttr : TypeAttrBase<"::mlir::TensorType", "Tensor type attribute">;
+ 
+ def IREECodegen_QueryTileSizesOp :
+     Op<IREECodegen_Dialect, "query_tile_sizes", [Pure]> {
+diff --git a/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUInterfaces.td b/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUInterfaces.td
+index ed21cb491c..d01b873ae2 100644
+--- a/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUInterfaces.td
++++ b/compiler/src/iree/compiler/Codegen/Dialect/GPU/IR/IREEGPUInterfaces.td
+@@ -80,7 +80,7 @@ def IREEGPU_MmaInterfaceAttr
+ }
+ 
+ def IREEGPU_AnyMmaAttr : Attr<Or<[
+-  CPred<"isa<IREE::GPU::MmaInterfaceAttr>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::GPU::MmaInterfaceAttr>($_self)">,
+ ]>, "buffer-like constant attribute values"> {
+   let storageType = [{ IREE::GPU::MmaInterfaceAttr }];
+   let returnType = [{ IREE::GPU::MmaInterfaceAttr }];
+diff --git a/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td b/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
+index cced5c6d20..5bbdd60d8b 100644
+--- a/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
++++ b/compiler/src/iree/compiler/Dialect/HAL/IR/HALBase.td
+@@ -20,7 +20,7 @@ include "mlir/IR/EnumAttr.td"
+ 
+ def HAL_Allocator : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::AllocatorType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::AllocatorType>($_self)">,
+     "allocator"> {
+   let description = [{
+     Allocates buffers for a particular device memory space.
+@@ -30,7 +30,7 @@ def HAL_Allocator : DialectType<
+ 
+ def HAL_Buffer : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::BufferType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::BufferType>($_self)">,
+     "buffer"> {
+   let description = [{
+     A memory buffer with a specific memory_type that is used to describe the
+@@ -44,7 +44,7 @@ def HAL_Buffer : DialectType<
+ 
+ def HAL_BufferView : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::BufferViewType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::BufferViewType>($_self)">,
+     "buffer_view"> {
+   let description = [{
+     A shaped and typed buffer reference. This just wraps an existing hal.buffer
+@@ -57,7 +57,7 @@ def HAL_BufferView : DialectType<
+ 
+ def HAL_Channel : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::ChannelType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::ChannelType>($_self)">,
+     "collective.channel"> {
+   let description = [{
+     Channel identifier used to allow for participation in multiple collective
+@@ -68,7 +68,7 @@ def HAL_Channel : DialectType<
+ 
+ def HAL_CommandBuffer : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::CommandBufferType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::CommandBufferType>($_self)">,
+     "command_buffer"> {
+   let description = [{
+     Asynchronous command buffer recording interface. Commands are recorded by
+@@ -79,7 +79,7 @@ def HAL_CommandBuffer : DialectType<
+ 
+ def HAL_Device : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::DeviceType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::DeviceType>($_self)">,
+     "device"> {
+   let description = [{
+     Logical device instance.
+@@ -89,7 +89,7 @@ def HAL_Device : DialectType<
+ 
+ def HAL_Event : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::EventType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::EventType>($_self)">,
+     "event"> {
+   let description = [{
+     Events are used for defining synchronization scopes within CommandBuffers.
+@@ -100,7 +100,7 @@ def HAL_Event : DialectType<
+ 
+ def HAL_Executable : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::ExecutableType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::ExecutableType>($_self)">,
+     "executable"> {
+   let description = [{
+     A prepared and ready-to-dispatch executable.
+@@ -110,7 +110,7 @@ def HAL_Executable : DialectType<
+ 
+ def HAL_Fence : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::FenceType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::FenceType>($_self)">,
+     "fence"> {
+   let description = [{
+     A set of semaphore timepoints defining a common point in time across
+@@ -121,7 +121,7 @@ def HAL_Fence : DialectType<
+ 
+ def HAL_File : DialectType<
+     HAL_Dialect,
+-    CPred<"isa<IREE::HAL::FileType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::HAL::FileType>($_self)">,
+     "buffer"> {
+   let description = [{
+     A stateless file handle that can be read/written using queue-ordered
+diff --git a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamBase.td b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamBase.td
+index 0d2706a304..cf391a822b 100644
+--- a/compiler/src/iree/compiler/Dialect/Stream/IR/StreamBase.td
++++ b/compiler/src/iree/compiler/Dialect/Stream/IR/StreamBase.td
+@@ -474,7 +474,7 @@ def Stream_LifetimeAttr :
+ }
+ 
+ def Stream_AnyResource : Type<
+-    CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+     "any stream-compatible type">;
+ 
+ // TODO(benvanik): support other types; the interface may be enough.
+@@ -552,32 +552,38 @@ def Stream_Resource : TypeDef<Stream_Dialect, "Resource", [
+ }
+ 
+ def Stream_ResourceLifetimeUnknown : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::Unknown
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::Unknown
+ }]>;
+ def Stream_ResourceLifetimeExternal : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::External
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::External
+ }]>;
+ def Stream_ResourceLifetimeStaging : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::Staging
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::Staging
+ }]>;
+ def Stream_ResourceLifetimeTransient : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::Transient
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::Transient
+ }]>;
+ def Stream_ResourceLifetimeVariable : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::Variable
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::Variable
+ }]>;
+ def Stream_ResourceLifetimeConstant : CPred<[{
+-  mlir::cast<IREE::Stream::ResourceType>($_self).getLifetime() ==
+-      IREE::Stream::Lifetime::Constant
++  ::llvm::cast<::mlir::iree_compiler::IREE::Stream::ResourceType>(
++      $_self).getLifetime() ==
++      ::mlir::iree_compiler::IREE::Stream::Lifetime::Constant
+ }]>;
+ 
+ def Stream_UnknownResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeUnknown,
+ ]>, "resource"> {
+   let description = [{
+@@ -586,7 +592,7 @@ def Stream_UnknownResource : DialectType<Stream_Dialect, And<[
+ }
+ 
+ def Stream_ExternalResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeExternal,
+ ]>, "external resource"> {
+   let description = [{
+@@ -603,7 +609,7 @@ def Stream_ExternalResource : DialectType<Stream_Dialect, And<[
+ }
+ 
+ def Stream_StagingResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeStaging,
+ ]>, "staging resource"> {
+   let description = [{
+@@ -615,7 +621,7 @@ def Stream_StagingResource : DialectType<Stream_Dialect, And<[
+ }
+ 
+ def Stream_TransientResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeTransient,
+ ]>, "transient resource"> {
+   let description = [{
+@@ -631,7 +637,7 @@ def Stream_TransientResource : DialectType<Stream_Dialect, And<[
+ }
+ 
+ def Stream_VariableResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeVariable,
+ ]>, "variable resource"> {
+   let description = [{
+@@ -647,7 +653,7 @@ def Stream_VariableResource : DialectType<Stream_Dialect, And<[
+ }
+ 
+ def Stream_ConstantResource : DialectType<Stream_Dialect, And<[
+-  CPred<"mlir::isa<IREE::Stream::ResourceType>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Stream::ResourceType>($_self)">,
+   Stream_ResourceLifetimeConstant,
+ ]>, "constant resource"> {
+   let description = [{
+diff --git a/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtBase.td b/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtBase.td
+index a373b546c1..5f21585496 100644
+--- a/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtBase.td
++++ b/compiler/src/iree/compiler/Dialect/TensorExt/IR/TensorExtBase.td
+@@ -44,22 +44,26 @@ def IREETensorExt_ShapeDynamicDims : Variadic<IREETensorExt_Dim>;
+ //===----------------------------------------------------------------------===//
+ 
+ def IREETensorExt_TensorAccessCanReadPred : CPred<[{
+-  cast<IREE::TensorExt::DispatchTensorType>($_self).getAccess() ==
+-      IREE::TensorExt::TensorAccess::ReadOnly ||
+-  cast<IREE::TensorExt::DispatchTensorType>($_self).getAccess() ==
+-      IREE::TensorExt::TensorAccess::ReadWrite
++  ::llvm::cast<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>(
++      $_self).getAccess() ==
++      ::mlir::iree_compiler::IREE::TensorExt::TensorAccess::ReadOnly ||
++  ::llvm::cast<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>(
++      $_self).getAccess() ==
++      ::mlir::iree_compiler::IREE::TensorExt::TensorAccess::ReadWrite
+ }]>;
+ 
+ def IREETensorExt_TensorAccessCanWritePred : CPred<[{
+-  cast<IREE::TensorExt::DispatchTensorType>($_self).getAccess() ==
+-      IREE::TensorExt::TensorAccess::WriteOnly ||
+-  cast<IREE::TensorExt::DispatchTensorType>($_self).getAccess() ==
+-      IREE::TensorExt::TensorAccess::ReadWrite
++  ::llvm::cast<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>(
++      $_self).getAccess() ==
++      ::mlir::iree_compiler::IREE::TensorExt::TensorAccess::WriteOnly ||
++  ::llvm::cast<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>(
++      $_self).getAccess() ==
++      ::mlir::iree_compiler::IREE::TensorExt::TensorAccess::ReadWrite
+ }]>;
+ 
+ def IREETensorExt_DispatchTensor : DialectType<
+     IREETensorExt_Dialect,
+-    CPred<"isa<IREE::TensorExt::DispatchTensorType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>($_self)">,
+     "dispatch.tensor"> {
+   let description = [{
+     A placeholder for a dispatch region input/output operand. This can be used
+@@ -71,7 +75,7 @@ def IREETensorExt_DispatchTensor : DialectType<
+ def IREETensorExt_ReadableDispatchTensor : DialectType<
+     IREETensorExt_Dialect,
+     And<[
+-      CPred<"isa<IREE::TensorExt::DispatchTensorType>($_self)">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>($_self)">,
+       IREETensorExt_TensorAccessCanReadPred,
+     ]>,
+     "dispatch.tensor"> {
+@@ -85,7 +89,7 @@ def IREETensorExt_ReadableDispatchTensor : DialectType<
+ def IREETensorExt_WritableDispatchTensor : DialectType<
+     IREETensorExt_Dialect,
+     And<[
+-      CPred<"isa<IREE::TensorExt::DispatchTensorType>($_self)">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::TensorExt::DispatchTensorType>($_self)">,
+       IREETensorExt_TensorAccessCanWritePred,
+     ]>,
+     "dispatch.tensor"> {
+diff --git a/compiler/src/iree/compiler/Dialect/Util/IR/UtilBase.td b/compiler/src/iree/compiler/Dialect/Util/IR/UtilBase.td
+index 851c3eaabf..489258f44f 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/IR/UtilBase.td
++++ b/compiler/src/iree/compiler/Dialect/Util/IR/UtilBase.td
+@@ -51,8 +51,8 @@ class Util_IndexAttrBase<string descr> :
+     TypedAttrBase<
+       Index, "IntegerAttr",
+       And<[
+-        CPred<"isa<IntegerAttr>($_self)">,
+-        CPred<"cast<IntegerAttr>($_self).getType().isIndex()">,
++        CPred<"::llvm::isa<::mlir::IntegerAttr>($_self)">,
++        CPred<"::llvm::cast<::mlir::IntegerAttr>($_self).getType().isIndex()">,
+       ]>,
+       descr> {
+   let returnType = [{ APInt }];
+@@ -67,9 +67,9 @@ def Util_TiedOpStorageAttr :
+ defvar Util_GlobalRefAttr = FlatSymbolRefAttr;
+ 
+ def Util_AnySerializableAttr : Attr<Or<[
+-  CPred<"isa<mlir::DenseElementsAttr>($_self)">,
+-  CPred<"isa<mlir::DenseResourceElementsAttr>($_self)">,
+-  CPred<"isa<IREE::Util::SerializableAttrInterface>($_self)">,
++  CPred<"::llvm::isa<::mlir::DenseElementsAttr>($_self)">,
++  CPred<"::llvm::isa<::mlir::DenseResourceElementsAttr>($_self)">,
++  CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Util::SerializableAttrInterface>($_self)">,
+ ]>, "buffer-like constant attribute values"> {
+   let storageType = [{ ::mlir::Attribute }];
+   let returnType = [{ ::mlir::Attribute }];
+@@ -81,7 +81,7 @@ def Util_AnySerializableArrayAttr :
+                      "array attribute of serializable attributes"
+   >;
+ 
+-class Util_AliasedSymbolRefAttr : Attr<CPred<"isa<FlatSymbolRefAttr>($_self)">,
++class Util_AliasedSymbolRefAttr : Attr<CPred<"::llvm::isa<::mlir::FlatSymbolRefAttr>($_self)">,
+                                        "symbol reference attribute"> {
+   let storageType = [{ FlatSymbolRefAttr }];
+   let returnType = [{ StringRef }];
+diff --git a/compiler/src/iree/compiler/Dialect/Util/IR/UtilTypes.td b/compiler/src/iree/compiler/Dialect/Util/IR/UtilTypes.td
+index a083d26f88..60bbdcab42 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/IR/UtilTypes.td
++++ b/compiler/src/iree/compiler/Dialect/Util/IR/UtilTypes.td
+@@ -83,9 +83,9 @@ def Util_AnyListType : TypeAlias<Util_ListType>;
+ 
+ class Util_ListOf<Type type> :
+     Type<And<[
+-      CPred<"isa<IREE::Util::ListType>($_self)">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Util::ListType>($_self)">,
+       SubstLeaves<"$_self",
+-                  "cast<IREE::Util::ListType>($_self).getElementType()",
++                  "::llvm::cast<::mlir::iree_compiler::IREE::Util::ListType>($_self).getElementType()",
+                   type.predicate>
+     ]>, "list<" # type.summary # ">"> {
+   string builderCall = !if(!empty(type.builderCall),
+@@ -131,8 +131,8 @@ def Util_AnyPtrType : TypeAlias<Util_PtrType>;
+ 
+ class Util_PtrOf<Type type> :
+     Type<And<[
+-      CPred<"isa<IREE::Util::PtrType>($_self)">,
+-      SubstLeaves<"$_self", "cast<IREE::Util::PtrType>($_self).getTargetType()",
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Util::PtrType>($_self)">,
++      SubstLeaves<"$_self", "::llvm::cast<::mlir::iree_compiler::IREE::Util::PtrType>($_self).getTargetType()",
+                   type.predicate>
+     ]>, "ptr<" # type.summary # ">"> {
+   string builderCall = !if(!empty(type.builderCall),
+@@ -141,11 +141,11 @@ class Util_PtrOf<Type type> :
+ 
+ class Util_AnyPtrOf<list<Type> types> :
+     Type<And<[
+-      CPred<"isa<IREE::Util::PtrType>($_self)">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::Util::PtrType>($_self)">,
+       Or<!foreach(type, types,
+           SubstLeaves<
+               "$_self",
+-              "cast<IREE::Util::PtrType>($_self).getTargetType()",
++              "::llvm::cast<::mlir::iree_compiler::IREE::Util::PtrType>($_self).getTargetType()",
+               type.predicate>)>,
+     ]>, !interleave(!foreach(type, types, type.summary), " or ")> {
+   string builderCall = "";
+diff --git a/compiler/src/iree/compiler/Dialect/VM/IR/VMBase.td b/compiler/src/iree/compiler/Dialect/VM/IR/VMBase.td
+index 12021da406..e7c7a33bf9 100644
+--- a/compiler/src/iree/compiler/Dialect/VM/IR/VMBase.td
++++ b/compiler/src/iree/compiler/Dialect/VM/IR/VMBase.td
+@@ -237,7 +237,7 @@ def VM_ExtF64 : NativeOpTrait<"IREE::VM::ExtF64">;
+ 
+ def VM_AnyRefObject : DialectType<
+     Util_Dialect,
+-    CPred<"IREE::VM::RefType::isCompatible($_self)">,
++    CPred<"::mlir::iree_compiler::IREE::VM::RefType::isCompatible($_self)">,
+     "ref_object"> {
+   let description = [{
+     An object that can be referenced by a vm.ref.
+@@ -246,7 +246,7 @@ def VM_AnyRefObject : DialectType<
+ 
+ def VM_AnyRef : DialectType<
+     Util_Dialect,
+-    CPred<"isa<IREE::VM::RefType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::RefType>($_self)">,
+     "ref"> {
+   let description = [{
+     An iree_vm_ref_t/iree::vm::ref<T> of some type.
+@@ -255,8 +255,8 @@ def VM_AnyRef : DialectType<
+ 
+ class VM_RefOf<Type type> :
+     Type<And<[
+-      CPred<"isa<IREE::VM::RefType>($_self)">,
+-      SubstLeaves<"$_self", "cast<IREE::VM::RefType>($_self).getObjectType()",
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::RefType>($_self)">,
++      SubstLeaves<"$_self", "::llvm::cast<::mlir::iree_compiler::IREE::VM::RefType>($_self).getObjectType()",
+                   type.predicate>
+     ]>, "ref<" # type.summary # ">"> {
+   // Set the builder call if the base type has a builder call.
+@@ -270,7 +270,7 @@ class VM_RefOf<Type type> :
+ 
+ def VM_BufferType : DialectType<
+     Util_Dialect,
+-    CPred<"isa<IREE::VM::BufferType>($_self)">,
++    CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::BufferType>($_self)">,
+     "buffer"> {
+   let description = [{
+     A byte buffer.
+@@ -285,8 +285,8 @@ def VM_BufferType : DialectType<
+ def VM_AnyList : DialectType<
+     Util_Dialect,
+     And<[
+-      CPred<"isa<IREE::VM::RefType>($_self)">,
+-      CPred<"isa<IREE::VM::ListType>(cast<IREE::VM::RefType>($_self).getObjectType())">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::RefType>($_self)">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::ListType>(::llvm::cast<::mlir::iree_compiler::IREE::VM::RefType>($_self).getObjectType())">,
+     ]>,
+     "list"> {
+   let description = [{
+@@ -296,11 +296,11 @@ def VM_AnyList : DialectType<
+ 
+ class VM_ListOf<Type type> :
+     Type<And<[
+-      CPred<"isa<IREE::VM::ListType>(cast<IREE::VM::RefType>($_self).getObjectType())">,
++      CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::ListType>(::llvm::cast<::mlir::iree_compiler::IREE::VM::RefType>($_self).getObjectType())">,
+       Or<[
+-        CPred<"isa<IREE::VM::OpaqueType>(cast<IREE::VM::ListType>(cast<IREE::VM::RefType>($_self).getObjectType()).getElementType())">,
++        CPred<"::llvm::isa<::mlir::iree_compiler::IREE::VM::OpaqueType>(::llvm::cast<::mlir::iree_compiler::IREE::VM::ListType>(::llvm::cast<::mlir::iree_compiler::IREE::VM::RefType>($_self).getObjectType()).getElementType())">,
+         SubstLeaves<"$_self",
+-                    "cast<IREE::VM::ListType>(cast<IREE::VM::RefType>($_self).getObjectType()).getElementType()",
++                    "::llvm::cast<::mlir::iree_compiler::IREE::VM::ListType>(::llvm::cast<::mlir::iree_compiler::IREE::VM::RefType>($_self).getObjectType()).getElementType()",
+                     type.predicate>
+       ]>,
+     ]>, "list<" # type.summary # ">"> {

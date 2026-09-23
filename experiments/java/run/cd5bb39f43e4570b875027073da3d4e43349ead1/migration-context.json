@@ -1,0 +1,4929 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2023-03-02T11:23:12+10:00",
+    "until": "2023-05-22T17:14:13+02:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 1811,
+    "repository_components": [],
+    "candidate_cards": 22,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 0,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 8,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 22,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-fc58c81cd3b1c7d9",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.StringUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 10.957,
+      "matched_symbols": [
+        "equalsIgnoreCase",
+        "isEmpty",
+        "isNotBlank",
+        "isNotEmpty",
+        "substring"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "equalsIgnoreCase",
+          "isEmpty",
+          "isNotBlank",
+          "isNotEmpty",
+          "substring"
+        ],
+        "contract_tokens": [
+          "Deprecated"
+        ],
+        "strong_symbol_matches": [
+          "equalsIgnoreCase",
+          "isEmpty",
+          "isNotBlank",
+          "isNotEmpty"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.StringUtils; signature_or_contract_change; 94 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    public static String defaultString( Object obj )` to `@Deprecated\n    public static String defaultString(Object obj)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj, String defaultString )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj, String defaultString)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean equals( String str1, String str2 )",
+          "new_text": "@Deprecated\n    public static boolean equals(String str1, String str2)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "equals",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj)",
+          "hunk_header": "old declaration line 2042; new 1799",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj, String defaultString )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj, String defaultString)",
+          "hunk_header": "old declaration line 2059; new 1815",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean equals( String str1, String str2 )",
+          "new_text": "@Deprecated\n    public static boolean equals(String str1, String str2)",
+          "hunk_header": "old declaration line 258; new 243",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "equals",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-874cbdf4eedbe6fc",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.ExceptionUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 8.556,
+      "matched_symbols": [
+        "ExceptionUtils",
+        "getCause"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ExceptionUtils",
+          "getCause"
+        ],
+        "contract_tokens": [
+          "Throwable",
+          "getCause",
+          "throwable"
+        ],
+        "strong_symbol_matches": [
+          "ExceptionUtils",
+          "getCause"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysServerClient.java",
+          "line": 246,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/ExceptionUtils.java",
+          "line": 40,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/ExceptionUtils.java",
+          "line": 44,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 31,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 36,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 38,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.ExceptionUtils; signature_or_contract_change; 17 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };` to `protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };",
+          "new_text": "protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "CAUSE_METHOD_NAMES",
+            "ExceptionUtils",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        },
+        {
+          "old_text": "public static String getFullStackTrace( Throwable t )",
+          "new_text": "public static String getFullStackTrace(Throwable t)",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "ExceptionUtils",
+            "getFullStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        },
+        {
+          "old_text": "public static String getStackTrace( Throwable t )",
+          "new_text": "public static String getStackTrace(Throwable t)",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "ExceptionUtils",
+            "getStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };",
+          "new_text": "protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };",
+          "hunk_header": "old declaration line 92; new 91",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "CAUSE_METHOD_NAMES",
+            "ExceptionUtils",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static String getFullStackTrace( Throwable t )",
+          "new_text": "public static String getFullStackTrace(Throwable t)",
+          "hunk_header": "old declaration line 530; new 466",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "ExceptionUtils",
+            "getFullStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static String getStackTrace( Throwable t )",
+          "new_text": "public static String getStackTrace(Throwable t)",
+          "hunk_header": "old declaration line 516; new 453",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "ExceptionUtils",
+            "getStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9fff6db93286de3",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.DirectoryWalker",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.553,
+      "matched_symbols": [
+        "addExclude",
+        "addInclude"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "addExclude",
+          "addInclude"
+        ],
+        "contract_tokens": [
+          "addExclude",
+          "addInclude",
+          "entries",
+          "exclude",
+          "include"
+        ],
+        "strong_symbol_matches": [
+          "addExclude",
+          "addInclude"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 74,
+          "symbol": "addExclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 300,
+          "symbol": "addExclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 56,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 259,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 277,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 217,
+          "symbol": "entries",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.DirectoryWalker; signature_or_contract_change; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void addDirectoryWalkListener( DirectoryWalkListener listener )` to `public void addDirectoryWalkListener(DirectoryWalkListener listener)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void addDirectoryWalkListener( DirectoryWalkListener listener )",
+          "new_text": "public void addDirectoryWalkListener(DirectoryWalkListener listener)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addDirectoryWalkListener",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        },
+        {
+          "old_text": "public void addExclude( String exclude )",
+          "new_text": "public void addExclude(String exclude)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addExclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        },
+        {
+          "old_text": "public void addInclude( String include )",
+          "new_text": "public void addInclude(String include)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addInclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void addDirectoryWalkListener( DirectoryWalkListener listener )",
+          "new_text": "public void addDirectoryWalkListener(DirectoryWalkListener listener)",
+          "hunk_header": "old declaration line 138; new 130",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addDirectoryWalkListener",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void addExclude( String exclude )",
+          "new_text": "public void addExclude(String exclude)",
+          "hunk_header": "old declaration line 143; new 134",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addExclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void addInclude( String include )",
+          "new_text": "public void addInclude(String include)",
+          "hunk_header": "old declaration line 148; new 138",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addInclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-36043e2e0bb0c555",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.pull.MXSerializer",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 4.936,
+      "matched_symbols": [
+        "finished",
+        "lineSeparator",
+        "reset"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "finished",
+          "lineSeparator",
+          "reset"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "IllegalArgumentException",
+          "Override"
+        ],
+        "strong_symbol_matches": [
+          "lineSeparator"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 19,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 162,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeyNotFound.java",
+          "line": 18,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 126,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 86,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeyItems.java",
+          "line": 46,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.pull.MXSerializer; removed_contract; 77 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String getName()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String getNamespace()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException",
+          "new_text": "",
+          "hunk_header": "old declaration line 386; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String getName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 666; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String getNamespace()",
+          "new_text": "",
+          "hunk_header": "old declaration line 660; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-22a9c765f8907327",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 4.681,
+      "matched_symbols": [
+        "getExceptions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getExceptions"
+        ],
+        "contract_tokens": [
+          "Exception",
+          "Override",
+          "codehaus",
+          "getExceptions",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "getExceptions"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 249,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 324,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 345,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 19,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 21,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 26,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.SerializerXMLWriter; removed_contract; 9 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public void addAttribute( String key, String value )`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public void addAttribute( String key, String value )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "addAttribute",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void endElement()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "endElement",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void startElement( String name )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+            "startElement"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public void addAttribute( String key, String value )",
+          "new_text": "",
+          "hunk_header": "old declaration line 64; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "addAttribute",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void endElement()",
+          "new_text": "",
+          "hunk_header": "old declaration line 103; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "endElement",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void startElement( String name )",
+          "new_text": "",
+          "hunk_header": "old declaration line 50; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+            "startElement"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2fdf63ec7c75865b",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.Commandline.Argument",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.26,
+      "matched_symbols": [
+        "setFile",
+        "setValue"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setFile",
+          "setValue"
+        ],
+        "contract_tokens": [
+          "Override",
+          "setFile",
+          "setValue"
+        ],
+        "strong_symbol_matches": [
+          "setFile",
+          "setValue"
+        ],
+        "evidence_quality": 0.57,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/org/simplify4u/plugins/TestArtifactBuilder.java",
+          "line": 72,
+          "symbol": "setFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 93,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 258,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 299,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 128,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 167,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.Commandline.Argument; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n        public void setFile( File value )` to `@Override\n        public void setFile(File value)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n        public void setFile( File value )",
+          "new_text": "@Override\n        public void setFile(File value)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setFile"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public void setLine( String line )",
+          "new_text": "@Override\n        public void setLine(String line)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setLine"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public void setValue( String value )",
+          "new_text": "@Override\n        public void setValue(String value)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setValue"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n        public void setFile( File value )",
+          "new_text": "@Override\n        public void setFile(File value)",
+          "hunk_header": "old declaration line 824; new 710",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setFile"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public void setLine( String line )",
+          "new_text": "@Override\n        public void setLine(String line)",
+          "hunk_header": "old declaration line 803; new 694",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setLine"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public void setValue( String value )",
+          "new_text": "@Override\n        public void setValue(String value)",
+          "hunk_header": "old declaration line 790; new 683",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setValue"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fc7abc0ae1820d10",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.CommandLineUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.954,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "Exception",
+          "InputStream",
+          "Process",
+          "SuppressWarnings",
+          "argument",
+          "deprecation",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 172,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 158,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 151,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.CommandLineUtils; signature_or_contract_change; 12 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException` to `@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"UnusedDeclaration\", \"deprecation\" } )\n    public static String quote( String argument, boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"UnusedDeclaration\", \"deprecation\"})\n    public static String quote(String argument, boolean wrapExistingQuotes) throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"deprecation\" } )\n    public static String quote( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"deprecation\"})\n    public static String quote(String argument) throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException",
+          "hunk_header": "old declaration line 549; new 464",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"UnusedDeclaration\", \"deprecation\" } )\n    public static String quote( String argument, boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"UnusedDeclaration\", \"deprecation\"})\n    public static String quote(String argument, boolean wrapExistingQuotes) throws CommandLineException",
+          "hunk_header": "old declaration line 530; new 447",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"deprecation\" } )\n    public static String quote( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"deprecation\"})\n    public static String quote(String argument) throws CommandLineException",
+          "hunk_header": "old declaration line 506; new 425",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f90737c3aa6caa46",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.IOUtil",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.942,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "IOException",
+          "InputStream",
+          "OutputStream",
+          "inputStream",
+          "outputStream",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.78,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 172,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 158,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 151,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.IOUtil; signature_or_contract_change; 42 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException` to `@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException",
+          "new_text": "@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "bufferedCopy",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( Channel channel )",
+          "new_text": "@Deprecated\n    public static void close(Channel channel)",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( InputStream inputStream )",
+          "new_text": "@Deprecated\n    public static void close(InputStream inputStream)",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException",
+          "new_text": "@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException",
+          "hunk_header": "old declaration line 529; new 481",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "bufferedCopy",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( Channel channel )",
+          "new_text": "@Deprecated\n    public static void close(Channel channel)",
+          "hunk_header": "old declaration line 797; new 712",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( InputStream inputStream )",
+          "new_text": "@Deprecated\n    public static void close(InputStream inputStream)",
+          "hunk_header": "old declaration line 773; new 693",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-fc58c81cd3b1c7d9",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.StringUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 10.957,
+      "matched_symbols": [
+        "equalsIgnoreCase",
+        "isEmpty",
+        "isNotBlank",
+        "isNotEmpty",
+        "substring"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "equalsIgnoreCase",
+          "isEmpty",
+          "isNotBlank",
+          "isNotEmpty",
+          "substring"
+        ],
+        "contract_tokens": [
+          "Deprecated"
+        ],
+        "strong_symbol_matches": [
+          "equalsIgnoreCase",
+          "isEmpty",
+          "isNotBlank",
+          "isNotEmpty"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.StringUtils; signature_or_contract_change; 94 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    public static String defaultString( Object obj )` to `@Deprecated\n    public static String defaultString(Object obj)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj, String defaultString )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj, String defaultString)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean equals( String str1, String str2 )",
+          "new_text": "@Deprecated\n    public static boolean equals(String str1, String str2)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringUtils.java",
+          "symbols": [
+            "StringUtils",
+            "equals",
+            "org.codehaus.plexus.util.StringUtils"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj)",
+          "hunk_header": "old declaration line 2042; new 1799",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static String defaultString( Object obj, String defaultString )",
+          "new_text": "@Deprecated\n    public static String defaultString(Object obj, String defaultString)",
+          "hunk_header": "old declaration line 2059; new 1815",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "defaultString",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean equals( String str1, String str2 )",
+          "new_text": "@Deprecated\n    public static boolean equals(String str1, String str2)",
+          "hunk_header": "old declaration line 258; new 243",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringUtils.java"
+          ],
+          "symbols": [
+            "StringUtils",
+            "equals",
+            "org.codehaus.plexus.util.StringUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-874cbdf4eedbe6fc",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.ExceptionUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 8.556,
+      "matched_symbols": [
+        "ExceptionUtils",
+        "getCause"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ExceptionUtils",
+          "getCause"
+        ],
+        "contract_tokens": [
+          "Throwable",
+          "getCause",
+          "throwable"
+        ],
+        "strong_symbol_matches": [
+          "ExceptionUtils",
+          "getCause"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysServerClient.java",
+          "line": 246,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/ExceptionUtils.java",
+          "line": 40,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/ExceptionUtils.java",
+          "line": 44,
+          "symbol": "getCause",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 31,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 36,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/PGPMojoException.java",
+          "line": 38,
+          "symbol": "Throwable",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.ExceptionUtils; signature_or_contract_change; 17 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };` to `protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };",
+          "new_text": "protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "CAUSE_METHOD_NAMES",
+            "ExceptionUtils",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        },
+        {
+          "old_text": "public static String getFullStackTrace( Throwable t )",
+          "new_text": "public static String getFullStackTrace(Throwable t)",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "ExceptionUtils",
+            "getFullStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        },
+        {
+          "old_text": "public static String getStackTrace( Throwable t )",
+          "new_text": "public static String getStackTrace(Throwable t)",
+          "path": "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java",
+          "symbols": [
+            "ExceptionUtils",
+            "getStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected static String[] CAUSE_METHOD_NAMES = { \"getCause\", \"getNextException\", \"getTargetException\",\n        \"getException\", \"getSourceException\", \"getRootCause\", \"getCausedByException\", \"getNested\" };",
+          "new_text": "protected static String[] CAUSE_METHOD_NAMES = {\n        \"getCause\",\n        \"getNextException\",\n        \"getTargetException\",\n        \"getException\",\n        \"getSourceException\",\n        \"getRootCause\",\n        \"getCausedByException\",\n        \"getNested\"\n    };",
+          "hunk_header": "old declaration line 92; new 91",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "CAUSE_METHOD_NAMES",
+            "ExceptionUtils",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static String getFullStackTrace( Throwable t )",
+          "new_text": "public static String getFullStackTrace(Throwable t)",
+          "hunk_header": "old declaration line 530; new 466",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "ExceptionUtils",
+            "getFullStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static String getStackTrace( Throwable t )",
+          "new_text": "public static String getStackTrace(Throwable t)",
+          "hunk_header": "old declaration line 516; new 453",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/ExceptionUtils.java"
+          ],
+          "symbols": [
+            "ExceptionUtils",
+            "getStackTrace",
+            "org.codehaus.plexus.util.ExceptionUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f9fff6db93286de3",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.DirectoryWalker",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 6.553,
+      "matched_symbols": [
+        "addExclude",
+        "addInclude"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "addExclude",
+          "addInclude"
+        ],
+        "contract_tokens": [
+          "addExclude",
+          "addInclude",
+          "entries",
+          "exclude",
+          "include"
+        ],
+        "strong_symbol_matches": [
+          "addExclude",
+          "addInclude"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 74,
+          "symbol": "addExclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 300,
+          "symbol": "addExclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 56,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 259,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 277,
+          "symbol": "addInclude",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 217,
+          "symbol": "entries",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.DirectoryWalker; signature_or_contract_change; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public void addDirectoryWalkListener( DirectoryWalkListener listener )` to `public void addDirectoryWalkListener(DirectoryWalkListener listener)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public void addDirectoryWalkListener( DirectoryWalkListener listener )",
+          "new_text": "public void addDirectoryWalkListener(DirectoryWalkListener listener)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addDirectoryWalkListener",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        },
+        {
+          "old_text": "public void addExclude( String exclude )",
+          "new_text": "public void addExclude(String exclude)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addExclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        },
+        {
+          "old_text": "public void addInclude( String include )",
+          "new_text": "public void addInclude(String include)",
+          "path": "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java",
+          "symbols": [
+            "DirectoryWalker",
+            "addInclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public void addDirectoryWalkListener( DirectoryWalkListener listener )",
+          "new_text": "public void addDirectoryWalkListener(DirectoryWalkListener listener)",
+          "hunk_header": "old declaration line 138; new 130",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addDirectoryWalkListener",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void addExclude( String exclude )",
+          "new_text": "public void addExclude(String exclude)",
+          "hunk_header": "old declaration line 143; new 134",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addExclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void addInclude( String include )",
+          "new_text": "public void addInclude(String include)",
+          "hunk_header": "old declaration line 148; new 138",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/DirectoryWalker.java"
+          ],
+          "symbols": [
+            "DirectoryWalker",
+            "addInclude",
+            "org.codehaus.plexus.util.DirectoryWalker"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-36043e2e0bb0c555",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.pull.MXSerializer",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 4.936,
+      "matched_symbols": [
+        "finished",
+        "lineSeparator",
+        "reset"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "finished",
+          "lineSeparator",
+          "reset"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "IllegalArgumentException",
+          "Override"
+        ],
+        "strong_symbol_matches": [
+          "lineSeparator"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 19,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 162,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeyNotFound.java",
+          "line": 18,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 126,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 86,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeyItems.java",
+          "line": 46,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.pull.MXSerializer; removed_contract; 77 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String getName()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String getNamespace()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java",
+          "symbols": [
+            "MXSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Object getProperty( String name )\n        throws IllegalArgumentException",
+          "new_text": "",
+          "hunk_header": "old declaration line 386; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String getName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 666; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String getNamespace()",
+          "new_text": "",
+          "hunk_header": "old declaration line 660; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/MXSerializer.java"
+          ],
+          "symbols": [
+            "MXSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.MXSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-22a9c765f8907327",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 4.681,
+      "matched_symbols": [
+        "getExceptions"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getExceptions"
+        ],
+        "contract_tokens": [
+          "Exception",
+          "Override",
+          "codehaus",
+          "getExceptions",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "getExceptions"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 249,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 324,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 345,
+          "symbol": "getExceptions",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 19,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 21,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 26,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.SerializerXMLWriter; removed_contract; 9 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public void addAttribute( String key, String value )`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public void addAttribute( String key, String value )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "addAttribute",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void endElement()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "endElement",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void startElement( String name )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java",
+          "symbols": [
+            "SerializerXMLWriter",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+            "startElement"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public void addAttribute( String key, String value )",
+          "new_text": "",
+          "hunk_header": "old declaration line 64; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "addAttribute",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void endElement()",
+          "new_text": "",
+          "hunk_header": "old declaration line 103; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "endElement",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void startElement( String name )",
+          "new_text": "",
+          "hunk_header": "old declaration line 50; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/SerializerXMLWriter.java"
+          ],
+          "symbols": [
+            "SerializerXMLWriter",
+            "org.codehaus.plexus.util.xml.SerializerXMLWriter",
+            "startElement"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2fdf63ec7c75865b",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.Commandline.Argument",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.26,
+      "matched_symbols": [
+        "setFile",
+        "setValue"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setFile",
+          "setValue"
+        ],
+        "contract_tokens": [
+          "Override",
+          "setFile",
+          "setValue"
+        ],
+        "strong_symbol_matches": [
+          "setFile",
+          "setValue"
+        ],
+        "evidence_quality": 0.57,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/org/simplify4u/plugins/TestArtifactBuilder.java",
+          "line": 72,
+          "symbol": "setFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 93,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 258,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 299,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 128,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 167,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.Commandline.Argument; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n        public void setFile( File value )` to `@Override\n        public void setFile(File value)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n        public void setFile( File value )",
+          "new_text": "@Override\n        public void setFile(File value)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setFile"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public void setLine( String line )",
+          "new_text": "@Override\n        public void setLine(String line)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setLine"
+          ]
+        },
+        {
+          "old_text": "@Override\n        public void setValue( String value )",
+          "new_text": "@Override\n        public void setValue(String value)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setValue"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n        public void setFile( File value )",
+          "new_text": "@Override\n        public void setFile(File value)",
+          "hunk_header": "old declaration line 824; new 710",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setFile"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public void setLine( String line )",
+          "new_text": "@Override\n        public void setLine(String line)",
+          "hunk_header": "old declaration line 803; new 694",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setLine"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n        public void setValue( String value )",
+          "new_text": "@Override\n        public void setValue(String value)",
+          "hunk_header": "old declaration line 790; new 683",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Argument",
+            "org.codehaus.plexus.util.cli.Commandline.Argument",
+            "setValue"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-fc7abc0ae1820d10",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.CommandLineUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.954,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "Exception",
+          "InputStream",
+          "Process",
+          "SuppressWarnings",
+          "argument",
+          "deprecation",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 172,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 158,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 151,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.CommandLineUtils; signature_or_contract_change; 12 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException` to `@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"UnusedDeclaration\", \"deprecation\" } )\n    public static String quote( String argument, boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"UnusedDeclaration\", \"deprecation\"})\n    public static String quote(String argument, boolean wrapExistingQuotes) throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"deprecation\" } )\n    public static String quote( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"deprecation\"})\n    public static String quote(String argument) throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java",
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\" } )\n    public static String quote( String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes,\n                                boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\"})\n    public static String quote(\n            String argument, boolean escapeSingleQuotes, boolean escapeDoubleQuotes, boolean wrapExistingQuotes)\n            throws CommandLineException",
+          "hunk_header": "old declaration line 549; new 464",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"UnusedDeclaration\", \"deprecation\" } )\n    public static String quote( String argument, boolean wrapExistingQuotes )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"UnusedDeclaration\", \"deprecation\"})\n    public static String quote(String argument, boolean wrapExistingQuotes) throws CommandLineException",
+          "hunk_header": "old declaration line 530; new 447",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    @SuppressWarnings( { \"JavaDoc\", \"deprecation\" } )\n    public static String quote( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    @SuppressWarnings({\"JavaDoc\", \"deprecation\"})\n    public static String quote(String argument) throws CommandLineException",
+          "hunk_header": "old declaration line 506; new 425",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/CommandLineUtils.java"
+          ],
+          "symbols": [
+            "CommandLineUtils",
+            "org.codehaus.plexus.util.cli.CommandLineUtils",
+            "quote"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f90737c3aa6caa46",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.IOUtil",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.942,
+      "matched_symbols": [
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "toString"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "IOException",
+          "InputStream",
+          "OutputStream",
+          "inputStream",
+          "outputStream",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.78,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 172,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 158,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 151,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.IOUtil; signature_or_contract_change; 42 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException` to `@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException",
+          "new_text": "@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "bufferedCopy",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( Channel channel )",
+          "new_text": "@Deprecated\n    public static void close(Channel channel)",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( InputStream inputStream )",
+          "new_text": "@Deprecated\n    public static void close(InputStream inputStream)",
+          "path": "src/main/java/org/codehaus/plexus/util/IOUtil.java",
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public static void bufferedCopy( final InputStream input, final OutputStream output )\n        throws IOException",
+          "new_text": "@Deprecated\n    public static void bufferedCopy(final InputStream input, final OutputStream output) throws IOException",
+          "hunk_header": "old declaration line 529; new 481",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "bufferedCopy",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( Channel channel )",
+          "new_text": "@Deprecated\n    public static void close(Channel channel)",
+          "hunk_header": "old declaration line 797; new 712",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static void close( InputStream inputStream )",
+          "new_text": "@Deprecated\n    public static void close(InputStream inputStream)",
+          "hunk_header": "old declaration line 773; new 693",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/IOUtil.java"
+          ],
+          "symbols": [
+            "IOUtil",
+            "close",
+            "org.codehaus.plexus.util.IOUtil"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-7b006c0e125d9a6e",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.Xpp3DomUtils",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 3.9,
+      "matched_symbols": [
+        "isEmpty",
+        "isNotEmpty"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "isEmpty",
+          "isNotEmpty"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "Xpp3Dom",
+          "codehaus",
+          "isEmpty",
+          "isNotEmpty",
+          "override",
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "isEmpty",
+          "isNotEmpty"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 196,
+          "symbol": "isEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 216,
+          "symbol": "isEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 364,
+          "symbol": "isEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/pgp/PublicKeyUtilsTest.java",
+          "line": 46,
+          "symbol": "isNotEmpty",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.Xpp3DomUtils; removed_contract; 17 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Deprecated\n    public static boolean isEmpty( String str )`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public static boolean isEmpty( String str )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java",
+          "symbols": [
+            "Xpp3DomUtils",
+            "isEmpty",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean isNotEmpty( String str )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java",
+          "symbols": [
+            "Xpp3DomUtils",
+            "isNotEmpty",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ]
+        },
+        {
+          "old_text": "package org.codehaus.plexus.util.xml;",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java",
+          "symbols": [
+            "Xpp3DomUtils",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public static boolean isEmpty( String str )",
+          "new_text": "",
+          "hunk_header": "old declaration line 282; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java"
+          ],
+          "symbols": [
+            "Xpp3DomUtils",
+            "isEmpty",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static boolean isNotEmpty( String str )",
+          "new_text": "",
+          "hunk_header": "old declaration line 273; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java"
+          ],
+          "symbols": [
+            "Xpp3DomUtils",
+            "isNotEmpty",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "package org.codehaus.plexus.util.xml;",
+          "new_text": "",
+          "hunk_header": "old declaration line 1; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3DomUtils.java"
+          ],
+          "symbols": [
+            "Xpp3DomUtils",
+            "org.codehaus.plexus.util.xml.Xpp3DomUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-59f31eb54c4e92e2",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.Expand",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.977,
+      "matched_symbols": [
+        "execute"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "execute"
+        ],
+        "contract_tokens": [
+          "Exception",
+          "InputStream",
+          "execute",
+          "isDirectory"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.78,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 168,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 181,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 357,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 19,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 21,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureException.java",
+          "line": 26,
+          "symbol": "Exception",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.Expand; signature_or_contract_change; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `protected void expandFile( final File srcF, final File dir )\n        throws Exception` to `protected void expandFile(final File srcF, final File dir) throws Exception`.",
+      "contract_evidence": [
+        {
+          "old_text": "protected void expandFile( final File srcF, final File dir )\n        throws Exception",
+          "new_text": "protected void expandFile(final File srcF, final File dir) throws Exception",
+          "path": "src/main/java/org/codehaus/plexus/util/Expand.java",
+          "symbols": [
+            "Expand",
+            "expandFile",
+            "org.codehaus.plexus.util.Expand"
+          ]
+        },
+        {
+          "old_text": "protected void extractFile( File srcF, File dir, InputStream compressedInputStream, String entryName,\n                                Date entryDate, boolean isDirectory )\n        throws Exception",
+          "new_text": "protected void extractFile(\n            File srcF,\n            File dir,\n            InputStream compressedInputStream,\n            String entryName,\n            Date entryDate,\n            boolean isDirectory)\n            throws Exception",
+          "path": "src/main/java/org/codehaus/plexus/util/Expand.java",
+          "symbols": [
+            "Expand",
+            "extractFile",
+            "org.codehaus.plexus.util.Expand"
+          ]
+        },
+        {
+          "old_text": "public void execute()\n        throws Exception",
+          "new_text": "public void execute() throws Exception",
+          "path": "src/main/java/org/codehaus/plexus/util/Expand.java",
+          "symbols": [
+            "Expand",
+            "execute",
+            "org.codehaus.plexus.util.Expand"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "protected void expandFile( final File srcF, final File dir )\n        throws Exception",
+          "new_text": "protected void expandFile(final File srcF, final File dir) throws Exception",
+          "hunk_header": "old declaration line 96; new 93",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/Expand.java"
+          ],
+          "symbols": [
+            "Expand",
+            "expandFile",
+            "org.codehaus.plexus.util.Expand"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "protected void extractFile( File srcF, File dir, InputStream compressedInputStream, String entryName,\n                                Date entryDate, boolean isDirectory )\n        throws Exception",
+          "new_text": "protected void extractFile(\n            File srcF,\n            File dir,\n            InputStream compressedInputStream,\n            String entryName,\n            Date entryDate,\n            boolean isDirectory)\n            throws Exception",
+          "hunk_header": "old declaration line 113; new 104",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/Expand.java"
+          ],
+          "symbols": [
+            "Expand",
+            "extractFile",
+            "org.codehaus.plexus.util.Expand"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public void execute()\n        throws Exception",
+          "new_text": "public void execute() throws Exception",
+          "hunk_header": "old declaration line 90; new 89",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/Expand.java"
+          ],
+          "symbols": [
+            "Expand",
+            "execute",
+            "org.codehaus.plexus.util.Expand"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-6e5e0861986f4efc",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.NioFiles",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.931,
+      "matched_symbols": [
+        "deleteIfExists"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "deleteIfExists"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "SuppressWarnings",
+          "deleteIfExists"
+        ],
+        "strong_symbol_matches": [
+          "deleteIfExists"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 294,
+          "symbol": "deleteIfExists",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 19,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 162,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeyNotFound.java",
+          "line": 18,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 131,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/skipfilters/ProvidedDependencySkipperTest.java",
+          "line": 24,
+          "symbol": "SuppressWarnings",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.NioFiles; signature_or_contract_change; 8 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@SuppressWarnings( \"Since15\" )\npublic class NioFiles` to `@SuppressWarnings(\"Since15\")\npublic class NioFiles`.",
+      "contract_evidence": [
+        {
+          "old_text": "@SuppressWarnings( \"Since15\" )\npublic class NioFiles",
+          "new_text": "@SuppressWarnings(\"Since15\")\npublic class NioFiles",
+          "path": "src/main/java/org/codehaus/plexus/util/NioFiles.java",
+          "symbols": [
+            "NioFiles",
+            "org.codehaus.plexus.util.NioFiles"
+          ]
+        },
+        {
+          "old_text": "public static File copy( File source, File target )\n        throws IOException",
+          "new_text": "public static File copy(File source, File target) throws IOException",
+          "path": "src/main/java/org/codehaus/plexus/util/NioFiles.java",
+          "symbols": [
+            "NioFiles",
+            "copy",
+            "org.codehaus.plexus.util.NioFiles"
+          ]
+        },
+        {
+          "old_text": "public static File createSymbolicLink( File symlink, File target )\n        throws IOException",
+          "new_text": "public static File createSymbolicLink(File symlink, File target) throws IOException",
+          "path": "src/main/java/org/codehaus/plexus/util/NioFiles.java",
+          "symbols": [
+            "NioFiles",
+            "createSymbolicLink",
+            "org.codehaus.plexus.util.NioFiles"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@SuppressWarnings( \"Since15\" )\npublic class NioFiles",
+          "new_text": "@SuppressWarnings(\"Since15\")\npublic class NioFiles",
+          "hunk_header": "old declaration line 33; new 33",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/NioFiles.java"
+          ],
+          "symbols": [
+            "NioFiles",
+            "org.codehaus.plexus.util.NioFiles"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static File copy( File source, File target )\n        throws IOException",
+          "new_text": "public static File copy(File source, File target) throws IOException",
+          "hunk_header": "old declaration line 137; new 112",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/NioFiles.java"
+          ],
+          "symbols": [
+            "NioFiles",
+            "copy",
+            "org.codehaus.plexus.util.NioFiles"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static File createSymbolicLink( File symlink, File target )\n        throws IOException",
+          "new_text": "public static File createSymbolicLink(File symlink, File target) throws IOException",
+          "hunk_header": "old declaration line 119; new 99",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/NioFiles.java"
+          ],
+          "symbols": [
+            "NioFiles",
+            "createSymbolicLink",
+            "org.codehaus.plexus.util.NioFiles"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f903c8c9374ff7e0",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.StringInputStream",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.884,
+      "matched_symbols": [
+        "reset"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "reset"
+        ],
+        "contract_tokens": [
+          "Deprecated",
+          "IOException",
+          "InputStream",
+          "Override"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 78,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 80,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 88,
+          "symbol": "Deprecated",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 19,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 162,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeyNotFound.java",
+          "line": 18,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.StringInputStream; signature_or_contract_change; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\npublic class StringInputStream\n    extends InputStream` to `@Deprecated\npublic class StringInputStream extends InputStream`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\npublic class StringInputStream\n    extends InputStream",
+          "new_text": "@Deprecated\npublic class StringInputStream extends InputStream",
+          "path": "src/main/java/org/codehaus/plexus/util/StringInputStream.java",
+          "symbols": [
+            "StringInputStream",
+            "org.codehaus.plexus.util.StringInputStream"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public int read()\n        throws IOException",
+          "new_text": "@Override\n    public int read() throws IOException",
+          "path": "src/main/java/org/codehaus/plexus/util/StringInputStream.java",
+          "symbols": [
+            "StringInputStream",
+            "org.codehaus.plexus.util.StringInputStream",
+            "read"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public synchronized void mark( final int limit )",
+          "new_text": "@Override\n    public synchronized void mark(final int limit)",
+          "path": "src/main/java/org/codehaus/plexus/util/StringInputStream.java",
+          "symbols": [
+            "StringInputStream",
+            "mark",
+            "org.codehaus.plexus.util.StringInputStream"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\npublic class StringInputStream\n    extends InputStream",
+          "new_text": "@Deprecated\npublic class StringInputStream extends InputStream",
+          "hunk_header": "old declaration line 72; new 72",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringInputStream.java"
+          ],
+          "symbols": [
+            "StringInputStream",
+            "org.codehaus.plexus.util.StringInputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public int read()\n        throws IOException",
+          "new_text": "@Override\n    public int read() throws IOException",
+          "hunk_header": "old declaration line 96; new 93",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringInputStream.java"
+          ],
+          "symbols": [
+            "StringInputStream",
+            "org.codehaus.plexus.util.StringInputStream",
+            "read"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public synchronized void mark( final int limit )",
+          "new_text": "@Override\n    public synchronized void mark(final int limit)",
+          "hunk_header": "old declaration line 120; new 113",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/StringInputStream.java"
+          ],
+          "symbols": [
+            "StringInputStream",
+            "mark",
+            "org.codehaus.plexus.util.StringInputStream"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d4c6a0e5b8f63a89",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.TypeFormat",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.727,
+      "matched_symbols": [
+        "indexOf",
+        "parseLong"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "indexOf",
+          "parseLong"
+        ],
+        "contract_tokens": [
+          "indexOf",
+          "pattern"
+        ],
+        "strong_symbol_matches": [
+          "indexOf",
+          "parseLong"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMap.java",
+          "line": 246,
+          "symbol": "indexOf",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 45,
+          "symbol": "pattern",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 48,
+          "symbol": "pattern",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 55,
+          "symbol": "pattern",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.TypeFormat; signature_or_contract_change; 22 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static StringBuffer format( boolean b, StringBuffer sb )` to `public static StringBuffer format(boolean b, StringBuffer sb)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static StringBuffer format( boolean b, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(boolean b, StringBuffer sb)",
+          "path": "src/main/java/org/codehaus/plexus/util/TypeFormat.java",
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ]
+        },
+        {
+          "old_text": "public static StringBuffer format( double d, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(double d, StringBuffer sb)",
+          "path": "src/main/java/org/codehaus/plexus/util/TypeFormat.java",
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ]
+        },
+        {
+          "old_text": "public static StringBuffer format( double d, double precision, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(double d, double precision, StringBuffer sb)",
+          "path": "src/main/java/org/codehaus/plexus/util/TypeFormat.java",
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static StringBuffer format( boolean b, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(boolean b, StringBuffer sb)",
+          "hunk_header": "old declaration line 411; new 347",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/TypeFormat.java"
+          ],
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static StringBuffer format( double d, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(double d, StringBuffer sb)",
+          "hunk_header": "old declaration line 726; new 609",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/TypeFormat.java"
+          ],
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static StringBuffer format( double d, double precision, StringBuffer sb )",
+          "new_text": "public static StringBuffer format(double d, double precision, StringBuffer sb)",
+          "hunk_header": "old declaration line 773; new 651",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/TypeFormat.java"
+          ],
+          "symbols": [
+            "TypeFormat",
+            "format",
+            "org.codehaus.plexus.util.TypeFormat"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d4be92a1d19c352f",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.MatchPatterns",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.487,
+      "matched_symbols": [
+        "matches"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "matches"
+        ],
+        "contract_tokens": [
+          "Iterable",
+          "matches"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.63,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/CheckMojo.java",
+          "line": 113,
+          "symbol": "matches",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 67,
+          "symbol": "matches",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 120,
+          "symbol": "matches",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ArtifactResolver.java",
+          "line": 270,
+          "symbol": "Iterable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 101,
+          "symbol": "Iterable",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 131,
+          "symbol": "Iterable",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.MatchPatterns; signature_or_contract_change; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public boolean matches( String name, String[] tokenizedName, boolean isCaseSensitive )` to `public boolean matches(String name, String[] tokenizedName, boolean isCaseSensitive)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean matches( String name, String[] tokenizedName, boolean isCaseSensitive )",
+          "new_text": "public boolean matches(String name, String[] tokenizedName, boolean isCaseSensitive)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPatterns.java",
+          "symbols": [
+            "MatchPatterns",
+            "matches",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ]
+        },
+        {
+          "old_text": "public boolean matches( String name, boolean isCaseSensitive )",
+          "new_text": "public boolean matches(String name, boolean isCaseSensitive)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPatterns.java",
+          "symbols": [
+            "MatchPatterns",
+            "matches",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ]
+        },
+        {
+          "old_text": "public boolean matchesPatternStart( String name, boolean isCaseSensitive )",
+          "new_text": "public boolean matchesPatternStart(String name, boolean isCaseSensitive)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPatterns.java",
+          "symbols": [
+            "MatchPatterns",
+            "matchesPatternStart",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean matches( String name, String[] tokenizedName, boolean isCaseSensitive )",
+          "new_text": "public boolean matches(String name, String[] tokenizedName, boolean isCaseSensitive)",
+          "hunk_header": "old declaration line 36; new 33",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPatterns.java"
+          ],
+          "symbols": [
+            "MatchPatterns",
+            "matches",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean matches( String name, boolean isCaseSensitive )",
+          "new_text": "public boolean matches(String name, boolean isCaseSensitive)",
+          "hunk_header": "old declaration line 30; new 28",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPatterns.java"
+          ],
+          "symbols": [
+            "MatchPatterns",
+            "matches",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean matchesPatternStart( String name, boolean isCaseSensitive )",
+          "new_text": "public boolean matchesPatternStart(String name, boolean isCaseSensitive)",
+          "hunk_header": "old declaration line 58; new 50",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPatterns.java"
+          ],
+          "symbols": [
+            "MatchPatterns",
+            "matchesPatternStart",
+            "org.codehaus.plexus.util.MatchPatterns"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-1ac7e9f061dac40f",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.FastMap",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.073,
+      "matched_symbols": [
+        "containsKey"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "containsKey"
+        ],
+        "contract_tokens": [
+          "Override",
+          "containsKey"
+        ],
+        "strong_symbol_matches": [
+          "containsKey"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMap.java",
+          "line": 189,
+          "symbol": "containsKey",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 128,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 167,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractVerifyMojo.java",
+          "line": 147,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.FastMap; signature_or_contract_change; 12 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Object put( Object key, Object value )` to `@Override\n    public Object put(Object key, Object value)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Object put( Object key, Object value )",
+          "new_text": "@Override\n    public Object put(Object key, Object value)",
+          "path": "src/main/java/org/codehaus/plexus/util/FastMap.java",
+          "symbols": [
+            "FastMap",
+            "org.codehaus.plexus.util.FastMap",
+            "put"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public V get( Object key )",
+          "new_text": "@Override\n    public V get(Object key)",
+          "path": "src/main/java/org/codehaus/plexus/util/FastMap.java",
+          "symbols": [
+            "FastMap",
+            "get",
+            "org.codehaus.plexus.util.FastMap"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public V remove( Object key )",
+          "new_text": "@Override\n    public V remove(Object key)",
+          "path": "src/main/java/org/codehaus/plexus/util/FastMap.java",
+          "symbols": [
+            "FastMap",
+            "org.codehaus.plexus.util.FastMap",
+            "remove"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Object put( Object key, Object value )",
+          "new_text": "@Override\n    public Object put(Object key, Object value)",
+          "hunk_header": "old declaration line 265; new 245",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FastMap.java"
+          ],
+          "symbols": [
+            "FastMap",
+            "org.codehaus.plexus.util.FastMap",
+            "put"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public V get( Object key )",
+          "new_text": "@Override\n    public V get(Object key)",
+          "hunk_header": "old declaration line 219; new 205",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FastMap.java"
+          ],
+          "symbols": [
+            "FastMap",
+            "get",
+            "org.codehaus.plexus.util.FastMap"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public V remove( Object key )",
+          "new_text": "@Override\n    public V remove(Object key)",
+          "hunk_header": "old declaration line 309; new 284",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FastMap.java"
+          ],
+          "symbols": [
+            "FastMap",
+            "org.codehaus.plexus.util.FastMap",
+            "remove"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c4754f3ba12200d5",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.pull.XmlSerializer",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 2.061,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "IOException",
+          "IllegalArgumentException",
+          "IllegalStateException",
+          "codehaus",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 19,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 162,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeyNotFound.java",
+          "line": 18,
+          "symbol": "IOException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 126,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 86,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeyItems.java",
+          "line": 46,
+          "symbol": "IllegalArgumentException",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.pull.XmlSerializer; removed_contract; 27 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `Object getProperty( String name );`.",
+      "contract_evidence": [
+        {
+          "old_text": "Object getProperty( String name );",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java",
+          "symbols": [
+            "XmlSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ]
+        },
+        {
+          "old_text": "String getName();",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java",
+          "symbols": [
+            "XmlSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ]
+        },
+        {
+          "old_text": "String getNamespace();",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java",
+          "symbols": [
+            "XmlSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "Object getProperty( String name );",
+          "new_text": "",
+          "hunk_header": "old declaration line 78; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java"
+          ],
+          "symbols": [
+            "XmlSerializer",
+            "getProperty",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "String getName();",
+          "new_text": "",
+          "hunk_header": "old declaration line 198; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java"
+          ],
+          "symbols": [
+            "XmlSerializer",
+            "getName",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "String getNamespace();",
+          "new_text": "",
+          "hunk_header": "old declaration line 190; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/pull/XmlSerializer.java"
+          ],
+          "symbols": [
+            "XmlSerializer",
+            "getNamespace",
+            "org.codehaus.plexus.util.xml.pull.XmlSerializer"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-67f234c81ff2615d",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.CachedMap",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.049,
+      "matched_symbols": [
+        "containsKey"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "containsKey"
+        ],
+        "contract_tokens": [
+          "Override",
+          "containsKey"
+        ],
+        "strong_symbol_matches": [
+          "containsKey"
+        ],
+        "evidence_quality": 0.73,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMap.java",
+          "line": 189,
+          "symbol": "containsKey",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 128,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 167,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractVerifyMojo.java",
+          "line": 147,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.CachedMap; signature_or_contract_change; 10 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Object get( Object key )` to `@Override\n    public Object get(Object key)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Object get( Object key )",
+          "new_text": "@Override\n    public Object get(Object key)",
+          "path": "src/main/java/org/codehaus/plexus/util/CachedMap.java",
+          "symbols": [
+            "CachedMap",
+            "get",
+            "org.codehaus.plexus.util.CachedMap"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public Object put( Object key, Object value )",
+          "new_text": "@Override\n    public Object put(Object key, Object value)",
+          "path": "src/main/java/org/codehaus/plexus/util/CachedMap.java",
+          "symbols": [
+            "CachedMap",
+            "org.codehaus.plexus.util.CachedMap",
+            "put"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public Object remove( Object key )",
+          "new_text": "@Override\n    public Object remove(Object key)",
+          "path": "src/main/java/org/codehaus/plexus/util/CachedMap.java",
+          "symbols": [
+            "CachedMap",
+            "org.codehaus.plexus.util.CachedMap",
+            "remove"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Object get( Object key )",
+          "new_text": "@Override\n    public Object get(Object key)",
+          "hunk_header": "old declaration line 194; new 178",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/CachedMap.java"
+          ],
+          "symbols": [
+            "CachedMap",
+            "get",
+            "org.codehaus.plexus.util.CachedMap"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public Object put( Object key, Object value )",
+          "new_text": "@Override\n    public Object put(Object key, Object value)",
+          "hunk_header": "old declaration line 247; new 220",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/CachedMap.java"
+          ],
+          "symbols": [
+            "CachedMap",
+            "org.codehaus.plexus.util.CachedMap",
+            "put"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public Object remove( Object key )",
+          "new_text": "@Override\n    public Object remove(Object key)",
+          "hunk_header": "old declaration line 274; new 243",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/CachedMap.java"
+          ],
+          "symbols": [
+            "CachedMap",
+            "org.codehaus.plexus.util.CachedMap",
+            "remove"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-3c5e5363c5f1974a",
+      "title": "remove xml package for plexus-utils 4",
+      "component": "org.codehaus.plexus.util.xml.Xpp3Dom",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2023-04-02T20:07:15+02:00",
+        "end": "2023-04-04T11:57:03+02:00"
+      },
+      "risk_score": 5.25,
+      "documentation_level": 3,
+      "retrieval_score": 17.479,
+      "matched_symbols": [
+        "Xpp3Dom",
+        "addChild",
+        "getChild",
+        "getChildren",
+        "getValue",
+        "isEmpty",
+        "isNotEmpty",
+        "setValue",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Xpp3Dom",
+          "addChild",
+          "getChild",
+          "getChildren",
+          "getValue",
+          "isEmpty",
+          "isNotEmpty",
+          "setValue",
+          "toString"
+        ],
+        "contract_tokens": [
+          "Override",
+          "Xpp3Dom",
+          "codehaus",
+          "getValue",
+          "package",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "Xpp3Dom",
+          "addChild",
+          "getChild",
+          "getChildren",
+          "getValue",
+          "isEmpty",
+          "isNotEmpty",
+          "setValue",
+          "toString"
+        ],
+        "evidence_quality": 0.505,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/MavenCompilerUtils.java",
+          "line": 21,
+          "symbol": "Xpp3Dom",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/MavenCompilerUtils.java",
+          "line": 70,
+          "symbol": "Xpp3Dom",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/utils/MavenCompilerUtils.java",
+          "line": 71,
+          "symbol": "Xpp3Dom",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractVerifyMojo.java",
+          "line": 247,
+          "symbol": "getValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 105,
+          "symbol": "getValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMap.java",
+          "line": 95,
+          "symbol": "getValue",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "remove xml package for plexus-utils 4 (org.codehaus.plexus.util.xml.Xpp3Dom; removed_contract; 49 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public String toString()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public String toString()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java",
+          "symbols": [
+            "Xpp3Dom",
+            "org.codehaus.plexus.util.xml.Xpp3Dom",
+            "toString"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public boolean equals( Object obj )",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java",
+          "symbols": [
+            "Xpp3Dom",
+            "equals",
+            "org.codehaus.plexus.util.xml.Xpp3Dom"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public int hashCode()",
+          "new_text": "",
+          "path": "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java",
+          "symbols": [
+            "Xpp3Dom",
+            "hashCode",
+            "org.codehaus.plexus.util.xml.Xpp3Dom"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public String toString()",
+          "new_text": "",
+          "hunk_header": "old declaration line 630; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java"
+          ],
+          "symbols": [
+            "Xpp3Dom",
+            "org.codehaus.plexus.util.xml.Xpp3Dom",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public boolean equals( Object obj )",
+          "new_text": "",
+          "hunk_header": "old declaration line 582; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java"
+          ],
+          "symbols": [
+            "Xpp3Dom",
+            "equals",
+            "org.codehaus.plexus.util.xml.Xpp3Dom"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public int hashCode()",
+          "new_text": "",
+          "hunk_header": "old declaration line 619; new absent",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/xml/Xpp3Dom.java"
+          ],
+          "symbols": [
+            "Xpp3Dom",
+            "hashCode",
+            "org.codehaus.plexus.util.xml.Xpp3Dom"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-502ae452238d5279",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.FileUtils",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 12.273,
+      "matched_symbols": [
+        "createTempFile",
+        "extension",
+        "getExtension",
+        "getFile",
+        "toFile"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "createTempFile",
+          "extension",
+          "getExtension",
+          "getFile",
+          "toFile"
+        ],
+        "contract_tokens": [
+          "IOException",
+          "createTempFile",
+          "directory",
+          "excludes",
+          "getFile",
+          "includes",
+          "toFile"
+        ],
+        "strong_symbol_matches": [
+          "createTempFile",
+          "getExtension",
+          "getFile",
+          "toFile"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 258,
+          "symbol": "createTempFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/pgp/ReportsUtilsTest.java",
+          "line": 40,
+          "symbol": "createTempFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureUtils.java",
+          "line": 277,
+          "symbol": "getFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/pgp/SignatureUtils.java",
+          "line": 336,
+          "symbol": "getFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/pgp/ReportsUtilsTest.java",
+          "line": 64,
+          "symbol": "getFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/ValidationChecksumTest.java",
+          "line": 42,
+          "symbol": "toFile",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.FileUtils; signature_or_contract_change; 73 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public static File createTempFile( String prefix, String suffix, File parentDir )` to `public static File createTempFile(String prefix, String suffix, File parentDir)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static File createTempFile( String prefix, String suffix, File parentDir )",
+          "new_text": "public static File createTempFile(String prefix, String suffix, File parentDir)",
+          "path": "src/main/java/org/codehaus/plexus/util/FileUtils.java",
+          "symbols": [
+            "FileUtils",
+            "createTempFile",
+            "org.codehaus.plexus.util.FileUtils"
+          ]
+        },
+        {
+          "old_text": "public static File getFile( String fileName )",
+          "new_text": "public static File getFile(String fileName)",
+          "path": "src/main/java/org/codehaus/plexus/util/FileUtils.java",
+          "symbols": [
+            "FileUtils",
+            "getFile",
+            "org.codehaus.plexus.util.FileUtils"
+          ]
+        },
+        {
+          "old_text": "public static File resolveFile( final File baseFile, String filename )",
+          "new_text": "public static File resolveFile(final File baseFile, String filename)",
+          "path": "src/main/java/org/codehaus/plexus/util/FileUtils.java",
+          "symbols": [
+            "FileUtils",
+            "org.codehaus.plexus.util.FileUtils",
+            "resolveFile"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static File createTempFile( String prefix, String suffix, File parentDir )",
+          "new_text": "public static File createTempFile(String prefix, String suffix, File parentDir)",
+          "hunk_header": "old declaration line 2146; new 1848",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FileUtils.java"
+          ],
+          "symbols": [
+            "FileUtils",
+            "createTempFile",
+            "org.codehaus.plexus.util.FileUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static File getFile( String fileName )",
+          "new_text": "public static File getFile(String fileName)",
+          "hunk_header": "old declaration line 526; new 465",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FileUtils.java"
+          ],
+          "symbols": [
+            "FileUtils",
+            "getFile",
+            "org.codehaus.plexus.util.FileUtils"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static File resolveFile( final File baseFile, String filename )",
+          "new_text": "public static File resolveFile(final File baseFile, String filename)",
+          "hunk_header": "old declaration line 1256; new 1101",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/FileUtils.java"
+          ],
+          "symbols": [
+            "FileUtils",
+            "org.codehaus.plexus.util.FileUtils",
+            "resolveFile"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-dcf0a4ccd98a4d43",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.Commandline",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 5.19,
+      "matched_symbols": [
+        "execute",
+        "toString"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "execute",
+          "toString"
+        ],
+        "contract_tokens": [
+          "Collections",
+          "Deprecated",
+          "Exception",
+          "Process",
+          "argument",
+          "execute",
+          "toString"
+        ],
+        "strong_symbol_matches": [
+          "toString"
+        ],
+        "evidence_quality": 0.83,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/AbstractPGPMojo.java",
+          "line": 168,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 181,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 357,
+          "symbol": "execute",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ShowMojo.java",
+          "line": 172,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/ValidationChecksum.java",
+          "line": 158,
+          "symbol": "toString",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keyserver/PGPKeysCache.java",
+          "line": 151,
+          "symbol": "toString",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.Commandline; signature_or_contract_change; 23 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Deprecated\n    public Argument createArgument( boolean insertAtStart )` to `@Deprecated\n    public Argument createArgument(boolean insertAtStart)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Deprecated\n    public Argument createArgument( boolean insertAtStart )",
+          "new_text": "@Deprecated\n    public Argument createArgument(boolean insertAtStart)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Commandline",
+            "createArgument",
+            "org.codehaus.plexus.util.cli.Commandline"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static String quoteArgument( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    public static String quoteArgument(String argument) throws CommandLineException",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Commandline",
+            "org.codehaus.plexus.util.cli.Commandline",
+            "quoteArgument"
+          ]
+        },
+        {
+          "old_text": "@Deprecated\n    public static String toString( String[] line )",
+          "new_text": "@Deprecated\n    public static String toString(String[] line)",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Commandline.java",
+          "symbols": [
+            "Commandline",
+            "org.codehaus.plexus.util.cli.Commandline",
+            "toString"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Deprecated\n    public Argument createArgument( boolean insertAtStart )",
+          "new_text": "@Deprecated\n    public Argument createArgument(boolean insertAtStart)",
+          "hunk_header": "old declaration line 314; new 282",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Commandline",
+            "createArgument",
+            "org.codehaus.plexus.util.cli.Commandline"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static String quoteArgument( String argument )\n        throws CommandLineException",
+          "new_text": "@Deprecated\n    public static String quoteArgument(String argument) throws CommandLineException",
+          "hunk_header": "old declaration line 763; new 661",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Commandline",
+            "org.codehaus.plexus.util.cli.Commandline",
+            "quoteArgument"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Deprecated\n    public static String toString( String[] line )",
+          "new_text": "@Deprecated\n    public static String toString(String[] line)",
+          "hunk_header": "old declaration line 775; new 671",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Commandline.java"
+          ],
+          "symbols": [
+            "Commandline",
+            "org.codehaus.plexus.util.cli.Commandline",
+            "toString"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-81b660e361acf2e7",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.cli.Arg",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.96,
+      "matched_symbols": [
+        "setFile",
+        "setValue"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "setFile",
+          "setValue"
+        ],
+        "contract_tokens": [
+          "setFile",
+          "setValue"
+        ],
+        "strong_symbol_matches": [
+          "setFile",
+          "setValue"
+        ],
+        "evidence_quality": 0.57,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/org/simplify4u/plugins/TestArtifactBuilder.java",
+          "line": 72,
+          "symbol": "setFile",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/KeysMapLocationConfig.java",
+          "line": 93,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 258,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/simplify4u/plugins/keysmap/KeysMapTest.java",
+          "line": 299,
+          "symbol": "setValue",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.cli.Arg; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `void setFile( File value );` to `void setFile(File value);`.",
+      "contract_evidence": [
+        {
+          "old_text": "void setFile( File value );",
+          "new_text": "void setFile(File value);",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Arg.java",
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setFile"
+          ]
+        },
+        {
+          "old_text": "void setLine( String line );",
+          "new_text": "void setLine(String line);",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Arg.java",
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setLine"
+          ]
+        },
+        {
+          "old_text": "void setValue( String value );",
+          "new_text": "void setValue(String value);",
+          "path": "src/main/java/org/codehaus/plexus/util/cli/Arg.java",
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setValue"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "void setFile( File value );",
+          "new_text": "void setFile(File value);",
+          "hunk_header": "old declaration line 27; new 26",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Arg.java"
+          ],
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setFile"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void setLine( String line );",
+          "new_text": "void setLine(String line);",
+          "hunk_header": "old declaration line 25; new 24",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Arg.java"
+          ],
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setLine"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "void setValue( String value );",
+          "new_text": "void setValue(String value);",
+          "hunk_header": "old declaration line 23; new 22",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/cli/Arg.java"
+          ],
+          "symbols": [
+            "Arg",
+            "org.codehaus.plexus.util.cli.Arg",
+            "setValue"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-87ad7bb2c7bcb411",
+      "title": "Reformat using spotless:apply",
+      "component": "org.codehaus.plexus.util.MatchPattern",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2023-05-22T17:11:31+02:00",
+        "end": "2023-05-22T17:11:31+02:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.694,
+      "matched_symbols": [
+        "startsWith"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "startsWith"
+        ],
+        "contract_tokens": [
+          "startsWith"
+        ],
+        "strong_symbol_matches": [
+          "startsWith"
+        ],
+        "evidence_quality": 0.75,
+        "quality_tier": "high"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 117,
+          "symbol": "startsWith",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 123,
+          "symbol": "startsWith",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/simplify4u/plugins/keysmap/ArtifactPattern.java",
+          "line": 150,
+          "symbol": "startsWith",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "Reformat using spotless:apply (org.codehaus.plexus.util.MatchPattern; signature_or_contract_change; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public boolean matchPath( String str, boolean isCaseSensitive )` to `public boolean matchPath(String str, boolean isCaseSensitive)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean matchPath( String str, boolean isCaseSensitive )",
+          "new_text": "public boolean matchPath(String str, boolean isCaseSensitive)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPattern.java",
+          "symbols": [
+            "MatchPattern",
+            "matchPath",
+            "org.codehaus.plexus.util.MatchPattern"
+          ]
+        },
+        {
+          "old_text": "public boolean matchPatternStart( String str, boolean isCaseSensitive )",
+          "new_text": "public boolean matchPatternStart(String str, boolean isCaseSensitive)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPattern.java",
+          "symbols": [
+            "MatchPattern",
+            "matchPatternStart",
+            "org.codehaus.plexus.util.MatchPattern"
+          ]
+        },
+        {
+          "old_text": "public boolean startsWith( String string )",
+          "new_text": "public boolean startsWith(String string)",
+          "path": "src/main/java/org/codehaus/plexus/util/MatchPattern.java",
+          "symbols": [
+            "MatchPattern",
+            "org.codehaus.plexus.util.MatchPattern",
+            "startsWith"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean matchPath( String str, boolean isCaseSensitive )",
+          "new_text": "public boolean matchPath(String str, boolean isCaseSensitive)",
+          "hunk_header": "old declaration line 63; new 61",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPattern.java"
+          ],
+          "symbols": [
+            "MatchPattern",
+            "matchPath",
+            "org.codehaus.plexus.util.MatchPattern"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean matchPatternStart( String str, boolean isCaseSensitive )",
+          "new_text": "public boolean matchPatternStart(String str, boolean isCaseSensitive)",
+          "hunk_header": "old declaration line 87; new 77",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPattern.java"
+          ],
+          "symbols": [
+            "MatchPattern",
+            "matchPatternStart",
+            "org.codehaus.plexus.util.MatchPattern"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean startsWith( String string )",
+          "new_text": "public boolean startsWith(String string)",
+          "hunk_header": "old declaration line 114; new 98",
+          "paths": [
+            "src/main/java/org/codehaus/plexus/util/MatchPattern.java"
+          ],
+          "symbols": [
+            "MatchPattern",
+            "org.codehaus.plexus.util.MatchPattern",
+            "startsWith"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/27733a8c7a5649b55031/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/cd5bb39f43e4570b875027073da3d4e43349ead1/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/cd5bb39f43e4570b875027073da3d4e43349ead1/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/cd5bb39f43e4570b875027073da3d4e43349ead1/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "org.codehaus.plexus",
+    "dependencyArtifactID": "plexus-utils",
+    "previousVersion": "3.5.1",
+    "newVersion": "4.0.0"
+  }
+}

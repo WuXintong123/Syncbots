@@ -1,5 +1,0 @@
-The fix looks correct. Here's what changed and why:
-
-**Problem:** The LLVM commit `b4ded99a4a34` added `virtual ~SymbolTableCollection() = default;` to the `SymbolTableCollection` class. This suppresses the implicit move constructor/assignment operator, and the class already had a deleted copy (due to `DenseMap<..., unique_ptr<...>>` member). This broke `tables = SymbolTableCollection()` at line 53 of `FIRRTLReductions.cpp`.
-
-**Fix:** Changed the `SymbolTableCollection tables` member to `std::optional<SymbolTableCollection> tables{std::in_place}`, and replaced the copy assignment in `clear()` with `tables.emplace()` which destroys the old object and constructs a new one in-place. Updated the two usage sites to dereference through the optional (`tables->` and `*tables`).

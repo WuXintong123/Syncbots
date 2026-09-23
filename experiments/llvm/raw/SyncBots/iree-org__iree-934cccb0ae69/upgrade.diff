@@ -1,0 +1,26 @@
+diff --git a/compiler/src/iree/compiler/Codegen/Interfaces/BufferizationInterfaces.cpp b/compiler/src/iree/compiler/Codegen/Interfaces/BufferizationInterfaces.cpp
+index ee5f80077e..5e53e8f1fe 100644
+--- a/compiler/src/iree/compiler/Codegen/Interfaces/BufferizationInterfaces.cpp
++++ b/compiler/src/iree/compiler/Codegen/Interfaces/BufferizationInterfaces.cpp
+@@ -172,8 +172,8 @@ struct DispatchTensorStoreOpInterface
+ 
+     // If everything bufferized inplace, no copy is needed. We wrote to the
+     // target buffer already. The copy folds away in that case.
+-    if (failed(options.createMemCpy(rewriter, storeOp->getLoc(), srcMemref,
+-                                    target))) {
++    if (failed(options.memCpyFn(rewriter, storeOp->getLoc(), srcMemref,
++                                target))) {
+       return failure();
+     }
+ 
+@@ -245,8 +245,8 @@ struct StoreToBufferOpInterface
+ 
+     // If everything bufferized inplace, no copy is needed. We wrote to the
+     // target buffer already. The copy folds away in that case.
+-    if (failed(options.createMemCpy(rewriter, storeOp.getLoc(), srcMemref,
+-                                    storeOp.getBuffer()))) {
++    if (failed(options.memCpyFn(rewriter, storeOp.getLoc(), srcMemref,
++                                storeOp.getBuffer()))) {
+       return failure();
+     }
+ 

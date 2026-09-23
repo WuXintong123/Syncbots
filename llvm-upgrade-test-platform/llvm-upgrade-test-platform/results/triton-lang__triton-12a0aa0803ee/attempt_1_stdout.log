@@ -1,8 +1,0 @@
-The fixes are straightforward. Both call sites were using the string `amdTargetTriple` where an `llvm::Triple` object is now required. Since `triple` (an `llvm::Triple`) was already constructed from `amdTargetTriple` in both lambda scopes, I changed the calls to pass `triple` instead:
-
-1. **Line 409**: `createMCRegInfo(amdTargetTriple)` → `createMCRegInfo(triple)`
-2. **Line 411**: `createMCAsmInfo(*mri, amdTargetTriple, mcOptions)` → `createMCAsmInfo(*mri, triple, mcOptions)`
-3. **Line 413**: `createMCSubtargetInfo(amdTargetTriple, arch, features)` → `createMCSubtargetInfo(triple, arch, features)`
-4. **Line 462**: `createMCSubtargetInfo(amdTargetTriple, arch, "")` → `createMCSubtargetInfo(triple, arch, "")`
-
-The LLVM API deprecated the `StringRef` overloads of these functions in favor of overloads accepting `const Triple &` directly.

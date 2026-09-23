@@ -1,0 +1,89 @@
+{
+  "instance_id": "iree-org__iree-2bf97add9363",
+  "repo": "iree-org/iree",
+  "commit_hash": "2bf97add9363abe13fd6f69a30d86e47e38f559d",
+  "parent_commit": "83b0606c88a09403cf64824a05c8a0fef231758d",
+  "llvm_hash_before": "0f3ca6bb9ca514518c55fc02855a6083312ddfe2",
+  "llvm_hash_after": "180409dc67570ef26b99d8a4dc7d1df6734152bc",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 5,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "build_budget_exhausted",
+  "validation_budget": {
+    "reason": "build_budget_exhausted",
+    "validation_budget_stop_reason": "build_budget_exhausted",
+    "validation_budget_kind": "build",
+    "validation_budget_command": "/bin/bash -lc 'set -o pipefail\ncmake --build build --target iree-test-deps 2>&1 | tee /tmp/iree-llvm-upgrade-test-deps-2.log'",
+    "validation_budget_attempt": 4,
+    "validation_budget_limit": 3,
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 4,
+    "build_attempts": 3,
+    "test_attempts": 1,
+    "test_exemptions": 0,
+    "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-2bf97add9363/validation_events.jsonl",
+    "wrapper_build_attempts": 4
+  },
+  "validation_events_path": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-2bf97add9363/validation_events.jsonl",
+  "max_builds": 3,
+  "build_attempts": 3,
+  "max_validations": 4,
+  "validation_attempts": 4,
+  "test_attempts": 1,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "pass",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": true,
+  "changed_files": [
+    "compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir",
+    "compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir",
+    "tests/compiler_driver/preprocessing_flags.mlir",
+    "third_party/llvm-project"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/iree-org__iree/three-way-mcp-v3/category3/iree-org__iree-2bf97add9363",
+  "diff_stat": {
+    "total": {
+      "insertions": 13,
+      "deletions": 9,
+      "files_changed": 3
+    },
+    "files": {
+      "compiler/src/iree/compiler/Codegen/Common/GPU/test/gpu_distribute_shared_memory.mlir": {
+        "insertions": 7,
+        "deletions": 5
+      },
+      "compiler/src/iree/compiler/Codegen/SPIRV/test/lowering_matmul_fusion.mlir": {
+        "insertions": 5,
+        "deletions": 3
+      },
+      "tests/compiler_driver/preprocessing_flags.mlir": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "",
+  "start_time": "2026-09-17T06:37:29.724540+08:00",
+  "end_time": "2026-09-17T07:09:56.098892+08:00",
+  "duration_sec": 1946.37
+}

@@ -1,0 +1,51 @@
+diff --git a/src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java b/src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java
+index 8a049c7..fd3ee79 100644
+--- a/src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java
++++ b/src/main/java/com/premiumminds/wicket/crudifier/form/elements/ListControlGroups.java
+@@ -34,13 +34,14 @@ import java.util.LinkedHashSet;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
+-import javax.validation.Validator;
+-import javax.validation.constraints.NotBlank;
+-import javax.validation.constraints.NotEmpty;
+-import javax.validation.constraints.NotNull;
+-import javax.validation.metadata.BeanDescriptor;
+-import javax.validation.metadata.ConstraintDescriptor;
+-import javax.validation.metadata.ElementDescriptor;
++import jakarta.validation.Validator;
++import jakarta.validation.Validation;
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.NotEmpty;
++import jakarta.validation.constraints.NotNull;
++import jakarta.validation.metadata.BeanDescriptor;
++import jakarta.validation.metadata.ConstraintDescriptor;
++import jakarta.validation.metadata.ElementDescriptor;
+ 
+ import com.premiumminds.webapp.wicket.validators.HibernateValidatorProperty;
+ import com.premiumminds.wicket.crudifier.IObjectRenderer;
+@@ -118,7 +119,7 @@ public abstract class ListControlGroups<T> extends Panel {
+ 
+ 		Set<String> properties = getPropertiesByOrder(modelClass);
+ 
+-		Validator validator = HibernateValidatorProperty.validatorFactory.getValidator();
++		Validator validator = getValidatorReflectively();
+ 		BeanDescriptor constraintDescriptors = validator.getConstraintsForClass(modelClass);
+ 		for(String property : properties){
+ 			PropertyDescriptor descriptor;
+@@ -250,5 +251,15 @@ public abstract class ListControlGroups<T> extends Panel {
+ 	
+ 	public Map<Class<?>, ControlGroupProvider<? extends AbstractControlGroup<?>>> getControlGroupProviders(){
+ 		return this.controlGroupProviders;
++	
++	private static Validator getValidatorReflectively() {
++		try {
++			Object validatorFactory = Validation.class.getMethod("buildDefaultValidatorFactory").invoke(null);
++			return (Validator) validatorFactory.getClass().getMethod("getValidator").invoke(validatorFactory);
++		} catch (Exception e) {
++			throw new RuntimeException(e);
++		}
++	}
++
+ 	}
+ }

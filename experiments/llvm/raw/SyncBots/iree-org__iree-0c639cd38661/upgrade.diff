@@ -1,0 +1,148 @@
+diff --git a/compiler/src/iree/compiler/Dialect/Util/Transforms/test/optimize_int_arithmetic.mlir b/compiler/src/iree/compiler/Dialect/Util/Transforms/test/optimize_int_arithmetic.mlir
+index fa4ecacd2a..3209153878 100644
+--- a/compiler/src/iree/compiler/Dialect/Util/Transforms/test/optimize_int_arithmetic.mlir
++++ b/compiler/src/iree/compiler/Dialect/Util/Transforms/test/optimize_int_arithmetic.mlir
+@@ -137,7 +137,7 @@ util.func @to_unsigned_ceildivsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+   %0 = util.assume.int %arg0<umin=10, umax=100> : i64
+   // One greater than the signed maximum.
+   %1 = util.assume.int %arg1<umin=10, umax=9223372036854775808> : i64
+-  // CHECK: ceildivui
++  // CHECK: arith.constant 1
+   // CHECK: ceildivsi
+   // CHECK: ceildivsi
+   %2 = arith.ceildivsi %0, %0 : i64
+@@ -152,7 +152,7 @@ util.func @to_unsigned_divsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+   %0 = util.assume.int %arg0<umin=10, umax=100> : i64
+   // One greater than the signed maximum.
+   %1 = util.assume.int %arg1<umin=10, umax=9223372036854775808> : i64
+-  // CHECK: divui
++  // CHECK: arith.constant 1
+   // CHECK: divsi
+   // CHECK: divsi
+   %2 = arith.divsi %0, %0 : i64
+@@ -167,7 +167,7 @@ util.func @to_unsigned_floordivsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+   %0 = util.assume.int %arg0<umin=10, umax=100> : i64
+   // One greater than the signed maximum.
+   %1 = util.assume.int %arg1<umin=10, umax=9223372036854775808> : i64
+-  // CHECK: divui
++  // CHECK: arith.constant 1
+   // CHECK: divsi
+   // CHECK: divsi
+   %2 = arith.floordivsi %0, %0 : i64
+@@ -195,7 +195,7 @@ util.func @to_unsigned_remsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+   %0 = util.assume.int %arg0<umin=10, umax=100> : i64
+   // One greater than the signed maximum.
+   %1 = util.assume.int %arg1<umin=10, umax=9223372036854775808> : i64
+-  // CHECK: remui
++  // CHECK: arith.constant 0
+   // CHECK: remsi
+   // CHECK: remsi
+   %2 = arith.remsi %0, %0 : i64
+@@ -204,6 +204,22 @@ util.func @to_unsigned_remsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+   util.return %2, %3, %4 : i64, i64, i64
+ }
+ 
++// -----
++// CHECK-LABEL: @to_unsigned_distinct_operands
++util.func @to_unsigned_distinct_operands(%arg0 : i64, %arg1 : i64) -> i64, i64, i64, i64 {
++  %0 = util.assume.int %arg0<umin=10, umax=100> : i64
++  %1 = util.assume.int %arg1<umin=10, umax=100> : i64
++  // CHECK: arith.ceildivui
++  %2 = arith.ceildivsi %0, %1 : i64
++  // CHECK: arith.divui
++  %3 = arith.divsi %0, %1 : i64
++  // CHECK: arith.divui
++  %4 = arith.floordivsi %0, %1 : i64
++  // CHECK: arith.remui
++  %5 = arith.remsi %0, %1 : i64
++  util.return %2, %3, %4, %5 : i64, i64, i64, i64
++}
++
+ // -----
+ // CHECK-LABEL: @to_unsigned_minsi
+ util.func @to_unsigned_minsi(%arg0 : i64, %arg1 : i64) -> i64, i64, i64 {
+@@ -287,10 +303,10 @@ util.func @index_cast_i64_to_index_addi_multiuse(%arg0 : index, %arg1 : index) -
+ // -----
+ // CHECK-LABEL: @index_cast_i64_to_index_ceildivsi
+ util.func @index_cast_i64_to_index_ceildivsi(%arg0 : index, %arg1 : index) -> index {
+-  // CHECK: %[[ASSUME:.*]] = util.assume.int
++  // CHECK: %[[ONE:.*]] = arith.constant 1 : index
++  // CHECK: util.return %[[ONE]]
+   %0 = util.assume.int %arg0<umin=10, umax=100> : index
+   %1 = arith.index_cast %0 : index to i64
+-  // CHECK: arith.ceildivui %[[ASSUME]], %[[ASSUME]] : index
+   %2 = arith.ceildivsi %1, %1 : i64
+   %3 = arith.index_cast %2 : i64 to index
+   util.return %3 : index
+@@ -299,10 +315,10 @@ util.func @index_cast_i64_to_index_ceildivsi(%arg0 : index, %arg1 : index) -> in
+ // -----
+ // CHECK-LABEL: @index_cast_i64_to_index_floordivsi
+ util.func @index_cast_i64_to_index_floordivsi(%arg0 : index, %arg1 : index) -> index {
+-  // CHECK: %[[ASSUME:.*]] = util.assume.int
++  // CHECK: %[[ONE:.*]] = arith.constant 1 : index
++  // CHECK: util.return %[[ONE]]
+   %0 = util.assume.int %arg0<umin=10, umax=100> : index
+   %1 = arith.index_cast %0 : index to i64
+-  // CHECK: arith.divui %[[ASSUME]], %[[ASSUME]] : index
+   %2 = arith.floordivsi %1, %1 : i64
+   %3 = arith.index_cast %2 : i64 to index
+   util.return %3 : index
+@@ -349,10 +365,10 @@ util.func @index_cast_i64_to_index_muli(%arg0 : index, %arg1 : index) -> index {
+ // -----
+ // CHECK-LABEL: @index_cast_i64_to_index_remsi
+ util.func @index_cast_i64_to_index_remsi(%arg0 : index, %arg1 : index) -> index {
+-  // CHECK: %[[ASSUME:.*]] = util.assume.int
++  // CHECK: %[[ZERO:.*]] = arith.constant 0 : index
++  // CHECK: util.return %[[ZERO]]
+   %0 = util.assume.int %arg0<umin=10, umax=100> : index
+   %1 = arith.index_cast %0 : index to i64
+-  // CHECK: arith.remui %[[ASSUME]], %[[ASSUME]] : index
+   %2 = arith.remsi %1, %1 : i64
+   %3 = arith.index_cast %2 : i64 to index
+   util.return %3 : index
+@@ -401,15 +417,43 @@ util.func @index_unsigned_overflow_signed(%arg0 : index) -> index {
+ // -----
+ // CHECK-LABEL: @index_cast_i64_to_index_remsi
+ util.func @index_cast_i64_to_index_remsi(%arg0 : index, %arg1 : index) -> index {
+-  // CHECK: %[[ASSUME:.*]] = util.assume.int
++  // CHECK: %[[ZERO:.*]] = arith.constant 0 : index
++  // CHECK: util.return %[[ZERO]]
+   %0 = util.assume.int %arg0<umin=10, umax=100> : index
+   %1 = arith.index_cast %0 : index to i64
+-  // CHECK: arith.remui %[[ASSUME]], %[[ASSUME]] : index
+   %2 = arith.remsi %1, %1 : i64
+   %3 = arith.index_cast %2 : i64 to index
+   util.return %3 : index
+ }
+ 
++// -----
++// CHECK-LABEL: @index_cast_i64_to_index_distinct_operands
++util.func @index_cast_i64_to_index_distinct_operands(%arg0 : index, %arg1 : index) -> index, index, index, index, index {
++  // CHECK: %[[LHS:.*]] = util.assume.int
++  %0 = util.assume.int %arg0<umin=10, umax=100> : index
++  // CHECK: %[[RHS:.*]] = util.assume.int
++  %1 = util.assume.int %arg1<umin=10, umax=100> : index
++  %2 = arith.index_cast %0 : index to i64
++  %3 = arith.index_cast %1 : index to i64
++  // CHECK: %[[CEILDIV:.*]] = arith.ceildivui %[[LHS]], %[[RHS]] : index
++  %4 = arith.ceildivsi %2, %3 : i64
++  %5 = arith.index_cast %4 : i64 to index
++  // CHECK: %[[DIV:.*]] = arith.divui %[[LHS]], %[[RHS]] : index
++  %6 = arith.floordivsi %2, %3 : i64
++  %7 = arith.index_cast %6 : i64 to index
++  // CHECK: %[[MAX:.*]] = arith.maxui %[[LHS]], %[[RHS]] : index
++  %8 = arith.maxsi %2, %3 : i64
++  %9 = arith.index_cast %8 : i64 to index
++  // CHECK: %[[MIN:.*]] = arith.minui %[[LHS]], %[[RHS]] : index
++  %10 = arith.minsi %2, %3 : i64
++  %11 = arith.index_cast %10 : i64 to index
++  // CHECK: %[[REM:.*]] = arith.remui %[[LHS]], %[[RHS]] : index
++  %12 = arith.remsi %2, %3 : i64
++  %13 = arith.index_cast %12 : i64 to index
++  // CHECK: util.return %[[CEILDIV]], %[[DIV]], %[[MAX]], %[[MIN]], %[[REM]]
++  util.return %5, %7, %9, %11, %13 : index, index, index, index, index
++}
++
+ // -----
+ // Truncate of an index cast can be folded into the index cast.
+ // CHECK-LABEL: @elide_trunc_of_index_castui

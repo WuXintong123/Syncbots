@@ -1,0 +1,593 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2019-08-02T11:04:14+00:00",
+    "until": "2020-10-12T14:05:32+00:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 1057,
+    "repository_components": [],
+    "candidate_cards": 3,
+    "generic_symbol_filtered": 0,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 0,
+    "selected_cards": 3,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 3,
+      "symbol_use": 0,
+      "unverified": 0
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 3,
+    "delivered_cards": 3,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-c8e84262808748a3",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.PostConstruct",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.7,
+      "matched_symbols": [
+        "PostConstruct"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PostConstruct"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "PostConstruct"
+        ],
+        "evidence_quality": 0.585,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.PostConstruct; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/PostConstruct.java",
+          "symbols": [
+            "PostConstruct",
+            "jakarta.annotation.PostConstruct",
+            "javax.annotation.PostConstruct"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/PostConstruct.java"
+          ],
+          "symbols": [
+            "PostConstruct",
+            "jakarta.annotation.PostConstruct",
+            "javax.annotation.PostConstruct"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-735ebfb5f3d8980e",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.Resource",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.592,
+      "matched_symbols": [
+        "Resource"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Resource"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.535,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.Resource; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/Resource.java",
+          "symbols": [
+            "Resource",
+            "jakarta.annotation.Resource",
+            "javax.annotation.Resource"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/Resource.java"
+          ],
+          "symbols": [
+            "Resource",
+            "jakarta.annotation.Resource",
+            "javax.annotation.Resource"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b455c173d24d8e49",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.Priority",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.592,
+      "matched_symbols": [
+        "Priority"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Priority"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.535,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.Priority; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/Priority.java",
+          "symbols": [
+            "Priority",
+            "jakarta.annotation.Priority",
+            "javax.annotation.Priority"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/Priority.java"
+          ],
+          "symbols": [
+            "Priority",
+            "jakarta.annotation.Priority",
+            "javax.annotation.Priority"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-c8e84262808748a3",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.PostConstruct",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.7,
+      "matched_symbols": [
+        "PostConstruct"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "PostConstruct"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [
+          "PostConstruct"
+        ],
+        "evidence_quality": 0.585,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.PostConstruct; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/PostConstruct.java",
+          "symbols": [
+            "PostConstruct",
+            "jakarta.annotation.PostConstruct",
+            "javax.annotation.PostConstruct"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/PostConstruct.java"
+          ],
+          "symbols": [
+            "PostConstruct",
+            "jakarta.annotation.PostConstruct",
+            "javax.annotation.PostConstruct"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-735ebfb5f3d8980e",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.Resource",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.592,
+      "matched_symbols": [
+        "Resource"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Resource"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.535,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.Resource; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/Resource.java",
+          "symbols": [
+            "Resource",
+            "jakarta.annotation.Resource",
+            "javax.annotation.Resource"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/Resource.java"
+          ],
+          "symbols": [
+            "Resource",
+            "jakarta.annotation.Resource",
+            "javax.annotation.Resource"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b455c173d24d8e49",
+      "title": "Rename package from javax to jakarta (#63)",
+      "component": "javax.annotation.Priority",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2020-01-11T00:13:00+01:00",
+        "end": "2020-01-11T00:13:00+01:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 3,
+      "retrieval_score": 2.592,
+      "matched_symbols": [
+        "Priority"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "Priority"
+        ],
+        "contract_tokens": [
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.535,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/ActivatableTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/BypassTestInterceptor.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java",
+          "line": 1,
+          "symbol": "package",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "Rename package from javax to jakarta (#63) (javax.annotation.Priority; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `package javax.annotation;` to `package jakarta.annotation;`.",
+      "contract_evidence": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "path": "api/src/main/java/jakarta/annotation/Priority.java",
+          "symbols": [
+            "Priority",
+            "jakarta.annotation.Priority",
+            "javax.annotation.Priority"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "package javax.annotation;",
+          "new_text": "package jakarta.annotation;",
+          "hunk_header": "old declaration line 1; new 1",
+          "paths": [
+            "api/src/main/java/jakarta/annotation/Priority.java"
+          ],
+          "symbols": [
+            "Priority",
+            "jakarta.annotation.Priority",
+            "javax.annotation.Priority"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/c7a3b15652d5274d1728/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "jakarta.annotation",
+    "dependencyArtifactID": "jakarta.annotation-api",
+    "previousVersion": "1.3.5",
+    "newVersion": "2.0.0"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "instance_id": "triton-lang__triton-6ca2dda9bdd3",
+  "repo": "triton-lang/triton",
+  "commit_hash": "6ca2dda9bdd331d007d6fab342db5a85f9b23c7d",
+  "parent_commit": "83fbc0e2fcc7b1f3082deeb011abf3d5468e39a4",
+  "llvm_hash_before": "570885128351868c1308bb22e8ca351d318bc4a1",
+  "llvm_hash_after": "bc773632355b3cebde350b0341624e88be40b744",
+  "tool": "codex",
+  "test_category": "category3",
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": true,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 14,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "wall_clock_timeout",
+  "validation_budget": {
+    "reason": "wall_clock_timeout",
+    "max_builds": 3,
+    "max_validations": 4,
+    "validation_attempts": 2,
+    "build_attempts": 0,
+    "test_attempts": 2,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 3,
+  "build_attempts": 0,
+  "max_validations": 4,
+  "validation_attempts": 2,
+  "test_attempts": 2,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 2,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "bin/CMakeLists.txt",
+    "cmake/llvm-hash.txt",
+    "lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp",
+    "lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp",
+    "lib/Dialect/TritonGPU/IR/Ops.cpp",
+    "lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp",
+    "python/src/ir.cc",
+    "python/src/llvm.cc",
+    "third_party/amd/include/TritonAMDGPUToLLVM/Passes.h",
+    "third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp",
+    "third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp",
+    "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category3-full-priority-api1-iree-api2-circt-triton-20260916-224914/triton-lang__triton/three-way-mcp-v3/category3/triton-lang__triton-6ca2dda9bdd3",
+  "diff_stat": {
+    "total": {
+      "insertions": 53,
+      "deletions": 25,
+      "files_changed": 12
+    },
+    "files": {
+      "bin/CMakeLists.txt": {
+        "insertions": 4,
+        "deletions": 0
+      },
+      "cmake/llvm-hash.txt": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Dialect/Triton/Transforms/RewriteTensorDescriptorToPointer.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Dialect/Triton/Transforms/RewriteTensorPointer.cpp": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "lib/Dialect/TritonGPU/IR/Ops.cpp": {
+        "insertions": 13,
+        "deletions": 0
+      },
+      "lib/Dialect/TritonGPU/Transforms/Pipeliner/SoftwarePipeliner.cpp": {
+        "insertions": 2,
+        "deletions": 2
+      },
+      "python/src/ir.cc": {
+        "insertions": 15,
+        "deletions": 15
+      },
+      "python/src/llvm.cc": {
+        "insertions": 1,
+        "deletions": 1
+      },
+      "third_party/amd/include/TritonAMDGPUToLLVM/Passes.h": {
+        "insertions": 1,
+        "deletions": 0
+      },
+      "third_party/amd/lib/Dialect/TritonAMDGPU/IR/Dialect.cpp": {
+        "insertions": 6,
+        "deletions": 0
+      },
+      "third_party/amd/lib/TritonAMDGPUToLLVM/AtomicRMWOpsEmitter.cpp": {
+        "insertions": 4,
+        "deletions": 2
+      },
+      "third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/Utility.cpp": {
+        "insertions": 4,
+        "deletions": 2
+      }
+    }
+  },
+  "error_message": "+ FileCheck --dump-input-context=20 external/repos/triton/test/Conversion/tritongpu_to_ptx_mmav3.mlir\n+ llc -mtriple nvptx64-nvidia-cuda -mcpu=sm_90 -mattr=+ptx83\nexternal/repos/triton/test/Conversion/tritongpu_to_ptx_mmav3.mlir:60:12: error: CHECK: expected string not found in input\n // CHECK: setp.eq.s32 [[L0_OFF:%.*]], [[L0_VAL]], 0;\n           ^\n<stdin>:139:26: note: scanning from here\n...\n+ FileCheck external/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir\n+ external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/bin/triton-opt external/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir -split-input-file '--allocate-shared-memory-nv=compute-capability=90 ptx-version=81' '--convert-triton-gpu-to-llvm=compute-capability=90 ptx-version=81'\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:318:20: error: CHECK-COUNT: expected string not found in input (1 out of 8)\n // CHECK-COUNT-8: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}\n                   ^\n<stdin>:20337:55: note: scanning from here\n...\n llvm.func @distribute_to_shared_st_matrix_local_store(%arg0: !llvm.struct<(f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16)>, %arg1: !llvm.ptr<1>, %arg2: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 128>} {\n                                                      ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:350:20: error: CHECK-COUNT: expected string not found in input (1 out of 2)\n // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}\n                   ^\n<stdin>:20828:53: note: scanning from here\n...\n llvm.func @linear_to_swizzled_st_matrix_local_store(%arg0: !llvm.struct<(f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16)>, %arg1: !llvm.ptr<1>, %arg2: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 128>} {\n                                                    ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:372:20: error: CHECK-COUNT: expected string not found in input (1 out of 2)\n // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}\n                   ^\n<stdin>:20957:53: note: scanning from here\n...\n llvm.func @linear_to_swizzled_st_matrix_local_store(%arg0: !llvm.struct<(f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16)>, %arg1: !llvm.ptr<1>, %arg2: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 128>} {\n                                                    ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:388:20: error: CHECK: expected string not found in input\n // CHECK-COUNT-1: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>} :\n                   ^\n<stdin>:21115:60: note: scanning from here\n...\n nvvm.stmatrix %50, %60, %70 {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>} : !llvm.ptr<3>, i32, i32\n                                         ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:404:20: error: CHECK-COUNT: expected string not found in input (1 out of 2)\n // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<row>}\n                   ^\n<stdin>:21195:58: note: scanning from here\n...\n nvvm.stmatrix %59, %63, %67, %71, %75 {eltType = #nvvm.ld_st_matrix_elt_type<b16>, layout = #nvvm.mma_layout<row>, shape = #nvvm.ld_st_matrix_shape<m = 8, n = 8>} : !llvm.ptr<3>, i32, i32, i32, i32\n ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:421:20: error: CHECK-COUNT: expected string not found in input (1 out of 2)\n // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}\n                   ^\n<stdin>:21300:59: note: scanning from here\n...\n llvm.func @linear_to_swizzled_st_matrix_trans_local_store(%arg0: !llvm.struct<(f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16, f16)>, %arg1: !llvm.ptr<1>, %arg2: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 128>} {\n                                                          ^\nexternal/repos/triton/test/Conversion/tritongpu_to_llvm_hopper.mlir:443:20: error: CHECK-COUNT: expected string not found in input (1 out of 2)\n // CHECK-COUNT-2: nvvm.stmatrix %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}}, %{{.*}} {layout = #nvvm.mma_layout<col>}\n                   ^\n<stdin>:21435:59: note: scanning from here\n...\n  Failed:   2 (1.02%)\nFAILED: [code=1] test/CMakeFiles/check-triton-lit-tests external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test/CMakeFiles/check-triton-lit-tests \ncd external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test && ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/python ${SYNCBOTS_WORKSPACE}/miniconda3/envs/llvm-upgrade-triton/bin/lit -Dfilecheck=external/repos/triton/.llvm-project/build/./lib/../bin/FileCheck -sv external/repos/triton/build/cmake.linux-x86_64-cpython-3.11/test\nninja: build stopped: subcommand failed.\n...\n\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. \n********************\nFailed Tests (2):\n  TRITON :: Conversion/tritongpu_to_llvm_hopper.mlir\n  TRITON :: Conversion/tritongpu_to_ptx_mmav3.mlir\n\n\nTesting Time",
+  "start_time": "2026-09-17T12:34:25.880301+08:00",
+  "end_time": "2026-09-17T14:06:18.270728+08:00",
+  "duration_sec": 5512.39
+}

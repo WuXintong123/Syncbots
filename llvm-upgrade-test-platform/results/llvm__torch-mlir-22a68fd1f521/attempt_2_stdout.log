@@ -1,3 +1,0 @@
-Good. The fix ensures the `tosa.const_shape` ops are created in deterministic order (start before size), which matches the CHECK expectations in the test.
-
-The root cause: C++ function argument evaluation order is unspecified. When `getTosaConstShape` calls were inlined as arguments to `rewriter.create<tosa::SliceOp>()`, the compiler could evaluate the `sizeSlice` const_shape before the `startSlice` const_shape, producing them in reverse order in the IR. This caused the FileCheck pattern at line 2382 to fail because it expected `dense<[2, 4, 3]>` (size) to appear AFTER `dense<0>` (start), but the actual output had them in the opposite order.

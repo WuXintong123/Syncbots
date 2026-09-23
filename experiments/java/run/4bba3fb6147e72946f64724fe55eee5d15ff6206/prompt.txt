@@ -1,0 +1,61 @@
+FIRST ACTION: invoke this exact MCP CLIENT command and read the returned migration cards.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/codex_kb_runner/mcp_client.py --server ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_mcp.py --context ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/migration-context.json --audit ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/knowledge-calls.jsonl
+The client sends initialize and tools/call(get_migration_context) to the real MCP server. Do not run the --server script on its own: that delivers no cards. Only strongly diagnostic-related cards are returned. An empty MCP result is valid; do not request unrelated cards merely to obtain a nonempty response.
+
+Repair this Java repository after the pinned dependency upgrade.
+Versions: {"dependencyGroupID": "jakarta.annotation", "dependencyArtifactID": "jakarta.annotation-api", "previousVersion": "1.3.5", "newVersion": "2.0.0"}
+Use the supplied get_migration_context MCP tool before editing and after independent
+build failures. This is the SyncBots upstream evidence/retrieval workflow adapted to Java.
+Inspect downstream uses, verify exact target declarations, make minimal compatibility
+edits preserving behavior. The host handles validation between repair rounds.
+Read the actual source before editing. Use real file edits (the patch tool or Python
+file replacement). Writing a patch file or printing "patch applied" is not an edit.
+Do not pass the patch tool's special format to the system patch program. Verify the
+actual source diff before validation. Never simulate a tool or a successful result.
+Migration cards are hypotheses, not proof. Never delete behavior because an API vanished.
+Exact upstream source is available at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/c7a3b15652d5274d1728/new-source and declarations at
+${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/c7a3b15652d5274d1728/new-api.txt. Old declarations are at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/c7a3b15652d5274d1728/old-api.txt.
+Only inspect/edit this checkout and these upstream source/API files. Do not inspect
+historical downstream commits, other experiments, vendor results, answer patches,
+home configuration, credentials, knowledge construction code or validation implementation.
+Do not change dependency versions, POMs, build settings, or remove/disable tests.
+Do not reintroduce removed upstream types in dependency-owned namespaces or vendor
+old upstream declarations to make compilation pass. Do not commit or stage changes.
+The host schedules TWO repair rounds around ONE intermediate build.
+You only inspect, retrieve evidence and edit source. NEVER compile or run tests yourself.
+Do not invoke Maven, wrappers, javac, or any validation helper.
+Round 1 uses the initial errors; round 2 receives the actual intermediate build failure.
+After round 2 the platform validates the delivered snapshot once, without returning feedback.
+Requests and model output have no explicit cap. Do not call other agents or use external search/network.
+INITIAL DIAGNOSTIC:
+[ERROR] COMPILATION ERROR : 
+[ERROR] cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java:[6,24] package javax.annotation does not exist
+[ERROR] cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java:[27,2] cannot find symbol
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project cdi-test-api: Compilation failure: Compilation failure: 
+[ERROR] cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java:[6,24] package javax.annotation does not exist
+[ERROR] cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java:[27,2] cannot find symbol
+[ERROR]   symbol: class Priority
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :cdi-test-api
+
+INITIAL FAILING FILES (read their complete contents before editing):
+- cdi-test-api/src/main/java/de/hilling/junit/cdi/annotations/GlobalTestImplementation.java
+Full initial file copies and diagnostics are also supplied at ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/initial-input. You may read these files; edit only the checkout.
+
+MCP ACCESS FOR THIS RUNTIME: invoke the real read-only MCP service with the shell command below. Do not attempt native discovery or simulate its response. Execute it before editing; after failures append --query followed by the quoted diagnostic. This command is an explicitly allowed read-only host tool.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/codex_kb_runner/mcp_client.py --server ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_mcp.py --context ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/migration-context.json --audit ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/knowledge-calls.jsonl
+
+SOURCE EDIT HELPER: this explicitly allowed host tool immediately updates actual Java files.
+Pass a JSON list on stdin: [{"path":"relative/path/File.java","old":"exact existing text","new":"replacement text"}]. Each old text must match exactly once. Read the source first.
+${SYNCBOTS_WORKSPACE}/miniconda3/envs/pytorch2.10/bin/python ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/scripts/java_source_edit.py --repo ${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/checkout <<'JSON'
+[YOUR_EXACT_REPLACEMENTS]
+JSON
+Use native file editing or Python if preferred. Do not only save a patch file.

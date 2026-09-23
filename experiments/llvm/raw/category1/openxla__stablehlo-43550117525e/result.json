@@ -1,0 +1,81 @@
+{
+  "instance_id": "openxla__stablehlo-43550117525e",
+  "repo": "openxla/stablehlo",
+  "commit_hash": "43550117525e77084ac1f83ba50febc0688f7958",
+  "parent_commit": "6d6d670d3f100752ab0124882d708ceab4aa0607",
+  "llvm_hash_before": "01e6245af481dac4604e8a25be6bec0dbe36f99d",
+  "llvm_hash_after": "1053047a4be7d1fece3adaf5e7597f838058c947",
+  "tool": "codex",
+  "test_category": "category1",
+  "prompt_profile": "standard",
+  "skill_enabled": true,
+  "disabled_skills": [],
+  "evaluation_protocol": "three-way-mcp-v3",
+  "category_label": "knowledge_no_compile_driver",
+  "knowledge_enabled": true,
+  "compile_driver_enabled": false,
+  "knowledge_transport": "mcp",
+  "knowledge_mcp_server": "llvm_migration_knowledge",
+  "knowledge_mcp_tool": "get_migration_context",
+  "knowledge_mcp_calls": 1,
+  "knowledge_delivery_ok": true,
+  "codex_stop_reason": "category1_compilation_forbidden",
+  "validation_budget": {
+    "reason": "category1_compilation_forbidden",
+    "validation_budget_stop_reason": "category1_compilation_forbidden",
+    "validation_budget_kind": "forbidden_validation",
+    "validation_budget_command": "/bin/bash -lc \"printf '%s\\\\n' '--- status ---'; git status --short --branch; printf '%s\\\\n' '--- active git ops ---'; test -d .git/rebase-merge || test -d .git/rebase-apply || test -f .git/MERGE_HEAD; printf 'active_git_operation_exit=%s\\\\n' \\\"\"'$?\"; printf '\"'%s\\\\n' '--- repo instructions ---'; find .. -name AGENTS.md -print; printf '%s\\\\n' '--- top-level ---'; rg --files -g '\"'!**/build/**'\"' -g '\"'!**/.git/**'\"' | sed -n '1,100p'; printf '%s\\\\n' '--- llvm anchor ---'; cat build_tools/llvm_version.txt\"",
+    "validation_budget_attempt": 1,
+    "validation_budget_limit": 0,
+    "max_builds": 0,
+    "max_validations": 0,
+    "validation_attempts": 0,
+    "build_attempts": 0,
+    "test_attempts": 0,
+    "test_exemptions": 0,
+    "validation_events_path": "",
+    "wrapper_build_attempts": 0
+  },
+  "validation_events_path": "",
+  "max_builds": 0,
+  "build_attempts": 0,
+  "max_validations": 0,
+  "validation_attempts": 0,
+  "test_attempts": 0,
+  "test_exemptions": 0,
+  "repeated_failure_limit": 0,
+  "repeated_failure_fingerprint": "",
+  "repeated_failure_occurrences": 0,
+  "repeated_failure_consecutive_occurrences": 0,
+  "repeated_failure_source_changed": false,
+  "repeated_failure_serial_reproduction": false,
+  "status": "fail",
+  "codex_runs": 1,
+  "codex_skill": "upgrade-llvm-dependencies",
+  "test_runs": 1,
+  "final_build_runs": 1,
+  "final_test_runs": 1,
+  "build_ok": true,
+  "test_ok": false,
+  "changed_files": [
+    "build_tools/llvm_version.txt"
+  ],
+  "artifact_dir": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-test-platform/results/category1-knowledge-no-compile-api2-noniree-20260919-221711/openxla__stablehlo/three-way-mcp-v3/category1/openxla__stablehlo-43550117525e",
+  "diff_stat": {
+    "total": {
+      "insertions": 1,
+      "deletions": 1,
+      "files_changed": 1
+    },
+    "files": {
+      "build_tools/llvm_version.txt": {
+        "insertions": 1,
+        "deletions": 1
+      }
+    }
+  },
+  "error_message": "-- Testing: 251 tests, 192 workers --\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80..\nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir (223 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_12_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_12_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80..\nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir (224 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_11_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_11_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80..\nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir (225 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_10_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_10_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80..\nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir (226 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_17_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_17_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. \nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir (227 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_13_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_13_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. \nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir (228 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir' FAILED ********************\nExit Code: 1\n\nCommand Output (stdout):\n--\nBinary files external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir.bc and external/repos/stablehlo/build/stablehlo/tests/vhlo/Output/stablehlo_legalize_to_vhlo.0_14_0.mlir.tmp.2 differ\n\n--\nCommand Output (stderr):\n--\nexternal/repos/stablehlo/build/bin/stablehlo-opt --mlir-print-op-generic external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir.bc | external/repos/stablehlo/llvm-build/bin/FileCheck external/repos/stablehlo/stablehlo/tests/vhlo/stablehlo_legalize_to_vhlo.0_14_0.mlir # RUN: at line 1\n...\n********************\nTesting:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. \nFAIL: STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize_to_vhlo.0_19_0.mlir (229 of 251)\n******************** TEST 'STABLEHLO_TESTS_SUITE :: vhlo/stablehlo_legalize",
+  "start_time": "2026-09-20T09:10:16.700084+08:00",
+  "end_time": "2026-09-20T09:17:29.485900+08:00",
+  "duration_sec": 432.79
+}

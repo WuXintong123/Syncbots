@@ -1,9 +1,0 @@
-Good — no more manual `FieldParser` specializations in the `llvm-external-projects` directory. The fix is complete.
-
-## Summary
-
-Removed two more manual `FieldParser<std::optional<...>>` specializations from `llvm-external-projects/iree-dialects/include/iree-dialects/Dialect/Input/InputDialect.h`:
-- `FieldParser<std::optional<PipelineLayoutFlags>>`
-- `FieldParser<std::optional<DescriptorFlags>>`
-
-These are now auto-generated in the `InputEnums.h.inc` file by the updated MLIR tablegen. The `operator<<(AsmPrinter&, ...)` functions are preserved as they are not auto-generated.
