@@ -1,0 +1,4111 @@
+{
+  "schema_version": 1,
+  "description": "Repository-relevant Java upstream migration context",
+  "knowledge_interval": {
+    "since": "2022-11-16T09:18:19+00:00",
+    "until": "2022-11-29T10:15:40+00:00"
+  },
+  "revision_time_filter": {
+    "start": null,
+    "end": null,
+    "applied": false
+  },
+  "revision_graph_filter": {
+    "applied": false,
+    "canceled_cards": 0
+  },
+  "retrieval": {
+    "method": "evidence-calibrated-v1",
+    "repository_symbols": 327,
+    "repository_components": [],
+    "candidate_cards": 25,
+    "generic_symbol_filtered": 2,
+    "low_evidence_filtered": 0,
+    "low_evidence_candidates": 2,
+    "selected_cards": 8,
+    "delivery_policy": "priority-with-exploration-v1",
+    "delivery_priority_counts": {
+      "exact_contract_use": 7,
+      "symbol_use": 0,
+      "unverified": 1
+    },
+    "unverified_card_cap": 2,
+    "limit": 8,
+    "pool_cards": 25,
+    "delivered_cards": 8,
+    "max_examples_per_card": 3
+  },
+  "cards": [
+    {
+      "card_id": "card-a1e8421aa33114d1",
+      "title": "simplify ReportCoverage interface",
+      "component": "org.pitest.coverage.NoCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T12:09:49+00:00",
+        "end": "2022-11-24T12:09:49+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.364,
+      "matched_symbols": [
+        "NoCoverage",
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Collection",
+          "Optional",
+          "Override",
+          "classes",
+          "getClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.41,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "simplify ReportCoverage interface (org.pitest.coverage.NoCoverage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)` to `@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "hunk_header": "old declaration line 11; new 11",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5fe865db48b52714",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.coverage.NoCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.335,
+      "matched_symbols": [
+        "NoCoverage",
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Collection",
+          "Override",
+          "classes",
+          "getClassInfo",
+          "packageName"
+        ],
+        "strong_symbol_matches": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.coverage.NoCoverage; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)` to `@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile, String packageName)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "hunk_header": "old declaration line 11; new 11",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile, String packageName)",
+          "hunk_header": "old declaration line 41; new 41",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d646c0d5fbadffa9",
+      "title": "move enum filtering to interceptor",
+      "component": "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-29T09:21:11+00:00",
+        "end": "2022-11-29T09:21:11+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.722,
+      "matched_symbols": [
+        "description"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "description"
+        ],
+        "contract_tokens": [
+          "Override",
+          "description",
+          "mutationtest",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationTestingElementsReportFactory.java",
+          "line": 24,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/json/JsonMutant.java",
+          "line": 6,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/json/JsonMutant.java",
+          "line": 10,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 121,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 126,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "move enum filtering to interceptor (org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory; removed_contract; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public Feature provides()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Feature provides()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+            "provides"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public MutationInterceptor createInterceptor(InterceptorParameters params)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "createInterceptor",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String description()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "description",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Feature provides()",
+          "new_text": "",
+          "hunk_header": "old declaration line 20; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+            "provides"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public MutationInterceptor createInterceptor(InterceptorParameters params)",
+          "new_text": "",
+          "hunk_header": "old declaration line 15; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "createInterceptor",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String description()",
+          "new_text": "",
+          "hunk_header": "old declaration line 10; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "description",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0b8ff29542cd38c3",
+      "title": "detect missing kotlin plugin",
+      "component": "org.pitest.classinfo.ClassName",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-28T12:26:22+00:00",
+        "end": "2022-11-28T12:26:22+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.17,
+      "matched_symbols": [
+        "ClassName"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassName"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Function"
+        ],
+        "strong_symbol_matches": [
+          "ClassName"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 11,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 32,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 33,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "detect missing kotlin plugin (org.pitest.classinfo.ClassName; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static Function<String, ClassName> stringToClassName()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static Function<String, ClassName> stringToClassName()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/classinfo/ClassName.java",
+          "symbols": [
+            "ClassName",
+            "org.pitest.classinfo.ClassName",
+            "stringToClassName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static Function<String, ClassName> stringToClassName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 119; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/classinfo/ClassName.java"
+          ],
+          "symbols": [
+            "ClassName",
+            "org.pitest.classinfo.ClassName",
+            "stringToClassName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bc37eba2f6e5b970",
+      "title": "remove use of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T14:01:23+00:00",
+        "end": "2022-11-24T14:57:50+00:00"
+      },
+      "risk_score": 5.5,
+      "documentation_level": 2,
+      "retrieval_score": 2.838,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassInfoBuilder",
+          "builder"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/classinfo/MockClassInfoBuilder.java",
+          "line": 3,
+          "symbol": "ClassInfoBuilder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/JsonParser.java",
+          "line": 88,
+          "symbol": "builder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/JsonParser.java",
+          "line": 90,
+          "symbol": "builder",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove use of ClassInfo (org.pitest.classinfo.ClassInfo; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)` to `public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)",
+          "new_text": "public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)",
+          "new_text": "public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)",
+          "hunk_header": "old declaration line 41; new 30",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-857433a11282165b",
+      "title": "remove use of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-23T14:01:23+00:00",
+        "end": "2022-11-24T14:57:50+00:00"
+      },
+      "risk_score": 5.5,
+      "documentation_level": 2,
+      "retrieval_score": 2.619,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Predicate"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove use of ClassInfo (org.pitest.classinfo.ClassInfo; removed_contract; 9 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Object getClassAnnotationValue(final ClassName annotation)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Object getClassAnnotationValue(final ClassName annotation)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getClassAnnotationValue",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public String getSourceFileName()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getSourceFileName",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public boolean hasAnnotation(final Class<? extends Annotation> annotation)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "hasAnnotation",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Object getClassAnnotationValue(final ClassName annotation)",
+          "new_text": "",
+          "hunk_header": "old declaration line 102; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getClassAnnotationValue",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String getSourceFileName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 49; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getSourceFileName",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean hasAnnotation(final Class<? extends Annotation> annotation)",
+          "new_text": "",
+          "hunk_header": "old declaration line 94; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "hasAnnotation",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-cdaf504b9fecb9d5",
+      "title": "move code lines out of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-24T13:31:25+00:00",
+        "end": "2022-11-24T13:31:25+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.471,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Function"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.35,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "move code lines out of ClassInfo (org.pitest.classinfo.ClassInfo; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public boolean isCodeLine(final int line)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean isCodeLine(final int line)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "isCodeLine",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public int getNumberOfCodeLines()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getNumberOfCodeLines",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public static Function<ClassInfo, ClassName> toClassName()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo",
+            "toClassName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean isCodeLine(final int line)",
+          "new_text": "",
+          "hunk_header": "old declaration line 42; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "isCodeLine",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public int getNumberOfCodeLines()",
+          "new_text": "",
+          "hunk_header": "old declaration line 38; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getNumberOfCodeLines",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static Function<ClassInfo, ClassName> toClassName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 116; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo",
+            "toClassName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-64a500bf7cac976b",
+      "title": "shrink ClassInfo class",
+      "component": "org.pitest.mutationtest.engine.gregor.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-28T18:02:47+00:00",
+        "end": "2022-11-28T18:02:47+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.559,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.3,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "shrink ClassInfo class (org.pitest.mutationtest.engine.gregor.ClassInfo; removed_contract; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public String getSignature()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String getSignature()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getSignature",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public String[] getInterfaces()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getInterfaces",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public int getVersion()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getVersion",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String getSignature()",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getSignature",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String[] getInterfaces()",
+          "new_text": "",
+          "hunk_header": "old declaration line 53; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getInterfaces",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public int getVersion()",
+          "new_text": "",
+          "hunk_header": "old declaration line 33; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getVersion",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "card_pool": [
+    {
+      "card_id": "card-a1e8421aa33114d1",
+      "title": "simplify ReportCoverage interface",
+      "component": "org.pitest.coverage.NoCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T12:09:49+00:00",
+        "end": "2022-11-24T12:09:49+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 4.364,
+      "matched_symbols": [
+        "NoCoverage",
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Collection",
+          "Optional",
+          "Override",
+          "classes",
+          "getClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.41,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "simplify ReportCoverage interface (org.pitest.coverage.NoCoverage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)` to `@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "hunk_header": "old declaration line 11; new 11",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5fe865db48b52714",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.coverage.NoCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 4.335,
+      "matched_symbols": [
+        "NoCoverage",
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Collection",
+          "Override",
+          "classes",
+          "getClassInfo",
+          "packageName"
+        ],
+        "strong_symbol_matches": [
+          "NoCoverage",
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.coverage.NoCoverage; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)` to `@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile, String packageName)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java",
+          "symbols": [
+            "NoCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.NoCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(Collection<ClassName> classes)",
+          "hunk_header": "old declaration line 11; new 11",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile, String packageName)",
+          "hunk_header": "old declaration line 41; new 41",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/NoCoverage.java"
+          ],
+          "symbols": [
+            "NoCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.NoCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d646c0d5fbadffa9",
+      "title": "move enum filtering to interceptor",
+      "component": "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-29T09:21:11+00:00",
+        "end": "2022-11-29T09:21:11+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 3.722,
+      "matched_symbols": [
+        "description"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "description"
+        ],
+        "contract_tokens": [
+          "Override",
+          "description",
+          "mutationtest",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationTestingElementsReportFactory.java",
+          "line": 24,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/json/JsonMutant.java",
+          "line": 6,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/json/JsonMutant.java",
+          "line": 10,
+          "symbol": "description",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 121,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 126,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "move enum filtering to interceptor (org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory; removed_contract; 5 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public Feature provides()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Feature provides()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+            "provides"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public MutationInterceptor createInterceptor(InterceptorParameters params)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "createInterceptor",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public String description()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java",
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "description",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Feature provides()",
+          "new_text": "",
+          "hunk_header": "old declaration line 20; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory",
+            "provides"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public MutationInterceptor createInterceptor(InterceptorParameters params)",
+          "new_text": "",
+          "hunk_header": "old declaration line 15; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "createInterceptor",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public String description()",
+          "new_text": "",
+          "hunk_header": "old declaration line 10; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilterFactory.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilterFactory",
+            "description",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilterFactory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0b8ff29542cd38c3",
+      "title": "detect missing kotlin plugin",
+      "component": "org.pitest.classinfo.ClassName",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-28T12:26:22+00:00",
+        "end": "2022-11-28T12:26:22+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 3.17,
+      "matched_symbols": [
+        "ClassName"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassName"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Function"
+        ],
+        "strong_symbol_matches": [
+          "ClassName"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 11,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 32,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/LineFactory.java",
+          "line": 33,
+          "symbol": "Function",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "detect missing kotlin plugin (org.pitest.classinfo.ClassName; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public static Function<String, ClassName> stringToClassName()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public static Function<String, ClassName> stringToClassName()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/classinfo/ClassName.java",
+          "symbols": [
+            "ClassName",
+            "org.pitest.classinfo.ClassName",
+            "stringToClassName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public static Function<String, ClassName> stringToClassName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 119; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/classinfo/ClassName.java"
+          ],
+          "symbols": [
+            "ClassName",
+            "org.pitest.classinfo.ClassName",
+            "stringToClassName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-bc37eba2f6e5b970",
+      "title": "remove use of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T14:01:23+00:00",
+        "end": "2022-11-24T14:57:50+00:00"
+      },
+      "risk_score": 5.5,
+      "documentation_level": 2,
+      "retrieval_score": 2.838,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassInfoBuilder",
+          "builder"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.39,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/classinfo/MockClassInfoBuilder.java",
+          "line": 3,
+          "symbol": "ClassInfoBuilder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/JsonParser.java",
+          "line": 88,
+          "symbol": "builder",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/JsonParser.java",
+          "line": 90,
+          "symbol": "builder",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove use of ClassInfo (org.pitest.classinfo.ClassInfo; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)` to `public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)",
+          "new_text": "public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public ClassInfo(final ClassPointer superClass,\n      final ClassPointer outerClass, final ClassInfoBuilder builder)",
+          "new_text": "public ClassInfo(ClassPointer superClass, ClassPointer outerClass, ClassInfoBuilder builder)",
+          "hunk_header": "old declaration line 41; new 30",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-857433a11282165b",
+      "title": "remove use of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-23T14:01:23+00:00",
+        "end": "2022-11-24T14:57:50+00:00"
+      },
+      "risk_score": 5.5,
+      "documentation_level": 2,
+      "retrieval_score": 2.619,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Predicate"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.48,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "remove use of ClassInfo (org.pitest.classinfo.ClassInfo; removed_contract; 9 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public Object getClassAnnotationValue(final ClassName annotation)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Object getClassAnnotationValue(final ClassName annotation)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getClassAnnotationValue",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public String getSourceFileName()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getSourceFileName",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public boolean hasAnnotation(final Class<? extends Annotation> annotation)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "hasAnnotation",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Object getClassAnnotationValue(final ClassName annotation)",
+          "new_text": "",
+          "hunk_header": "old declaration line 102; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getClassAnnotationValue",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String getSourceFileName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 49; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getSourceFileName",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public boolean hasAnnotation(final Class<? extends Annotation> annotation)",
+          "new_text": "",
+          "hunk_header": "old declaration line 94; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "hasAnnotation",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-cdaf504b9fecb9d5",
+      "title": "move code lines out of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-24T13:31:25+00:00",
+        "end": "2022-11-24T13:31:25+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.471,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Function"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.35,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "move code lines out of ClassInfo (org.pitest.classinfo.ClassInfo; removed_contract; 4 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public boolean isCodeLine(final int line)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean isCodeLine(final int line)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "isCodeLine",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public int getNumberOfCodeLines()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getNumberOfCodeLines",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public static Function<ClassInfo, ClassName> toClassName()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo",
+            "toClassName"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean isCodeLine(final int line)",
+          "new_text": "",
+          "hunk_header": "old declaration line 42; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "isCodeLine",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public int getNumberOfCodeLines()",
+          "new_text": "",
+          "hunk_header": "old declaration line 38; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getNumberOfCodeLines",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public static Function<ClassInfo, ClassName> toClassName()",
+          "new_text": "",
+          "hunk_header": "old declaration line 116; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo",
+            "toClassName"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-0730ebf85cf50dac",
+      "title": "simplify ReportCoverage interface",
+      "component": "org.pitest.coverage.LegacyClassCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T12:09:49+00:00",
+        "end": "2022-11-24T12:09:49+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.44,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Collection",
+          "Optional",
+          "Override",
+          "classes",
+          "getClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.41,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "simplify ReportCoverage interface (org.pitest.coverage.LegacyClassCoverage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)` to `@Override\n    public Optional<ClassLines> getCoveredLinesForClass(final ClassName clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(final ClassName clazz)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java",
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Optional<ClassLines> getCoveredLinesForClass(final ClassName clazz)",
+          "hunk_header": "old declaration line 43; new 43",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java"
+          ],
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-2ff11a704c27e8d4",
+      "title": "simplify ReportCoverage interface",
+      "component": "org.pitest.coverage.CoverageData",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T12:09:49+00:00",
+        "end": "2022-11-24T12:09:49+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.44,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Collection",
+          "Optional",
+          "Override",
+          "classes",
+          "getClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.41,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "simplify ReportCoverage interface (org.pitest.coverage.CoverageData; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)` to `@Override\n  public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n  public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java",
+          "symbols": [
+            "CoverageData",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.CoverageData"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n  public Optional<ClassLines> getCoveredLinesForClass(ClassName clazz)",
+          "hunk_header": "old declaration line 98; new 97",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java"
+          ],
+          "symbols": [
+            "CoverageData",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.CoverageData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5229eb1a43a1ac0f",
+      "title": "simplify ReportCoverage interface",
+      "component": "org.pitest.coverage.ReportCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T12:09:49+00:00",
+        "end": "2022-11-24T12:09:49+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.44,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassName",
+          "Collection",
+          "Optional",
+          "classes",
+          "getClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.41,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 46,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 3,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "simplify ReportCoverage interface (org.pitest.coverage.ReportCoverage; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `Collection<ClassTree> getClassInfo(Collection<ClassName> classes);` to `Optional<ClassLines> getCoveredLinesForClass(ClassName clazz);`.",
+      "contract_evidence": [
+        {
+          "old_text": "Collection<ClassTree> getClassInfo(Collection<ClassName> classes);",
+          "new_text": "Optional<ClassLines> getCoveredLinesForClass(ClassName clazz);",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java",
+          "symbols": [
+            "ReportCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.ReportCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "Collection<ClassTree> getClassInfo(Collection<ClassName> classes);",
+          "new_text": "Optional<ClassLines> getCoveredLinesForClass(ClassName clazz);",
+          "hunk_header": "old declaration line 12; new 12",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java"
+          ],
+          "symbols": [
+            "ReportCoverage",
+            "getClassInfo",
+            "getCoveredLinesForClass",
+            "org.pitest.coverage.ReportCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-6e263f349d77d7aa",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.coverage.CoverageData",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.411,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Collection",
+          "Override",
+          "classes",
+          "getClassInfo",
+          "packageName"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.coverage.CoverageData; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)` to `@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java",
+          "symbols": [
+            "CoverageData",
+            "getClassInfo",
+            "org.pitest.coverage.CoverageData"
+          ]
+        },
+        {
+          "old_text": "@Override\n  public Collection<ClassInfo> getClassesForFile(final String sourceFile,\n      String packageName)",
+          "new_text": "@Override\n  public Collection<ClassLines> getClassesForFile(final String sourceFile,\n      String packageName)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java",
+          "symbols": [
+            "CoverageData",
+            "getClassesForFile",
+            "org.pitest.coverage.CoverageData"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n  public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "hunk_header": "old declaration line 98; new 99",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java"
+          ],
+          "symbols": [
+            "CoverageData",
+            "getClassInfo",
+            "org.pitest.coverage.CoverageData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n  public Collection<ClassInfo> getClassesForFile(final String sourceFile,\n      String packageName)",
+          "new_text": "@Override\n  public Collection<ClassLines> getClassesForFile(final String sourceFile,\n      String packageName)",
+          "hunk_header": "old declaration line 141; new 146",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/CoverageData.java"
+          ],
+          "symbols": [
+            "CoverageData",
+            "getClassesForFile",
+            "org.pitest.coverage.CoverageData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-7a913bedbe651b32",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.coverage.LegacyClassCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.411,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Collection",
+          "Override",
+          "classes",
+          "getClassInfo",
+          "packageName"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.coverage.LegacyClassCoverage; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)` to `@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java",
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(final String sourceFile,\n                                                   String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile,\n                                                   String packageName)",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java",
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassInfo(final Collection<ClassName> classes)",
+          "new_text": "@Override\n    public Collection<ClassTree> getClassInfo(final Collection<ClassName> classes)",
+          "hunk_header": "old declaration line 43; new 43",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java"
+          ],
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public Collection<ClassInfo> getClassesForFile(final String sourceFile,\n                                                   String packageName)",
+          "new_text": "@Override\n    public Collection<ClassLines> getClassesForFile(String sourceFile,\n                                                   String packageName)",
+          "hunk_header": "old declaration line 67; new 71",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/LegacyClassCoverage.java"
+          ],
+          "symbols": [
+            "LegacyClassCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.LegacyClassCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-b02158315c86f3de",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.coverage.ReportCoverage",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.411,
+      "matched_symbols": [
+        "getClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "getClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "ClassName",
+          "Collection",
+          "classes",
+          "getClassInfo",
+          "packageName"
+        ],
+        "strong_symbol_matches": [
+          "getClassInfo"
+        ],
+        "evidence_quality": 0.465,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 105,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 47,
+          "symbol": "getClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/MutationHtmlReportListenerTest.java",
+          "line": 7,
+          "symbol": "ClassName",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.coverage.ReportCoverage; signature_or_contract_change; 2 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `Collection<ClassInfo> getClassInfo(Collection<ClassName> classes);` to `Collection<ClassTree> getClassInfo(Collection<ClassName> classes);`.",
+      "contract_evidence": [
+        {
+          "old_text": "Collection<ClassInfo> getClassInfo(Collection<ClassName> classes);",
+          "new_text": "Collection<ClassTree> getClassInfo(Collection<ClassName> classes);",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java",
+          "symbols": [
+            "ReportCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.ReportCoverage"
+          ]
+        },
+        {
+          "old_text": "Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName);",
+          "new_text": "Collection<ClassLines> getClassesForFile(String sourceFile, String packageName);",
+          "path": "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java",
+          "symbols": [
+            "ReportCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.ReportCoverage"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "Collection<ClassInfo> getClassInfo(Collection<ClassName> classes);",
+          "new_text": "Collection<ClassTree> getClassInfo(Collection<ClassName> classes);",
+          "hunk_header": "old declaration line 12; new 12",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java"
+          ],
+          "symbols": [
+            "ReportCoverage",
+            "getClassInfo",
+            "org.pitest.coverage.ReportCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "Collection<ClassInfo> getClassesForFile(String sourceFile, String packageName);",
+          "new_text": "Collection<ClassLines> getClassesForFile(String sourceFile, String packageName);",
+          "hunk_header": "old declaration line 18; new 18",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/coverage/ReportCoverage.java"
+          ],
+          "symbols": [
+            "ReportCoverage",
+            "getClassesForFile",
+            "org.pitest.coverage.ReportCoverage"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-da44fdf7cc48e8f5",
+      "title": "shrink ClassInfo class",
+      "component": "org.pitest.mutationtest.engine.gregor.ClassInfo",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-28T18:02:47+00:00",
+        "end": "2022-11-28T18:02:47+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 2.161,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "version"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 38,
+          "symbol": "version",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "shrink ClassInfo class (org.pitest.mutationtest.engine.gregor.ClassInfo; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public ClassInfo(final int version, final int access, final String name,\n      final String signature, final String superName, final String[] interfaces)` to `public ClassInfo(final int access, final String name, final String superName)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public ClassInfo(final int version, final int access, final String name,\n      final String signature, final String superName, final String[] interfaces)",
+          "new_text": "public ClassInfo(final int access, final String name, final String superName)",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public ClassInfo(final int version, final int access, final String name,\n      final String signature, final String superName, final String[] interfaces)",
+          "new_text": "public ClassInfo(final int access, final String name, final String superName)",
+          "hunk_header": "old declaration line 14; new 9",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-9622f7ae978bef6f",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.mutationtest.report.html.AnnotatedLineFactory",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 2.06,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "ClassInfo",
+          "Collection",
+          "MutationResult",
+          "classes",
+          "mutations"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 14,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.mutationtest.report.html.AnnotatedLineFactory; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassInfo> classes)` to `public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassLines> classes)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassInfo> classes)",
+          "new_text": "public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassLines> classes)",
+          "path": "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/AnnotatedLineFactory.java",
+          "symbols": [
+            "AnnotatedLineFactory",
+            "org.pitest.mutationtest.report.html.AnnotatedLineFactory"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassInfo> classes)",
+          "new_text": "public AnnotatedLineFactory(\n      final Collection<MutationResult> mutations,\n      final ReportCoverage statistics, final Collection<ClassLines> classes)",
+          "hunk_header": "old declaration line 38; new 38",
+          "paths": [
+            "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/AnnotatedLineFactory.java"
+          ],
+          "symbols": [
+            "AnnotatedLineFactory",
+            "org.pitest.mutationtest.report.html.AnnotatedLineFactory"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-f21251ab9021f733",
+      "title": "move enum filtering to interceptor",
+      "component": "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-29T09:21:11+00:00",
+        "end": "2022-11-29T09:21:11+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.83,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "Collection",
+          "MutationDetails",
+          "Override",
+          "mutations",
+          "mutationtest",
+          "package"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.15,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 7,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 14,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "Collection",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 8,
+          "symbol": "MutationDetails",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/testutils/MutationResultBuilder.java",
+          "line": 27,
+          "symbol": "MutationDetails",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "move enum filtering to interceptor (org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter; removed_contract; 6 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n    public Collection<MutationDetails> intercept(\n            Collection<MutationDetails> mutations, Mutater m)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public Collection<MutationDetails> intercept(\n            Collection<MutationDetails> mutations, Mutater m)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java",
+          "symbols": [
+            "EnumConstructorFilter",
+            "intercept",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public InterceptorType type()",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java",
+          "symbols": [
+            "EnumConstructorFilter",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter",
+            "type"
+          ]
+        },
+        {
+          "old_text": "@Override\n    public void begin(ClassTree clazz)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java",
+          "symbols": [
+            "EnumConstructorFilter",
+            "begin",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public Collection<MutationDetails> intercept(\n            Collection<MutationDetails> mutations, Mutater m)",
+          "new_text": "",
+          "hunk_header": "old declaration line 35; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilter",
+            "intercept",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public InterceptorType type()",
+          "new_text": "",
+          "hunk_header": "old declaration line 25; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilter",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter",
+            "type"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "@Override\n    public void begin(ClassTree clazz)",
+          "new_text": "",
+          "hunk_header": "old declaration line 30; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/build/intercept/javafeatures/EnumConstructorFilter.java"
+          ],
+          "symbols": [
+            "EnumConstructorFilter",
+            "begin",
+            "org.pitest.mutationtest.build.intercept.javafeatures.EnumConstructorFilter"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4169f79ea22a0f9a",
+      "title": "create extension point for build verifiers",
+      "component": "org.pitest.mutationtest.tooling.MutationStrategies",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-23T09:59:39+00:00",
+        "end": "2022-11-23T09:59:39+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.76,
+      "matched_symbols": [],
+      "match_reasons": {
+        "symbols": [],
+        "contract_tokens": [
+          "MutationResultListenerFactory",
+          "ResultOutputStrategy",
+          "coverage"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationTestingElementsReportFactory.java",
+          "line": 5,
+          "symbol": "MutationResultListenerFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationTestingElementsReportFactory.java",
+          "line": 9,
+          "symbol": "MutationResultListenerFactory",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 11,
+          "symbol": "ResultOutputStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 22,
+          "symbol": "ResultOutputStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 53,
+          "symbol": "ResultOutputStrategy",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 3,
+          "symbol": "coverage",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "create extension point for build verifiers (org.pitest.mutationtest.tooling.MutationStrategies; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output)` to `public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output, final BuildVerifier buildVerifier)`.",
+      "contract_evidence": [
+        {
+          "old_text": "public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output)",
+          "new_text": "public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output, final BuildVerifier buildVerifier)",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/tooling/MutationStrategies.java",
+          "symbols": [
+            "MutationStrategies",
+            "org.pitest.mutationtest.tooling.MutationStrategies"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output)",
+          "new_text": "public MutationStrategies(final MutationEngineFactory factory,\n      final HistoryStore history, final CoverageGenerator coverage,\n      final MutationResultListenerFactory listenerFactory,\n      final ResultOutputStrategy output, final BuildVerifier buildVerifier)",
+          "hunk_header": "old declaration line 20; new 19",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/tooling/MutationStrategies.java"
+          ],
+          "symbols": [
+            "MutationStrategies",
+            "org.pitest.mutationtest.tooling.MutationStrategies"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-4dbd26442935b20c",
+      "title": "display build issues at end of run",
+      "component": "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-25T14:26:26+00:00",
+        "end": "2022-11-25T14:26:26+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.345,
+      "matched_symbols": [
+        "verify"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "verify"
+        ],
+        "contract_tokens": [
+          "Override"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 121,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 126,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "display build issues at end of run (org.pitest.mutationtest.verify.DefaultBuildVerifier; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n  public void verify()` to `@Override\n  public List<String> verify()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public void verify()",
+          "new_text": "@Override\n  public List<String> verify()",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/verify/DefaultBuildVerifier.java",
+          "symbols": [
+            "DefaultBuildVerifier",
+            "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+            "verify"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public void verify()",
+          "new_text": "@Override\n  public List<String> verify()",
+          "hunk_header": "old declaration line 32; new 35",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/verify/DefaultBuildVerifier.java"
+          ],
+          "symbols": [
+            "DefaultBuildVerifier",
+            "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+            "verify"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-5d31f49811d6ebe5",
+      "title": "display build issues at end of run",
+      "component": "org.pitest.mutationtest.verify.NoVerification",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-25T14:26:26+00:00",
+        "end": "2022-11-25T14:26:26+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.345,
+      "matched_symbols": [
+        "verify"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "verify"
+        ],
+        "contract_tokens": [
+          "Override"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.285,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 121,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 126,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "display build issues at end of run (org.pitest.mutationtest.verify.NoVerification; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `@Override\n    public void verify()` to `@Override\n    public List<String> verify()`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n    public void verify()",
+          "new_text": "@Override\n    public List<String> verify()",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/verify/NoVerification.java",
+          "symbols": [
+            "NoVerification",
+            "org.pitest.mutationtest.verify.NoVerification",
+            "verify"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n    public void verify()",
+          "new_text": "@Override\n    public List<String> verify()",
+          "hunk_header": "old declaration line 4; new 7",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/verify/NoVerification.java"
+          ],
+          "symbols": [
+            "NoVerification",
+            "org.pitest.mutationtest.verify.NoVerification",
+            "verify"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-8dabc757046a7613",
+      "title": "create extension point for build verifiers",
+      "component": "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-23T09:59:39+00:00",
+        "end": "2022-11-23T09:59:39+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.306,
+      "matched_symbols": [
+        "verify"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "verify"
+        ],
+        "contract_tokens": [
+          "Override"
+        ],
+        "strong_symbol_matches": [],
+        "evidence_quality": 0.125,
+        "quality_tier": "low"
+      },
+      "applicability": "confirmed_exact_contract_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 116,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 121,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 126,
+          "symbol": "Override",
+          "evidence": "exact_contract"
+        }
+      ],
+      "summary": "create extension point for build verifiers (org.pitest.mutationtest.verify.DefaultBuildVerifier; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `@Override\n  public void verify(final CodeSource code)`.",
+      "contract_evidence": [
+        {
+          "old_text": "@Override\n  public void verify(final CodeSource code)",
+          "new_text": "",
+          "path": "pitest-entry/src/main/java/org/pitest/mutationtest/verify/DefaultBuildVerifier.java",
+          "symbols": [
+            "DefaultBuildVerifier",
+            "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+            "verify"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "@Override\n  public void verify(final CodeSource code)",
+          "new_text": "",
+          "hunk_header": "old declaration line 30; new absent",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/mutationtest/verify/DefaultBuildVerifier.java"
+          ],
+          "symbols": [
+            "DefaultBuildVerifier",
+            "org.pitest.mutationtest.verify.DefaultBuildVerifier",
+            "verify"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 0,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 0,
+        "basis": "downstream_contract_token_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-c74ddcd895534dc4",
+      "title": "reduce use of classinfo",
+      "component": "org.pitest.mutationtest.report.html.MutationTestSummaryData",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T10:16:33+00:00",
+        "end": "2022-11-24T10:16:33+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 7.855,
+      "matched_symbols": [
+        "MutationTestSummaryData",
+        "getClasses"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "MutationTestSummaryData",
+          "getClasses"
+        ],
+        "contract_tokens": [
+          "ClassInfo",
+          "Collection",
+          "MutationResult",
+          "MutationTestSummaryData",
+          "classes",
+          "fileName",
+          "getClasses",
+          "mutators",
+          "results"
+        ],
+        "strong_symbol_matches": [
+          "MutationTestSummaryData",
+          "getClasses"
+        ],
+        "evidence_quality": 0.545,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 7,
+          "symbol": "MutationTestSummaryData",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 102,
+          "symbol": "MutationTestSummaryData",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/MutationReportListener.java",
+          "line": 104,
+          "symbol": "MutationTestSummaryData",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 45,
+          "symbol": "getClasses",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/utils/JsonParser.java",
+          "line": 99,
+          "symbol": "getClasses",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/test/java/org/pitest/elements/models/MutationTestSummaryDataTest.java",
+          "line": 32,
+          "symbol": "getClasses",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "reduce use of classinfo (org.pitest.mutationtest.report.html.MutationTestSummaryData; signature_or_contract_change; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public Collection<ClassInfo> getClasses()` to `public Collection<ClassLines> getClasses()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public Collection<ClassInfo> getClasses()",
+          "new_text": "public Collection<ClassLines> getClasses()",
+          "path": "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java",
+          "symbols": [
+            "MutationTestSummaryData",
+            "getClasses",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ]
+        },
+        {
+          "old_text": "public Collection<ClassInfo> getMutatedClasses()",
+          "new_text": "public Collection<ClassLines> getMutatedClasses()",
+          "path": "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java",
+          "symbols": [
+            "MutationTestSummaryData",
+            "getMutatedClasses",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ]
+        },
+        {
+          "old_text": "public MutationTestSummaryData(final String fileName,\n      final Collection<MutationResult> results,\n      final Collection<String> mutators, final Collection<ClassInfo> classes,\n      final long numberOfCoveredLines)",
+          "new_text": "public MutationTestSummaryData(final String fileName,\n      final Collection<MutationResult> results,\n      final Collection<String> mutators, final Collection<ClassLines> classes,\n      final long numberOfCoveredLines)",
+          "path": "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java",
+          "symbols": [
+            "MutationTestSummaryData",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public Collection<ClassInfo> getClasses()",
+          "new_text": "public Collection<ClassLines> getClasses()",
+          "hunk_header": "old declaration line 118; new 118",
+          "paths": [
+            "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java"
+          ],
+          "symbols": [
+            "MutationTestSummaryData",
+            "getClasses",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public Collection<ClassInfo> getMutatedClasses()",
+          "new_text": "public Collection<ClassLines> getMutatedClasses()",
+          "hunk_header": "old declaration line 106; new 106",
+          "paths": [
+            "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java"
+          ],
+          "symbols": [
+            "MutationTestSummaryData",
+            "getMutatedClasses",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public MutationTestSummaryData(final String fileName,\n      final Collection<MutationResult> results,\n      final Collection<String> mutators, final Collection<ClassInfo> classes,\n      final long numberOfCoveredLines)",
+          "new_text": "public MutationTestSummaryData(final String fileName,\n      final Collection<MutationResult> results,\n      final Collection<String> mutators, final Collection<ClassLines> classes,\n      final long numberOfCoveredLines)",
+          "hunk_header": "old declaration line 42; new 42",
+          "paths": [
+            "pitest-html-report/src/main/java/org/pitest/mutationtest/report/html/MutationTestSummaryData.java"
+          ],
+          "symbols": [
+            "MutationTestSummaryData",
+            "org.pitest.mutationtest.report.html.MutationTestSummaryData"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-d76139903b4df728",
+      "title": "move code lines out of ClassInfo",
+      "component": "org.pitest.classinfo.ClassInfo",
+      "change_kind": "signature_or_contract_change",
+      "valid_during": {
+        "start": "2022-11-24T13:31:25+00:00",
+        "end": "2022-11-24T13:31:25+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.861,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [
+          "ClassInfo"
+        ],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.31,
+        "quality_tier": "medium"
+      },
+      "applicability": "confirmed_symbol_use",
+      "downstream_uses": [
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 3,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 15,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        },
+        {
+          "path": "src/main/java/org/pitest/elements/models/MutationTestSummaryData.java",
+          "line": 18,
+          "symbol": "ClassInfo",
+          "evidence": "symbol"
+        }
+      ],
+      "summary": "move code lines out of ClassInfo (org.pitest.classinfo.ClassInfo; signature_or_contract_change; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Adapt downstream calls or overrides from `public class ClassInfo` to `public final class ClassInfo`.",
+      "contract_evidence": [
+        {
+          "old_text": "public class ClassInfo",
+          "new_text": "public final class ClassInfo",
+          "path": "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public class ClassInfo",
+          "new_text": "public final class ClassInfo",
+          "hunk_header": "old declaration line 22; new 20",
+          "paths": [
+            "pitest-entry/src/main/java/org/pitest/classinfo/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "org.pitest.classinfo.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 1,
+      "verification": {
+        "status": "verifiable",
+        "is_verifiable": true,
+        "delivery_priority": 1,
+        "basis": "downstream_symbol_match",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-64a500bf7cac976b",
+      "title": "shrink ClassInfo class",
+      "component": "org.pitest.mutationtest.engine.gregor.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-28T18:02:47+00:00",
+        "end": "2022-11-28T18:02:47+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.559,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.3,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "shrink ClassInfo class (org.pitest.mutationtest.engine.gregor.ClassInfo; removed_contract; 3 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public String getSignature()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public String getSignature()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getSignature",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public String[] getInterfaces()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getInterfaces",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        },
+        {
+          "old_text": "public int getVersion()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "getVersion",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public String getSignature()",
+          "new_text": "",
+          "hunk_header": "old declaration line 45; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getSignature",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public String[] getInterfaces()",
+          "new_text": "",
+          "hunk_header": "old declaration line 53; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getInterfaces",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        },
+        {
+          "old_text": "public int getVersion()",
+          "new_text": "",
+          "hunk_header": "old declaration line 33; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "getVersion",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-1191c292777fd47c",
+      "title": "move enum filtering to interceptor",
+      "component": "org.pitest.mutationtest.engine.gregor.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-29T09:21:11+00:00",
+        "end": "2022-11-29T09:21:11+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 2,
+      "retrieval_score": 1.535,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.2,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "move enum filtering to interceptor (org.pitest.mutationtest.engine.gregor.ClassInfo; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public boolean isEnum()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean isEnum()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "isEnum",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean isEnum()",
+          "new_text": "",
+          "hunk_header": "old declaration line 15; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "isEnum",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    },
+    {
+      "card_id": "card-3b5c8b3d2851e35b",
+      "title": "move groovy check into filter",
+      "component": "org.pitest.mutationtest.engine.gregor.ClassInfo",
+      "change_kind": "removed_contract",
+      "valid_during": {
+        "start": "2022-11-28T17:21:55+00:00",
+        "end": "2022-11-28T17:21:55+00:00"
+      },
+      "risk_score": 5.0,
+      "documentation_level": 1,
+      "retrieval_score": 1.487,
+      "matched_symbols": [
+        "ClassInfo"
+      ],
+      "match_reasons": {
+        "symbols": [
+          "ClassInfo"
+        ],
+        "contract_tokens": [],
+        "strong_symbol_matches": [
+          "ClassInfo"
+        ],
+        "evidence_quality": 0.175,
+        "quality_tier": "low"
+      },
+      "applicability": "possible",
+      "downstream_uses": [],
+      "summary": "move groovy check into filter (org.pitest.mutationtest.engine.gregor.ClassInfo; removed_contract; 1 normalized changes).",
+      "migration_action": "Verify this historical transition against the exact target source; preserve behavior and never recreate removed upstream APIs. Remove or replace downstream reliance on the removed contract `public boolean isGroovyClass()`.",
+      "contract_evidence": [
+        {
+          "old_text": "public boolean isGroovyClass()",
+          "new_text": "",
+          "path": "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java",
+          "symbols": [
+            "ClassInfo",
+            "isGroovyClass",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "old_text": "public boolean isGroovyClass()",
+          "new_text": "",
+          "hunk_header": "old declaration line 30; new absent",
+          "paths": [
+            "pitest/src/main/java/org/pitest/mutationtest/engine/gregor/ClassInfo.java"
+          ],
+          "symbols": [
+            "ClassInfo",
+            "isGroovyClass",
+            "org.pitest.mutationtest.engine.gregor.ClassInfo"
+          ],
+          "confidence": 1.0,
+          "risk_score": 5.0,
+          "occurrences": 1
+        }
+      ],
+      "delivery_priority": 2,
+      "verification": {
+        "status": "unverified",
+        "is_verifiable": false,
+        "delivery_priority": 2,
+        "basis": "retrieval_only",
+        "target_contract_verified": false
+      }
+    }
+  ],
+  "delivery": {
+    "consumer": "codex",
+    "provenance_commit_hashes_included": false,
+    "dataset_reference_included": false
+  },
+  "java_backend": {
+    "index": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/data/upstream-java-git-v2/532667106a6210b1d1da/cards.sqlite",
+    "repo": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/5fcd0c3ad7727850c47602b17530dc355e5bd097/checkout",
+    "repair_scope": {
+      "initial_diagnostic": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/5fcd0c3ad7727850c47602b17530dc355e5bd097/initial-input/diagnostics.txt",
+      "build_feedback": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/5fcd0c3ad7727850c47602b17530dc355e5bd097/validation-1.log"
+    }
+  },
+  "versions": {
+    "dependencyGroupID": "org.pitest",
+    "dependencyArtifactID": "pitest-entry",
+    "previousVersion": "1.9.11",
+    "newVersion": "1.10.0"
+  }
+}

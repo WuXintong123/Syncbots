@@ -61,7 +61,8 @@ def compute(root=ROOT):
             assert result['pass_at_n'] == expected['pass_at_n'], (category, repo)
             summary[names[category]][repo] = result
     assert [summary[n]['overall']['budget_passed'] for n in ['SyncBots','No knowledge guidance','No compilation feedback']] == [115,102,89]
-    costs = [r for r in csv.DictReader((data/'paper/rq1-request-costs.csv').open(encoding='utf-8-sig')) if r['category']=='category3']
+    with (data/'paper/rq1-request-costs.csv').open(encoding='utf-8-sig') as source:
+        costs = [r for r in csv.DictReader(source) if r['category']=='category3']
     total_cost = sum((Decimal(r['official_usd']) for r in costs), Decimal(0))
     assert abs(float(total_cost) - snapshot['rq1']['paper_estimated_cost_usd']) < 1e-8
     missing_usage = sum(int(r['missing']) for r in costs)
@@ -91,19 +92,35 @@ def compute(root=ROOT):
     no_k = json.loads((data/'paper/rq3_same_task_no_knowledge.json').read_text())
     assert sum(r['budget_pass'] for r in exported if r['historical_category']=='category2' and r['instance_id'] in selected) == no_k['passed'] == 16
     java = json.loads((data/'paper/rq3_java_transfer.json').read_text())
-    progress = json.loads((data/'java/run/progress.json').read_text())['completed']
-    baseline = {r['Commit']: r[' o3'] for r in csv.DictReader((data/'java/byam-rq1-p8.csv').open())}
+    progress = json.loads((data/'java/selected-20/selected-20-progress.json').read_text())['completed']
+    original = json.loads((data/'java/run/progress.json').read_text())['completed']
+    comparison = json.loads((data/'java/selected-20/comparison-summary.json').read_text())
+    assert comparison['cases'] == java['cases']
+    assert set(progress) == set(original) == {c['commit'] for c in java['cases']}
+    with (data/'java/byam-rq1-p8.csv').open() as source:
+        baseline = {r['Commit']: r[' o3'] for r in csv.DictReader(source)}
     assert sum(baseline[c['commit']] == 'BUILD_SUCCESS' for c in java['cases']) == 5
+    assert sum(baseline[c['commit']] == 'TEST_FAILURE' for c in java['cases']) == 4
+    assert sum(c['is_retest'] for c in java['cases']) == 2
     for case in java['cases']:
         result = progress[case['commit']]
+        source = (data/'java/selected-20/retests' if case['is_retest'] else data/'java/run')/case['commit']/'result.json'
+        archived = json.loads(source.read_text())
         assert baseline[case['commit']] == case['byam_o3_p8']
-        assert result['status'] == case['ours']
+        assert result['status'] == archived['status'] == case['ours']
         assert result['agent_builds'] == case['agent_visible_builds']
         assert result['platform_builds'] == case['platform_builds']
+        assert result['protocol_valid'] == archived['protocol_valid'] == case['protocol_valid']
+        assert original[case['commit']]['status'] == case['original_status']
+        if case['is_retest']:
+            assert case['original_status'] in {'protocol_violation', 'no_source_changes'}
+            assert archived['source_changes'] and archived['protocol_valid']
     assert dict(Counter(c['ours'] for c in java['cases'])) == java['ours_counts']
-    assert java['ours_counts']['passed'] == 6
+    assert java['ours_counts'] == {'compilation_failure': 10, 'passed': 6, 'test_failure': 4}
+    assert java['test_passes'] == {'byam': 5, 'ours': sum(c['ours'] == 'passed' for c in java['cases'])}
+    assert sum(c['ours'] in {'passed', 'test_failure'} for c in java['cases']) == 10
     assert java['valid_build_passes'] == {'byam': 9, 'ours': 10}
-    return {'main_metrics': main_metrics, 'llvm': summary, 'cross_model': cross['models'], 'java': {'outcomes': java['ours_counts'], 'valid_build_passes': java['valid_build_passes']},
+    return {'main_metrics': main_metrics, 'llvm': summary, 'cross_model': cross['models'], 'java': {'outcomes': java['ours_counts'], 'test_passes': java['test_passes'], 'valid_build_passes': java['valid_build_passes']},
             'definition': 'At most 3 completed build rounds and 4 composite validation rounds. A successful build and following test on the same candidate count once. Independent final scoring is excluded, matching the paper. Raw over-budget results are retained and excluded from budget-pass counts.'}, exported
 
 

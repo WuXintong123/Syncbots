@@ -61,6 +61,13 @@ successes, 4 test failures, and 11 compilation failures. The current v4 protocol
 has one intermediate feedback build, a second edit opportunity if necessary,
 and one independent final validation. A real MCP request is required, but zero
 returned cards is valid. Retrieval checks diagnostic/API relevance and release
-endpoints. Invalid deliveries and absent source edits are not build successes.
+endpoints. Two original invalid deliveries received one fresh attempt each. The
+selected 20-case result uses those replacement outcomes even though both failed
+compilation; there is no best-of-two selection. The original outcomes remain in
+`experiments/java/run/`, and the selected summary and replacement evidence are
+in `experiments/java/selected-20/`. A later single-case supplementary rerun is
+archived there but excluded from the paper table. The selected outcomes are
+6 test passes, 4 test failures, and 10 compilation failures. Invalid deliveries
+and absent source edits are not build successes.
 The Byam comparison uses published outcomes and is not a same-protocol causal
 ablation. Earlier Java development batches are not pooled into the v4 totals.

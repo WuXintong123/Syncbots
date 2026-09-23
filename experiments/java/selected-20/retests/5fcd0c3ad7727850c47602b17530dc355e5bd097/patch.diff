@@ -1,0 +1,27 @@
+diff --git a/src/main/java/org/pitest/elements/MutationReportListener.java b/src/main/java/org/pitest/elements/MutationReportListener.java
+index b9031f6..efdb8dc 100644
+--- a/src/main/java/org/pitest/elements/MutationReportListener.java
++++ b/src/main/java/org/pitest/elements/MutationReportListener.java
+@@ -1,5 +1,8 @@
+ package org.pitest.elements;
+ 
++import java.util.Collections;
++import org.pitest.classinfo.ClassInfo;
++import org.pitest.classinfo.ClassName;
+ import org.pitest.coverage.CoverageDatabase;
+ import org.pitest.mutationtest.ClassMutationResults;
+ import org.pitest.mutationtest.MutationResultListener;
+@@ -102,7 +105,12 @@ public class MutationReportListener implements MutationResultListener {
+   private MutationTestSummaryData createSummaryData(
+       final CoverageDatabase coverage, final ClassMutationResults data) {
+     return new MutationTestSummaryData(data.getFileName(),
+-        data.getMutations(), coverage.getClassInfo(Collections.singleton(data.getMutatedClass())));
++        data.getMutations(), Collections.singleton(new ClassInfo() {
++    @Override
++    public ClassName getName() {
++        return ClassName.fromClass(data.getMutatedClass());
++    }
++}));
+   }
+ 
+   private void updatePackageSummary(

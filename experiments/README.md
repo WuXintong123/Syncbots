@@ -8,13 +8,15 @@
 | `llvm/raw/{category1,category2,SyncBots}/<id>/` | Original result row, compressed Codex trace, and available patch/validation/MCP artifacts |
 | `cross-model/` | Selected completed DeepSeek/Terra results, frozen executors, compressed model requests/responses, tool/validation logs, and patches |
 | `java/data/` | Fixed cohorts, selection/provenance, upstream version specifications and Git knowledge indexes |
-| `java/run/` | Current v4 cohort, results, frozen executor snapshots, repair stages, MCP audit, and intermediate/final validation logs |
+| `java/run/` | Original v4 cohort, results, frozen executor snapshots, repair stages, MCP audit, and intermediate/final validation logs |
+| `java/selected-20/` | Paper-selected 20-case progress, comparison summary, two replacement attempts, and a separately excluded supplementary rerun |
 | `java/byam-rq1-p8.csv` | Published historical Byam outcomes used for the matched comparison |
 | `derived/` | Regenerated budget-aware per-task CSV and summary JSON |
 | `export-manifest.json` | Original input hashes and initial sanitized-export hashes |
 
 Source and export hashes differ when personal paths were replaced or SQLite
-files were compacted. `export-manifest.json` documents the initial export;
+files were compacted. `export-manifest.json` documents the initial export,
+before the selected Java replacement outcomes were added;
 `SHA256SUMS.json` at the repository root describes the final reviewed package.
 Historical source paths are identifiers, not runnable links. Paths beginning
 `${SYNCBOTS_WORKSPACE}` designate the original workspace layout without exposing

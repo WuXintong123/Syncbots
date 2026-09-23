@@ -58,7 +58,9 @@ or rewritten to make an over-budget execution appear compliant.
 
 Cross-model results on the fixed 20 tasks are 19/20 (Sol), 17/20 (DeepSeek), and
 13/20 (Terra). The Java transfer has 6/20 test-passing deliveries versus 5/20 in
-Byam's historical o3-mini/P8 results. See [paper alignment](docs/PAPER_ALIGNMENT.md)
+Byam's historical o3-mini/P8 results. The two replacement attempts and selected
+20-case results are in [Java experiment evidence](experiments/java/selected-20/README.md).
+See [paper alignment](docs/PAPER_ALIGNMENT.md)
 for the metric definitions and comparison limits.
 
 ## Re-run experiments

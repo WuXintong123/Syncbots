@@ -1,10 +1,14 @@
 # Java migration-knowledge transfer
 
-The paper uses the completed `stratified-one-feedback-v4` experiment, with
-20 frozen BUMP tasks and historical Byam o3-mini/P8 outcomes. The sample has
+The paper uses the selected cases from `stratified-one-feedback-v4`, with
+one fresh replacement attempt for each of two invalid original deliveries,
+and 20 frozen BUMP tasks with historical Byam o3-mini/P8 outcomes. The sample has
 5 historical build successes, 4 test failures, and 11 compilation failures.
-Results: 6 test passes, 4 valid test failures, 8 compilation failures, and
-2 invalid/no-edit deliveries. Valid build passes are 10/20; Byam has 9/20.
+Results: 6 test passes, 4 valid test failures, and 10 compilation failures.
+Valid build passes are 10/20; Byam has 9/20. The replacement attempts both
+made valid source edits but failed compilation. The original records remain
+archived; the replacements are used regardless of their outcomes, with no
+best-of-two selection. See `../../experiments/java/selected-20/README.md`.
 These are system-level historical comparisons, not a controlled knowledge-only
 ablation. Earlier exploratory protocols remain implementation helpers, not
 additional paper observations.

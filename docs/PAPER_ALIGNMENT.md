@@ -20,6 +20,20 @@ outcomes and checks the following frozen results.
 | Java test passes: cards + Codex / historical Byam | 6/20 / 5/20 |
 | Java valid build passes | 10/20 / 9/20 |
 
+The Java rows match Table XI's two cumulative metrics. They use one fresh
+replacement attempt for each of two invalid original deliveries, independent
+of the replacement outcome. Both replacements are valid source edits with
+compilation failures. The frozen original and selected progress files, each
+replacement result and patch, and the per-case comparison are archived in
+`experiments/java/`. A later supplementary single-case rerun is recorded but
+does not change the selected 20-case table.
+
+The paper also discusses Java documentation as complementary to upstream-Git
+cards, using the Hazelcast manual as a concrete example. Its LLVM repository
+inventory indicates sparse release-oriented MLIR migration records in the
+audited window. The combined documentation-plus-card configuration and extra
+Java feedback rounds are proposed extensions, not measured results here.
+
 The RQ1 cost is a uniform historical token-price estimate and retains 73
 missing-usage requests as missing. RQ3 uses its separately archived cost basis;
 DeepSeek/Terra totals were supplied by the user in the original experiment,
