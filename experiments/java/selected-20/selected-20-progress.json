@@ -883,27 +883,20 @@
       "validation_scope": "compile_and_test"
     },
     "4a3efad6e00824e5814b9c8f571c9c98aad40281": {
-      "status": "compilation_failure",
+      "status": "protocol_violation",
       "passed": false,
       "codex_exit_code": 0,
       "validation": {
-        "status": "compilation_failure",
+        "status": "test_failure",
         "passed": false,
         "exit_code": 1,
-        "diagnostics": [
-          [
-            "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/delivery/src/main/java/org/openpdfsign/Signer.java",
-            "7",
-            "39",
-            "cannot find symbol"
-          ]
-        ],
-        "diagnostic_count": 1,
-        "duration_sec": 3.0187484454363585,
+        "diagnostics": [],
+        "diagnostic_count": 0,
+        "duration_sec": 5.021634181961417,
         "diagnostic_metric": "observed only; not a semantic error-fix rate",
         "attempt": 1,
-        "fingerprint": "0c7716d7129354d156c1867a3ce4681f1e5b3d7a653af706270be8c17aa98c17",
-        "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/platform-final/validation.log",
+        "fingerprint": "8a1f06331a63bdb4081fc4f31f2583a8db9c2e930046ce20b31c4d59b9caa46c",
+        "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/platform-final/validation.log",
         "evaluator": "independent_platform_after_agent_exit",
         "feedback_returned_to_agent": false
       },
@@ -943,20 +936,21 @@
         "exit_code": 1,
         "diagnostics": [
           [
-            "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/checkout/src/main/java/org/openpdfsign/Signer.java",
+            "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/checkout/src/main/java/org/openpdfsign/Signer.java",
             "7",
             "39",
             "cannot find symbol"
           ]
         ],
         "diagnostic_count": 1,
-        "duration_sec": 3.1195080261677504,
+        "duration_sec": 2.8695265278220177,
         "diagnostic_metric": "observed only; not a semantic error-fix rate",
-        "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/validation-1.log",
+        "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/validation-1.log",
         "fingerprint_after": "0c7716d7129354d156c1867a3ce4681f1e5b3d7a653af706270be8c17aa98c17"
       },
       "platform_builds": 1,
       "source_changes": [
+        "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java",
         "src/main/java/org/openpdfsign/Signer.java"
       ],
       "repair_rounds": {
@@ -981,8 +975,10 @@
           {
             "round": 2,
             "invocations": 1,
-            "changed_sources": [],
-            "status": "explicitly_unresolved_without_edits",
+            "changed_sources": [
+              "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java"
+            ],
+            "status": "source_changes_delivered",
             "knowledge": {
               "calls": 2,
               "calls_with_cards": 2,
@@ -995,16 +991,19 @@
           }
         ],
         "intermediate_builds": 1,
-        "delivery_complete": false,
+        "delivery_complete": true,
         "intermediate_status": "compilation_failure",
         "changed_sources": [
+          "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java",
           "src/main/java/org/openpdfsign/Signer.java"
         ]
       },
-      "post_feedback_edits": false,
+      "post_feedback_edits": true,
       "validation_passed": false,
-      "protocol_valid": true,
-      "reintroduced_upstream_types": [],
+      "protocol_valid": false,
+      "reintroduced_upstream_types": [
+        "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java"
+      ],
       "knowledge_calls": 2,
       "knowledge_delivery": {
         "calls": 2,
@@ -3022,5 +3021,7 @@
   },
   "original_run": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4",
   "retry_run": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240",
-  "replacement_rule": "Use the one new attempt for each selected task regardless of its outcome; do not select best-of-two"
+  "replacement_rule": "Use the one new attempt for each selected task regardless of its outcome; do not select best-of-two",
+  "reporting_policy": "Final compiler/test outcomes; protocol validity retained separately and not used to filter these two metrics.",
+  "additional_retry_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/result.json"
 }

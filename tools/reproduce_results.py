@@ -104,23 +104,37 @@ def compute(root=ROOT):
     assert sum(c['is_retest'] for c in java['cases']) == 2
     for case in java['cases']:
         result = progress[case['commit']]
-        source = (data/'java/selected-20/retests' if case['is_retest'] else data/'java/run')/case['commit']/'result.json'
+        if 'retry-open-pdf-sign' in case['result_source']:
+            source = data/'java/selected-20/additional-retry'/case['commit']/'result.json'
+        elif case['is_retest']:
+            source = data/'java/selected-20/retests'/case['commit']/'result.json'
+        else:
+            source = data/'java/run'/case['commit']/'result.json'
         archived = json.loads(source.read_text())
         assert baseline[case['commit']] == case['byam_o3_p8']
         assert result['status'] == archived['status'] == case['ours']
+        assert result['validation']['status'] == archived['validation']['status'] == case['raw_validation_status']
         assert result['agent_builds'] == case['agent_visible_builds']
         assert result['platform_builds'] == case['platform_builds']
         assert result['protocol_valid'] == archived['protocol_valid'] == case['protocol_valid']
         assert original[case['commit']]['status'] == case['original_status']
+        assert case['build_pass'] == (case['raw_validation_status'] in {'passed', 'test_failure'})
+        assert case['tests_pass'] == (case['raw_validation_status'] == 'passed')
         if case['is_retest']:
             assert case['original_status'] in {'protocol_violation', 'no_source_changes'}
-            assert archived['source_changes'] and archived['protocol_valid']
+            assert archived['source_changes']
+        if case['commit'].startswith('4a3efad6'):
+            assert not archived['protocol_valid'] and archived['reintroduced_upstream_types']
+            assert case['raw_validation_status'] == 'test_failure'
     assert dict(Counter(c['ours'] for c in java['cases'])) == java['ours_counts']
-    assert java['ours_counts'] == {'compilation_failure': 10, 'passed': 6, 'test_failure': 4}
-    assert java['test_passes'] == {'byam': 5, 'ours': sum(c['ours'] == 'passed' for c in java['cases'])}
-    assert sum(c['ours'] in {'passed', 'test_failure'} for c in java['cases']) == 10
+    assert java['ours_counts'] == {'compilation_failure': 9, 'passed': 6, 'protocol_violation': 1, 'test_failure': 4}
+    assert dict(Counter(c['raw_validation_status'] for c in java['cases'])) == java['raw_validation_counts']
+    assert java['raw_validation_counts'] == {'compilation_failure': 9, 'passed': 6, 'test_failure': 5}
+    assert java['test_passes'] == {'byam': 5, 'ours': sum(c['tests_pass'] for c in java['cases'])}
+    assert java['build_passes'] == {'byam': 9, 'ours': sum(c['build_pass'] for c in java['cases'])} == {'byam': 9, 'ours': 11}
+    assert sum(c['build_pass'] and c['protocol_valid'] for c in java['cases']) == 10
     assert java['valid_build_passes'] == {'byam': 9, 'ours': 10}
-    return {'main_metrics': main_metrics, 'llvm': summary, 'cross_model': cross['models'], 'java': {'outcomes': java['ours_counts'], 'test_passes': java['test_passes'], 'valid_build_passes': java['valid_build_passes']},
+    return {'main_metrics': main_metrics, 'llvm': summary, 'cross_model': cross['models'], 'java': {'outcomes': java['ours_counts'], 'raw_validation_outcomes': java['raw_validation_counts'], 'test_passes': java['test_passes'], 'build_passes': java['build_passes'], 'valid_build_passes': java['valid_build_passes']},
             'definition': 'At most 3 completed build rounds and 4 composite validation rounds. A successful build and following test on the same candidate count once. Independent final scoring is excluded, matching the paper. Raw over-budget results are retained and excluded from budget-pass counts.'}, exported
 
 
@@ -135,7 +149,7 @@ def main():
         writer = csv.DictWriter(f, fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
     for method, values in summary['llvm'].items():
         r = values['overall']; print(f"{method}: {r['budget_passed']}/{r['tasks']} ({r['pass_percent']}%)")
-    print('Cross-model: 19/20, 17/20, 13/20; Java tests: 6/20 vs 5/20; valid builds: 10/20 vs 9/20')
+    print('Cross-model: 19/20, 17/20, 13/20; Java tests: 6/20 vs 5/20; final build passes: 11/20 vs 9/20')
     print('Paper consistency checks passed; derived files written to', args.output.relative_to(ROOT) if args.output.is_relative_to(ROOT) else args.output)
 
 

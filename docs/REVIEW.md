@@ -36,8 +36,11 @@ The reproduction script rebuilds the cycle pairings from all 396 compressed
 Codex traces, verifies original group membership, compares per-task original
 outcomes, and regenerates repository totals/Pass@n. It reproduces mean validation
 rounds (2.39), model cost per task ($3.51), and mean daily cost ($0.193).
-The cross-model 19/17/13 out of 20 and Java 6 versus 5 test passes, 10 versus 9
-valid builds, are checked against their task evidence and historical Byam CSV.
+The cross-model 19/17/13 out of 20 and the original Java 6 versus 5 test passes,
+10 versus 9 protocol-valid builds were checked against their task evidence and
+historical Byam CSV. The current Java paper table uses a later rerun and counts
+11 versus 9 final build passes without a protocol-validity filter; its separate
+selected report and validation evidence are in `experiments/java/selected-20/`.
 The supplied English paper's hash is recorded in `experiments/paper/`.
 
 ## Validation and limits

@@ -18,15 +18,16 @@ outcomes and checks the following frozen results.
 | Same 20 tasks: Sol without knowledge | 16/20 |
 | Same 20 tasks: Sol / DeepSeek / Terra with knowledge | 19/20 / 17/20 / 13/20 |
 | Java test passes: cards + Codex / historical Byam | 6/20 / 5/20 |
-| Java valid build passes | 10/20 / 9/20 |
+| Java final build passes, regardless of protocol validity | 11/20 / 9/20 |
+| Java protocol-valid build passes, reported separately | 10/20 / 9/20 |
 
-The Java rows match Table XI's two cumulative metrics. They use one fresh
-replacement attempt for each of two invalid original deliveries, independent
-of the replacement outcome. Both replacements are valid source edits with
-compilation failures. The frozen original and selected progress files, each
-replacement result and patch, and the per-case comparison are archived in
-`experiments/java/`. A later supplementary single-case rerun is recorded but
-does not change the selected 20-case table.
+The paper's Java comparison table reports final compilation and prescribed
+test success without a repair-protocol validity filter. An initial retry of
+`open-pdf-sign` failed compilation; the later user-requested rerun compiled
+successfully and failed tests, but its delivery violated the repair protocol.
+It contributes one build pass and no test pass. The current selected 20-case
+result uses that later outcome. All previous outcomes and the per-case
+comparison remain archived in `experiments/java/`.
 
 The paper also discusses Java documentation as complementary to upstream-Git
 cards, using the Hazelcast manual as a concrete example. Its LLVM repository

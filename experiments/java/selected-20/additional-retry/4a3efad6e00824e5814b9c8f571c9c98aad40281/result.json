@@ -1,0 +1,133 @@
+{
+  "status": "protocol_violation",
+  "passed": false,
+  "codex_exit_code": 0,
+  "validation": {
+    "status": "test_failure",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [],
+    "diagnostic_count": 0,
+    "duration_sec": 5.021634181961417,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "attempt": 1,
+    "fingerprint": "8a1f06331a63bdb4081fc4f31f2583a8db9c2e930046ce20b31c4d59b9caa46c",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/platform-final/validation.log",
+    "evaluator": "independent_platform_after_agent_exit",
+    "feedback_returned_to_agent": false
+  },
+  "runtime": {
+    "repair_invocations": 2,
+    "calls": [
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      },
+      {
+        "max_builds": 1,
+        "max_validations": 1,
+        "validation_attempts": 0,
+        "build_attempts": 0,
+        "test_attempts": 0,
+        "test_exemptions": 0
+      }
+    ],
+    "build_attempts": 1,
+    "validation_attempts": 1,
+    "max_builds": 1,
+    "max_validations": 1
+  },
+  "poms_preserved": true,
+  "repair_protocol": "one-feedback",
+  "agent_builds": 1,
+  "agent_validation": {
+    "attempt": 1,
+    "status": "compilation_failure",
+    "fingerprint": "0c7716d7129354d156c1867a3ce4681f1e5b3d7a653af706270be8c17aa98c17",
+    "passed": false,
+    "exit_code": 1,
+    "diagnostics": [
+      [
+        "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/checkout/src/main/java/org/openpdfsign/Signer.java",
+        "7",
+        "39",
+        "cannot find symbol"
+      ]
+    ],
+    "diagnostic_count": 1,
+    "duration_sec": 2.8695265278220177,
+    "diagnostic_metric": "observed only; not a semantic error-fix rate",
+    "log": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/validation-1.log",
+    "fingerprint_after": "0c7716d7129354d156c1867a3ce4681f1e5b3d7a653af706270be8c17aa98c17"
+  },
+  "platform_builds": 1,
+  "source_changes": [
+    "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java",
+    "src/main/java/org/openpdfsign/Signer.java"
+  ],
+  "repair_rounds": {
+    "rounds": [
+      {
+        "round": 1,
+        "invocations": 1,
+        "changed_sources": [
+          "src/main/java/org/openpdfsign/Signer.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 1,
+          "calls_with_cards": 1,
+          "cards_returned": 1,
+          "card_ids": [
+            "card-2e969f10e46936d1"
+          ]
+        },
+        "last_exit_code": 0
+      },
+      {
+        "round": 2,
+        "invocations": 1,
+        "changed_sources": [
+          "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java"
+        ],
+        "status": "source_changes_delivered",
+        "knowledge": {
+          "calls": 2,
+          "calls_with_cards": 2,
+          "cards_returned": 2,
+          "card_ids": [
+            "card-2e969f10e46936d1"
+          ]
+        },
+        "last_exit_code": 0
+      }
+    ],
+    "intermediate_builds": 1,
+    "delivery_complete": true,
+    "intermediate_status": "compilation_failure",
+    "changed_sources": [
+      "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java",
+      "src/main/java/org/openpdfsign/Signer.java"
+    ]
+  },
+  "post_feedback_edits": true,
+  "validation_passed": false,
+  "protocol_valid": false,
+  "reintroduced_upstream_types": [
+    "src/main/java/eu/europa/esig/dss/enumerations/CertificationPermission.java"
+  ],
+  "knowledge_calls": 2,
+  "knowledge_delivery": {
+    "calls": 2,
+    "calls_with_cards": 2,
+    "cards_returned": 2,
+    "card_ids": [
+      "card-2e969f10e46936d1"
+    ]
+  },
+  "validation_scope": "compile_and_test"
+}

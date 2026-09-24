@@ -9,7 +9,7 @@
 | `cross-model/` | Selected completed DeepSeek/Terra results, frozen executors, compressed model requests/responses, tool/validation logs, and patches |
 | `java/data/` | Fixed cohorts, selection/provenance, upstream version specifications and Git knowledge indexes |
 | `java/run/` | Original v4 cohort, results, frozen executor snapshots, repair stages, MCP audit, and intermediate/final validation logs |
-| `java/selected-20/` | Paper-selected 20-case progress, comparison summary, two replacement attempts, and a separately excluded supplementary rerun |
+| `java/selected-20/` | Paper-selected 20-case progress, comparison summary, all replacement attempts, and the previous selected report |
 | `java/byam-rq1-p8.csv` | Published historical Byam outcomes used for the matched comparison |
 | `derived/` | Regenerated budget-aware per-task CSV and summary JSON |
 | `export-manifest.json` | Original input hashes and initial sanitized-export hashes |

@@ -3,15 +3,16 @@
   "baseline_sha256": "5e7bfba336abed9eedefcf1eeb670ce857137cb3e80e94d7c499b4ab8fb8d9bd",
   "original_run": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4",
   "retry_run": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240",
-  "replacement_rule": "Use the one new attempt for each selected task regardless of its outcome; do not select best-of-two",
+  "replacement_rule": "Keep the previous selected 20 results except for open-pdf-sign, which uses the additional user-requested retry. Preserve all original outcomes.",
   "strata": {
     "COMPILATION_FAILURE": 11,
     "TEST_FAILURE": 4,
     "BUILD_SUCCESS": 5
   },
   "ours_counts": {
-    "compilation_failure": 10,
+    "compilation_failure": 9,
     "passed": 6,
+    "protocol_violation": 1,
     "test_failure": 4
   },
   "test_passes": {
@@ -41,7 +42,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1a2fb9f65e12d6c43a8472b9b035299b29a75ce8/result.json",
-      "result_sha256": "7cdf6c21702046835984b87558246dd1ef91e8edc65f496b8518a04aac1aade7"
+      "result_sha256": "7cdf6c21702046835984b87558246dd1ef91e8edc65f496b8518a04aac1aade7",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "1cc7071371953a7880c2c2c3a5a32c36af7f88f9",
@@ -61,7 +64,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/1cc7071371953a7880c2c2c3a5a32c36af7f88f9/result.json",
-      "result_sha256": "0fc5b4feec79623da1f20dcda68fe3cb7a0570ab2373d3f5f53d50fa3c8c7f22"
+      "result_sha256": "0fc5b4feec79623da1f20dcda68fe3cb7a0570ab2373d3f5f53d50fa3c8c7f22",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "2b4d49d68112941b8abb818549389709d8327963",
@@ -81,7 +86,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/2b4d49d68112941b8abb818549389709d8327963/result.json",
-      "result_sha256": "b36eca63d464628f444173358418ba9e080fc8ac6d808c1eb9caa134e2523191"
+      "result_sha256": "b36eca63d464628f444173358418ba9e080fc8ac6d808c1eb9caa134e2523191",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "43c824a24b09efd8b4b00449ce31cd121a6b23eb",
@@ -101,7 +108,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/43c824a24b09efd8b4b00449ce31cd121a6b23eb/result.json",
-      "result_sha256": "8f1d8df4d5dba3d8f467f463234ad47c8a2de0b136a61d196444f7edf3a18c8f"
+      "result_sha256": "8f1d8df4d5dba3d8f467f463234ad47c8a2de0b136a61d196444f7edf3a18c8f",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "4a3efad6e00824e5814b9c8f571c9c98aad40281",
@@ -113,15 +122,19 @@
         "newVersion": "5.10.2"
       },
       "byam_o3_p8": "TEST_FAILURE",
-      "ours": "compilation_failure",
-      "raw_validation_status": "compilation_failure",
+      "ours": "protocol_violation",
+      "raw_validation_status": "test_failure",
       "original_status": "protocol_violation",
       "is_retest": true,
       "agent_visible_builds": 1,
       "platform_builds": 1,
-      "protocol_valid": true,
-      "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/result.json",
-      "result_sha256": "0f1246d0709eeddab1e5b0b6440d4afd405d9c5ff145dabc3c8c57e04ebc2807"
+      "protocol_valid": false,
+      "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/result.json",
+      "result_sha256": "5127efbb807914527beb1bfe457609094d2840baa460be9d78437f8186813bc1",
+      "previous_reported_status": "compilation_failure",
+      "previous_result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/4a3efad6e00824e5814b9c8f571c9c98aad40281/result.json",
+      "build_pass": true,
+      "tests_pass": false
     },
     {
       "commit": "4aab2869639226035c999c282f31efba15648ea3",
@@ -141,7 +154,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4aab2869639226035c999c282f31efba15648ea3/result.json",
-      "result_sha256": "4751bf501113b1c8071d6b4c288cfb829ae39abca1fcf40d11ebffc56a131af4"
+      "result_sha256": "4751bf501113b1c8071d6b4c288cfb829ae39abca1fcf40d11ebffc56a131af4",
+      "build_pass": true,
+      "tests_pass": false
     },
     {
       "commit": "4bba3fb6147e72946f64724fe55eee5d15ff6206",
@@ -161,7 +176,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/4bba3fb6147e72946f64724fe55eee5d15ff6206/result.json",
-      "result_sha256": "f561426530a72ac6a743dba31326638d6cc82c15572ce46fb5a2d511d666d38d"
+      "result_sha256": "f561426530a72ac6a743dba31326638d6cc82c15572ce46fb5a2d511d666d38d",
+      "build_pass": true,
+      "tests_pass": false
     },
     {
       "commit": "5fcd0c3ad7727850c47602b17530dc355e5bd097",
@@ -181,7 +198,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/o3/5fcd0c3ad7727850c47602b17530dc355e5bd097/result.json",
-      "result_sha256": "1d3b3dfec61a210f01c1ab7ef6ae62213180773887fecf807a112b87abe12196"
+      "result_sha256": "1d3b3dfec61a210f01c1ab7ef6ae62213180773887fecf807a112b87abe12196",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "61e96bfe3a32d6ef2e5d7912a518c78bd5474e74",
@@ -201,7 +220,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/61e96bfe3a32d6ef2e5d7912a518c78bd5474e74/result.json",
-      "result_sha256": "1e2b9f3fb0609d7fa17ae968d0b90c3b627b0bf0932621ae8d3dc65e80c83baf"
+      "result_sha256": "1e2b9f3fb0609d7fa17ae968d0b90c3b627b0bf0932621ae8d3dc65e80c83baf",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "741f3b5e20a91b0e9305ae79261e3c5e64971c98",
@@ -221,7 +242,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/741f3b5e20a91b0e9305ae79261e3c5e64971c98/result.json",
-      "result_sha256": "bf4443c91130c14345152c182803893e28f63d52841b5562ab8807e10419ee75"
+      "result_sha256": "bf4443c91130c14345152c182803893e28f63d52841b5562ab8807e10419ee75",
+      "build_pass": true,
+      "tests_pass": false
     },
     {
       "commit": "923a6b2027e3ca1762deb6a60fc0a768c284122b",
@@ -241,7 +264,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/923a6b2027e3ca1762deb6a60fc0a768c284122b/result.json",
-      "result_sha256": "3d8a1ed7f79d7012ed35e67ccd4a01e35471dfc2bb64d8e07027d649ce782a2d"
+      "result_sha256": "3d8a1ed7f79d7012ed35e67ccd4a01e35471dfc2bb64d8e07027d649ce782a2d",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "ae16b526695fe275ab5e6a1992916875d26da860",
@@ -261,7 +286,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/ae16b526695fe275ab5e6a1992916875d26da860/result.json",
-      "result_sha256": "b0707715bfa371d36a07fdcbcf77cfe92693feb27e7eadb546f410a6d185d3f6"
+      "result_sha256": "b0707715bfa371d36a07fdcbcf77cfe92693feb27e7eadb546f410a6d185d3f6",
+      "build_pass": true,
+      "tests_pass": false
     },
     {
       "commit": "d401e189fb6435110e3dc4ca1a94838f167e7ddf",
@@ -281,7 +308,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/d401e189fb6435110e3dc4ca1a94838f167e7ddf/result.json",
-      "result_sha256": "d795164467d553ea7ba608cd782f44ea3f008428f7418b3198b5591b854668cb"
+      "result_sha256": "d795164467d553ea7ba608cd782f44ea3f008428f7418b3198b5591b854668cb",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "067f5d2c81ff87c90755f4ed48f62eb5faa8ecf9",
@@ -301,7 +330,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/067f5d2c81ff87c90755f4ed48f62eb5faa8ecf9/result.json",
-      "result_sha256": "dfeb79aed54e880f9d6c0b4900d9683f0eccba8333c17b65b1face1ae8ecedcd"
+      "result_sha256": "dfeb79aed54e880f9d6c0b4900d9683f0eccba8333c17b65b1face1ae8ecedcd",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "3d29f9a6823fa68763d3148bc0353ac557f2a815",
@@ -321,7 +352,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/3d29f9a6823fa68763d3148bc0353ac557f2a815/result.json",
-      "result_sha256": "6b506a037bf37f6bcd59f127f8bed40f373930b9f1e94f396911f6fcd6e51f70"
+      "result_sha256": "6b506a037bf37f6bcd59f127f8bed40f373930b9f1e94f396911f6fcd6e51f70",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "54abbbde6a1233e1523a9b5f811ea100efb5dead",
@@ -341,7 +374,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/54abbbde6a1233e1523a9b5f811ea100efb5dead/result.json",
-      "result_sha256": "4087354f92626811e1da75b2b61b46ef3710c65129e5672fc9101af2dd889a56"
+      "result_sha256": "4087354f92626811e1da75b2b61b46ef3710c65129e5672fc9101af2dd889a56",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "65200df71d5f6ab1c5502f74a5dc7bcbda459563",
@@ -361,7 +396,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/65200df71d5f6ab1c5502f74a5dc7bcbda459563/result.json",
-      "result_sha256": "08c07b556fffcb53b03f38f228f58243f3219ac96a6eabe030850602907185c6"
+      "result_sha256": "08c07b556fffcb53b03f38f228f58243f3219ac96a6eabe030850602907185c6",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "c0f6ab75784dbc13ae8ff47298704c0756cf3a2c",
@@ -381,7 +418,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/c0f6ab75784dbc13ae8ff47298704c0756cf3a2c/result.json",
-      "result_sha256": "0f1fa7fc04104f5c785e6efa145d40e7c83d8e5bbc24fac67e13d42545833333"
+      "result_sha256": "0f1fa7fc04104f5c785e6efa145d40e7c83d8e5bbc24fac67e13d42545833333",
+      "build_pass": true,
+      "tests_pass": true
     },
     {
       "commit": "cd5bb39f43e4570b875027073da3d4e43349ead1",
@@ -401,7 +440,9 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/cd5bb39f43e4570b875027073da3d4e43349ead1/result.json",
-      "result_sha256": "8cccb31326b12e7750086b9ab7d6ee9d57aa3ad17ba15a1b9c9b57910d938aa7"
+      "result_sha256": "8cccb31326b12e7750086b9ab7d6ee9d57aa3ad17ba15a1b9c9b57910d938aa7",
+      "build_pass": false,
+      "tests_pass": false
     },
     {
       "commit": "3572a1ecc0154c61e05505aed56055b9c5e539a6",
@@ -421,9 +462,26 @@
       "platform_builds": 1,
       "protocol_valid": true,
       "result_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4/o3/3572a1ecc0154c61e05505aed56055b9c5e539a6/result.json",
-      "result_sha256": "d18aa72cd7f51db097b60dbc40a3c9593a127a5b0ba04ea799f6c141fe382cac"
+      "result_sha256": "d18aa72cd7f51db097b60dbc40a3c9593a127a5b0ba04ea799f6c141fe382cac",
+      "build_pass": false,
+      "tests_pass": false
     }
   ],
-  "ours_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/selected-20-progress.json",
-  "ours_sha256": "f250666f4aadf394cfc08b06a276ca64af34a59a1c90876451d2db02f41b9928"
+  "previous_report": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-invalid-20260923-230240/comparison-summary.json",
+  "additional_retry_run": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643",
+  "metric_definition": {
+    "build_pass": "Final compilation succeeds, including runs whose tests fail; no protocol-validity filter.",
+    "tests_pass": "Final prescribed tests pass; no protocol-validity filter."
+  },
+  "raw_validation_counts": {
+    "compilation_failure": 9,
+    "passed": 6,
+    "test_failure": 5
+  },
+  "build_passes": {
+    "byam": 9,
+    "ours": 11
+  },
+  "ours_source": "${SYNCBOTS_WORKSPACE}/llvm-upgrade-baselines/java-transfer/results/stratified-one-feedback-v4-retry-open-pdf-sign-20260923-233643/selected-20-progress.json",
+  "ours_sha256": "c86ce036dbd19309c7a9ba5cc09457680bc58254db3538bc7bd4c76d7d066fb5"
 }

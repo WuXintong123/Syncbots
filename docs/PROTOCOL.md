@@ -62,12 +62,16 @@ has one intermediate feedback build, a second edit opportunity if necessary,
 and one independent final validation. A real MCP request is required, but zero
 returned cards is valid. Retrieval checks diagnostic/API relevance and release
 endpoints. Two original invalid deliveries received one fresh attempt each. The
-selected 20-case result uses those replacement outcomes even though both failed
-compilation; there is no best-of-two selection. The original outcomes remain in
+initially selected result used those replacement outcomes even though both failed
+compilation; there was no best-of-two selection. A later user-requested rerun of
+`open-pdf-sign` compiled successfully but failed tests and violated the repair
+protocol by reintroducing an upstream-owned type. The current paper counts its
+final compilation as a build pass, without a protocol-validity filter, while
+retaining the `protocol_violation` outcome. The original outcomes remain in
 `experiments/java/run/`, and the selected summary and replacement evidence are
-in `experiments/java/selected-20/`. A later single-case supplementary rerun is
-archived there but excluded from the paper table. The selected outcomes are
-6 test passes, 4 test failures, and 10 compilation failures. Invalid deliveries
-and absent source edits are not build successes.
+in `experiments/java/selected-20/`. The selected raw validation outcomes are
+6 test passes, 5 test failures, and 9 compilation failures. Build passes are
+11/20, while protocol-valid build passes are 10/20. These distinct metrics
+must not be interchanged.
 The Byam comparison uses published outcomes and is not a same-protocol causal
 ablation. Earlier Java development batches are not pooled into the v4 totals.
